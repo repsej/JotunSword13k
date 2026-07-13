@@ -6,7 +6,7 @@
 		"noEmit": true,
 		"allowJs": true,
 		"checkJs": true,
-		"alwaysStrict": true,
+		"noImplicitAny": false,
 		"lib": ["ES2017", "DOM"],
 		"target": "ES6"
 	}

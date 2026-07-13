@@ -1,17 +1,19 @@
+/** @format */
+
 class GameObject {
-  constructor(x, y, sprite, palette) {
-    this.canvas = sprite.render(palette, 10);
+	constructor(x, y, sprite, palette) {
+		this.canvas = sprite.render(palette, 10);
 
-    this.w = this.canvas.width;
-    this.h = this.canvas.height;
+		this.w = this.canvas.width;
+		this.h = this.canvas.height;
 
-    this.x = x;
-    this.y = y;
-  }
+		this.x = x;
+		this.y = y;
+	}
 
-  draw(ctx) {
-    ctx.drawImage(this.canvas, this.x, this.y);
-  }
+	draw(ctx) {
+		ctx.drawImage(this.canvas, this.x, this.y);
+	}
 
-  update(dt) {}
+	update(dt) {}
 }
