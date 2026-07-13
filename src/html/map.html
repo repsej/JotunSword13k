@@ -1,0 +1,90 @@
+<!doctype html>
+<html>
+<body style="margin:0;background:#111">
+<canvas id="c"></canvas>
+
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+const size = 160;
+const scale = 3;
+
+canvas.width = canvas.height = size * scale;
+
+// simple deterministic noise
+function hash(x, y) {
+  let n = x * 374761393 + y * 668265263;
+  n = (n ^ (n >> 13)) * 1274126177;
+  return ((n ^ (n >> 16)) >>> 0) / 4294967295;
+}
+
+function noise(x, y) {
+  let ix = Math.floor(x);
+  let iy = Math.floor(y);
+  let fx = x - ix;
+  let fy = y - iy;
+
+  let a = hash(ix, iy);
+  let b = hash(ix+1, iy);
+  let c = hash(ix, iy+1);
+  let d = hash(ix+1, iy+1);
+
+  let u = fx * fx * (3 - 2 * fx);
+  let v = fy * fy * (3 - 2 * fy);
+
+  return a*(1-u)*(1-v) +
+         b*u*(1-v) +
+         c*(1-u)*v +
+         d*u*v;
+}
+
+function fbm(x, y) {
+  let value = 0;
+  let amp = 1;
+
+  for (let i = 0; i < 5; i++) {
+    value += noise(x, y) * amp;
+    x *= 2;
+    y *= 2;
+    amp *= .5;
+  }
+
+  return value / 2;
+}
+
+for (let y = 0; y < size; y++) {
+  for (let x = 0; x < size; x++) {
+
+    let nx = x / size - .5;
+    let ny = y / size - .5;
+
+    // island shape (smaller at edges)
+    let distance = Math.sqrt(nx*nx + ny*ny);
+    let island = 1 - distance * 1.8;
+
+    // terrain height
+    let h = fbm(x/40, y/40) * island;
+
+    let color;
+
+    if (h < .08)
+      color = "#176b87";       // deep water
+    else if (h < .16)
+      color = "#3b9da5";       // shallow water
+    else if (h < .22)
+      color = "#e8d38a";       // sand
+    else if (h < .45)
+      color = "#55a84f";       // grass
+    else if (h < .65)
+      color = "#27753a";       // forest
+    else
+      color = "#777777";       // mountains
+
+    ctx.fillStyle = color;
+    ctx.fillRect(x*scale, y*scale, scale, scale);
+  }
+}
+</script>
+</body>
+</html>

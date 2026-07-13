@@ -1,0 +1,238 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+body{
+    background:#888;
+    color:white;
+    font-family:sans-serif;
+    text-align:center;
+}
+canvas{
+    image-rendering:pixelated;
+    image-rendering:crisp-edges;
+
+	position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+</style>
+</head>
+<body>
+
+<h2>Sprite and palette Preview</h2>
+<p>Press SPACE to change sprite palette</p>
+<p>Press B to change background palette</p>
+<p>Press ENTER to change sprite</p>
+
+<canvas id="bgCanvas"></canvas>
+<canvas id="canvas"></canvas>
+
+<script src="bg.js"></script>
+
+<script>
+
+const palettes = [
+
+    // Original
+    [
+        [0,0,0,0],          // transparent
+        [150,220,80,255],    // light green
+        [40,120,40,255],    // dark green
+        [0,0,0,255],        // black
+    ],
+
+    // Blue
+    [
+        [0,0,0,0],
+        [180,220,255,255],
+        [60,100,220,255],
+        [20,20,60,255],
+    ],
+
+    // Fire
+    [
+        [0,0,0,0],
+        [255,220,80,255],
+        [220,60,20,255],
+        [80,20,0,255],
+    ],
+
+    // Purple
+    [
+        [0,0,0,0],
+        [230,180,255,255],
+        [120,50,220,255],
+        [30,0,50,255],
+    ]
+];
+
+let paletteIndex = 0;
+let bgPaletteIndex = 0;
+let spriteIndex = 2;
+
+const tilesetImage = new Image();
+tilesetImage.src = "rpg-tileset.png";
+
+
+const SPRITE_COUNT = 9;
+
+const SPRITE_WIDTH = 15;
+const SPRITE_HEIGHT = 15;
+
+const PIXEL_SIZE = 20;
+
+var doFlip = false;
+
+
+tilesetImage.onload = () => {
+
+	setInterval( () => {
+		doFlip = !doFlip;
+		draw();
+	}, 1000);
+
+    const canvas = document.getElementById("canvas");
+    canvas.width = SPRITE_WIDTH * PIXEL_SIZE;
+    canvas.height = SPRITE_HEIGHT * PIXEL_SIZE;
+
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+
+    const tempCanvas = document.createElement("canvas");
+    tempCanvas.width = tilesetImage.width;
+    tempCanvas.height = tilesetImage.height;
+
+    const ctxTemp = tempCanvas.getContext("2d");
+    ctxTemp.imageSmoothingEnabled = false;
+	ctxTemp.drawImage(tilesetImage,0,0);
+
+	const bgCanvas = document.getElementById("bgCanvas");
+    bgCanvas.width = canvas.width*2;
+    bgCanvas.height = canvas.height*2;
+	bgCanvas.style.filter = "blur(2px)";
+
+	const bgCtx = bgCanvas.getContext("2d");
+
+
+	bgCtx.imageSmoothingEnabled = false;
+
+
+    const source = ctxTemp.getImageData(0,0,tilesetImage.width,tilesetImage.height);
+
+    // Discover source colors
+    const map = new Map();
+
+	// 2d indicies array
+	const indices = new Array( tilesetImage.height);
+	for (let i = 0; i < indices.length; i++) {
+		indices[i] = new Array(tilesetImage.width);
+	}
+
+    let nextIndex = 0;
+	let i = 0;
+
+	for(let y=0;y<tilesetImage.height;y++){
+		for(let x=0;x<tilesetImage.width;x++){
+
+			const key =
+				source.data[i] + "," +
+				source.data[i+1] + "," +
+				source.data[i+2] + "," +
+				source.data[i+3];
+
+			if(!map.has(key))
+				map.set(key,nextIndex++);
+
+			let index = map.get(key)
+
+			indices[y][x] = index;
+			i += 4;
+		}
+	}
+
+	console.log("Unique colors found: ", nextIndex);
+
+    tempCanvas.width = SPRITE_WIDTH;
+    tempCanvas.height = SPRITE_HEIGHT;
+
+    function draw(){
+
+        const output = new ImageData(SPRITE_WIDTH, SPRITE_HEIGHT);
+        const pal = palettes[paletteIndex];
+
+		let startX = spriteIndex * SPRITE_WIDTH;
+		let startY = 0; // TODO: Only one row for now
+		let p = 0;
+
+		for (let dy = 0; dy < SPRITE_HEIGHT; dy++) {
+			for (let dx = 0; dx < SPRITE_WIDTH; dx++) {
+				let x = startX + dx;
+				let y = startY + dy;
+
+				let i = indices[y][x];
+
+				if (i < pal.length) 
+				{
+					const c = pal[i];
+
+					output.data[p*4+0]=c[0];
+					output.data[p*4+1]=c[1];
+					output.data[p*4+2]=c[2];
+					output.data[p*4+3]=c[3];
+				}
+				p++;
+			}
+		}
+		ctxTemp.putImageData(output,0,0);
+
+		bg(bgCtx, bgCanvas.width, bgCanvas.height, 17 * spriteIndex + 13 * paletteIndex);
+
+		ctx.clearRect(0,0,canvas.width,canvas.height);
+
+		ctx.save();
+
+		if (doFlip)
+		{
+			ctx.translate(canvas.width, 0);
+			ctx.scale(-1, 1);
+		}
+		
+		ctx.drawImage(tempCanvas,0,0,canvas.width,canvas.height);
+		ctx.restore();
+	}
+
+    draw();
+
+    window.onkeydown = e => {
+		switch(e.code)
+		{
+			case "Space":
+				paletteIndex++;
+				paletteIndex %= palettes.length;
+				draw();
+				break;
+
+			case "KeyB":
+				console.log("BACKGROUND")
+				bgPaletteIndex++;
+				bgPaletteIndex %= palettes.length;
+				draw();
+				break;
+
+			case "Enter":
+				spriteIndex++;
+				spriteIndex %= SPRITE_COUNT;
+				draw();
+				break;
+		}
+    }
+
+};
+
+</script>
+
+</body>
+</html>
