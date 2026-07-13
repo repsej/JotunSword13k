@@ -34,4 +34,7 @@ let player = new Player();
 
 engine.add(player);
 
+console.log("GAME START");
+
 engine.start();
+

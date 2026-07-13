@@ -1,22 +1,39 @@
 {
-	"name": "we13d",
-	"version": "0.1.0",
-	"private": true,
-	"devDependencies": {
-		"google-closure-compiler": "*",
-		"grunt": "*",
-		"grunt-closure-tools": "*",
-		"grunt-contrib-clean": "*",
-		"grunt-contrib-concat": "*",
-		"grunt-contrib-copy": "*",
-		"grunt-contrib-watch": "*",
-		"grunt-develop": "*",
-		"grunt-http-server": "*",
-		"grunt-image": "*",
-		"matchdep": "*"
-	},
-	"dependencies": {
-		"advzip-bin": "^2.0.0",
-		"tweenjs": "^1.0.2"
-	}
+  "name": "we13d",
+  "version": "0.1.0",
+  "private": true,
+  "devDependencies": {
+    "google-closure-compiler": "*",
+    "grunt": "*",
+    "grunt-closure-tools": "*",
+    "grunt-contrib-clean": "*",
+    "grunt-contrib-concat": "*",
+    "grunt-contrib-copy": "*",
+    "grunt-contrib-watch": "*",
+    "grunt-develop": "*",
+    "grunt-http-server": "*",
+    "grunt-image": "*",
+    "matchdep": "*"
+  },
+  "dependencies": {
+    "advzip-bin": "^2.0.0"
+  },
+  "description": "",
+  "main": "GruntFile.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/repsej/rpg.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/repsej/rpg/issues"
+  },
+  "homepage": "https://github.com/repsej/rpg#readme"
 }
