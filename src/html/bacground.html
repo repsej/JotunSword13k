@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<canvas id=c></canvas>
+<script>
+
+/** @format */
+
+c.width = window.innerWidth;
+c.height = window.innerHeight;
+
+let ctx=c.getContext("2d");
+
+let S=20;          // pixel size
+let W=c.width/S;
+let H=c.height/S;
+
+let seed=Math.random()*1e9|0;
+
+//------------------------------------------------
+// tiny integer hash
+
+function hash(x,y){
+    let n=x*374761393+y*668265263+seed;
+    n=(n^(n>>13))*1274126177;
+    return ((n^(n>>16))>>>0)/4294967296;
+}
+
+//------------------------------------------------
+// value noise
+
+function noise(x,y){
+
+    let X=Math.floor(x),Y=Math.floor(y);
+
+    let fx=x-X,fy=y-Y;
+
+    let a=hash(X,Y);
+    let b=hash(X+1,Y);
+    let c=hash(X,Y+1);
+    let d=hash(X+1,Y+1);
+
+    fx=fx*fx*(3-2*fx);
+    fy=fy*fy*(3-2*fy);
+
+    let i=a+(b-a)*fx;
+    let j=c+(d-c)*fx;
+
+    return i+(j-i)*fy;
+}
+
+//------------------------------------------------
+// fractal noise
+
+function fbm(x,y){
+
+    let f=0,a=.5;
+
+    for(let i=0;i<4;i++){
+
+        f+=a*noise(x,y);
+
+        x*=2;
+        y*=2;
+
+        a*=.5;
+    }
+
+    return f;
+}
+
+//------------------------------------------------
+// Julia-like coordinate warp
+
+let cr=Math.random()-.5;
+let ci=Math.random()-.5;
+
+let offsetX = Math.random()-.5;
+let offsetY = Math.random()-.5;
+
+let zoom = 1 + Math.random();
+
+function juliaWarp(x,y){
+
+    let zx=x - offsetX;
+    let zy=y - offsetY;
+
+	zx /= zoom;
+	zy /= zoom;
+
+    for(let i=0;i<5;i++){
+
+        let xx=zx*zx-zy*zy+cr;
+        let yy=2*zx*zy+ci;
+
+        zx=xx;
+        zy=yy;
+    }
+
+    return [zx,zy];
+}
+
+//------------------------------------------------
+
+let palettes=[
+["#081820","#346856","#88c070","#e0f8d0"],
+["#1b1b3a","#693668","#a74482","#f84aa7"],
+["#101820","#f2aa4c","#d64933","#ffffff"],
+["#000000","#444","#999","#fff"],
+["#002b36","#268bd2","#2aa198","#eee8d5"],
+["#201000","#704000","#c08020","#fff0a0"]
+];
+
+let P=palettes[Math.random()*palettes.length|0];
+
+//------------------------------------------------
+
+
+let zoomFactor = 1+Math.random()* 100;
+
+for(let y=0;y<H;y++)
+for(let x=0;x<W;x++){
+
+    let u=(x-W/2)/zoomFactor;
+    let v=(y-H/2)/zoomFactor;
+
+    let w=juliaWarp(u,v);
+
+    let t=fbm(w[0],w[1]);
+
+	// let t =
+    // fbm(warp1(x,y)) +
+    // 0.5 * fbm(warp2(x,y)) +
+    // 0.25 * fbm(warp3(x,y));
+
+
+	t*=2; // JRA, needed to use full palette
+
+    let col=P[Math.min(3,t*4|0)];
+
+    ctx.fillStyle=col;
+    ctx.fillRect(x*S,y*S,S,S);
+}
+</script>
