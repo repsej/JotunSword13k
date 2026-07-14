@@ -1,14 +1,23 @@
 RPG TODO:
 
- - Copy structure and build files from an old game
- - Put in git
- - Copy over build files
+ - Add SetBackground to engine
+ - Set island as background
+ - Zoom in on island for the zones.  And maybe also for the lairs ?
+ - Maybe draw trees etc on tiles when zoomed in?
 
- - Copy over rpg stuff
- - Simply use the png.  If trimmed and in indexed mode it cannot get any smallar as js code.
- - Consider make sprite cache?  Nah.  There'll never be more thatn 20 sprites on screen. And they are fast to generate.  Wasted code.
+
+ - Make build work
+
+MAYBE:
+ - Consider make sprite cache?  Nah?  There'll never be more than 20 sprites on screen. And they are fast to generate.  Wasted code.
+
 
 
 DONE:
+ - Simply use the png.  If trimmed and in indexed mode it cannot get any smaller as js code.
+ - Copy structure and build files from an old game
+ - Put in git
+ - Copy over build files
+ - Copy over rpg stuff
 
 
