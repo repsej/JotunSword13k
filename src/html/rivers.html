@@ -135,28 +135,34 @@ function landscapeValue(x,y){
     return n * 2;
 }
 
+let terrainColors = [
+	"#145c85", // deep ocean
+	"#3b9db5", // shallow water
+	"#e7d28a", // beach
+	"#55a84f", // grass
+	"#286b38", // forest
+	"#888888", // mointains
+	"#ffffff"  // snow
+];
+
+let terrainThresholds = [
+	0.01, // deep ocean
+	0.04, // shallow water
+	0.08, // beach
+	0.25, // grass
+	0.5,  // forest
+	0.8,  // mointains
+	2     // snow
+];
+
 function convertToColor(h)
 {
-	let color = "";
-
-    if(h<.01)
-      color="#145c85";       // deep ocean
-    else if(h<.03)
-      color="#3b9db5";       // shallow water
-    else if(h<.07)
-      color="#e7d28a";       // beach
-    else if(h<.25)
-      color="#55a84f";       // grass
-    else if(h<.5)
-      color="#286b38";       // forest
-    else if(h<.8)
-      color="#888888";       // mountains
-	else 
-	  color = "#ffffff"; // snow
-
-
-
-	return color;
+	for (let i = 0; i < terrainThresholds.length; i++) {
+		if (h < terrainThresholds[i])
+		{
+			return terrainColors[i];
+		}		
+	}
 }
 
 
@@ -213,7 +219,7 @@ canvas.onwheel = e=>{
     let beforeY =
         (mouse.y-H/2)/zoom + camY;
 
-    zoom *= e.deltaY < 0 ? 1.2 : 0.8;
+    zoom *= e.deltaY < 0 ? 1.1 : 0.9;
 
     let afterX =
         (mouse.x-W/2)/zoom + camX;
@@ -279,7 +285,10 @@ function draw(){
 
 			let alpha = 1;
 
-			alpha = .85 + .15 * hash(x,y); // Noisy alpha
+			//alpha = .85 + .15 * hash(x,y); // Noisy alpha
+
+			alpha = .85 + .15 * smoothNoise(x*20,y*20); // Noisy alpha
+
 
 			//alpha = .5 + h*.5;
 
