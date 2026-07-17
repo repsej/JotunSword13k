@@ -142,32 +142,33 @@ let terrainColors = [
 	"#55a84f", // grass
 	"#286b38", // forest
 	"#888888", // mointains
-	"#ffffff"  // snow
+	"#ffffff", // snow
 ];
 
 let terrainThresholds = [
 	0.01, // deep ocean
 	0.04, // shallow water
-	0.08, // beach
+	0.10, // beach
 	0.25, // grass
 	0.5,  // forest
 	0.8,  // mointains
-	2     // snow
+	1.0 // snow
 ];
 
 function convertToColor(h)
 {
 	for (let i = 0; i < terrainThresholds.length; i++) {
-		if (h < terrainThresholds[i])
+		if (h <= terrainThresholds[i])
 		{
-			return terrainColors[i];
+			return [terrainColors[i], terrainThresholds[i] - h];
 		}		
 	}
+
+	return ["#ffffff", 0];
+
 }
 
-
 // ---------- camera ----------
-
 
 let camX = widthInPixels/2;
 let camY = heightInPixels/2;
@@ -246,7 +247,7 @@ function draw(){
 	if (hOffset > 0) hOffset =0;
 
 	//ctx.clearRect(0,0,W,H);
-	// Clear to black so we can darken pixels just w alpha
+	// Clear to black so we can darken pixels w alpha
 	ctx.fillStyle = "black";
 	ctx.fillRect(0, 0, W, H);
 
@@ -281,14 +282,19 @@ function draw(){
 
 			if (dist < .45) h += .01; // only deep water in the sea
 
-			let col = convertToColor(h);
+			let [col, diff] = convertToColor(h);
 
 			let alpha = 1;
 
-			//alpha = .85 + .15 * hash(x,y); // Noisy alpha
+			// alpha = .85 + .15 * smoothNoise(x*20,y*20); // "Noisy" alpha
+			alpha = .75 + .15 * smoothNoise(x*20,y*20); // "Noisy" alpha
 
-			alpha = .85 + .15 * smoothNoise(x*20,y*20); // Noisy alpha
+			if (h > terrainThresholds[4]) diff = .2 - diff; // reverse diff when mountian and snow
 
+			alpha += diff;
+
+			if (alpha > 1) alpha = 1;
+			if (alpha < 0) alpha = 0;
 
 			//alpha = .5 + h*.5;
 
@@ -300,9 +306,7 @@ function draw(){
         }
     }
 
-    //ctx.putImageData(image,0,0);
-
-    requestAnimationFrame(draw);
+	requestAnimationFrame(draw);
 }
 
 draw();
