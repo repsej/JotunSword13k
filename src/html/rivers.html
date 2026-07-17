@@ -30,12 +30,17 @@ const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
 
 
-const PIXEL_SIZE = 10
+
 
 let W, H;
 let widthInPixels, heightInPixels;
-let WARP_FACTOR = 3.5;
 
+let PIXEL_SIZE = 10;
+let WARP_FACTOR = 3.5; // higher for more warpint (can be edited runtime)
+let SCALE = 400; // lower for more small features (can be edited runtime)
+
+widthInPixels = W/PIXEL_SIZE;
+heightInPixels = H/PIXEL_SIZE;
 
 function resize(){
     W = canvas.width = innerWidth;
@@ -52,7 +57,7 @@ window.onresize = resize;
 
 let seed = new Date().getTime();
 
-seed = 1784283208458
+// seed = 42
 
 console.log("SEED: ", seed);
 
@@ -117,11 +122,15 @@ function landscapeValue(x,y){
 		y += (warpY-0.5)*WARP_FACTOR;
 	}
 
-    // ridged noise
     let n = fbm(x,y);
-    n = Math.abs(n-0.5); // here we make the ridges :)
 
-    return n;
+	// Ridge the noise
+	n -= .5;
+	if (n<0) n = -n/2; // Half one part to make it more varied
+
+	//n = Math.abs(n-0.5); // here we make the ridges :)
+
+    return n * 2;
 }
 
 function convertToColor(h)
@@ -130,18 +139,20 @@ function convertToColor(h)
 
     if(h<.01)
       color="#145c85";       // deep ocean
-    else if(h<.025)
+    else if(h<.03)
       color="#3b9db5";       // shallow water
-    else if(h<.125)
+    else if(h<.07)
       color="#e7d28a";       // beach
     else if(h<.25)
       color="#55a84f";       // grass
     else if(h<.5)
       color="#286b38";       // forest
-    else if(h<.7)
+    else if(h<.8)
       color="#888888";       // mountains
 	else 
 	  color = "#ffffff"; // snow
+
+
 
 	return color;
 }
@@ -224,9 +235,10 @@ function draw(){
 	ctx.fillStyle = "black";
 	ctx.fillRect(0, 0, W, H);
 
-    let p=0;
+	widthInPixels = W/PIXEL_SIZE;
+	heightInPixels = H/PIXEL_SIZE;
 
-	const SCALE = 400; // lower for more small features
+    let p=0;
 
     for(let py=0;py<heightInPixels;py++){
 
@@ -248,6 +260,8 @@ function draw(){
 
 			h *= mask;
 
+			if (dist < .45) h += .01; // only deep water in the sea
+
 			let col = convertToColor(h);
 
 			let alpha = 1;
@@ -260,16 +274,6 @@ function draw(){
 
 			ctx.fillStyle = col;
 			
-			
-            // let river = isRiver(x*PIXEL_SIZE/80,y*PIXEL_SIZE/80);
-
-            // if(river){
-			// 	ctx.fillStyle = "#3b9db5";
-			// }
-            // else{
-			// 	ctx.fillStyle = "#222222";
-			// }
-
 			ctx.fillRect(px*PIXEL_SIZE, py*PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
         }
     }
