@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Procedural Noise Rivers</title>
+<style>
+html, body {
+    margin: 0;
+    overflow: hidden;
+    background: #d8e8c8;
+}
+canvas {
+    display: block;
+}
+</style>
+</head>
+
+<body>
+<canvas id="canvas"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let W, H;
+function resize(){
+    W = canvas.width = innerWidth;
+    H = canvas.height = innerHeight;
+}
+resize();
+window.onresize = resize;
+
+
+// ---------- deterministic noise ----------
+
+function hash(x,y){
+    let h = Math.sin(x*127.1 + y*311.7) * 43758.5453;
+    return h - Math.floor(h);
+}
+
+function smoothNoise(x,y){
+
+    let xi = Math.floor(x);
+    let yi = Math.floor(y);
+
+    let xf = x-xi;
+    let yf = y-yi;
+
+    let a = hash(xi,yi);
+    let b = hash(xi+1,yi);
+    let c = hash(xi,yi+1);
+    let d = hash(xi+1,yi+1);
+
+    let u = xf*xf*(3-2*xf);
+    let v = yf*yf*(3-2*yf);
+
+    return (
+        a*(1-u)*(1-v) +
+        b*u*(1-v) +
+        c*(1-u)*v +
+        d*u*v
+    );
+}
+
+
+function fbm(x,y){
+
+    let value = 0;
+    let amplitude = 0.5;
+
+    for(let i=0;i<6;i++){
+        value += amplitude*smoothNoise(x,y);
+        x *= 2;
+        y *= 2;
+        amplitude *= 0.5;
+    }
+
+    return value;
+}
+
+
+// ---------- river field ----------
+
+function riverValue(x,y){
+
+    // coordinate warp creates meandering channels
+    let warpX = fbm(x*0.8+50,y*0.8);
+    let warpY = fbm(x*0.8,y*0.8+50);
+
+    x += (warpX-0.5)*1.8;
+    y += (warpY-0.5)*1.8;
+
+
+    // ridged noise
+    let n = fbm(x,y);
+    n = Math.abs(n-0.5);
+
+
+    return n;
+}
+
+
+function isRiver(x,y){
+
+    // smaller = thinner rivers
+    return riverValue(x,y) < 0.025;
+}
+
+
+// ---------- camera ----------
+
+let camX = 0;
+let camY = 0;
+let zoom = 1;
+
+let mouse = {x:0,y:0};
+
+let dragging = false;
+
+canvas.onmousedown = e => {
+    dragging = true;
+    lastMouseX = e.clientX;
+    lastMouseY = e.clientY;
+};
+
+canvas.onmouseup = e => {
+    dragging = false;
+};
+
+canvas.onmouseleave = e => {
+    dragging = false;
+};
+
+canvas.onmousemove = e => {
+
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+
+    if (dragging) {
+
+        let dx = e.clientX - lastMouseX;
+        let dy = e.clientY - lastMouseY;
+
+		dx /= PIXEL_SIZE;
+		dy /= PIXEL_SIZE;
+
+        // move in world coordinates
+        camX -= dx / zoom;
+        camY -= dy / zoom;
+
+        lastMouseX = e.clientX;
+        lastMouseY = e.clientY;
+    }
+};
+
+
+canvas.onwheel = e=>{
+
+    let beforeX =
+        (mouse.x-W/2)/zoom + camX;
+
+    let beforeY =
+        (mouse.y-H/2)/zoom + camY;
+
+    zoom *= e.deltaY < 0 ? 1.2 : 0.8;
+
+    let afterX =
+        (mouse.x-W/2)/zoom + camX;
+
+    let afterY =
+        (mouse.y-H/2)/zoom + camY;
+
+    camX += beforeX-afterX;
+    camY += beforeY-afterY;
+
+    e.preventDefault();
+};
+
+
+// ---------- renderer ----------
+
+const PIXEL_SIZE = 10
+
+function draw(){
+
+    //let image = ctx.createImageData(W,H);
+    let p=0;
+
+    for(let py=0;py<H/PIXEL_SIZE;py++){
+
+        for(let px=0;px<W/PIXEL_SIZE;px++){
+
+            let x =
+                (px-W/2)/zoom + camX;
+
+            let y =
+                (py-H/2)/zoom + camY;
+
+
+            let river = isRiver(x*PIXEL_SIZE/80,y*PIXEL_SIZE/80);
+
+            if(river){
+				ctx.fillStyle = "#3b9db5";
+			}
+            else{
+				ctx.fillStyle = "#222222";
+			}
+
+			ctx.fillRect(px*PIXEL_SIZE, py*PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
+        }
+    }
+
+    //ctx.putImageData(image,0,0);
+
+    requestAnimationFrame(draw);
+}
+
+draw();
+
+</script>
+</body>
+</html>
