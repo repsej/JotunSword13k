@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -19,6 +20,11 @@ canvas {
 <canvas id="canvas"></canvas>
 
 <script>
+
+// TODO
+// - Make mouse zoom work
+
+
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
 
@@ -33,8 +39,14 @@ window.onresize = resize;
 
 // ---------- deterministic noise ----------
 
+let seed = new Date().getTime();
+
+seed = 1784272727368; 
+
+console.log("SEED: ", seed);
+
 function hash(x,y){
-    let h = Math.sin(x*127.1 + y*311.7) * 43758.5453;
+    let h = Math.sin(x*127.1 + y*311.7 + seed) * 43758.5453;
     return h - Math.floor(h);
 }
 
@@ -106,12 +118,40 @@ function isRiver(x,y){
     return riverValue(x,y) < 0.025;
 }
 
+function getColor(x,y, f=2)
+{
+	let h = riverValue(x,y) * f;
+
+	// if (val < .025) return "#0000ff";
+
+	// if (val < .1) return 
+	let color = "";
+
+    if(h<.01)
+      color="#145c85";       // deep ocean
+    else if(h<.025)
+      color="#3b9db5";       // shallow water
+    else if(h<.125)
+      color="#e7d28a";       // beach
+    else if(h<.25)
+      color="#55a84f";       // grass
+    else if(h<.5)
+      color="#286b38";       // forest
+    else if(h<.7)
+      color="#888888";       // mountains
+	else 
+		color = "#ffffff"; // snow
+
+	return color;
+
+}
+
 
 // ---------- camera ----------
 
 let camX = 0;
 let camY = 0;
-let zoom = 1;
+let zoom = 10;
 
 let mouse = {x:0,y:0};
 
@@ -141,12 +181,9 @@ canvas.onmousemove = e => {
         let dx = e.clientX - lastMouseX;
         let dy = e.clientY - lastMouseY;
 
-		dx /= PIXEL_SIZE;
-		dy /= PIXEL_SIZE;
-
         // move in world coordinates
-        camX -= dx / zoom;
-        camY -= dy / zoom;
+        camX -= (dx / zoom) / PIXEL_SIZE;
+        camY -= (dy / zoom) / PIXEL_SIZE;
 
         lastMouseX = e.clientX;
         lastMouseY = e.clientY;
@@ -158,11 +195,11 @@ canvas.onwheel = e=>{
 
     let beforeX =
         (mouse.x-W/2)/zoom + camX;
-
+		
     let beforeY =
         (mouse.y-H/2)/zoom + camY;
 
-    zoom *= e.deltaY < 0 ? 1.2 : 0.8;
+    zoom *= e.deltaY < 0 ? 1.1 : 0.9;
 
     let afterX =
         (mouse.x-W/2)/zoom + camX;
@@ -170,8 +207,8 @@ canvas.onwheel = e=>{
     let afterY =
         (mouse.y-H/2)/zoom + camY;
 
-    camX += beforeX-afterX;
-    camY += beforeY-afterY;
+    camX += (beforeX-afterX) / PIXEL_SIZE;
+    camY += (beforeY-afterY) / PIXEL_SIZE;
 
     e.preventDefault();
 };
@@ -186,9 +223,12 @@ function draw(){
     //let image = ctx.createImageData(W,H);
     let p=0;
 
-    for(let py=0;py<H/PIXEL_SIZE;py++){
+	let sizeX = W/PIXEL_SIZE;
+	let sizeY = H/PIXEL_SIZE;
+	
+    for(let py=0;py<sizeY;py++){
 
-        for(let px=0;px<W/PIXEL_SIZE;px++){
+        for(let px=0;px<sizeX;px++){
 
             let x =
                 (px-W/2)/zoom + camX;
@@ -197,14 +237,23 @@ function draw(){
                 (py-H/2)/zoom + camY;
 
 
-            let river = isRiver(x*PIXEL_SIZE/80,y*PIXEL_SIZE/80);
+			let nx=x/sizeX-.5;
+			let ny=y/sizeY-.5;
 
-            if(river){
-				ctx.fillStyle = "#3b9db5";
-			}
-            else{
-				ctx.fillStyle = "#222222";
-			}
+			let dist=Math.sqrt(nx*nx+ny*ny);
+			let mask=Math.max(0, 1-dist*2);
+
+
+			ctx.fillStyle = getColor(x*PIXEL_SIZE/80,y*PIXEL_SIZE/80, 2);
+
+            // let river = isRiver(x*PIXEL_SIZE/80,y*PIXEL_SIZE/80);
+
+            // if(river){
+			// 	ctx.fillStyle = "#3b9db5";
+			// }
+            // else{
+			// 	ctx.fillStyle = "#222222";
+			// }
 
 			ctx.fillRect(px*PIXEL_SIZE, py*PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
         }
