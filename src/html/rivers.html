@@ -22,7 +22,7 @@ canvas {
 <script>
 
 // TODO
-// - Make mouse zoom work
+// - taper island off on the sides
 
 
 const canvas = document.getElementById("canvas");
@@ -41,7 +41,7 @@ window.onresize = resize;
 
 let seed = new Date().getTime();
 
-seed = 1784272727368; 
+seed = 1784283208458
 
 console.log("SEED: ", seed);
 
@@ -199,7 +199,7 @@ canvas.onwheel = e=>{
     let beforeY =
         (mouse.y-H/2)/zoom + camY;
 
-    zoom *= e.deltaY < 0 ? 1.1 : 0.9;
+    zoom *= e.deltaY < 0 ? 1.2 : 0.8;
 
     let afterX =
         (mouse.x-W/2)/zoom + camX;
@@ -219,8 +219,11 @@ canvas.onwheel = e=>{
 const PIXEL_SIZE = 10
 
 function draw(){
+	ctx.fillStyle = "black";
+	ctx.fillRect(0, 0, W, H);
 
-    //let image = ctx.createImageData(W,H);
+	//ctx.clearRect(0,0,W,H);
+
     let p=0;
 
 	let sizeX = W/PIXEL_SIZE;
@@ -231,21 +234,31 @@ function draw(){
         for(let px=0;px<sizeX;px++){
 
             let x =
-                (px-W/2)/zoom + camX;
+                (px-sizeX/2)/zoom + camX;
 
             let y =
-                (py-H/2)/zoom + camY;
+                (py-sizeY/2)/zoom + camY;
 
 
-			let nx=x/sizeX-.5;
-			let ny=y/sizeY-.5;
+			// let nx=x/sizeX-.5;
+			// let ny=y/sizeY-.5;
 
-			let dist=Math.sqrt(nx*nx+ny*ny);
-			let mask=Math.max(0, 1-dist*2);
+			// let dist=Math.sqrt(nx*nx+ny*ny);
+			// let mask=Math.max(0, 1-dist*2);
 
+			let col = getColor(x*PIXEL_SIZE/80,y*PIXEL_SIZE/80, 2.2);
 
-			ctx.fillStyle = getColor(x*PIXEL_SIZE/80,y*PIXEL_SIZE/80, 2);
+			let alpha = 0;
 
+			alpha = .75 + .25 * hash(x,y); // "Random" alpha
+
+			col += (Math.floor(alpha*256)).toString(16);
+
+			console.log(col);
+
+			ctx.fillStyle = col;
+			
+			
             // let river = isRiver(x*PIXEL_SIZE/80,y*PIXEL_SIZE/80);
 
             // if(river){
