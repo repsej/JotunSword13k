@@ -22,16 +22,27 @@ canvas {
 <script>
 
 // TODO
-// - taper island off on the sides
+// - Make sure island is the same in all resolutions
+// - Shade pixel according to neighbours.  Put h values into 2d array.  
 
 
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
 
+
+const PIXEL_SIZE = 10
+
 let W, H;
+let widthInPixels, heightInPixels;
+let WARP_FACTOR = 3.5;
+
+
 function resize(){
     W = canvas.width = innerWidth;
     H = canvas.height = innerHeight;
+
+	widthInPixels = W/PIXEL_SIZE;
+	heightInPixels = H/PIXEL_SIZE;
 }
 resize();
 window.onresize = resize;
@@ -80,8 +91,10 @@ function fbm(x,y){
     let value = 0;
     let amplitude = 0.5;
 
-    for(let i=0;i<6;i++){
-        value += amplitude*smoothNoise(x,y);
+	const ITERATIONS = 10;  // started w 6
+
+    for(let i=0;i<ITERATIONS;i++){ 
+        value += amplitude * smoothNoise(x,y);
         x *= 2;
         y *= 2;
         amplitude *= 0.5;
@@ -93,38 +106,26 @@ function fbm(x,y){
 
 // ---------- river field ----------
 
-function riverValue(x,y){
+function landscapeValue(x,y){
 
-    // coordinate warp creates meandering channels
-    let warpX = fbm(x*0.8+50,y*0.8);
-    let warpY = fbm(x*0.8,y*0.8+50);
+    // coordinate warp
+	if (WARP_FACTOR > 0) {
+		let warpX = fbm(x*0.8+50,y*0.8);
+		let warpY = fbm(x*0.8,y*0.8+50);
 
-    x += (warpX-0.5)*1.8;
-    y += (warpY-0.5)*1.8;
-
+		x += (warpX-0.5)*WARP_FACTOR;
+		y += (warpY-0.5)*WARP_FACTOR;
+	}
 
     // ridged noise
     let n = fbm(x,y);
-    n = Math.abs(n-0.5);
-
+    n = Math.abs(n-0.5); // here we make the ridges :)
 
     return n;
 }
 
-
-function isRiver(x,y){
-
-    // smaller = thinner rivers
-    return riverValue(x,y) < 0.025;
-}
-
-function getColor(x,y, f=2)
+function convertToColor(h)
 {
-	let h = riverValue(x,y) * f;
-
-	// if (val < .025) return "#0000ff";
-
-	// if (val < .1) return 
 	let color = "";
 
     if(h<.01)
@@ -140,18 +141,18 @@ function getColor(x,y, f=2)
     else if(h<.7)
       color="#888888";       // mountains
 	else 
-		color = "#ffffff"; // snow
+	  color = "#ffffff"; // snow
 
 	return color;
-
 }
 
 
 // ---------- camera ----------
 
-let camX = 0;
-let camY = 0;
-let zoom = 10;
+
+let camX = widthInPixels/2;
+let camY = heightInPixels/2;
+let zoom = 1;
 
 let mouse = {x:0,y:0};
 
@@ -216,45 +217,46 @@ canvas.onwheel = e=>{
 
 // ---------- renderer ----------
 
-const PIXEL_SIZE = 10
 
 function draw(){
+	//ctx.clearRect(0,0,W,H);
+	// Clear to black so we can darken pixels just w alpha
 	ctx.fillStyle = "black";
 	ctx.fillRect(0, 0, W, H);
 
-	//ctx.clearRect(0,0,W,H);
-
     let p=0;
 
-	let sizeX = W/PIXEL_SIZE;
-	let sizeY = H/PIXEL_SIZE;
-	
-    for(let py=0;py<sizeY;py++){
+	const SCALE = 400; // lower for more small features
 
-        for(let px=0;px<sizeX;px++){
+    for(let py=0;py<heightInPixels;py++){
+
+        for(let px=0;px<widthInPixels;px++){
 
             let x =
-                (px-sizeX/2)/zoom + camX;
+                (px-widthInPixels/2)/zoom + camX;
 
             let y =
-                (py-sizeY/2)/zoom + camY;
+                (py-heightInPixels/2)/zoom + camY;
 
 
-			// let nx=x/sizeX-.5;
-			// let ny=y/sizeY-.5;
+			let nx=x/widthInPixels-.5;
+			let ny=y/heightInPixels-.5;
 
-			// let dist=Math.sqrt(nx*nx+ny*ny);
-			// let mask=Math.max(0, 1-dist*2);
+			let dist=Math.sqrt(nx*nx+ny*ny);
+			let mask=Math.max(0, 1-dist*2);
+			let h = landscapeValue(x*PIXEL_SIZE/SCALE,y*PIXEL_SIZE/SCALE) * 5;
 
-			let col = getColor(x*PIXEL_SIZE/80,y*PIXEL_SIZE/80, 2.2);
+			h *= mask;
 
-			let alpha = 0;
+			let col = convertToColor(h);
 
-			alpha = .75 + .25 * hash(x,y); // "Random" alpha
+			let alpha = 1;
 
-			col += (Math.floor(alpha*256)).toString(16);
+			alpha = .85 + .15 * hash(x,y); // Noisy alpha
 
-			console.log(col);
+			//alpha = .5 + h*.5;
+
+			col += (Math.floor(alpha*255)).toString(16);
 
 			ctx.fillStyle = col;
 			
