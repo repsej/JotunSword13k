@@ -220,7 +220,7 @@ canvas.onwheel = e=>{
     let beforeY =
         (mouse.y-H/2)/zoom + camY;
 
-    zoom *= e.deltaY < 0 ? 1.1 : 0.9;
+    zoom *= e.deltaY < 0 ? 1.2 : 0.8;
 
     let afterX =
         (mouse.x-W/2)/zoom + camX;
@@ -280,18 +280,20 @@ function draw(){
 
 			h *= mask + hOffset;
 
-			if (dist < .45) h += .01; // only deep water in the sea
+			if (h < terrainThresholds[0]) h += (1 - dist)/55; // only deep water in the sea
 
 			let [col, diff] = convertToColor(h);
 
 			let alpha = 1;
 
 			// alpha = .85 + .15 * smoothNoise(x*20,y*20); // "Noisy" alpha
-			alpha = .75 + .15 * smoothNoise(x*20,y*20); // "Noisy" alpha
+			alpha = .65 + .2 * smoothNoise(x*20,y*20); // "Noisy" alpha
 
-			if (h > terrainThresholds[4]) diff = .2 - diff; // reverse diff when mountian and snow
+			if (h > terrainThresholds[4]) diff = .2 - diff; // reverse diff for mountian and snow
 
-			alpha += diff;
+			if (h < terrainThresholds[1]) diff = (.1 - diff); // reverse diff for water
+
+			alpha += diff; // fade terrains into each other
 
 			if (alpha > 1) alpha = 1;
 			if (alpha < 0) alpha = 0;
