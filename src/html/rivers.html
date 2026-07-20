@@ -22,18 +22,14 @@ canvas {
 <script>
 
 // TODO
-// - Make sure island is the same in all resolutions
+// - Make camX and camY start a 0,0 ...
 // - Shade pixel according to neighbours.  Put h values into 2d array.  
-
 
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
 
-
-
-
 let W, H;
-let widthInPixels, heightInPixels;
+let widthInPixels, heightInPixels, aspectRatio;
 
 let PIXEL_SIZE = 10;
 let WARP_FACTOR = 2; // higher for more warpint (can be edited runtime)
@@ -41,13 +37,18 @@ let SCALE = 400; // lower for more small features (can be edited runtime)
 
 widthInPixels = W/PIXEL_SIZE;
 heightInPixels = H/PIXEL_SIZE;
+aspectRatio = W / H;
 
 function resize(){
     W = canvas.width = innerWidth;
     H = canvas.height = innerHeight;
+	aspectRatio = W / H;
 
 	widthInPixels = W/PIXEL_SIZE;
 	heightInPixels = H/PIXEL_SIZE;
+
+	console.log("aspectRation:", aspectRatio)
+
 }
 resize();
 window.onresize = resize;
@@ -57,7 +58,7 @@ window.onresize = resize;
 
 let seed = new Date().getTime();
 
-// seed = 42
+//seed = 1784557116301
 
 console.log("SEED: ", seed);
 
@@ -168,8 +169,8 @@ function convertToColor(h)
 
 // ---------- camera ----------
 
-let camX = widthInPixels/2;
-let camY = heightInPixels/2;
+let camX = 0;
+let camY = 0;
 let zoom = 1;
 
 let mouse = {x:0,y:0};
@@ -235,14 +236,12 @@ canvas.onwheel = e=>{
 
 // ---------- renderer ----------
 
-let hOffset = -1;
-hOffset = 0;
+let riseFactor = -1; // goes from 0 to 1
+riseFactor = 1;
 
 function draw(){
-	
-
-	hOffset += .002;
-	if (hOffset > 0) hOffset =0;
+	riseFactor += .01;
+	if (riseFactor > 1) riseFactor = 1;
 
 	//ctx.clearRect(0,0,W,H);
 	// Clear to black so we can darken pixels w alpha
@@ -259,25 +258,26 @@ function draw(){
         for(let px=0;px<widthInPixels;px++){
 
             let x =
-                (px-widthInPixels/2)/zoom + camX;
+                (px-widthInPixels/2)/zoom + camX + widthInPixels/2;
 
             let y =
-                (py-heightInPixels/2)/zoom + camY;
+                (py-heightInPixels/2)/zoom + camY + heightInPixels/2;
 
+			let h = landscapeValue(x*PIXEL_SIZE/SCALE/aspectRatio,y*PIXEL_SIZE/SCALE) * 5;
+			h *= riseFactor;
 
+			// Mask out the island
 			let nx=x/widthInPixels-.5;
 			let ny=y/heightInPixels-.5;
 
 			let dist=Math.sqrt(nx*nx+ny*ny);
 			let mask=Math.max(0, 1-dist*2);
-			let h = landscapeValue(x*PIXEL_SIZE/SCALE,y*PIXEL_SIZE/SCALE) * 5;
+			h *= mask;
 
-			//if (h > .07) h += hash(x,y)*.1; // a little randomness
 
 			if (h > .07) h += (smoothNoise(x*5,y*5)) * .2; // a little randomness
-
-			h *= mask + hOffset;
-
+			// h *= 1 + (smoothNoise(x*5,y*5)) * .2; // a little randomness
+			
 			if (h < terrainThresholds[0]) h += (1 - dist)/55; // only deep water in the sea
 
 			let [col, diff] = convertToColor(h);
