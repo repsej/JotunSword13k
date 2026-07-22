@@ -22,7 +22,6 @@ canvas {
 <script>
 
 // TODO
-// - Make camX and camY start a 0,0 ...
 // - Shade pixel according to neighbours.  Put h values into 2d array.  
 
 const canvas = document.getElementById("canvas");
@@ -32,8 +31,8 @@ let W, H;
 let widthInPixels, heightInPixels, aspectRatio;
 
 let PIXEL_SIZE = 10;
-let WARP_FACTOR = 2; // higher for more warpint (can be edited runtime)
-let SCALE = 400; // lower for more small features (can be edited runtime)
+let WARP_FACTOR = 2; // higher for more warping (can be edited runtime)
+let SCALE = 300; // lower for more small features (can be edited runtime)
 
 widthInPixels = W/PIXEL_SIZE;
 heightInPixels = H/PIXEL_SIZE;
@@ -150,7 +149,7 @@ let terrainThresholds = [
 	0.10, // beach
 	0.25, // grass
 	0.5,  // forest
-	0.8,  // mointains
+	0.9,  // mointains
 	1.0 // snow
 ];
 
@@ -164,7 +163,6 @@ function convertToColor(h)
 	}
 
 	return ["#ffffff", 0];
-
 }
 
 // ---------- camera ----------
