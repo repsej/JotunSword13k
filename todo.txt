@@ -1,10 +1,13 @@
 RPG TODO:
 
+ - Add sprite sheet sprites
  - Add SetBackground to engine
  - Set island as background
  - Zoom in on island for the zones.  And maybe also for the lairs ?
  - Maybe draw trees etc on tiles when zoomed in?
 
+
+ - Add sound effects and music
 
  - Make build work
 
