@@ -30,6 +30,17 @@ let player = new Player();
 
 engine.add(player);
 
+engine.setBgFunction( () => 
+	{
+		islandDraw();
+	}
+	
+	//bg(engine.ctx, engine.canvas.width, engine.canvas.height, 42, 0)
+);
+
+
 console.log("GAME START");
+
+
 
 engine.start();

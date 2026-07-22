@@ -16,6 +16,7 @@ class Engine {
 		this.objects = [];
 
 		this.last = 0;
+		this.bgFunction = undefined;
 	}
 
 	resize() {
@@ -45,8 +46,14 @@ class Engine {
 		for (const obj of this.objects) obj.update?.(dt, this);
 	}
 
+	setBgFunction(bg) {
+		this.bgFunction = bg;
+	}
+
 	render() {
-		this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+		if (this.bgFunction) this.bgFunction();
+
+		//this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
 		// bg(this.ctx, this.canvas.width, this.canvas.height, this.bgSeed, 0);
 
