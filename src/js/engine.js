@@ -9,14 +9,24 @@ class Engine {
 		window.addEventListener("resize", () => this.resize());
 
 		this.keys = {};
+		this.keysLast = {};
 
 		window.addEventListener("keydown", (e) => (this.keys[e.key] = true));
+
 		window.addEventListener("keyup", (e) => (this.keys[e.key] = false));
 
 		this.objects = [];
 
 		this.last = 0;
 		this.bgFunction = undefined;
+	}
+
+	keyIsHeld(key) {
+		return this.keys[key];
+	}
+
+	keyWasPressed(key) {
+		return !this.keysLast[key] && this.keys[key];
 	}
 
 	resize() {
@@ -33,10 +43,12 @@ class Engine {
 	}
 
 	loop(time) {
-		const dt = (time - this.last) / 1000;
+		const dt = time - this.last;
 		this.last = time;
 
-		this.update(dt);
+		tweenUpdate(dt);
+
+		this.update(dt / 1000);
 		this.render();
 
 		requestAnimationFrame(this.loop.bind(this));
@@ -44,6 +56,8 @@ class Engine {
 
 	update(dt) {
 		for (const obj of this.objects) obj.update?.(dt, this);
+
+		this.keysLast = { ...this.keys };
 	}
 
 	setBgFunction(bg) {

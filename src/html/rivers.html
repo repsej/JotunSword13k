@@ -93,7 +93,7 @@ function smoothNoise(x,y){
 
 function fbm(x,y){
 
-	const OCTAVES = 10;  // started w 6
+	const OCTAVES = 20;  // started w 6
 
     let value = 0;
     let amplitude = 0.5;
@@ -283,7 +283,7 @@ function draw(){
 			let alpha = 1;
 
 			// alpha = .85 + .15 * smoothNoise(x*20,y*20); // "Noisy" alpha
-			alpha = .65 + .2 * smoothNoise(x*20,y*20); // "Noisy" alpha
+			alpha = .65 + .2 * smoothNoise(x*2000,y*2000); // "Noisy" alpha
 
 			if (h > terrainThresholds[4]) diff = .2 - diff; // reverse diff for mountian and snow
 

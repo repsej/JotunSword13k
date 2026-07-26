@@ -1,13 +1,15 @@
 RPG TODO:
 
  - Add sprite sheet sprites
- - Add SetBackground to engine
  - Zoom in on island for the zones.  And maybe also for the lairs ?
  - Maybe draw trees etc on tiles when zoomed in?
 
 
- - Add sound effects and music
-
+ - From littleJS: 
+  - copy over sound and music system
+  - vector2
+  - input system
+ 
  - Make build work
 
 MAYBE:
@@ -16,6 +18,8 @@ MAYBE:
 
 
 DONE:
+ - easing the cam zoom level
+ - simple tweening
  - Set island as background
  - Simply use the png.  If trimmed and in indexed mode it cannot get any smaller as js code.
  - Copy structure and build files from an old game
