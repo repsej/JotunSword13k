@@ -1,6 +1,7 @@
 /** @format */
 
 // Easing functions
+const easeLinear = (t) => t;
 const easeIn = (t) => t * t;
 const easeOut = (t) => t * (2 - t);
 const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);

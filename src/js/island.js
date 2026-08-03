@@ -63,6 +63,9 @@ function fbm(x, y) {
 	return value / sum;
 }
 
+// let minn = 1;
+// let maxn = 0;
+
 function landscapeValue(x, y) {
 	// coordinate warp
 	if (WARP_FACTOR > 0) {
@@ -74,14 +77,17 @@ function landscapeValue(x, y) {
 	}
 
 	let n = fbm(x, y);
+	// minn = Math.min(minn, n);
+	// maxn = Math.max(maxn, n);
 
-	// Ridge the noise
+	// Ridge the noise (for pseudo nice rivers)
 	n -= 0.5;
-	if (n < 0) n = -n / 2; // Half one part to make it more varied
+	if (n < 0) n = -n / 2; // One ridge part pushed down to make it more varied
+	n *= 2;
 
-	//n = Math.abs(n-0.5); // here we make the ridges :)
+	// n = n ** 2;
 
-	return n * 2;
+	return n;
 }
 
 let terrainColors = [
@@ -131,12 +137,13 @@ let cam = {
 // let zoom = 1;
 // let zoomTarget = zoom;
 
+function islandSetCam(x, y, zoom) {
+	// cam.x = x;
+	// cam.y = y;
 
-function islandSetCam(x, y, _zoom) {
-	cam.x = x;
-	cam.y = y;
-
-	tween(cam, "zoom", cam.zoom, _zoom, 800, easeInOut);
+	tween(cam, "zoom", cam.zoom, zoom, 800, easeInOut);
+	tween(cam, "x", cam.x, x, 600, easeInOut);
+	tween(cam, "y", cam.y, y, 600, easeInOut);
 }
 
 // ---------- renderer ----------
@@ -145,8 +152,7 @@ let riseFactor = -1; // goes from 0 to 1
 riseFactor = 1;
 
 function islandDraw() {
-	console.log(cam.zoom);
-
+	//console.log(cam.zoom);
 	W = engine.canvas.width;
 	H = engine.canvas.height;
 	aspectRatio = W / H;
@@ -175,6 +181,9 @@ function islandDraw() {
 
 	widthInPixels = W / PIXEL_SIZE;
 	heightInPixels = H / PIXEL_SIZE;
+
+	// minn = 1;
+	// maxn = 0;
 
 	for (let py = 0; py < heightInPixels; py++) {
 		for (let px = 0; px < widthInPixels; px++) {
@@ -223,4 +232,6 @@ function islandDraw() {
 			ctx.fillRect(px * PIXEL_SIZE, py * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
 		}
 	}
+
+	//console.log("n = [" + minn + ", " + maxn + "]");
 }
