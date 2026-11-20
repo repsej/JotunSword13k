@@ -4,7 +4,7 @@ let zooms = [1, 2, 4];
 
 class Player extends GameObject {
 	constructor() {
-		super(150, 125, sprite, PAL_BLUE);
+		super(150, 125, tileSprite(SPRITE_PLAYER), PAL_FIRE);
 		this.speed = 250;
 		this.zoomLevel = 0;
 	}
@@ -19,7 +19,6 @@ class Player extends GameObject {
 			this.zoomLevel++;
 
 			islandSetCam(this.x / 10, this.y / 10, zooms[this.zoomLevel % zooms.length]);
-			//if (this.zoomLevel > 4) this.zoomLevel = 1;
 		}
 	}
 }

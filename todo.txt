@@ -1,7 +1,5 @@
 RPG TODO:
 
- - Add sprite sheet sprites
- - Add shadow to island
  - Zoom in on island for the zones.  And maybe also for the lairs ?
  - Maybe draw trees etc on tiles when zoomed in?
 
@@ -19,6 +17,8 @@ MAYBE:
 
 
 DONE:
+ - Add sprite sheet sprites
+ - Add shadow to island
  - easing the cam zoom level
  - simple tweening
  - Set island as background

@@ -2,45 +2,26 @@
 
 const engine = new Engine(document.getElementById("game"));
 
-let spriteData = [
-	0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2,
-	3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1,
-	2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0,
-	1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3,
-	0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2,
-	3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1,
-	2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0,
-	1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3,
-	0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2,
-	3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1,
-	2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0,
-	1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3,
-	0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3,
-];
+// Tileset sprites (tile 0 is the palette swatch)
+const SPRITE_PLAYER = 1;
+const SPRITE_ORC = 2;
 
-let sprite = new Sprite(10, 10, spriteData);
+loadTileset("rpg-tileset.png", () => {
+	// let orc1 = new GameObject(100, 100, tileSprite(SPRITE_ORC), PAL_GREEN);
+	// let orc2 = new GameObject(200, 150, tileSprite(SPRITE_ORC), PAL_RED);
 
-let orc1 = new GameObject(100, 100, sprite, PAL_GREEN);
-let orc2 = new GameObject(200, 150, sprite, PAL_RED);
+	// engine.add(orc1);
+	// engine.add(orc2);
 
-engine.add(orc1);
-engine.add(orc2);
+	let player = new Player(tileSprite(SPRITE_PLAYER));
 
-let player = new Player();
+	engine.add(player);
 
-engine.add(player);
-
-engine.setBgFunction( () => 
-	{
+	engine.setBgFunction(() => {
 		islandDraw();
-	}
-	
-	//bg(engine.ctx, engine.canvas.width, engine.canvas.height, 42, 0)
-);
+	});
 
+	console.log("GAME START");
 
-console.log("GAME START");
-
-
-
-engine.start();
+	engine.start();
+});
