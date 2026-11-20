@@ -1,24 +1,28 @@
 /** @format */
 
-let zooms = [1, 2, 4];
+let zooms = [1, 6];
 
 class Player extends GameObject {
 	constructor() {
-		super(150, 125, tileSprite(SPRITE_PLAYER), PAL_FIRE);
-		this.speed = 250;
+		super(22.5, 20, tileSprite(SPRITE_PLAYER), PAL_FIRE);
+		this.speed = 250; // screen pixels per second
 		this.zoomLevel = 0;
 	}
 
 	update(dt, engine) {
-		if (engine.keys["ArrowLeft"]) this.x -= this.speed * dt;
-		if (engine.keys["ArrowRight"]) this.x += this.speed * dt;
-		if (engine.keys["ArrowUp"]) this.y -= this.speed * dt;
-		if (engine.keys["ArrowDown"]) this.y += this.speed * dt;
+		// Same speed on screen at every zoom level
+		const step = (this.speed * dt) / PIXEL_SIZE / cam.zoom;
+
+		if (engine.keys["ArrowLeft"]) this.x -= step;
+		if (engine.keys["ArrowRight"]) this.x += step;
+		if (engine.keys["ArrowUp"]) this.y -= step;
+		if (engine.keys["ArrowDown"]) this.y += step;
 
 		if (engine.keyWasPressed("Enter")) {
 			this.zoomLevel++;
 
-			islandSetCam(this.x / 10, this.y / 10, zooms[this.zoomLevel % zooms.length]);
+			// Centre the island camera on the player
+			islandSetCam(this.x, this.y, zooms[this.zoomLevel % zooms.length]);
 		}
 	}
 }

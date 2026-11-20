@@ -146,13 +146,31 @@ let cam = {
 // let zoom = 1;
 // let zoomTarget = zoom;
 
-function islandSetCam(x, y, zoom) {
-	// cam.x = x;
-	// cam.y = y;
+// World coordinates are island pixels: at zoom 1 with the camera at 0,0, world (x, y) is shown at
+// canvas pixel (x * PIXEL_SIZE, y * PIXEL_SIZE). cam.x/cam.y is the offset of the view, and the point
+// at world (cam.x + widthInPixels / 2, cam.y + heightInPixels / 2) is always in the centre of the screen.
 
-	tween(cam, "zoom", cam.zoom, zoom, 800, easeInOut);
-	tween(cam, "x", cam.x, x, 600, easeInOut);
-	tween(cam, "y", cam.y, y, 600, easeInOut);
+/** World position -> canvas pixel position */
+function islandWorldToScreen(x, y) {
+	return [
+		((x - cam.x - widthInPixels / 2) * cam.zoom + widthInPixels / 2) * PIXEL_SIZE,
+		((y - cam.y - heightInPixels / 2) * cam.zoom + heightInPixels / 2) * PIXEL_SIZE,
+	];
+}
+
+/** Canvas pixel position -> world position */
+function islandScreenToWorld(sx, sy) {
+	return [
+		(sx / PIXEL_SIZE - widthInPixels / 2) / cam.zoom + cam.x + widthInPixels / 2,
+		(sy / PIXEL_SIZE - heightInPixels / 2) / cam.zoom + cam.y + heightInPixels / 2,
+	];
+}
+
+/** Moves the camera so world position (x, y) is in the centre of the screen, and zooms to `zoom` */
+function islandSetCam(x, y, zoom) {
+	tween(cam, "zoom", cam.zoom, zoom, 1000, easeInOut);
+	tween(cam, "x", cam.x, x - widthInPixels / 2, 600, easeInOut);
+	tween(cam, "y", cam.y, y - heightInPixels / 2, 600, easeInOut);
 }
 
 // ---------- blur ----------

@@ -9,6 +9,9 @@ const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 const tweens = [];
 
 function tween(obj, key, from, to, ms, ease = (t) => t) {
+	// A new tween on the same property replaces any running one, so they don't fight
+	for (let i = tweens.length - 1; i >= 0; i--) if (tweens[i].obj === obj && tweens[i].key === key) tweens.splice(i, 1);
+
 	tweens.push({
 		obj,
 		key,
