@@ -1,25 +1,22 @@
 /** @format */
 
-// const canvas = document.getElementById("canvas");
-// const ctx = canvas.getContext("2d");
-
 let W, H;
 let widthInPixels, heightInPixels, aspectRatio;
-let lastMouseX, lastMouseY;
 
 let PIXEL_SIZE = 10;
 let WARP_FACTOR = 2; // higher for more warping (can be edited runtime)
 let SCALE = 300; // lower for more small features (can be edited runtime)
 
 // ---------- shading (sun from top left) ----------
-let SHADE_STRENGTH = 1.6; // how strongly slopes are lit/shadowed
+let SHADE_STRENGTH = 1.1; // how strongly slopes are lit/shadowed
 let SHADE_MAX = 0.5; // max darken/lighten amount (soft limit)
 let SUN_HEIGHT = 1.2; // lower = sun closer to the horizon = stronger, longer shading
-let HEIGHT_EXAGGERATION = 10; // how steep the terrain is treated when lighting it
+let HEIGHT_EXAGGERATION = 5; // how steep the terrain is treated when lighting it
 let SHADE_BLUR_FINE = 1; // blur radius (pixels) for the small-scale lighting
-let SHADE_BLUR_COARSE = 5; // blur radius (pixels) for the large-scale lighting
-let SHADE_COARSE_MIX = 0.2; // 0 = only fine detail, 1 = only large shapes
-let BLUR_PASSES = 2; // repeated box blurs approximate a gaussian blur
+let SHADE_BLUR_COARSE = 3; // blur radius (pixels) for the large-scale lighting
+let SHADE_COARSE_MIX = 0.1; // 0 = only fine detail, 1 = only large shapes
+let BLUR_PASSES = 1; // repeated box blurs approximate a gaussian blur
+let PEAK_KEEP = 1; // 0 = plain blur (rounded peaks), 1 = blur never lowers terrain (sharp peaks and ridges, smoothed valleys)
 let VALLEY_DARKEN = 1.5; // darken pixels lower than their surroundings (valleys, rivers), lighten ridges
 let WATER_SHADE = 0.3; // how much of the shading is applied to water pixels
 let SHADE_MAP_RES = 2; // light map samples per world pixel (higher = sharper shading when zoomed in, slower start)
@@ -29,6 +26,8 @@ let SHADE_MAP_RES = 2; // light map samples per world pixel (higher = sharper sh
 let seed = new Date().getTime();
 
 //seed = 1784557116301
+
+seed = 1795189612288;
 
 console.log("SEED: ", seed);
 
@@ -198,6 +197,23 @@ function blurHeights(src, w, h, r, passes) {
 }
 
 /**
+ * Pushes blurred heights back up towards the original where the blur lowered them (peaks and ridges),
+ * so only valleys and slopes get smoothed.
+ * @param {Float32Array} blurred modified in place
+ * @param {Float32Array} original
+ * @param {number} amount 0..1
+ * @returns {Float32Array}
+ */
+function keepPeaks(blurred, original, amount) {
+	if (amount <= 0) return blurred;
+	for (let i = 0; i < blurred.length; i++) {
+		let d = original[i] - blurred[i];
+		if (d > 0) blurred[i] += d * amount;
+	}
+	return blurred;
+}
+
+/**
  * Lambert lighting of a height field at index i, relative to flat ground.
  * Positive = lit, negative = shadowed.
  */
@@ -254,6 +270,7 @@ function lightMapSettingsKey() {
 		SHADE_BLUR_COARSE,
 		SHADE_COARSE_MIX,
 		BLUR_PASSES,
+		PEAK_KEEP,
 		VALLEY_DARKEN,
 		SHADE_MAP_RES,
 	].join();
@@ -278,8 +295,9 @@ function buildLightMap() {
 	}
 
 	// Blurred copies of the heights for smooth, less local lighting (radii in world pixels)
+	// The coarse blur keeps the peaks and ridges of the fine one (not the raw heights, which are noisy)
 	let fine = blurHeights(heights, w, h, SHADE_BLUR_FINE * R, BLUR_PASSES);
-	let coarse = blurHeights(heights, w, h, SHADE_BLUR_COARSE * R, BLUR_PASSES);
+	let coarse = keepPeaks(blurHeights(heights, w, h, SHADE_BLUR_COARSE * R, BLUR_PASSES), fine, PEAK_KEEP);
 
 	// Direction towards the sun: top left and up
 	let lLen = Math.sqrt(2 + SUN_HEIGHT * SUN_HEIGHT);

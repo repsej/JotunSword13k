@@ -1,6 +1,6 @@
 /** @format */
 
-let zooms = [1, 2, 4, 8];
+let zooms = [1, 2, 4];
 
 class Player extends GameObject {
 	constructor() {
@@ -21,6 +21,5 @@ class Player extends GameObject {
 			islandSetCam(this.x / 10, this.y / 10, zooms[this.zoomLevel % zooms.length]);
 			//if (this.zoomLevel > 4) this.zoomLevel = 1;
 		}
-
 	}
 }
