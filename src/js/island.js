@@ -14,7 +14,7 @@ let SUN_HEIGHT = 1.2; // lower = sun closer to the horizon = stronger, longer sh
 let HEIGHT_EXAGGERATION = 5; // how steep the terrain is treated when lighting it
 let SHADE_BLUR_FINE = 1; // blur radius (pixels) for the small-scale lighting
 let SHADE_BLUR_COARSE = 3; // blur radius (pixels) for the large-scale lighting
-let SHADE_COARSE_MIX = 0.1; // 0 = only fine detail, 1 = only large shapes
+let SHADE_COARSE_MIX = 1; // 0 = only fine detail, 1 = only large shapes
 let BLUR_PASSES = 1; // repeated box blurs approximate a gaussian blur
 let PEAK_KEEP = 1; // 0 = plain blur (rounded peaks), 1 = blur never lowers terrain (sharp peaks and ridges, smoothed valleys)
 let VALLEY_DARKEN = 1.5; // darken pixels lower than their surroundings (valleys, rivers), lighten ridges

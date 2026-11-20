@@ -1,7 +1,7 @@
 #!/bin/bash
 
-rm -rf docs/
-mkdir docs/
-cd docs/
+rm -rf tmp/
+mkdir tmp/
+cd tmp/
 unzip ../dist/a.zip
 http-server
