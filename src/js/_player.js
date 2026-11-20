@@ -1,28 +1,45 @@
 /** @format */
 
-let zooms = [1, 6];
-
 class Player extends GameObject {
 	constructor() {
-		super(22.5, 20, tileSprite(SPRITE_PLAYER), PAL_FIRE);
+		super(...islandPartCentre(START_PART), tileSprite(SPRITE_PLAYER), PAL_FIRE);
 		this.speed = 250; // screen pixels per second
-		this.zoomLevel = 0;
+		this.zoomedIn = false;
+		this.camPart = -1; // the part the camera is zoomed in on
 	}
 
 	update(dt, engine) {
 		// Same speed on screen at every zoom level
 		const step = (this.speed * dt) / PIXEL_SIZE / cam.zoom;
 
-		if (engine.keys["ArrowLeft"]) this.x -= step;
-		if (engine.keys["ArrowRight"]) this.x += step;
-		if (engine.keys["ArrowUp"]) this.y -= step;
-		if (engine.keys["ArrowDown"]) this.y += step;
+		let dx = 0;
+		let dy = 0;
+		if (engine.keys["ArrowLeft"]) dx -= step;
+		if (engine.keys["ArrowRight"]) dx += step;
+		if (engine.keys["ArrowUp"]) dy -= step;
+		if (engine.keys["ArrowDown"]) dy += step;
+
+		// Only walk on revealed parts. Each axis separately, so you can slide along a border.
+		if (islandPartRevealed(islandPartAt(this.x + dx, this.y))) this.x += dx;
+		if (islandPartRevealed(islandPartAt(this.x, this.y + dy))) this.y += dy;
+
+		let part = islandPartAt(this.x, this.y);
 
 		if (engine.keyWasPressed("Enter")) {
-			this.zoomLevel++;
+			this.zoomedIn = !this.zoomedIn;
 
-			// Centre the island camera on the player
-			islandSetCam(this.x, this.y, zooms[this.zoomLevel % zooms.length]);
+			if (this.zoomedIn) {
+				this.camPart = part;
+				islandZoomToPart(part);
+			} else {
+				islandZoomOut();
+			}
+		}
+
+		// Zoomed in and walked into another part: move the camera there
+		if (this.zoomedIn && part != this.camPart) {
+			this.camPart = part;
+			islandZoomToPart(part);
 		}
 	}
 }
