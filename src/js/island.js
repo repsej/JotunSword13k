@@ -1,8 +1,5 @@
 /** @format */
 
-// TODO
-// - Shade pixel according to neighbours.  Put h values into 2d array.
-
 // const canvas = document.getElementById("canvas");
 // const ctx = canvas.getContext("2d");
 
@@ -13,6 +10,19 @@ let lastMouseX, lastMouseY;
 let PIXEL_SIZE = 10;
 let WARP_FACTOR = 2; // higher for more warping (can be edited runtime)
 let SCALE = 300; // lower for more small features (can be edited runtime)
+
+// ---------- shading (sun from top left) ----------
+let SHADE_STRENGTH = 1.6; // how strongly slopes are lit/shadowed
+let SHADE_MAX = 0.5; // max darken/lighten amount (soft limit)
+let SUN_HEIGHT = 1.2; // lower = sun closer to the horizon = stronger, longer shading
+let HEIGHT_EXAGGERATION = 10; // how steep the terrain is treated when lighting it
+let SHADE_BLUR_FINE = 1; // blur radius (pixels) for the small-scale lighting
+let SHADE_BLUR_COARSE = 5; // blur radius (pixels) for the large-scale lighting
+let SHADE_COARSE_MIX = 0.2; // 0 = only fine detail, 1 = only large shapes
+let BLUR_PASSES = 2; // repeated box blurs approximate a gaussian blur
+let VALLEY_DARKEN = 1.5; // darken pixels lower than their surroundings (valleys, rivers), lighten ridges
+let WATER_SHADE = 0.3; // how much of the shading is applied to water pixels
+let SHADE_MAP_RES = 2; // light map samples per world pixel (higher = sharper shading when zoomed in, slower start)
 
 // ---------- deterministic noise ----------
 
@@ -97,7 +107,7 @@ let terrainColors = [
 	"#55a84f", // grass
 	"#286b38", // forest
 	"#888888", // mointains
-	"#ffffff", // snow
+	"#dddddd", // snow
 ];
 
 let terrainThresholds = [
@@ -146,6 +156,176 @@ function islandSetCam(x, y, zoom) {
 	tween(cam, "y", cam.y, y, 600, easeInOut);
 }
 
+// ---------- blur ----------
+
+/**
+ * Separable box blur, repeated `passes` times. Edges are clamped.
+ * @param {Float32Array} src
+ * @param {number} w
+ * @param {number} h
+ * @param {number} r
+ * @param {number} passes
+ * @returns {Float32Array}
+ */
+function blurHeights(src, w, h, r, passes) {
+	let a = Float32Array.from(src);
+	if (r <= 0) return a;
+
+	let b = new Float32Array(a.length);
+	let n = 2 * r + 1;
+
+	for (let pass = 0; pass < passes; pass++) {
+		// horizontal: a -> b
+		for (let y = 0; y < h; y++) {
+			let row = y * w;
+			for (let x = 0; x < w; x++) {
+				let sum = 0;
+				for (let k = -r; k <= r; k++) sum += a[row + Math.min(w - 1, Math.max(0, x + k))];
+				b[row + x] = sum / n;
+			}
+		}
+		// vertical: b -> a
+		for (let y = 0; y < h; y++) {
+			for (let x = 0; x < w; x++) {
+				let sum = 0;
+				for (let k = -r; k <= r; k++) sum += b[Math.min(h - 1, Math.max(0, y + k)) * w + x];
+				a[y * w + x] = sum / n;
+			}
+		}
+	}
+
+	return a;
+}
+
+/**
+ * Lambert lighting of a height field at index i, relative to flat ground.
+ * Positive = lit, negative = shadowed.
+ */
+function lightAt(field, i, stride, scale, lx, ly, lz) {
+	let dx = (field[i + 1] - field[i - 1]) * 0.5 * scale;
+	let dy = (field[i + stride] - field[i - stride]) * 0.5 * scale;
+	// normal = (-dx, -dy, 1) normalized
+	let lambert = (-dx * lx - dy * ly + lz) / Math.sqrt(dx * dx + dy * dy + 1);
+	return lambert - lz;
+}
+
+// ---------- terrain ----------
+
+/**
+ * Terrain height at world position (x, y), in world pixels (screen pixels at zoom 1).
+ * @returns {[number, number]} [height, distance from island centre]
+ */
+function terrainHeight(x, y) {
+	let h = landscapeValue((x * PIXEL_SIZE) / SCALE / aspectRatio, (y * PIXEL_SIZE) / SCALE) * 5;
+	h *= riseFactor;
+
+	// Mask out the island
+	let nx = x / widthInPixels - 0.5;
+	let ny = y / heightInPixels - 0.5;
+
+	let dist = Math.sqrt(nx * nx + ny * ny);
+	let mask = Math.max(0, 1 - dist * 2);
+	h *= mask;
+
+	if (h > 0.07) h += smoothNoise(x * 5, y * 5) * 0.2; // a little randomness
+
+	return [h, dist];
+}
+
+// ---------- light map cache ----------
+
+// Lighting is computed once in world space and reused every frame (and at every zoom level).
+// Rebuilt only when something it depends on changes (canvas size, terrain or shading settings).
+let lightMap = null;
+let lightMapKey = "";
+let lightMapW, lightMapH, lightMapMargin;
+
+function lightMapSettingsKey() {
+	return [
+		W,
+		H,
+		seed,
+		SCALE,
+		WARP_FACTOR,
+		riseFactor,
+		SUN_HEIGHT,
+		HEIGHT_EXAGGERATION,
+		SHADE_BLUR_FINE,
+		SHADE_BLUR_COARSE,
+		SHADE_COARSE_MIX,
+		BLUR_PASSES,
+		VALLEY_DARKEN,
+		SHADE_MAP_RES,
+	].join();
+}
+
+function buildLightMap() {
+	const R = SHADE_MAP_RES;
+	const M = (SHADE_BLUR_COARSE * BLUR_PASSES + 2) * R; // margin so blurs are correct at the edges
+
+	// The island fits inside [0, widthInPixels] x [0, heightInPixels] in world pixels
+	let w = Math.ceil(widthInPixels * R) + 2 * M;
+	let h = Math.ceil(heightInPixels * R) + 2 * M;
+
+	let waterLevel = terrainThresholds[1];
+	let heights = new Float32Array(w * h); // water flattened
+
+	for (let my = 0; my < h; my++) {
+		for (let mx = 0; mx < w; mx++) {
+			let [th] = terrainHeight((mx - M) / R, (my - M) / R);
+			heights[my * w + mx] = Math.max(th, waterLevel);
+		}
+	}
+
+	// Blurred copies of the heights for smooth, less local lighting (radii in world pixels)
+	let fine = blurHeights(heights, w, h, SHADE_BLUR_FINE * R, BLUR_PASSES);
+	let coarse = blurHeights(heights, w, h, SHADE_BLUR_COARSE * R, BLUR_PASSES);
+
+	// Direction towards the sun: top left and up
+	let lLen = Math.sqrt(2 + SUN_HEIGHT * SUN_HEIGHT);
+	let lx = -1 / lLen;
+	let ly = -1 / lLen;
+	let lz = SUN_HEIGHT / lLen;
+
+	// Slopes per world pixel
+	let slopeScale = HEIGHT_EXAGGERATION * R;
+
+	let light = new Float32Array(w * h);
+	for (let my = 1; my < h - 1; my++) {
+		for (let mx = 1; mx < w - 1; mx++) {
+			let i = my * w + mx;
+			light[i] =
+				lightAt(fine, i, w, slopeScale, lx, ly, lz) * (1 - SHADE_COARSE_MIX) +
+				lightAt(coarse, i, w, slopeScale, lx, ly, lz) * SHADE_COARSE_MIX +
+				// Valleys (lower than the surroundings) get darker, ridges lighter
+				(fine[i] - coarse[i]) * VALLEY_DARKEN;
+		}
+	}
+
+	lightMap = light;
+	lightMapW = w;
+	lightMapH = h;
+	lightMapMargin = M;
+}
+
+/** Bilinear lookup in the light map at world position (x, y). Outside the map = flat sea = 0. */
+function sampleLight(x, y) {
+	let fx = x * SHADE_MAP_RES + lightMapMargin;
+	let fy = y * SHADE_MAP_RES + lightMapMargin;
+
+	let x0 = Math.floor(fx);
+	let y0 = Math.floor(fy);
+	if (x0 < 0 || y0 < 0 || x0 >= lightMapW - 1 || y0 >= lightMapH - 1) return 0;
+
+	let tx = fx - x0;
+	let ty = fy - y0;
+	let i = y0 * lightMapW + x0;
+
+	let top = lightMap[i] * (1 - tx) + lightMap[i + 1] * tx;
+	let bottom = lightMap[i + lightMapW] * (1 - tx) + lightMap[i + lightMapW + 1] * tx;
+	return top * (1 - ty) + bottom * ty;
+}
+
 // ---------- renderer ----------
 
 let riseFactor = -1; // goes from 0 to 1
@@ -182,28 +362,23 @@ function islandDraw() {
 	widthInPixels = W / PIXEL_SIZE;
 	heightInPixels = H / PIXEL_SIZE;
 
-	// minn = 1;
-	// maxn = 0;
+	let cols = Math.ceil(widthInPixels);
+	let rows = Math.ceil(heightInPixels);
 
-	for (let py = 0; py < heightInPixels; py++) {
-		for (let px = 0; px < widthInPixels; px++) {
+	let key = lightMapSettingsKey();
+	if (key !== lightMapKey) {
+		buildLightMap();
+		lightMapKey = key;
+	}
+
+	let waterLevel = terrainThresholds[1];
+
+	for (let py = 0; py < rows; py++) {
+		for (let px = 0; px < cols; px++) {
 			let x = (px - widthInPixels / 2) / cam.zoom + cam.x + widthInPixels / 2;
-
 			let y = (py - heightInPixels / 2) / cam.zoom + cam.y + heightInPixels / 2;
 
-			let h = landscapeValue((x * PIXEL_SIZE) / SCALE / aspectRatio, (y * PIXEL_SIZE) / SCALE) * 5;
-			h *= riseFactor;
-
-			// Mask out the island
-			let nx = x / widthInPixels - 0.5;
-			let ny = y / heightInPixels - 0.5;
-
-			let dist = Math.sqrt(nx * nx + ny * ny);
-			let mask = Math.max(0, 1 - dist * 2);
-			h *= mask;
-
-			if (h > 0.07) h += smoothNoise(x * 5, y * 5) * 0.2; // a little randomness
-			// h *= 1 + (smoothNoise(x*5,y*5)) * .2; // a little randomness
+			let [h, dist] = terrainHeight(x, y);
 
 			if (h < terrainThresholds[0]) h += (1 - dist) / 55; // only deep water in the sea
 
@@ -211,7 +386,6 @@ function islandDraw() {
 
 			let alpha = 1;
 
-			// alpha = .85 + .15 * smoothNoise(x*20,y*20); // "Noisy" alpha
 			alpha = 0.65 + 0.2 * smoothNoise(x * 2000, y * 2000); // "Noisy" alpha
 
 			if (h > terrainThresholds[4]) diff = 0.2 - diff; // reverse diff for mountian and snow
@@ -223,13 +397,29 @@ function islandDraw() {
 			if (alpha > 1) alpha = 1;
 			if (alpha < 0) alpha = 0;
 
-			//alpha = .5 + h*.5;
-
-			col += Math.floor(alpha * 255).toString(16);
+			col += Math.floor(alpha * 255)
+				.toString(16)
+				.padStart(2, "0");
 
 			ctx.fillStyle = col;
-
 			ctx.fillRect(px * PIXEL_SIZE, py * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
+
+			// Hillshading from the cached light map
+			let light = sampleLight(x, y);
+
+			// Soft limit instead of a hard clamp, so strong slopes don't all look the same
+			let shade = SHADE_MAX * Math.tanh((light * SHADE_STRENGTH) / SHADE_MAX);
+
+			// Water is flat, so only a hint of the surrounding terrain's shading (keeps rivers visible)
+			if (h < waterLevel) shade *= WATER_SHADE;
+
+			if (shade > 0.01) {
+				ctx.fillStyle = `rgba(255,255,255,${shade * 0.6})`;
+				ctx.fillRect(px * PIXEL_SIZE, py * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
+			} else if (shade < -0.01) {
+				ctx.fillStyle = `rgba(0,0,0,${-shade})`;
+				ctx.fillRect(px * PIXEL_SIZE, py * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
+			}
 		}
 	}
 
