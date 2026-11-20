@@ -34,7 +34,7 @@ const pal = [
 	],
 ];
 
-function bg(ctx, w, h, seed, palIndex) {
+function bg(ctx, w, h, seed, palIndex = 0) {
 	if (seed == 0) seed = 42;
 
 	// xorshift RNG
@@ -55,8 +55,10 @@ function bg(ctx, w, h, seed, palIndex) {
 
 	let p = pal[palIndex];
 
-	for (let y = 0; y < h / PIXEL_SIZE; y++) {
-		for (let x = 0; x < w / PIXEL_SIZE; x++) {
+	let x, y;
+
+	for (y = 0; y < h / PIXEL_SIZE; y++) {
+		for (x = 0; x < w / PIXEL_SIZE; x++) {
 			let c = 0;
 
 			//if (R() < f1) c += y * x;
@@ -71,7 +73,11 @@ function bg(ctx, w, h, seed, palIndex) {
 			//ctx.fillStyle = `hsla(${R() * 360},60%,60%,1)`;
 			//ctx.fillStyle = `hsla(${(360 + c) % 360},60%,60%,1)`;
 
-			let col = p[Math.floor(Math.abs(c / f1)) % 4];
+			let z = Math.floor(Math.abs(c / f1)) % 4;
+
+			console.log("z", z);
+
+			let col = p[z];
 
 			//console.log("col", col);
 
