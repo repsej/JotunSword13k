@@ -4,6 +4,7 @@
 
 let logo, logoShadow, logoWhite; // canvases with the logo at 1 pixel per tileset pixel
 const titleAnim = { boom: 0 }; // 0 -> 1 when clicked: the logo grows and flashes white
+let titleText = "Click for sound";
 
 function titleStart() {
 	logo = tileSprite(SPRITE_LOGO, 2).render(PAL_LOGO);
@@ -12,14 +13,19 @@ function titleStart() {
 	engine.setBgFunction(titleDraw);
 	islandPrepare(); // precalc the island light map now, not on the first game frame
 
-	// Click, touch or any key starts the game
+	// Browsers block audio until the player clicks, touches or presses a key.
+	// So the first one starts the music, the next one starts the game.
 	onclick = onkeydown = () => {
-		onclick = onkeydown = null;
-		fadeScreen(gameStart);
-		tween(titleAnim, "boom", 0, 5, 500, easeInOut);
-	};
+		audioContext.resume();
+		musicInit(0);
+		titleText = "Click to play";
 
-	musicInit(0);
+		onclick = onkeydown = () => {
+			onclick = onkeydown = null;
+			fadeScreen(gameStart);
+			tween(titleAnim, "boom", 0, 5, 500, easeInOut);
+		};
+	};
 }
 
 function titleDraw() {
@@ -55,6 +61,6 @@ function titleDraw() {
 	if (t % 1 < 0.7) {
 		ctx.fillStyle = "#fff";
 		ctx.font = "bold " + s * 1.6 + "px monospace";
-		ctx.fillText("Click to play", w / 2, h * 0.88);
+		ctx.fillText(titleText, w / 2, h * 0.88);
 	}
 }
