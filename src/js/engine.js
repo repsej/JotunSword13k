@@ -89,10 +89,11 @@ class Engine {
 	}
 }
 
-// Fades to black, calls onBlack to switch screens, then fades back in
-function fadeScreen(onBlack, ms = 1000) {
-	tween(engine, "fade", 0, 1, ms, easeLinear, () => {
+// Fades to black, calls onBlack to switch screens, then fades back in.
+// Eased, so it slows down into and out of black instead of bouncing off it at full speed.
+function fadeScreen(onBlack, ms = 500) {
+	tween(engine, "fade", 0, 1, ms, easeInOut, () => {
 		onBlack();
-		tween(engine, "fade", 1, 0, ms * 2, easeLinear);
+		tween(engine, "fade", 1, 0, ms * 2, easeInOut);
 	});
 }
