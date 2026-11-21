@@ -379,6 +379,7 @@ let audioSuspended = false;
  *  @param {Boolean}  [loop] - True if the sound should loop when it reaches the end
  *  @param {Number}   [sampleRate=44100] - Sample rate for the sound
  *  @param {GainNode} [gainNode] - Optional gain node for volume control while playing
+ *  @param {Number}   [when] - When to start playing the sound (in seconds, relative to audioContext.currentTime)
  *  @return {AudioBufferSourceNode} - The audio node of the sound played
  *  @memberof Audio */
 function playSamples(sampleChannels, volume=1, rate=1, pan=0, loop=false, sampleRate=zzfxR, gainNode, when) 
