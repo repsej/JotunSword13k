@@ -94,7 +94,7 @@ module.exports = function (grunt) {
 			prod: {
 				files: {
 					"dist/index.html": ["src/html/index_prod.html"],
-					"dist/js/index_prod.js": ["dist/lib/littlejs.js", "dist/index.js"],
+					"dist/js/index_prod.js": ["dist/index.js"],
 				},
 			},
 		},

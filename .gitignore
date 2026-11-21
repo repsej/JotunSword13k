@@ -55,3 +55,6 @@ Thumbs.db
 #vs code stuff
 workspace.code-workspace
 src/maps/deadagain.tiled-session
+
+#tmp
+tmp/

@@ -13,7 +13,9 @@
     "grunt-develop": "*",
     "grunt-http-server": "*",
     "grunt-image": "*",
-    "matchdep": "*"
+    "matchdep": "*",
+    "roadroller": "^2.1.0",
+    "uglify-js": "^3.19.3"
   },
   "dependencies": {
     "advzip-bin": "^2.0.0"

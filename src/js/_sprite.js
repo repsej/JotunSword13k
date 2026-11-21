@@ -58,18 +58,20 @@ function loadTileset(src, onLoad) {
 /**
  * Sprite from the tileset. Tile 0 is the palette swatch, so actual sprites start at 1.
  * @param {number} index
+ * @param {number} tilesWide for sprites spanning several tiles to the right (e.g. the logo)
  * @returns {Sprite}
  */
-function tileSprite(index) {
+function tileSprite(index, tilesWide = 1) {
+	const w = TILE_SIZE * tilesWide;
 	const tilesPerRow = Math.floor(tilesetWidth / TILE_SIZE);
 	const startX = (index % tilesPerRow) * TILE_SIZE;
 	const startY = Math.floor(index / tilesPerRow) * TILE_SIZE;
 
 	const pixels = [];
 	for (let y = 0; y < TILE_SIZE; y++)
-		for (let x = 0; x < TILE_SIZE; x++) pixels.push(tilesetIndices[(startY + y) * tilesetWidth + startX + x]);
+		for (let x = 0; x < w; x++) pixels.push(tilesetIndices[(startY + y) * tilesetWidth + startX + x]);
 
-	return new Sprite(TILE_SIZE, TILE_SIZE, pixels);
+	return new Sprite(w, TILE_SIZE, pixels);
 }
 
 // ---------- sprite ----------
