@@ -8,7 +8,7 @@ const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
 const tweens = [];
 
-function tween(obj, key, from, to, ms, ease = (t) => t) {
+function tween(obj, key, from, to, ms, ease = (t) => t, done) {
 	// A new tween on the same property replaces any running one, so they don't fight
 	for (let i = tweens.length - 1; i >= 0; i--) if (tweens[i].obj === obj && tweens[i].key === key) tweens.splice(i, 1);
 
@@ -20,6 +20,7 @@ function tween(obj, key, from, to, ms, ease = (t) => t) {
 		ms,
 		t: 0,
 		ease,
+		done,
 	});
 }
 
@@ -30,6 +31,9 @@ function tweenUpdate(dt) {
 		tw.t += dt;
 		const p = Math.min(tw.t / tw.ms, 1);
 		tw.obj[tw.key] = tw.from + tw.d * tw.ease(p);
-		if (p === 1) tweens.splice(i, 1);
+		if (p === 1) {
+			tweens.splice(i, 1); // before done(), which may start a new tween on the same property
+			tw.done?.();
+		}
 	}
 }

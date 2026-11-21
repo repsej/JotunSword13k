@@ -474,16 +474,30 @@ function drawFog(ctx, px, py, x, y, alpha) {
 let riseFactor = -1; // goes from 0 to 1
 riseFactor = 1;
 
-function islandDraw() {
-	//console.log(cam.zoom);
+// Screen size globals and the (slow) light map. Rebuilds only when the size or settings change.
+// Called from the title screen too, so the first game frame isn't slow.
+function islandPrepare() {
 	W = engine.canvas.width;
 	H = engine.canvas.height;
 	aspectRatio = W / H;
+	widthInPixels = W / PIXEL_SIZE;
+	heightInPixels = H / PIXEL_SIZE;
 
+	let key = lightMapSettingsKey();
+	if (key !== lightMapKey) {
+		buildLightMap();
+		lightMapKey = key;
+	}
+}
+
+function islandDraw() {
+	//console.log(cam.zoom);
 	let ctx = engine.ctx;
 
 	riseFactor += 0.01;
 	if (riseFactor > 1) riseFactor = 1;
+
+	islandPrepare();
 
 	//zoom = zoom * 0.9 + zoomTarget * 0.1;
 
@@ -502,17 +516,8 @@ function islandDraw() {
 	ctx.fillStyle = "black";
 	ctx.fillRect(0, 0, W, H);
 
-	widthInPixels = W / PIXEL_SIZE;
-	heightInPixels = H / PIXEL_SIZE;
-
 	let cols = Math.ceil(widthInPixels);
 	let rows = Math.ceil(heightInPixels);
-
-	let key = lightMapSettingsKey();
-	if (key !== lightMapKey) {
-		buildLightMap();
-		lightMapKey = key;
-	}
 
 	let waterLevel = terrainThresholds[1];
 

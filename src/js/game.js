@@ -19,7 +19,7 @@ function gameStart() {
 
 	// engine.add(orc1);
 	// engine.add(orc2);
-
+	
 	engine.add(new Player());
 	engine.setBgFunction(islandDraw);
 }

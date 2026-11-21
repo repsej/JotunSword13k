@@ -8,10 +8,11 @@ function titleStart() {
 	logo = tileSprite(SPRITE_LOGO, 2).render(PAL_LOGO);
 	logoShadow = tileSprite(SPRITE_LOGO, 2).render(["#0001", "#0001", "#0001"]); //  semi-transparent black
 	engine.setBgFunction(titleDraw);
+	islandPrepare(); // precalc the island light map now, not on the first game frame
 
 	onclick = () => {
 		onclick = null;
-		gameStart();
+		fadeScreen(gameStart);
 	};
 }
 

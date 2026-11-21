@@ -43,7 +43,7 @@ class Engine {
 	}
 
 	loop(time) {
-		const dt = time - this.last;
+		const dt = Math.min(time - this.last, 50); // cap, so slow frames (e.g. building the light map) don't skip tweens
 		this.last = time;
 
 		tweenUpdate(dt);
@@ -72,5 +72,21 @@ class Engine {
 		// bg(this.ctx, this.canvas.width, this.canvas.height, this.bgSeed, 0);
 
 		for (const obj of this.objects) obj.draw?.(this.ctx);
+
+		// Fade overlay, 0 = clear, 1 = black
+		if (this.fade) {
+			this.ctx.globalAlpha = this.fade;
+			this.ctx.fillStyle = "#000";
+			this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+			this.ctx.globalAlpha = 1;
+		}
 	}
+}
+
+// Fades to black, calls onBlack to switch screens, then fades back in
+function fadeScreen(onBlack, ms = 1000) {
+	tween(engine, "fade", 0, 1, ms, easeLinear, () => {
+		onBlack();
+		tween(engine, "fade", 1, 0, ms * 2, easeLinear);
+	});
 }

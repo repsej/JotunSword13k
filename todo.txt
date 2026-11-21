@@ -1,8 +1,5 @@
 RPG TODO:
 
-
- - Fade to black and back when going from title to game ... might use it later for other screen changes
-
  - Make player smaller on overland map ... and make speed and size be independent of screen size
 
  - Click to move to click (controls shall be both touch/mouse and keyboard)
@@ -11,8 +8,6 @@ RPG TODO:
  - Moving to the edge when zoomed in shall zoom out
  - Click the player to zoom in where he is (when zoomed out)
  - Attack to zoom in
-
- - 
 
 
  - Zoom in on island for the zones.  And maybe also for the lairs ?
@@ -28,8 +23,8 @@ MAYBE:
  - Consider make sprite cache?  Nah?  There'll never be more than 20 sprites on screen. And they are fast to generate.  Wasted code.
 
 
-
 DONE:
+ - Fade to black and back when going from title to game ... might use it later for other screen changes
  - Make build work
  - Add sprite sheet sprites
  - Add shadow to island
