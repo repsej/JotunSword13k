@@ -1,9 +1,12 @@
 /** @format */
 
+// Fractions of the shorter screen side, so the game looks the same on every screen size, portrait or landscape
+const PLAYER_SIZE = 0.15; // sprite height when zoomed in on a part. On the overview map it's 2 / 3 of this.
+const PLAYER_SPEED = 0.25; // per second, at every zoom level
+
 class Player extends GameObject {
 	constructor() {
 		super(...islandPartCentre(START_PART), tileSprite(SPRITE_PLAYER), PAL_FIRE);
-		this.speed = 250; // screen pixels per second
 		this.zoomedIn = false;
 		this.camPart = -1; // the part the camera is zoomed in on
 
@@ -16,7 +19,7 @@ class Player extends GameObject {
 
 	update(dt, engine) {
 		// Same speed on screen at every zoom level
-		const step = (this.speed * dt) / PIXEL_SIZE / cam.zoom;
+		const step = (PLAYER_SPEED * Math.min(W, H) * dt) / PIXEL_SIZE / cam.zoom;
 
 		let dx = 0;
 		let dy = 0;
@@ -58,10 +61,12 @@ class Player extends GameObject {
 	draw(ctx) {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y);
 		const attacking = this.attackTime > 0;
+		const scale = (PLAYER_SIZE * Math.min(W, H) * (cam.zoom + GRID)) / (2 * GRID) / 15; // canvas pixels per sprite pixel. Grows with the zoom.
 
 		ctx.save();
 		ctx.translate(Math.round(sx), Math.round(sy));
-		ctx.scale(-this.dir * 10, 10); // the sprites face left, so flip when facing right. 1 unit = 1 sprite pixel.
+		ctx.scale(-this.dir * scale, scale); // the sprites face left, so flip when facing right. 1 unit = 1 sprite pixel.
+		ctx.imageSmoothingEnabled = false; // reset when the canvas resizes
 		ctx.drawImage(this.canvas, -7.5, -7.5, 15, 15);
 
 		// Sword in the raised hand while idle; during an attack it swings from up to straight forward
