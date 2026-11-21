@@ -19,6 +19,7 @@ class Engine {
 
 		this.last = 0;
 		this.bgFunction = undefined;
+		this.fade = undefined;
 	}
 
 	keyIsHeld(key) {
