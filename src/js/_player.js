@@ -17,6 +17,8 @@ class Player extends GameObject {
 		this.dir = 1; // 1 = facing right, -1 = facing left
 		this.swordSize = 1; // sword scale, can grow later
 		engine.click = 0; // ignore the title screen click
+		/** @type {number[] | 0} world position to walk to (click/touch), 0 = none */
+		this.target = 0;
 	}
 
 	update(dt, engine) {
