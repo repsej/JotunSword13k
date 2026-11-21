@@ -104,9 +104,9 @@ function createMutatedMelody(melody, swaps = 5, mutations = 5, rng, dHafltones) 
 }
 
 function createMusic(level) {
-	const rng = new RandomGenerator(376176 + (level + 1) * 9999);
+	const rng = new RandomGenerator(4242 + (level + 1) * 9999);
 
-	musicTempo = rng.float(4, 5);
+	musicTempo = rng.float(3, 4.5);
 	console.log("musicTempo", musicTempo);
 
 	// Instruments
@@ -241,11 +241,14 @@ function createMusic(level) {
 let vol = 0.2;
 let musicOn = true;
 
+// Music runs on the audio clock (audioContext.currentTime, seconds), not the frame rate.
+// Each frame, beats starting within MUSIC_LOOKAHEAD are scheduled at their exact time.
+const MUSIC_LOOKAHEAD = 0.1;
 let musicStartTime = 0;
 
 function musicInit(level) {
 	createMusic(level);
-	musicStartTime = engine.time;
+	musicStartTime = audioContext.currentTime;
 	musicLastPlayedBeat = -1;
 }
 
@@ -253,24 +256,25 @@ let musicLastPlayedBeat = -1;
 let musicTempo = 5;
 
 function musicUpdate() {
-	let timeSinceStart = engine.time - musicStartTime;
+	let timeSinceStart = audioContext.currentTime - musicStartTime + MUSIC_LOOKAHEAD;
 
 	if (timeSinceStart < 0) return;
 
-	let beat = Math.floor(timeSinceStart * musicTempo) % musicSongLength;
+	let beatCount = Math.floor(timeSinceStart * musicTempo); // beats since the start
+	if (beatCount == musicLastPlayedBeat) return;
+	musicLastPlayedBeat = beatCount;
 
-	if (beat == musicLastPlayedBeat) return;
+	let when = musicStartTime + beatCount / musicTempo; // exact start time of this beat
+	let beat = beatCount % musicSongLength;
 
 	//player?.onNewBeat(beat);
-
-	musicLastPlayedBeat = beat;
 
 	if (!musicOn) return;
 
 	//console.log("beat", beat);
 
 	// crashes
-	if (beat % (musicSongLength / 4) == 0) musicPlayCrash(beat == 0 ? 2.5 : 1);
+	if (beat % (musicSongLength / 4) == 0) musicPlayCrash(beat == 0 ? 2.5 : 1, when);
 
 	for (const pat of patterns[0]) {
 		let instrument = instrumentList[pat[0]];
@@ -281,7 +285,7 @@ function musicUpdate() {
 			// console.log("semi", semitone);
 
 			//instrument.playNote(semitone - 12, vec2(cameraPos.x + pan, cameraPos.y), vol);
-			instrument.playNotePure(semitone - 12, pan, vol);
+			instrument.playNotePure(semitone - 12, pan, vol, when);
 		}
 	}
 }
@@ -292,6 +296,6 @@ function createInstruments() {
 	}
 }
 
-function musicPlayCrash(strength = 2) {
-	instrumentList[4].playNotePure(12, 0, vol * strength);
+function musicPlayCrash(strength = 2, when) {
+	instrumentList[4].playNotePure(12, 0, vol * strength, when);
 }

@@ -201,10 +201,11 @@ class Sound
     { return this.play(pos, volume, 2**(semitoneOffset/12), 0); }
 	
 	// JRA: needed for dodo music
-	playNotePure(semitoneOffset, pan, vol)
+	// JRA: `when` = audioContext time to start at (for exact music timing), undefined = now
+	playNotePure(semitoneOffset, pan, vol, when)
 	{
         const playbackRate = 2**(semitoneOffset/12);
-		playSamples(this.sampleChannels, vol, playbackRate, pan, false, this.sampleRate);
+		playSamples(this.sampleChannels, vol, playbackRate, pan, false, this.sampleRate, undefined, when);
 	}
 
 
@@ -380,7 +381,7 @@ let audioSuspended = false;
  *  @param {GainNode} [gainNode] - Optional gain node for volume control while playing
  *  @return {AudioBufferSourceNode} - The audio node of the sound played
  *  @memberof Audio */
-function playSamples(sampleChannels, volume=1, rate=1, pan=0, loop=false, sampleRate=zzfxR, gainNode) 
+function playSamples(sampleChannels, volume=1, rate=1, pan=0, loop=false, sampleRate=zzfxR, gainNode, when) 
 {
     if (!soundEnable || headlessMode) return;
 
@@ -415,7 +416,7 @@ function playSamples(sampleChannels, volume=1, rate=1, pan=0, loop=false, sample
     source.connect(new StereoPannerNode(audioContext, {'pan':clamp(pan, -1, 1)})).connect(gainNode);
 
     // play and return sound
-    source.start();
+    source.start(when);
     return source;
 }
 
