@@ -3,7 +3,8 @@
 const engine = new Engine(document.getElementById("game"));
 
 // Tileset sprites (tile 0 is the palette swatch)
-const SPRITE_PLAYER = 1;
+const SPRITE_PLAYER = 18;
+const SPRITE_PLAYER_ATTACK = 19;
 const SPRITE_ORC = 2;
 const SPRITE_LOGO = 11; // 2 tiles wide
 
