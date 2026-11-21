@@ -12,7 +12,7 @@ module.exports = function (grunt) {
 	grunt.initConfig({
 		watch: {
 			scripts: {
-				files: ["GruntFile.js", "src/js/**/*.js", "src/gfx/**/*", "src/html/*"],
+				files: ["GruntFile.js", "src/js/**/*.js", "src/gfx/**/*.xcf", "src/html/*"],
 				tasks: ["build"],
 				options: {
 					interrupt: true,
@@ -125,16 +125,38 @@ module.exports = function (grunt) {
 		},
 	});
 
+	// Exports src/gfx/rpg-tileset.xcf to src/gfx/rpg-tileset.png with GIMP 3, when the xcf is newer.
+	// Set the GIMP env var to the gimp-console binary if it isn't in the default macOS location.
+	grunt.registerTask("xcf", "Export the tileset xcf to png", function () {
+		const fs = require("fs");
+		const xcf = "src/gfx/rpg-tileset.xcf";
+		const png = "src/gfx/rpg-tileset.png";
+		if (fs.existsSync(png) && fs.statSync(png).mtimeMs >= fs.statSync(xcf).mtimeMs) return;
+
+		const gimp = process.env.GIMP || "/Applications/GIMP.app/Contents/MacOS/gimp-console";
+		const script = [
+			"from gi.repository import Gimp, Gio",
+			`img = Gimp.file_load(Gimp.RunMode.NONINTERACTIVE, Gio.File.new_for_path("${xcf}"))`,
+			"img.flatten()",
+			`Gimp.file_save(Gimp.RunMode.NONINTERACTIVE, img, Gio.File.new_for_path("${png}"), None)`,
+			"img.delete()",
+		].join("\n");
+		require("child_process").execFileSync(gimp, ["-i", "--quit", "--batch-interpreter=python-fu-eval", "-b", script], {
+			stdio: "ignore",
+		});
+		grunt.log.ok(xcf + " -> " + png);
+	});
+
 	// These plugins provide necessary tasks.
 	grunt.loadNpmTasks("grunt-contrib-watch");
 
 	grunt.registerTask("dev", ["watch"]);
 
-	grunt.registerTask("build", ["clean", "concat:dev", "concat:shared", "image:dev"]);
+	grunt.registerTask("build", ["xcf", "clean", "concat:dev", "concat:shared", "image:dev"]);
 
 	grunt.registerTask("default", ["build", "http-server", "dev"]);
 
-	grunt.registerTask("prod", ["clean", "image:prod", "concat:shared", "concat:prod"]);
+	grunt.registerTask("prod", ["xcf", "clean", "image:prod", "concat:shared", "concat:prod"]);
 
 	grunt.registerTask("web", ["http-server", "dev"]);
 };

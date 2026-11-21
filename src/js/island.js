@@ -185,7 +185,7 @@ const GRID = 3;
 //   4 5 6
 //   7 8 9
 // Bottom row left to right, up the right side, top row right to left, down to 4 and end in the centre.
-const REVEAL_ORDER = [7, 8, 9, 6, 3, 2, 1, 4, 5].map((n) => n - 1); // -> indices
+const REVEAL_ORDER = [7, 8, 9, 6, 5, 4, 1, 2, 3].map((n) => n - 1); // -> indices
 const START_PART = REVEAL_ORDER[0];
 const PART_FADE_MS = 1500; // how long the fog takes to fade away when a part is revealed
 const PART_LINE_WIDTH = 2; // canvas pixels
