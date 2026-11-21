@@ -58,7 +58,7 @@ class Player extends GameObject {
 				this.camPart = islandPartAt(this.x, this.y);
 				islandZoomToPart(this.camPart);
 			}
-			if (this.attackTime <= 0) this.attackTime = 1;
+			if (this.attackTime <= 0) this.attackTime = 0.5;
 		}
 		this.attackTime -= dt;
 		this.canvas = this.attackTime > 0 ? this.attackCanvas : this.idleCanvas;
@@ -94,7 +94,7 @@ class Player extends GameObject {
 	draw(ctx) {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y);
 		const attacking = this.attackTime > 0;
-		const scale = (this.scale = PLAYER_SIZE * Math.min(W, H) * (cam.zoom + GRID) / (2 * GRID) / 15); // canvas pixels per sprite pixel. Grows with the zoom.
+		const scale = (this.scale = (PLAYER_SIZE * Math.min(W, H) * (cam.zoom + GRID)) / (2 * GRID) / 15); // canvas pixels per sprite pixel. Grows with the zoom.
 
 		ctx.save();
 
