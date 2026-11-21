@@ -245,6 +245,7 @@ function islandClearPart(i) {
 function islandZoomToPart(i) {
 	let [x, y] = islandPartCentre(i);
 	islandSetCam(x, y, GRID);
+	musicInit(REVEAL_ORDER.indexOf(i) + 1); // each part has its own music, numbered in reveal order (1-9)
 
 	// For now: zooming into a part clears it
 	islandClearPart(i);
@@ -253,6 +254,7 @@ function islandZoomToPart(i) {
 /** Zooms out to show the whole world */
 function islandZoomOut() {
 	islandSetCam(engine.canvas.width / PIXEL_SIZE / 2, engine.canvas.height / PIXEL_SIZE / 2, 1);
+	musicInit(0); // overworld music
 }
 
 // ---------- blur ----------

@@ -1,241 +1,102 @@
 /** @format */
 
-let patterns = [[]];
+// Generated baroque-style music: a motif repeated as a sequence over a chord progression,
+// a second voice and a broken chord continuo bass. Each level picks its own mode, key, progression, metre,
+// rhythm, second voice, lead sound, motif and tempo from the tables below.
 
+let patterns = [[]]; // [instrument, pan, semitone or undefined (rest) per step...]
 let musicSongLength = 0;
 
+// ZzFX parameters
 let instrumentParamaters = [
-	[1, 0, 43, 0.01, 0.5, 0.5, , 0.5], // 0 bass
-	[20, 0, 170, 0.003, , 0.008, , 0.97, -35, 53, , , , , , 0.1], // 1 bass drum
-	[0.8, 0, 270, , , 0.12, 3, 1.65, -2, , , , , 4.5, , 0.02], // 2 snare
-	[1.3, 0, 77, , 0.3, 0.7, 2, 0.41, , , , , , , , 0.06], // 3 melody lead
-	[2, , 400, , , 0.5, 2, 0.1, , 1, , , , 2.5, , 0.5, , 0.5, 0.1], // 4 crash
+	[1, 0, 110, 0.005, 0.05, 0.3, 1], // 0 continuo bass (triangle), A2
+	[0.5, 0, 220, 0.002, 0, 0.25, 2, 1.5, , , , , , , , , , 0.4, 0.08, , -2500], // 1 lead (plucked), A3. Shape and release vary per level.
 ];
 
 let instrumentList = [];
 
-let songData = [
-	instrumentList,
-	patterns, // patterns
-	[1], // sequence (NOT USED)
-	80, // BPM
+// Semitones from the tonic: natural minor, major
+const MUSIC_SCALES = [
+	[0, 2, 3, 5, 7, 8, 10],
+	[0, 2, 4, 5, 7, 9, 11],
+];
+let musicScale;
+
+// Chord roots (scale degrees), one bar each
+const MUSIC_PROGRESSIONS = [
+	[0, 3, 6, 2, 5, 1, 4, 0], // circle of fifths: i iv VII III VI ii° V i
+	[0, 0, 3, 4, 0, 3, 4, 0], // i i iv V i iv V i
+	[0, 5, 3, 4, 0, 5, 3, 4], // i VI iv V
+	[0, 4, 5, 2, 3, 0, 3, 4], // Pachelbel: I V vi iii IV I IV V
 ];
 
-function unfoldPattern(instrument, pan, startnode, pattern, starts) {
-	let nodes = [];
-	nodes.push(instrument);
-	nodes.push(pan);
+// Continuo figures: scale degrees above the chord root, one per step
+const MUSIC_BASS_FIGURES = [
+	[0, 4, 2, 4, 0, 4, 2, 4], // Alberti bass
+	[0, 7, 0, 7, 0, 7, 0, 7], // octaves
+	[0, , 2, , 4, , 2, ], // broken chord in eighths
+];
 
-	for (const s of starts) {
-		for (const b of pattern) {
-			nodes.push(startnode + b + s);
-		}
-	}
+// Which steps of the bar the melody plays
+const MUSIC_RHYTHMS = [
+	[1, 1, 1, 1, 1, 1, 1, 1], // running sixteenths
+	[1, 0, 1, 0, 1, 0, 1, 0], // eighths
+	[1, 0, 0, 1, 1, 0, 0, 1], // dotted
+	[1, 1, 1, 0, 1, 1, 1, 0], // gallop
+];
 
-	return nodes;
-}
-
-function mutateInstrumentParams(instrument, rng) {
-	//console.log(instrument);
-
-	// skipping the first X paramters (vol, rand, and freq)
-	for (let i = 4; i < instrument.length; i++) {
-		if (typeof instrument[i] == "number") {
-			instrument[i] = rng.float(instrument[i] * 0.5, instrument[i] * 1.5);
-		}
-	}
-
-	//console.log(instrument);
-}
-
-function musicIsNode(n) {
-	return typeof n == "number" && !isNaN(n);
-}
-
-let melodyNodes = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]; // major pent
-
-function createMutatedMelody(melody, swaps = 5, mutations = 5, rng, dHafltones) {
-	melody = melody.slice(); // copy
-
-	// console.log("Melody before", melody);
-
-	for (let i = 0; i < swaps; i++) {
-		let x = rng.int(melody.length - 1);
-		let y = x + 1;
-
-		let t = melody[x];
-		melody[x] = melody[y];
-		melody[y] = t;
-	}
-
-	let mutatedIndexes = [];
-
-	for (let i = 0; i < mutations; i++) {
-		let x, isNode, oldNode;
-
-		do {
-			x = rng.int(melody.length);
-			oldNode = melody[x] - dHafltones;
-			isNode = musicIsNode(oldNode);
-		} while (!isNode || mutatedIndexes.indexOf(x) != -1);
-
-		mutatedIndexes.push(x);
-
-		let nodeIndex = melodyNodes.indexOf(oldNode);
-
-		if (nodeIndex == 0) {
-			nodeIndex++;
-		} else if (nodeIndex == melodyNodes.length - 1) {
-			nodeIndex--;
-		} else {
-			nodeIndex += rng.float() < 0.5 ? 1 : -1;
-		}
-
-		//nodeIndex = clamp(nodeIndex, 0, melodyNodes.length);
-
-		melody[x] = melodyNodes[nodeIndex] + dHafltones;
-
-		ASSERT(musicIsNode(melody[x]));
-	}
-
-	// console.log("Melody after", melody);
-
-	return melody;
+/** Semitone of scale degree d. In minor, the 7th on the V chord is raised to a leading tone (harmonic minor). */
+function musicNote(d, root) {
+	const octave = Math.floor(d / 7);
+	const i = d - octave * 7;
+	return octave * 12 + musicScale[i] + (root == 4 && musicScale[i] == 10 ? 1 : 0);
 }
 
 function createMusic(level) {
 	const rng = new RandomGenerator(4242 + (level + 1) * 9999);
+	const pick = (a) => a[rng.int(a.length)];
 
-	musicTempo = rng.float(3, 4.5);
-	console.log("musicTempo", musicTempo);
+	musicTempo = level ? rng.float(4.5, 8) : 4; // steps per second. The overworld (0) is slower.
+	musicScale = pick(MUSIC_SCALES);
+	const key = rng.int(-4, 5); // semitones from A
+	const chords = pick(MUSIC_PROGRESSIONS);
+	const barLength = pick([8, 8, 6]); // 4/4 or 3/4
+	const rhythm = pick(MUSIC_RHYTHMS);
+	const figure = pick(MUSIC_BASS_FIGURES);
+	const voice2 = pick([-2, 2, -7]); // second voice: a third below, a third above or an octave below
 
-	// Instruments
+	// Lead sound: sine (flute), triangle (organ) or saw (harpsichord)
+	const lead = instrumentParamaters[1].slice();
+	lead[6] = rng.int(3);
+	lead[5] = rng.float(0.15, 0.4);
+	instrumentList = [new Sound(instrumentParamaters[0]), new Sound(lead)];
 
-	instrumentList = [];
-	for (const i of instrumentParamaters) {
-		instrumentList.push(i.slice()); // copy array !
-	}
-	for (let i = 0; i < instrumentList.length; i++) {
-		const instrument = instrumentList[i];
-		mutateInstrumentParams(instrument, rng);
-	}
-	songData[0] = instrumentList;
-
-	createInstruments();
-
-	// prettier-ignore
-	// let chordStarts = [
-	// 	0, 0,
-	// 	0, 0,
-	// 	5, 5,
-	// 	0, 0,
-	// 	7, 5,
-	// 	0, 0,
-	// ];
-
-	patterns = [[], []];
-
-	//let chords = [0, 2, 4, 7, 9];
-
-	let chords = [0, 5, 7]; // safe minor
-	// let chords = [0, 3, 5, 7, 10]; // minor
-	let chordStarts = [0, 0];
-	for (let i = 0; i < 3; i++) {
-		let c1 = chords[rng.int(chords.length)];
-		chordStarts.push(c1, c1);
-
-		// let c1 = chords[rng.int(chords.length)];
-		// let c2 = chords[rng.int(chords.length)];
-
-		// if (rng.int(2) < 1) {
-		// 	chordStarts.push(c1, c1);
-		// } else {
-		// 	chordStarts.push(c1, c2);
-		// }
+	// Motif: one bar, scale degrees above the chord root. Starts on a chord tone, then mostly steps.
+	let d = pick([0, 2, 4]);
+	const motif = [];
+	for (let i = 0; i < barLength; i++) {
+		motif.push(d);
+		d = clamp(d + pick([-1, -1, 1, 1, -2, 2]), -2, 9);
 	}
 
-	// console.log(chordStarts);
+	const melody = [1, 0.2];
+	const second = [1, -0.2];
+	const bass = [0, 0];
 
-	// Melody
-
-	let melodyShift = [-2, -1, -1, 0, 0, 0, 0, 1, 1, 2];
-
-	let lastNodeIndex = 5; // middle node
-
-	let melodyRythm = [1, 0, rng.int(0, 2), rng.int(0, 2), 1, 0, rng.int(0, 2), rng.int(0, 2)];
-	melodyRythm = createMutatedMelody(melodyRythm, 10, 0, rng);
-
-	let melodyOffset = 24;
-
-	let melody = [];
-	for (let i = 0; i < chordStarts.length * 2 - 1; i++) {
-		if (melodyRythm[i % melodyRythm.length]) {
-			lastNodeIndex += melodyShift[rng.int(melodyShift.length)];
-			lastNodeIndex = clamp(lastNodeIndex, 0, melodyNodes.length - 1);
-			melody.push(melodyOffset + melodyNodes[lastNodeIndex]);
-		} else {
-			melody.push(undefined);
+	// Twice through the chords. The second time the motif is mirrored around the fifth (chord tones stay chord tones).
+	for (let half = 0; half < 2; half++)
+		for (const root of chords) {
+			const low = root > 3 ? root - 7 : root; // bass root close to the tonic
+			for (let i = 0; i < barLength; i++) {
+				const m = root + (half ? 4 - motif[i] : motif[i]);
+				melody.push(rhythm[i] ? key + musicNote(m + 7, root) : undefined);
+				second.push(i % 2 ? undefined : key + musicNote(m + 7 + voice2, root)); // every other step
+				bass.push(figure[i] == undefined ? undefined : key + musicNote(low + figure[i], root));
+			}
 		}
-	}
-	melody.push(undefined); // last node always a pause
 
-	let mutatedMelody = createMutatedMelody(melody, 5, 3, rng, melodyOffset);
-	let mutatedMelody2 = createMutatedMelody(mutatedMelody, 5, 3, rng, melodyOffset);
-
-	let reversedMutation = mutatedMelody.slice(); // copy
-	reversedMutation.reverse();
-
-	let fullMeleody = [3, 0];
-	fullMeleody = fullMeleody.concat(melody);
-	fullMeleody = fullMeleody.concat(mutatedMelody);
-	fullMeleody = fullMeleody.concat(reversedMutation);
-	fullMeleody = fullMeleody.concat(mutatedMelody2);
-	patterns[0].push(fullMeleody);
-
-	// Bass
-	let randHit = () => (rng.float() < 0.5 ? undefined : 0);
-
-	//let bassPattern = [0, 4, 7, 4, 0, 4, 7, 4];
-	let bassPattern = [0, randHit(), randHit(), randHit(), 0, randHit(), randHit(), 12];
-
-	let bassNodes = unfoldPattern(0, -0.1, 24, bassPattern, chordStarts);
-	patterns[0].push(bassNodes);
-
-	let bassNodes2 = unfoldPattern(0, 0.1, 24 + 7, bassPattern, chordStarts);
-	patterns[0].push(bassNodes2);
-
-	musicSongLength = bassNodes.length - 2;
-
-	// Drums
-
-	let bdStarts = Array(chordStarts.length).fill(0);
-	let snareStarts = Array(chordStarts.length / 2).fill(0);
-
-	let bdPattern = [0, undefined, randHit(), undefined, 0, undefined, randHit(), undefined];
-	let snarePattern = [
-		undefined,
-		randHit(),
-		0,
-		randHit(),
-
-		undefined,
-		randHit(),
-		0,
-		randHit(),
-
-		undefined,
-		randHit(),
-		0,
-		randHit(),
-
-		undefined,
-		undefined,
-		0,
-		0,
-	];
-
-	patterns[0].push(unfoldPattern(1, 0, 7, bdPattern, bdStarts));
-	patterns[0].push(unfoldPattern(2, 0.1, 7, snarePattern, snareStarts));
+	patterns = [[melody, second, bass]];
+	musicSongLength = bass.length - 2;
 }
 
 let vol = 0.2;
@@ -273,9 +134,6 @@ function musicUpdate() {
 
 	//console.log("beat", beat);
 
-	// crashes
-	if (beat % (musicSongLength / 4) == 0) musicPlayCrash(beat == 0 ? 2.5 : 1, when);
-
 	for (const pat of patterns[0]) {
 		let instrument = instrumentList[pat[0]];
 		let pan = pat[1];
@@ -285,17 +143,8 @@ function musicUpdate() {
 			// console.log("semi", semitone);
 
 			//instrument.playNote(semitone - 12, vec2(cameraPos.x + pan, cameraPos.y), vol);
-			instrument.playNotePure(semitone - 12, pan, vol, when);
+			instrument.playNotePure(semitone, pan, vol, when);
 		}
 	}
 }
 
-function createInstruments() {
-	for (let k in instrumentList) {
-		instrumentList[k] = new Sound(instrumentList[k]);
-	}
-}
-
-function musicPlayCrash(strength = 2, when) {
-	instrumentList[4].playNotePure(12, 0, vol * strength, when);
-}
