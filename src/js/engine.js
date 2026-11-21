@@ -15,6 +15,11 @@ class Engine {
 
 		window.addEventListener("keyup", (e) => (this.keys[e.key] = false));
 
+		// Last click/touch position in canvas pixels, until something uses it and sets it to 0
+		/** @type {number[] | 0} */
+		this.click = 0;
+		canvas.onpointerdown = (e) => (this.click = [e.x, e.y]);
+
 		this.objects = [];
 
 		this.last = 0;

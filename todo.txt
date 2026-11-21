@@ -1,13 +1,6 @@
 RPG TODO:
 
- - Make player smaller on overland map ... and make speed and size be independent of screen size
 
- - Click to move to click (controls shall be both touch/mouse and keyboard)
- - Show a mark where you clicked (and player is moving towards)
-
- - Moving to the edge when zoomed in shall zoom out
- - Click the player to zoom in where he is (when zoomed out)
- - Attack to zoom in
 
 
  - Zoom in on island for the zones.  And maybe also for the lairs ?
@@ -24,6 +17,7 @@ MAYBE:
 
 
 DONE:
+ - Make player smaller on overland map ... and make speed and size be independent of screen size
  - Fade to black and back when going from title to game ... might use it later for other screen changes
  - Make build work
  - Add sprite sheet sprites

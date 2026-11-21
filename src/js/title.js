@@ -10,8 +10,9 @@ function titleStart() {
 	engine.setBgFunction(titleDraw);
 	islandPrepare(); // precalc the island light map now, not on the first game frame
 
-	onclick = () => {
-		onclick = null;
+	// Click, touch or any key starts the game
+	onclick = onkeydown = () => {
+		onclick = onkeydown = null;
 		fadeScreen(gameStart);
 	};
 }
