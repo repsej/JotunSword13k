@@ -60,7 +60,10 @@ class Player extends GameObject {
 				this.camPart = islandPartAt(this.x, this.y);
 				islandZoomToPart(this.camPart);
 			}
-			if (this.attackTime <= 0) this.attackTime = 0.5;
+			if (this.attackTime <= 0) {
+				this.attackTime = 0.5;
+				sound_score.play();
+			}
 		}
 		this.attackTime -= dt;
 		this.canvas = this.attackTime > 0 ? this.attackCanvas : this.idleCanvas;

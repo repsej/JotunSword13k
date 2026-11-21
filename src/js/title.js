@@ -18,6 +18,8 @@ function titleStart() {
 		fadeScreen(gameStart);
 		tween(titleAnim, "boom", 0, 5, 500, easeInOut);
 	};
+
+	musicInit(0);
 }
 
 function titleDraw() {

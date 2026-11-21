@@ -25,6 +25,8 @@ class Engine {
 		this.last = 0;
 		this.bgFunction = undefined;
 		this.fade = undefined;
+		this.time = 0;
+		this.frame = 0;
 	}
 
 	keyIsHeld(key) {
@@ -52,10 +54,15 @@ class Engine {
 		const dt = Math.min(time - this.last, 50); // cap, so slow frames (e.g. building the light map) don't skip tweens
 		this.last = time;
 
+		this.frame++;
+		this.time = this.frame / 60; // Assuming 60 FPS
+
 		tweenUpdate(dt);
 
 		this.update(dt / 1000);
 		this.render();
+
+		musicUpdate();
 
 		requestAnimationFrame(this.loop.bind(this));
 	}
