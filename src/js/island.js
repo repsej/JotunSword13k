@@ -168,9 +168,10 @@ function islandScreenToWorld(sx, sy) {
 
 /** Moves the camera so world position (x, y) is in the centre of the screen, and zooms to `zoom` */
 function islandSetCam(x, y, zoom) {
-	tween(cam, "zoom", cam.zoom, zoom, 1000, easeInOut);
-	tween(cam, "x", cam.x, x - widthInPixels / 2, 600, easeInOut);
-	tween(cam, "y", cam.y, y - heightInPixels / 2, 600, easeInOut);
+	let ms = 1000;
+	tween(cam, "zoom", cam.zoom, zoom, ms, easeLinear);
+	tween(cam, "x", cam.x, x - widthInPixels / 2, ms, easeLinear);
+	tween(cam, "y", cam.y, y - heightInPixels / 2, ms, easeLinear);
 }
 
 // ---------- world parts ----------
