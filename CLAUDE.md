@@ -16,13 +16,13 @@
   - Avoid long property/method names that are used many times. Mangling can't rename object properties (e.g. `this.camPart`, `obj.update`) the way it renames locals.
   - Avoid string literals and DOM/API names where a number or shared helper will do.
 - **Don't add defensive code** (null checks, input validation, error handling, try/catch) unless it's actually needed. Browser targets are modern evergreen browsers.
-- **Graphics:** sprites come from the 2-bit (4-colour) tileset PNG, recoloured at runtime with palettes ([_palette.js](src/js/_palette.js)). The terrain is procedural ([island.js](src/js/island.js)). Generate graphics in code rather than adding images. The source is `src/gfx/rpg-tileset.xcf`. The Grunt `xcf` task exports it to `rpg-tileset.png` with GIMP 3 (`gimp-console`, overridable with the `GIMP` env var) whenever the xcf is newer, and the build ships it as `dist/t.png`, so edit the xcf, not the PNG. Keep it indexed and trimmed.
+- **Graphics:** sprites come from the 2-bit (4-colour) tileset PNG, recoloured at runtime with palettes ([_palette.js](src/js/_palette.js)). The terrain is procedural ([island.js](src/js/island.js)). Generate graphics in code rather than adding images. The source is `src/gfx/rpg-tileset.xcf`. The [Makefile](Makefile) exports it to `rpg-tileset.png` with GIMP 3 (`gimp-console`, overridable with `GIMP=...`) whenever the xcf is newer, and the build ships it as `dist/t.png`, so edit the xcf, not the PNG. Keep it indexed and trimmed.
 - **No caches or optimisations "just in case".** Only a handful of objects are on screen, so simple beats clever unless something is measurably slow.
 - When a change adds a noticeable amount of code, mention the rough size cost. If a cheaper alternative exists, say so.
 
 ## Code structure
 
-- All `src/js/**/*.js` files are **concatenated alphabetically into one script** (Grunt `concat:shared`). No modules, imports or exports: everything is a global in one shared scope.
+- All `src/js/**/*.js` files are **concatenated alphabetically into one script** (by the [Makefile](Makefile), into `dist/index.js`). No modules, imports or exports: everything is a global in one shared scope.
   - Concat order matters for `class` and `const`/`let` (no hoisting across order). `_`-prefixed files (`_sprite`, `_gameobject`, `_player`, `_palette`) sort before lowercase files and hold base pieces. `engine.js` comes before `game.js`.
   - `game.js` is the entry point. Code that runs at load time must only use things defined earlier, or run inside a callback (as `loadTileset(..., cb)` does).
 - [engine.js](src/js/engine.js): canvas, resize, keyboard input (`keyIsHeld`, `keyWasPressed`), the object list and the `requestAnimationFrame` loop. `update(dt)` takes seconds; `tweenUpdate` takes ms.
@@ -36,12 +36,13 @@
 
 ## Commands
 
-- `npm install` once, then `grunt` for the dev build + http-server on **http://localhost:3216** + a file watcher (rebuilds `dist/index.js` from `src/`).
-- `./build.sh` for the production build: `grunt prod` → uglifyjs → roadroller → zip + advzip. It prints the zip size against the 13,312 target. **Don't run it as part of normal work.** It's slow, and the developer checks the size themselves now and then. To test a change, use the dev build (`grunt build`, served from `dist/`). Only run `build.sh` when asked.
+- All builds go through the [Makefile](Makefile). Setup: `npm install` once, plus `brew install pngquant zopfli` for the prod PNG step.
+- `make dev` for the dev build + http-server on **http://localhost:3216** + a watcher that rebuilds `dist/` from `src/` every second. Plain `make` does the dev build only.
+- `make zip` for the production build (in `dist/prod/`, zip at `dist/a.zip`): uglifyjs → roadroller `-D -O2` → JS inlined in index.html → pngquant + zopflipng → zip + advzip. It prints the zip size against the 13,312 target and fails if over. `make zip RRSECS=600` lets roadroller search with `-OO` for 600 s instead (for the final build). **Don't run it as part of normal work.** It's slow, and the developer checks the size themselves now and then. To test a change, use the dev build (`make`, served from `dist/`). Only run `make zip` when asked.
 - `./ziptest.sh` unzips `dist/a.zip` into `tmp/` and serves it, to test the real packaged build.
 - There are no tests or linter. Check by running the game in the browser.
 
-Prod page is [src/html/index_prod.html](src/html/index_prod.html): one hand-minified line ending in an open `<script>`; `build.sh` appends the roadrolled JS and `</script>`. Keep it minimal. The dev page is `index_dev.html` and loads the unminified `index.js`. Note that `build.sh` runs `grunt prod --force`, so Grunt errors don't stop it; check the output if the zip looks wrong.
+Prod page is [src/html/index_prod.html](src/html/index_prod.html): one hand-minified line ending in an open `<script>`; `make zip` appends the roadrolled JS and `</script>`. Keep it minimal. The dev page is `index_dev.html` and loads the unminified `index.js`.
 
 ## Style
 

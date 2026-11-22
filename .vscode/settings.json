@@ -2,5 +2,6 @@
 	"spellright.language": ["en"],
 	"spellright.documentTypes": ["markdown", "latex", "plaintext"],
 	"spellright.ignoreFiles": ["**/.gitignore", "**/.spellignore", "**/CLAUDE.md"],
-	"spellchecker.ignoreFilenames": ["CLAUDE.md"]
+	"spellchecker.ignoreFilenames": ["CLAUDE.md"],
+	"makefile.configureOnOpen": false
 }

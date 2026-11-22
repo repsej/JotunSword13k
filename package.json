@@ -3,17 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "devDependencies": {
-    "google-closure-compiler": "*",
-    "grunt": "*",
-    "grunt-closure-tools": "*",
-    "grunt-contrib-clean": "*",
-    "grunt-contrib-concat": "*",
-    "grunt-contrib-copy": "*",
-    "grunt-contrib-watch": "*",
-    "grunt-develop": "*",
-    "grunt-http-server": "*",
-    "grunt-image": "*",
-    "matchdep": "*",
+    "http-server": "^0.11.1",
     "roadroller": "^2.1.0",
     "uglify-js": "^3.19.3"
   },
@@ -21,7 +11,6 @@
     "advzip-bin": "^2.0.0"
   },
   "description": "",
-  "main": "GruntFile.js",
   "directories": {
     "doc": "docs"
   },

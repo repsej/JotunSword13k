@@ -11,5 +11,14 @@
 <body>
     <canvas id="game"></canvas>
 	<script src="index.js"></script>
+	<script>
+		// Dev only: reload when make rebuilds (it rewrites dist/stamp)
+		let stamp;
+		setInterval(async () => {
+			const t = await (await fetch("stamp", { cache: "no-store" })).text();
+			if (stamp && t != stamp) location.reload();
+			stamp = t;
+		}, 1000);
+	</script>
 </body>
 </html>
