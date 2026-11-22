@@ -21,12 +21,15 @@ const MUSIC_SCALE = [0, 2, 3, 5, 7, 9, 10];
 
 // Which steps of a bar the tune plays. Steps are eighth notes: 6 = 6/8, 8 = 4/4.
 const MUSIC_RHYTHMS = [
+	// Each has gaps so the song gets a recognisable rhythm, not a run of eighth notes
 	[1, 0, 1, 1, 0, 1], // jig: long short, long short
-	[1, 1, 1, 1, 1, 1],
+	[1, 0, 1, 1, 0, 0], // long short, held
+	[1, 1, 0, 1, 0, 0], // short short long, held
 	[1, 0, 0, 1, 0, 1],
-	[1, 0, 1, 1, 1, 0, 1, 0],
-	[1, 1, 1, 1, 1, 1, 1, 1],
-	[1, 0, 0, 1, 1, 0, 1, 1],
+	[1, 0, 0, 1, 0, 0, 1, 0], // 3 + 3 + 2
+	[1, 0, 1, 1, 1, 0, 0, 0],
+	[1, 1, 1, 0, 1, 0, 0, 0],
+	[1, 0, 1, 0, 1, 1, 1, 0],
 ];
 
 /** Semitone of scale degree d */
