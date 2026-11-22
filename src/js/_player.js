@@ -5,11 +5,17 @@ const PLAYER_SIZE = 0.15; // sprite height when zoomed in on a part. On the over
 const PLAYER_SPEED = 0.25; // per second, at every zoom level
 const EDGE_CLICK = 0.1; // zoomed in, a click this close to the screen edge walks there and zooms out
 
+/** Canvas pixels per sprite pixel. Grows with the zoom up to the part view (stays that size in a lair). */
+function spriteScale() {
+	return (PLAYER_SIZE * Math.min(W, H) * (Math.min(cam.zoom, GRID) + GRID)) / (2 * GRID) / TILE_SIZE;
+}
+
 class Player extends GameObject {
 	constructor() {
 		super(...islandPartCentre(START_PART), tileSprite(SPRITE_PLAYER), PAL_FIRE);
 		this.zoomedIn = false;
 		this.camPart = -1; // the part the camera is zoomed in on
+		this.lair = 0; // the lair we're in, 0 = none
 
 		this.idleCanvas = this.canvas;
 		this.attackCanvas = tileSprite(SPRITE_PLAYER_ATTACK).render(PAL_FIRE, 10);
@@ -59,7 +65,7 @@ class Player extends GameObject {
 				this.zoomedIn = true;
 				this.camPart = islandPartAt(this.x, this.y);
 				islandZoomToPart(this.camPart);
-			}
+			} else if (!this.lair && (this.lair = lairNear(this.x, this.y))) lairEnter(this.lair);
 			if (this.attackTime <= 0) {
 				this.attackTime = 0.5;
 				sound_score.play();
@@ -81,8 +87,15 @@ class Player extends GameObject {
 			}
 		}
 
+		// In a lair and walking off the screen: back to the part view
+		if (this.lair) {
+			if (leave || lairOutside(this.lair, this.x + dx, this.y + dy)) {
+				this.lair = 0;
+				islandSetCam(...islandPartCentre(this.camPart), GRID);
+			}
+		}
 		// Zoomed in and walking off the edge of the part: zoom out
-		if (this.zoomedIn && (leave || islandPartAt(this.x + dx, this.y + dy) != this.camPart)) {
+		else if (this.zoomedIn && (leave || islandPartAt(this.x + dx, this.y + dy) != this.camPart)) {
 			this.zoomedIn = false;
 			islandZoomOut();
 		}
@@ -94,12 +107,15 @@ class Player extends GameObject {
 		if (islandPartRevealed(islandPartAt(this.x + dx, this.y))) this.x += dx;
 		if (islandPartRevealed(islandPartAt(this.x, this.y + dy))) this.y += dy;
 		if (this.x == oldX && this.y == oldY) this.target = 0; // blocked, give up
+
+		const lair = this.zoomedIn && lairNear(this.x, this.y);
+		if (lair) lair.found = 1;
 	}
 
 	draw(ctx) {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y);
 		const attacking = this.attackTime > 0;
-		const scale = (this.scale = (PLAYER_SIZE * Math.min(W, H) * (cam.zoom + GRID)) / (2 * GRID) / 15); // canvas pixels per sprite pixel. Grows with the zoom.
+		const scale = (this.scale = spriteScale());
 
 		ctx.save();
 

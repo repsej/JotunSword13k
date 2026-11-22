@@ -10,3 +10,4 @@ const PAL_PURPLE = ["#e6b4ff", "#7c32d9", "#1e0032"];
 const PAL_YELLOW = ["#ffffa0", "#d9d661", "#7b7b2d"];
 
 const PAL_LOGO = ["#fff", "#aab", "#fc4"]; // sword white, letters gold
+const PAL_GREY = ["#999", "#666", "#333"];

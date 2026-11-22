@@ -141,11 +141,6 @@ let cam = {
 	zoom: 1,
 };
 
-// let camX = 0;
-// let camY = 0;
-// let zoom = 1;
-// let zoomTarget = zoom;
-
 // World coordinates are island pixels: at zoom 1 with the camera at 0,0, world (x, y) is shown at
 // canvas pixel (x * PIXEL_SIZE, y * PIXEL_SIZE). cam.x/cam.y is the offset of the view, and the point
 // at world (cam.x + widthInPixels / 2, cam.y + heightInPixels / 2) is always in the centre of the screen.
@@ -188,7 +183,7 @@ const GRID = 3;
 // Bottom row left to right, up the right side, top row right to left, down to 4 and end in the centre.
 const REVEAL_ORDER = [7, 8, 9, 6, 5, 4, 1, 2, 3].map((n) => n - 1); // -> indices
 const START_PART = REVEAL_ORDER[0];
-const PART_FADE_MS = 1500; // how long the fog takes to fade away when a part is revealed
+const PART_FADE_MS = 3000; // how long the fog takes to fade away when a part is revealed
 const PART_LINE_WIDTH = 2; // canvas pixels
 const PART_LINE_COLOR = "0,0,0"; // r,g,b
 const PART_LINE_ALPHA = 0.35; // on the overview map. Fades out when zooming in on a part.
@@ -246,9 +241,6 @@ function islandZoomToPart(i) {
 	let [x, y] = islandPartCentre(i);
 	islandSetCam(x, y, GRID);
 	musicInit(REVEAL_ORDER.indexOf(i) + 1); // each part has its own music, numbered in reveal order (1-9)
-
-	// For now: zooming into a part clears it
-	islandClearPart(i);
 }
 
 /** Zooms out to show the whole world */
@@ -587,6 +579,7 @@ function islandDraw() {
 	}
 
 	drawPartLines(ctx);
+	lairsDraw(ctx);
 
 	//console.log("n = [" + minn + ", " + maxn + "]");
 }
