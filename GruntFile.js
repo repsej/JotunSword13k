@@ -46,7 +46,7 @@ module.exports = function (grunt) {
 					zopflipng: false,
 				},
 				files: {
-					"dist/rpg-tileset.png": "src/gfx/rpg-tileset.png",
+					"dist/t.png": "src/gfx/rpg-tileset.png",
 				},
 			},
 			prod: {
@@ -57,7 +57,7 @@ module.exports = function (grunt) {
 					zopflipng: ["-m"],
 				},
 				files: {
-					"dist/rpg-tileset.png": "src/gfx/rpg-tileset.png",
+					"dist/t.png": "src/gfx/rpg-tileset.png",
 				},
 			},
 		},

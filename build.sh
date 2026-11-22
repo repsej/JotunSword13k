@@ -9,19 +9,19 @@ npx uglifyjs dist/js/index_prod.js  --compress unsafe --mangle --toplevel > dist
 #cp dist/js/index_prod.js dist/i.ugly.js
 #cp dist/i.ugly.js dist/i.js
 
-npx roadroller  --optimize 2 dist/i.ugly.js -o dist/i.js
+npx roadroller -D --optimize 2 dist/i.ugly.js -o dist/i.js
 #npx roadroller  --optimize 2 dist/js/index_prod.js -o dist/i.js
 
 ## Run roadroller with "--optimize O" to make it run forever ... or until you press ctrl-c
-#npx roadroller  --optimize O dist/i.ugly.js -o dist/i.roadrolled.js
+#npx roadroller -D --optimize O dist/i.ugly.js -o dist/i.js
 
-# roll html and js in to one one index.html file
-# grunt rollup
+# Inline the roadrolled js in index.html (index_prod.html ends with an open <script>)
+{ tr -d '\n' < dist/index.html; cat dist/i.js; printf '</script>'; } > dist/index.tmp && mv dist/index.tmp dist/index.html
 
 ########## Pack
 
 cd dist
-zip -X9 a.zip index.html i.js rpg-tileset.png 
+zip -X9 a.zip index.html t.png 
 npx advzip-bin --recompress -4 -i 1000 a.zip
 ls -la a.zip
 

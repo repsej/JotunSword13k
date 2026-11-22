@@ -8,7 +8,7 @@ const SPRITE_PLAYER_ATTACK = 19;
 const SPRITE_ORC = 2;
 const SPRITE_LOGO = 11; // 2 tiles wide
 
-loadTileset("rpg-tileset.png", () => {
+loadTileset("t.png", () => {
 	titleStart();
 	engine.start();
 });

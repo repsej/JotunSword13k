@@ -2,6 +2,46 @@ RPG TODO:
 
 
 
+Monster time.
+
+Make a file with monster data.
+
+Data per monster:
+ - name
+ - tile number
+ - size multiplier (times player size)
+ - base level
+ - hp multiplier
+ - damage multiplier
+ - move speed
+ - terrain types: water, grass, jungle, mountain or snow) (as the island)
+ - palettes for normal, hard and extreme versions
+ - directional or dancing?  If directional it will look left and right depending on its movement.  If dancing it shall flip on its x axis once per second.
+
+The current monsters are:
+1: orc
+2: troll
+3: dragon
+4: octopus
+5: eel
+6: 
+
+
+Some monsters can work is multiple terrains with different palettes and stats, eg. water dragon and wood dragon.
+
+Monster movement:  For now they just wander aimlessly around the screen.  Choose a random point move to that, choose a new.
+
+Each lair has a minimum level for the monsters it can spawn ... and a terrain type (from where it spawns).
+
+Each lair will spawn 5 to 10 "random" monsters on enter.  
+
+The monsters will move about and deal damage to the player if he overlaps with them ... they will take damage from the sword when it attacks ... 
+
+The player and the monsters shall have a health bar over their head.
+
+
+
+---
 
  - Zoom in on island for the zones.  And maybe also for the lairs ?
 

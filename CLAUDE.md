@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-**Jotun Sword 13k**: a small action RPG for **Js13kGames**. The final `dist/a.zip` must be **≤ 13,312 bytes** (index.html + i.js + rpg-tileset.png, after minify + roadroller + zip/advzip). Every byte counts. Design notes are in [README.md](README.md).
+**Jotun Sword 13k**: a small action RPG for **Js13kGames**. The final `dist/a.zip` must be **≤ 13,312 bytes** (index.html with the JS inlined + t.png, after minify + roadroller + zip/advzip). Every byte counts. Design notes are in [README.md](README.md).
 
 - Questions are just questions, answer them, but don't change anything before you have my blessing.
 
@@ -16,7 +16,7 @@
   - Avoid long property/method names that are used many times. Mangling can't rename object properties (e.g. `this.camPart`, `obj.update`) the way it renames locals.
   - Avoid string literals and DOM/API names where a number or shared helper will do.
 - **Don't add defensive code** (null checks, input validation, error handling, try/catch) unless it's actually needed. Browser targets are modern evergreen browsers.
-- **Graphics:** sprites come from the 2-bit (4-colour) tileset PNG, recoloured at runtime with palettes ([_palette.js](src/js/_palette.js)). The terrain is procedural ([island.js](src/js/island.js)). Generate graphics in code rather than adding images. The source is `src/gfx/rpg-tileset.xcf`. The Grunt `xcf` task exports it to `rpg-tileset.png` with GIMP 3 (`gimp-console`, overridable with the `GIMP` env var) whenever the xcf is newer, so edit the xcf, not the PNG. Keep it indexed and trimmed.
+- **Graphics:** sprites come from the 2-bit (4-colour) tileset PNG, recoloured at runtime with palettes ([_palette.js](src/js/_palette.js)). The terrain is procedural ([island.js](src/js/island.js)). Generate graphics in code rather than adding images. The source is `src/gfx/rpg-tileset.xcf`. The Grunt `xcf` task exports it to `rpg-tileset.png` with GIMP 3 (`gimp-console`, overridable with the `GIMP` env var) whenever the xcf is newer, and the build ships it as `dist/t.png`, so edit the xcf, not the PNG. Keep it indexed and trimmed.
 - **No caches or optimisations "just in case".** Only a handful of objects are on screen, so simple beats clever unless something is measurably slow.
 - When a change adds a noticeable amount of code, mention the rough size cost. If a cheaper alternative exists, say so.
 
@@ -41,7 +41,7 @@
 - `./ziptest.sh` unzips `dist/a.zip` into `tmp/` and serves it, to test the real packaged build.
 - There are no tests or linter. Check by running the game in the browser.
 
-Prod page is [src/html/index_prod.html](src/html/index_prod.html): one hand-minified line that loads `i.js`. Keep it minimal. The dev page is `index_dev.html` and loads the unminified `index.js`. Note that `build.sh` runs `grunt prod --force`, so Grunt errors don't stop it; check the output if the zip looks wrong.
+Prod page is [src/html/index_prod.html](src/html/index_prod.html): one hand-minified line ending in an open `<script>`; `build.sh` appends the roadrolled JS and `</script>`. Keep it minimal. The dev page is `index_dev.html` and loads the unminified `index.js`. Note that `build.sh` runs `grunt prod --force`, so Grunt errors don't stop it; check the output if the zip looks wrong.
 
 ## Style
 
