@@ -36,7 +36,7 @@ function musicNote(d) {
 }
 
 function createMusic(level) {
-	const rng = new RandomGenerator(4242 + (level + 1) * 9999);
+	const rng = new RandomGenerator(424242 + (level + 1) * 9999);
 	const pick = (a) => a[rng.int(a.length)];
 
 	const intensity = Math.ceil(level / 3); // 0 overworld, 1-3 for zones 1-3, 4-6 and 7-9
@@ -56,32 +56,30 @@ function createMusic(level) {
 	drone[4] = bar / musicTempo; // hold for a bar
 	instrumentList = [new Sound(drone), new Sound(lead), new Sound(instrumentParamaters[2])];
 
-	// A two bar phrase: a mostly stepwise walk on the scale (degrees above the tonic)
-	const phrase = (d) => {
-		const notes = [];
-		for (let i = 0; i < 2 * bar; i++) {
-			notes.push(rhythm[i % bar] ? d : undefined);
-			if (rhythm[i % bar]) d = clamp(d + pick([-1, -1, 1, 1, -2, 2, 0]), -2, 9);
-		}
-		return notes;
-	};
+	// One bar motif: a short stepwise figure on the rhythm, as scale degrees relative to its first note
+	let step = 0;
+	const motif = rhythm.map((hit) => {
+		if (!hit) return;
+		const note = step;
+		step = clamp(step + pick([-1, -1, 1, 1, -2, 2, 0]), -3, 3);
+		return note;
+	});
+	const inverted = motif.map((o) => o && -o); // upside down
 
-	// Copy of a phrase with its last note changed to `end`
-	const ending = (notes, end) => {
-		notes = notes.slice();
-		let i = notes.length;
-		while (notes[--i] == undefined);
-		notes[i] = end;
-		return notes;
-	};
+	// A bar of motif m starting on degree d (undefined = rest), and a bar of one long note then a pause
+	const play = (m, d) => m.map((o) => (o == undefined ? o : clamp(d + o, -3, 10)));
+	const hold = (d) => [d, ...Array(bar - 1)];
 
-	// A A2 B A2 B2 A2, two bars each. A ends open (on the 3rd or 5th), A2 is the same but ends home on the tonic.
-	// B is higher up. B2 starts like B but has a new second bar.
-	const a = ending(phrase(pick([0, 2, 4])), pick([2, 4]));
-	const a2 = ending(a, 0);
-	const b = ending(phrase(pick([4, 5, 7])), 4);
-	const b2 = ending([...b.slice(0, bar), ...phrase(pick([3, 5, 7])).slice(bar)], 2);
-	const tune = [...a, ...a2, ...b, ...a2, ...b2, ...a2];
+	// A A2 B A2, four bars each, all built from the one motif. A: statement, sequence (moved up or down),
+	// statement, long note on the 3rd or 5th (open). A2 answers it and lands home on the tonic.
+	// B is higher up, using the motif upside down, and ends on the 5th.
+	const start = pick([0, 2, 4]);
+	const move = pick([-2, -1, 1, 2, 3]);
+	const high = pick([4, 5, 7]);
+	const a = [...play(motif, start), ...play(motif, start + move), ...play(motif, start), ...hold(pick([2, 4]))];
+	const a2 = [...a.slice(0, 2 * bar), ...play(motif, start - move), ...hold(0)];
+	const b = [...play(inverted, high), ...play(inverted, high - 1), ...play(motif, high - 2), ...hold(4)];
+	const tune = [...a, ...a2, ...b, ...a2];
 
 	const bRoot = pick([0, 3, 6]); // the drone moves to IV or VII in the B parts (or stays)
 
@@ -92,8 +90,7 @@ function createMusic(level) {
 
 	tune.forEach((d, i) => {
 		const pos = i % bar;
-		const part = Math.floor(i / bar / 2); // 0-5
-		const root = part == 2 || part == 4 ? bRoot : 0; // B parts
+		const root = Math.floor(i / bar / 4) == 2 ? bRoot : 0; // B part
 		melody.push(d == undefined ? undefined : key + musicNote(d + 7));
 		droneRoot.push(pos ? undefined : key + musicNote(root));
 		droneFifth.push(pos ? undefined : key + musicNote(root + 4));
@@ -107,7 +104,7 @@ function createMusic(level) {
 	musicSongLength = melody.length - 2;
 }
 
-let vol = 0.2;
+let vol = 0.4;
 let musicOn = true;
 
 // Music runs on the audio clock (audioContext.currentTime, seconds), not the frame rate.
