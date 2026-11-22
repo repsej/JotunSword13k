@@ -163,10 +163,14 @@ function islandScreenToWorld(sx, sy) {
 
 /** Moves the camera so world position (x, y) is in the centre of the screen, and zooms to `zoom` */
 function islandSetCam(x, y, zoom) {
-	let ms = 1000;
-	tween(cam, "zoom", cam.zoom, zoom, ms, easeLinear);
-	tween(cam, "x", cam.x, x - widthInPixels / 2, ms, easeLinear);
-	tween(cam, "y", cam.y, y - heightInPixels / 2, ms, easeLinear);
+	const ms = 1000,
+		r = zoom / cam.zoom;
+	// Constant zoom rate, and the pan keeps one screen point fixed, so it reads as a single smooth zoom
+	const ez = r == 1 ? easeLinear : (p) => (r ** p - 1) / (r - 1);
+	const ep = r == 1 ? easeLinear : (p) => (1 - r ** -p) / (1 - 1 / r);
+	tween(cam, "zoom", cam.zoom, zoom, ms, ez);
+	tween(cam, "x", cam.x, x - widthInPixels / 2, ms, ep);
+	tween(cam, "y", cam.y, y - heightInPixels / 2, ms, ep);
 }
 
 // ---------- world parts ----------
