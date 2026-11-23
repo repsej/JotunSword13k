@@ -173,78 +173,78 @@ function islandSetCam(x, y, zoom) {
 	tween(cam, "y", cam.y, y - heightInPixels / 2, ms, ep);
 }
 
-// ---------- world parts ----------
+// ---------- world zones ----------
 
-// The world is split into a GRID x GRID grid of parts. Only revealed parts are shown, the rest is fog.
-// Clearing a part reveals the next one in REVEAL_ORDER.
-// Parts are indexed left to right, top to bottom: index = row * GRID + column (0-8).
+// The world is split into a GRID x GRID grid of zones. Only revealed zones are shown, the rest is fog.
+// Clearing a zone reveals the next one in REVEAL_ORDER.
+// Zones are indexed left to right, top to bottom: index = row * GRID + column (0-8).
 const GRID = 3;
 
-// Order the parts are revealed in, numbered 1-9 from top left to bottom right:
+// Order the zones are revealed in, numbered 1-9 from top left to bottom right:
 //   1 2 3
 //   4 5 6
 //   7 8 9
 // Bottom row left to right, up the right side, top row right to left, down to 4 and end in the centre.
 const REVEAL_ORDER = [7, 8, 9, 6, 5, 4, 1, 2, 3].map((n) => n - 1); // -> indices
-const START_PART = REVEAL_ORDER[0];
-const PART_FADE_MS = 3000; // how long the fog takes to fade away when a part is revealed
-const PART_LINE_WIDTH = 2; // canvas pixels
-const PART_LINE_COLOR = "0,0,0"; // r,g,b
-const PART_LINE_ALPHA = 0.35; // on the overview map. Fades out when zooming in on a part.
+const START_ZONE = REVEAL_ORDER[0];
+const ZONE_FADE_MS = 3000; // how long the fog takes to fade away when a zone is revealed
+const ZONE_LINE_WIDTH = 2; // canvas pixels
+const ZONE_LINE_COLOR = "0,0,0"; // r,g,b
+const ZONE_LINE_ALPHA = 0.35; // on the overview map. Fades out when zooming in on a zone.
 
 /** @type {{revealed: boolean, cleared: boolean, fade: number}[]} fade goes 0 (fog) -> 1 (visible) */
-let parts = [];
-for (let i = 0; i < GRID * GRID; i++) parts.push({ revealed: false, cleared: false, fade: 0 });
-parts[START_PART].revealed = true;
-parts[START_PART].fade = 1;
+let zones = [];
+for (let i = 0; i < GRID * GRID; i++) zones.push({ revealed: false, cleared: false, fade: 0 });
+zones[START_ZONE].revealed = true;
+zones[START_ZONE].fade = 1;
 
-/** Index of the part at world position (x, y), or -1 if outside the world */
-function islandPartAt(x, y) {
+/** Index of the zone at world position (x, y), or -1 if outside the world */
+function islandZoneAt(x, y) {
 	let cx = Math.floor((x / (engine.canvas.width / PIXEL_SIZE)) * GRID);
 	let cy = Math.floor((y / (engine.canvas.height / PIXEL_SIZE)) * GRID);
 	if (cx < 0 || cy < 0 || cx >= GRID || cy >= GRID) return -1;
 	return cy * GRID + cx;
 }
 
-/** World position of the centre of part i */
-function islandPartCentre(i) {
+/** World position of the centre of zone i */
+function islandZoneCentre(i) {
 	return [
 		((i % GRID) + 0.5) * (engine.canvas.width / PIXEL_SIZE / GRID),
 		(Math.floor(i / GRID) + 0.5) * (engine.canvas.height / PIXEL_SIZE / GRID),
 	];
 }
 
-function islandPartRevealed(i) {
-	return i >= 0 && parts[i].revealed;
+function islandZoneRevealed(i) {
+	return i >= 0 && zones[i].revealed;
 }
 
-function islandRevealPart(i) {
-	if (parts[i].revealed) return;
-	parts[i].revealed = true;
-	tween(parts[i], "fade", 0, 1, PART_FADE_MS, easeInOut);
+function islandRevealZone(i) {
+	if (zones[i].revealed) return;
+	zones[i].revealed = true;
+	tween(zones[i], "fade", 0, 1, ZONE_FADE_MS, easeInOut);
 }
 
 /**
- * Marks part i as cleared and reveals the next hidden part in REVEAL_ORDER.
- * Clearing an already cleared part does nothing.
- * @returns {number} the newly revealed part, or -1 if nothing was revealed
+ * Marks zone i as cleared and reveals the next hidden zone in REVEAL_ORDER.
+ * Clearing an already cleared zone does nothing.
+ * @returns {number} the newly revealed zone, or -1 if nothing was revealed
  */
-function islandClearPart(i) {
-	if (parts[i].cleared) return -1;
-	parts[i].cleared = true;
+function islandClearZone(i) {
+	if (zones[i].cleared) return -1;
+	zones[i].cleared = true;
 
-	let next = REVEAL_ORDER.find((j) => !parts[j].revealed);
+	let next = REVEAL_ORDER.find((j) => !zones[j].revealed);
 	if (next === undefined) return -1;
 
-	islandRevealPart(next);
+	islandRevealZone(next);
 	return next;
 }
 
-/** Zooms in so part i fills the screen */
-function islandZoomToPart(i) {
-	let [x, y] = islandPartCentre(i);
+/** Zooms in so zone i fills the screen */
+function islandZoomToZone(i) {
+	let [x, y] = islandZoneCentre(i);
 	islandSetCam(x, y, GRID);
-	musicInit(REVEAL_ORDER.indexOf(i) + 1); // each part has its own music, numbered in reveal order (1-9)
+	musicInit(REVEAL_ORDER.indexOf(i) + 1); // each zone has its own music, numbered in reveal order (1-9)
 }
 
 /** Zooms out to show the whole world */
@@ -444,22 +444,22 @@ function sampleLight(x, y) {
 
 // ---------- renderer ----------
 
-/** Thin lines between the parts, visible on the overview map and fading out when zooming in */
-function drawPartLines(ctx) {
-	let alpha = PART_LINE_ALPHA * Math.max(0, Math.min(1, (GRID - cam.zoom) / (GRID - 1)));
+/** Thin lines between the zones, visible on the overview map and fading out when zooming in */
+function drawZoneLines(ctx) {
+	let alpha = ZONE_LINE_ALPHA * Math.max(0, Math.min(1, (GRID - cam.zoom) / (GRID - 1)));
 	if (alpha <= 0) return;
 
-	ctx.fillStyle = `rgba(${PART_LINE_COLOR},${alpha})`;
+	ctx.fillStyle = `rgba(${ZONE_LINE_COLOR},${alpha})`;
 
 	let [left, top] = islandWorldToScreen(0, 0);
 	let [right, bottom] = islandWorldToScreen(widthInPixels, heightInPixels);
-	let half = PART_LINE_WIDTH / 2;
+	let half = ZONE_LINE_WIDTH / 2;
 
 	for (let k = 1; k < GRID; k++) {
 		let x = Math.round(left + ((right - left) * k) / GRID - half);
 		let y = Math.round(top + ((bottom - top) * k) / GRID - half);
-		ctx.fillRect(x, top, PART_LINE_WIDTH, bottom - top);
-		ctx.fillRect(left, y, right - left, PART_LINE_WIDTH);
+		ctx.fillRect(x, top, ZONE_LINE_WIDTH, bottom - top);
+		ctx.fillRect(left, y, right - left, ZONE_LINE_WIDTH);
 	}
 }
 
@@ -525,9 +525,9 @@ function islandDraw() {
 			let x = (px - widthInPixels / 2) / cam.zoom + cam.x + widthInPixels / 2;
 			let y = (py - heightInPixels / 2) / cam.zoom + cam.y + heightInPixels / 2;
 
-			// Hidden parts are fog only (and skip the expensive terrain calculation)
-			let part = islandPartAt(x, y);
-			let fade = part < 0 ? 1 : parts[part].fade;
+			// Hidden zones are fog only (and skip the expensive terrain calculation)
+			let zone = islandZoneAt(x, y);
+			let fade = zone < 0 ? 1 : zones[zone].fade;
 
 			if (fade <= 0) {
 				drawFog(ctx, px, py, x, y, 1);
@@ -577,12 +577,12 @@ function islandDraw() {
 				ctx.fillRect(px * PIXEL_SIZE, py * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
 			}
 
-			// Part being revealed: fog fading away
+			// Zone being revealed: fog fading away
 			if (fade < 1) drawFog(ctx, px, py, x, y, 1 - fade);
 		}
 	}
 
-	drawPartLines(ctx);
+	drawZoneLines(ctx);
 	lairsDraw(ctx);
 
 	//console.log("n = [" + minn + ", " + maxn + "]");

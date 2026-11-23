@@ -29,7 +29,7 @@ Screens:
     - Divided into 9 zones put in a spiral pattern.  
 	- Game ends on the mountain top.
  - Zone screen.  
-    - bg: Zoomed in part of map.   
+    - bg: Zoomed in zone of map.   
 	- 4 normal lairs and one boss.
 	- Maybe a special building: home, smith, shrines
  - Lair screen

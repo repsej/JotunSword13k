@@ -13,7 +13,7 @@
 - **Don't spend bytes on size tricks in the source.** Uglify (`--mangle --toplevel`) and roadroller rename and pack the code, so keep **readable names and comments** in `src/`. Things that do save bytes:
   - Less code and fewer features: remove dead code, merge similar functions, use data tables instead of branching.
   - Repetitive, similar-looking code. Roadroller and zip compress repeated patterns well, so reuse the same idioms everywhere.
-  - Avoid long property/method names that are used many times. Mangling can't rename object properties (e.g. `this.camPart`, `obj.update`) the way it renames locals.
+  - Avoid long property/method names that are used many times. Mangling can't rename object properties (e.g. `this.camZone`, `obj.update`) the way it renames locals.
   - Avoid string literals and DOM/API names where a number or shared helper will do.
 - **Don't add defensive code** (null checks, input validation, error handling, try/catch) unless it's actually needed. Browser targets are modern evergreen browsers.
 - **Graphics:** sprites come from the 2-bit (4-colour) tileset PNG, recoloured at runtime with palettes ([_palette.js](src/js/_palette.js)). The terrain is procedural ([island.js](src/js/island.js)). Generate graphics in code rather than adding images. The source is `src/gfx/rpg-tileset.xcf`. The [Makefile](Makefile) exports it to `rpg-tileset.png` with GIMP 3 (`gimp-console`, overridable with `GIMP=...`) whenever the xcf is newer, and the build ships it as `dist/t.png`, so edit the xcf, not the PNG. Keep it indexed and trimmed.
@@ -28,7 +28,7 @@
 - [engine.js](src/js/engine.js): canvas, resize, keyboard input (`keyIsHeld`, `keyWasPressed`), the object list and the `requestAnimationFrame` loop. `update(dt)` takes seconds; `tweenUpdate` takes ms.
 - [_sprite.js](src/js/_sprite.js): tileset loading (15×15 tiles; tile 0 is the palette swatch) and `tileSprite(n).render(palette, scale)`.
 - [_gameobject.js](src/js/_gameobject.js) / [_player.js](src/js/_player.js): world-positioned objects. World coordinates are island coordinates; convert with `islandWorldToScreen`.
-- [island.js](src/js/island.js): procedural island (noise, shading, light map), the camera (`cam`, `islandSetCam`, zoom), the 3×3 world parts with reveal order and fog. Functions are prefixed `island…`. The tweakable constants at the top are tuning values.
+- [island.js](src/js/island.js): procedural island (noise, shading, light map), the camera (`cam`, `islandSetCam`, zoom), the 3×3 world zones with reveal order and fog. Functions are prefixed `island…`. The tweakable constants at the top are tuning values.
 - [title.js](src/js/title.js): title screen (logo from tiles 11–12, drifting fog noise, credits). Clicking calls `gameStart()` in game.js.
 - [tween.js](src/js/tween.js): minimal property tweening with easing.
 - [bg.js](src/js/bg.js): background generator, currently unused but kept for possible later use. Don't delete it. Uglify's `--toplevel` drops it from the build while it's unused.

@@ -1,21 +1,27 @@
 /** @format */
 
 // Fractions of the shorter screen side, so the game looks the same on every screen size, portrait or landscape
-const PLAYER_SIZE = 0.15; // sprite height when zoomed in on a part. On the overview map it's 2 / 3 of this.
+const PLAYER_SIZE = 0.15; // sprite height when zoomed in on a zone. On the overview map it's 2 / 3 of this.
 const PLAYER_SPEED = 0.25; // per second, at every zoom level
 const EDGE_CLICK = 0.1; // zoomed in, a click this close to the screen edge walks there and zooms out
 
-/** Canvas pixels per sprite pixel. Grows with the zoom up to the part view (stays that size in a lair). */
+// Where the player is (player.place). Later also home, smithy and magic shop.
+const PLACE_OVERWORLD = 0; // the overview map. 0, so `if (this.place)` means zoomed in somewhere.
+const PLACE_ZONE = 1; // zoomed in on a zone
+const PLACE_LAIR = 2; // inside a lair
+
+/** Canvas pixels per sprite pixel. Grows with the zoom up to the zone view (stays that size in a lair). */
 function spriteScale() {
 	return (PLAYER_SIZE * Math.min(W, H) * (Math.min(cam.zoom, GRID) + GRID)) / (2 * GRID) / TILE_SIZE;
 }
 
 class Player extends GameObject {
 	constructor() {
-		super(...islandPartCentre(START_PART), tileSprite(SPRITE_PLAYER), PAL_FIRE);
-		this.zoomedIn = false;
-		this.camPart = -1; // the part the camera is zoomed in on
-		this.lair = 0; // the lair we're in, 0 = none
+		super(...islandZoneCentre(START_ZONE), tileSprite(SPRITE_PLAYER), PAL_FIRE);
+		this.place = PLACE_OVERWORLD;
+		this.camZone = -1; // the zone the camera is zoomed in on
+		/** @type {(typeof lairs)[number] | 0 | undefined} */
+		this.lair = 0; // the lair we're in, when place is PLACE_LAIR
 
 		this.idleCanvas = this.canvas;
 		this.attackCanvas = tileSprite(SPRITE_PLAYER_ATTACK).render(PAL_FIRE, 10);
@@ -52,20 +58,23 @@ class Player extends GameObject {
 
 			if (Math.hypot(cx - sx, cy - sy) < this.scale * 8) action = true;
 			// Click/touch a revealed spot to walk there
-			else if (islandPartRevealed(islandPartAt(...target))) {
+			else if (islandZoneRevealed(islandZoneAt(...target))) {
 				this.target = target;
 				this.dir = target[0] < this.x ? -1 : 1;
-				this.leave = this.zoomedIn && (cx < m || cy < m || cx > W - m || cy > H - m);
+				this.leave = this.place && (cx < m || cy < m || cx > W - m || cy > H - m);
 			}
 			engine.click = 0;
 		}
 
 		if (action) {
-			if (!this.zoomedIn) {
-				this.zoomedIn = true;
-				this.camPart = islandPartAt(this.x, this.y);
-				islandZoomToPart(this.camPart);
-			} else if (!this.lair && (this.lair = lairNear(this.x, this.y))) lairEnter(this.lair);
+			if (this.place == PLACE_OVERWORLD) {
+				this.place = PLACE_ZONE;
+				this.camZone = islandZoneAt(this.x, this.y);
+				islandZoomToZone(this.camZone);
+			} else if (this.place == PLACE_ZONE && (this.lair = lairNear(this.x, this.y))) {
+				this.place = PLACE_LAIR;
+				lairEnter(this.lair);
+			}
 			if (this.attackTime <= 0) {
 				this.attackTime = 0.5;
 				sound_score.play();
@@ -87,28 +96,28 @@ class Player extends GameObject {
 			}
 		}
 
-		// In a lair and walking off the screen: back to the part view
-		if (this.lair) {
+		// In a lair and walking off the screen: back to the zone view
+		if (this.place == PLACE_LAIR) {
 			if (leave || lairOutside(this.lair, this.x + dx, this.y + dy)) {
-				this.lair = 0;
-				islandSetCam(...islandPartCentre(this.camPart), GRID);
+				this.place = PLACE_ZONE;
+				islandSetCam(...islandZoneCentre(this.camZone), GRID);
 			}
 		}
-		// Zoomed in and walking off the edge of the part: zoom out
-		else if (this.zoomedIn && (leave || islandPartAt(this.x + dx, this.y + dy) != this.camPart)) {
-			this.zoomedIn = false;
+		// Zoomed in and walking off the edge of the zone: zoom out
+		else if (this.place == PLACE_ZONE && (leave || islandZoneAt(this.x + dx, this.y + dy) != this.camZone)) {
+			this.place = PLACE_OVERWORLD;
 			islandZoomOut();
 		}
 
 		const oldX = this.x;
 		const oldY = this.y;
 
-		// Only walk on revealed parts. Each axis separately, so you can slide along a border.
-		if (islandPartRevealed(islandPartAt(this.x + dx, this.y))) this.x += dx;
-		if (islandPartRevealed(islandPartAt(this.x, this.y + dy))) this.y += dy;
+		// Only walk on revealed zones. Each axis separately, so you can slide along a border.
+		if (islandZoneRevealed(islandZoneAt(this.x + dx, this.y))) this.x += dx;
+		if (islandZoneRevealed(islandZoneAt(this.x, this.y + dy))) this.y += dy;
 		if (this.x == oldX && this.y == oldY) this.target = 0; // blocked, give up
 
-		const lair = this.zoomedIn && lairNear(this.x, this.y);
+		const lair = this.place == PLACE_ZONE && lairNear(this.x, this.y);
 		if (lair) lair.found = 1;
 	}
 
@@ -125,7 +134,7 @@ class Player extends GameObject {
 			ctx.save();
 			ctx.translate(cx, cy);
 			ctx.scale(scale, scale);
-			ctx.strokeStyle = this.leave && this.zoomedIn ? "#f00b" : "#fffa"; // red = leave the part
+			ctx.strokeStyle = this.leave && this.place ? "#f00b" : "#fffa"; // red = leave the zone
 			ctx.lineWidth = 0.8;
 			ctx.beginPath();
 			ctx.moveTo(-1.5, -1.5);
