@@ -41,7 +41,6 @@ class Player extends GameObject {
 		let action = engine.keyWasPressed(" ");
 
 		// Debug: "s" on the overview map picks a new random island (the light map rebuilds by itself when the seed changes)
-		// @ts-ignore
 		if (DEBUG && !this.place && engine.keyWasPressed("s")) {
 			seed = Date.now();
 			console.log("SEED: ", seed);
@@ -120,6 +119,8 @@ class Player extends GameObject {
 		else if (this.place == PLACE_ZONE && (leave || islandZoneAt(this.x + dx, this.y + dy) != this.camZone)) {
 			this.place = PLACE_OVERWORLD;
 			islandZoomOut();
+			// Dev: leaving a zone clears it and opens the next, so you don't have to do its lairs
+			if (DEBUG) islandClearZone(this.camZone);
 		}
 
 		const oldX = this.x;

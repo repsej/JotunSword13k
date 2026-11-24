@@ -67,7 +67,6 @@ function lairEnter(l) {
 	lairIn = l;
 	islandSetCam(l.x * widthInPixels, l.y * heightInPixels, LAIR_ZOOM);
 	l.cleared = 1; // for now
-	if (lairs.every((m) => m.zone != l.zone || m.cleared)) islandClearZone(l.zone);
 }
 
 function lairsDraw(ctx) {

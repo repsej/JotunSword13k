@@ -24,7 +24,6 @@ function gameStart() {
 
 	lairsCreate();
 	gameSaveLoad();
-	// @ts-ignore
 	if (DEBUG && titleOpenAll) for (let z = 0; z < GRID * GRID; z++) islandZoneOpen(z);
 
 	engine.add(player);
