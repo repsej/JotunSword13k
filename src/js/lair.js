@@ -1,20 +1,26 @@
 /** @format */
 
 // Monster lairs: 3-4 per zone, seeded. Only seen and found when zoomed in on a zone.
-// Hidden until the player walks over one, then the skull stays (grey when cleared).
-// Action on a lair enters it: the camera zooms in further on it. Walking off the screen leaves it again.
+// Hidden until the player walks close to one, then the skull stays (grey when cleared).
+// The lair the player is close to lights up, and only a lit lair can be entered.
+// Action on a lit lair enters it: the camera zooms in further on it. Walking off the screen leaves it again.
 // For now entering a lair clears it. Clearing all lairs in a zone opens the next zone.
 const SPRITE_LAIR = 9;
 const LAIR_ZOOM = GRID * 10;
-const LAIR_NEAR = 0.05; // in fractions of the world: walking this close finds a lair, and action enters it
+// Distances in sprite sizes on screen
+const LAIR_FIND = 1.2; // walking this close finds a lair
+const LAIR_NEAR = 0.5; // walking this close lights it up, so action enters it
 
 /** @type {{x: number, y: number, zone: number, found: number, cleared: number}[]} x, y in fractions of the world (0-1), so they survive resizes */
 let lairs = [];
-let lairCanvas, lairClearedCanvas;
+let lairCanvas, lairClearedCanvas, lairLitCanvas;
+/** @type {(typeof lairs)[number] | 0 | undefined} the lair the player is close to (lit up), set by the player */
+let lairLit;
 
 function lairsCreate() {
 	lairCanvas = tileSprite(SPRITE_LAIR).render(PAL_RED);
 	lairClearedCanvas = tileSprite(SPRITE_LAIR).render(PAL_GREY);
+	lairLitCanvas = tileSprite(SPRITE_LAIR).render(PAL_YELLOW);
 
 	for (let zone = 0; zone < GRID * GRID; zone++) {
 		const rng = new RandomGenerator(seed + zone * 9999);
@@ -35,9 +41,19 @@ function lairsCreate() {
 	}
 }
 
-/** The lair close to world position (x, y), if any */
-function lairNear(x, y) {
-	return lairs.find((l) => Math.hypot(l.x - x / widthInPixels, l.y - y / heightInPixels) < LAIR_NEAR);
+/** Finds the lairs close to world position (x, y) and lights up the one we're on (lairLit) */
+function lairsFind(x, y) {
+	const [px, py] = islandWorldToScreen(x, y);
+	for (const l of lairs) {
+		const [sx, sy] = islandWorldToScreen(l.x * widthInPixels, l.y * heightInPixels);
+		const d = Math.hypot(sx - px, sy - py) / spriteScale() / TILE_SIZE;
+		if (d < LAIR_FIND) {
+			if (l.found == 0) sound_exitAppear.play();
+
+			l.found = 1;
+		}
+		if (d < LAIR_NEAR) lairLit = l;
+	}
 }
 
 /** True if world position (x, y) is outside the zoomed in view of lair l */
@@ -58,7 +74,13 @@ function lairsDraw(ctx) {
 	for (const l of lairs)
 		if (l.found) {
 			const [sx, sy] = islandWorldToScreen(l.x * widthInPixels, l.y * heightInPixels);
-			ctx.drawImage(l.cleared ? lairClearedCanvas : lairCanvas, sx - s / 2, sy - s / 2, s, s);
+			ctx.drawImage(
+				l == lairLit ? lairLitCanvas : l.cleared ? lairClearedCanvas : lairCanvas,
+				sx - s / 2,
+				sy - s / 2,
+				s,
+				s
+			);
 		}
 	ctx.globalAlpha = 1;
 }

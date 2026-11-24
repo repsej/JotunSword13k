@@ -2,7 +2,7 @@
 
 // Fractions of the shorter screen side, so the game looks the same on every screen size, portrait or landscape
 const PLAYER_SIZE = 0.15; // sprite height when zoomed in on a zone. On the overview map it's 2 / 3 of this.
-const PLAYER_SPEED = 0.25; // per second, at every zoom level
+const PLAYER_SPEED = 0.35; // per second, at every zoom level
 const EDGE_CLICK = 0.1; // zoomed in, a click this close to the screen edge walks there and zooms out
 
 // Where the player is (player.place). Later also home, smithy and magic shop.
@@ -71,9 +71,13 @@ class Player extends GameObject {
 				this.place = PLACE_ZONE;
 				this.camZone = islandZoneAt(this.x, this.y);
 				islandZoomToZone(this.camZone);
-			} else if (this.place == PLACE_ZONE && (this.lair = lairNear(this.x, this.y))) {
+			} else if (lairLit) {
 				this.place = PLACE_LAIR;
-				lairEnter(this.lair);
+				lairEnter((this.lair = lairLit));
+				// Stand on the lair, or we could be outside its zoomed in view and leave it again right away
+				this.x = lairLit.x * widthInPixels;
+				this.y = lairLit.y * heightInPixels;
+				this.target = 0;
 			}
 			if (this.attackTime <= 0) {
 				this.attackTime = 0.5;
@@ -117,8 +121,9 @@ class Player extends GameObject {
 		if (islandZoneRevealed(islandZoneAt(this.x, this.y + dy))) this.y += dy;
 		if (this.x == oldX && this.y == oldY) this.target = 0; // blocked, give up
 
-		const lair = this.place == PLACE_ZONE && lairNear(this.x, this.y);
-		if (lair) lair.found = 1;
+		// Find and light up lairs. Only in the zone view, so never while inside a lair.
+		lairLit = 0;
+		if (this.place == PLACE_ZONE) lairsFind(this.x, this.y);
 	}
 
 	draw(ctx) {
