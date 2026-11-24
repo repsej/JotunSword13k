@@ -82,7 +82,7 @@ function lairsDraw(ctx) {
 				z = into ? s * (cam.zoom / GRID) ** 1.5 : s;
 			ctx.globalAlpha = into ? clamp((2 * (LAIR_ZOOM - cam.zoom)) / (LAIR_ZOOM - GRID)) : fade;
 			ctx.drawImage(
-				l == lairLit || into ? lairLitCanvas : l.cleared ? lairClearedCanvas : lairCanvas,
+				l == lairLit ? lairLitCanvas : l.cleared ? lairClearedCanvas : lairCanvas,
 				sx - z / 2,
 				sy - z / 2,
 				z,
