@@ -218,7 +218,7 @@ function islandZoneRevealed(i) {
 	return i >= 0 && zones[i].revealed;
 }
 
-function islandRevealZone(i) {
+function islandZoneOpen(i) {
 	if (zones[i].revealed) return;
 	zones[i].revealed = true;
 	tween(zones[i], "fade", 0, 1, ZONE_FADE_MS, easeInOut);
@@ -236,7 +236,7 @@ function islandClearZone(i) {
 	let next = REVEAL_ORDER.find((j) => !zones[j].revealed);
 	if (next === undefined) return -1;
 
-	islandRevealZone(next);
+	islandZoneOpen(next);
 	return next;
 }
 
@@ -337,7 +337,18 @@ function terrainHeight(x, y) {
 	let nx = x / widthInPixels - 0.5;
 	let ny = y / heightInPixels - 0.5;
 
-	let dist = Math.sqrt(nx * nx + ny * ny) - 0.05;
+	// Round island
+	let distRound = Math.sqrt(nx * nx + ny * ny) - 0.05;
+
+	let dist = distRound;
+
+	//let dist = Math.sqrt(nx * nx + ny * ny);
+	//let distSquared = Math.max(Math.abs(nx), Math.abs(ny)) * 1.1; // square island
+	//	let dist = (distSquared + distRound) / 2; //Math.max(distRound, distSquared); // round + square
+	//let dist = Math.max(distRound, distSquared); // round + square
+
+	//dist += Math.sin(nx * ny);
+
 	let mask = Math.max(0, 1 - dist * 2);
 	h *= mask;
 

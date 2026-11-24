@@ -5,7 +5,9 @@
 let logo, logoShadow, logoWhite; // canvases with the logo at 1 pixel per tileset pixel
 const titleAnim = { boom: 0 }; // 0 -> 1 when clicked: the logo grows and flashes white
 let titleText = "Click for sound";
-let titleDebug = "c - clear savegame"; // debug only
+let titleDebugClear = "c - clear savegame"; // debug only
+let titleDebugOpenAll = "o - open all zones"; // debug only
+let titleOpenAll; // debug only: "o" was pressed, so gameStart() opens all zones
 
 // DEBUG is set by the dev page (index_dev.html). The zip build defines it as false, so uglify strips the debug code.
 
@@ -22,10 +24,19 @@ function titleStart() {
 		addEventListener(
 			"keydown",
 			(e) => {
-				if (e.key == "c" && engine.bgFunction == titleDraw) {
-					delete localStorage[SAVE_KEY];
-					titleDebug = "savegame cleared";
+				if (engine.bgFunction != titleDraw) return;
+
+				// Only a flag: gameStart() opens the zones after loading the save, which would otherwise undo it
+				if (e.key == "o") {
 					e.stopPropagation();
+					titleOpenAll = 1;
+					titleDebugOpenAll = "all zones will open";
+				}
+
+				if (e.key == "c") {
+					e.stopPropagation();
+					delete localStorage[SAVE_KEY];
+					titleDebugClear = "savegame cleared";
 				}
 			},
 			true
@@ -78,7 +89,10 @@ function titleDraw() {
 	ctx.font = s * 1.2 + "px monospace";
 	ctx.fillText("A 2027 Js13kGames entry by Jesper Rasmussen", w / 2, h * 0.75);
 
-	if (DEBUG) ctx.fillText(titleDebug, w / 2, h * 0.95);
+	if (DEBUG) {
+		ctx.fillText(titleDebugClear, w / 2, h * 0.95);
+		ctx.fillText(titleDebugOpenAll, w / 2, h * 0.97);
+	}
 
 	if (t % 1 < 0.7) {
 		ctx.fillStyle = "#fff";
