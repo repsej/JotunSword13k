@@ -115,9 +115,9 @@ function lairClear(l) {
 	if (!DEBUG && lairs.every((m) => m.zone != l.zone || m.cleared)) islandClearZone(l.zone);
 }
 
-/** Leaving a lair: its monsters go away (a new group spawns next time) */
+/** Leaving a lair: its monsters and gold go away (the group spawns again next time) */
 function lairLeave() {
-	engine.objects = engine.objects.filter((o) => !(o instanceof Monster));
+	engine.objects = [player];
 }
 
 function lairsDraw(ctx) {

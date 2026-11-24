@@ -77,6 +77,7 @@ class Monster extends Creature {
 			size * (1 + version * MONSTER_GROW),
 			MONSTER_HP * hp * level
 		);
+		this.level = level;
 		this.damage = MONSTER_DAMAGE * damage * level;
 		this.swing = 0; // the player's last swing that hit it
 		this.pause = 0; // seconds left standing still after a hit
@@ -94,6 +95,7 @@ class Monster extends Creature {
 		if (!this.hp) {
 			if (this.flash <= 0) {
 				engine.objects = engine.objects.filter((o) => o != this);
+				if (Math.random() < GOLD_CHANCE) engine.add(new Gold(this));
 				if (!engine.objects.some((o) => o instanceof Monster)) lairClear(this.lair);
 			}
 			return;

@@ -40,6 +40,7 @@ class Player extends Creature {
 		this.attackSpeed = 1.5; // attacks per second in a lair (automatic). A stat to upgrade later.
 		this.attackWait = 0; // seconds until the next automatic attack
 		this.dying = 0; // seconds left of the death animation, 0 = alive
+		this.gold = 0; // for upgrades later
 		engine.click = 0; // ignore the title screen click
 	}
 

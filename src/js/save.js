@@ -1,14 +1,15 @@
 /** @format */
 
 // Saves the game in localStorage when the page is hidden (tab switch, reload, close), and loads it on start:
-// the zones, the lairs (found, cleared) and where the player is.
+// the zones, the lairs (found, cleared), where the player is and its gold.
 const SAVE_KEY = "jotun13k";
 
 /** Loads the saved game into the zones, the lairs and player p, then keeps saving it */
 function saveLoad(p) {
 	const s = localStorage[SAVE_KEY];
 	if (s) {
-		const [z, l, place, x, y, camZone, lair] = JSON.parse(s);
+		const [z, l, place, x, y, camZone, lair, gold] = JSON.parse(s);
+		p.gold = gold || 0; // saves from before gold have none
 		z.map((v, i) => Object.assign(zones[i], v, { fade: +v.revealed })); // the fog could have been fading
 		l.map((v, i) => Object.assign(lairs[i], v));
 		// Position in fractions of the world, so it survives a different screen size
@@ -28,5 +29,6 @@ function saveLoad(p) {
 			p.y / heightInPixels,
 			p.camZone,
 			lairs.indexOf(p.lair),
+			p.gold,
 		]));
 }

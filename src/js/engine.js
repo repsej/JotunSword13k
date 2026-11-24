@@ -80,6 +80,7 @@ class Engine {
 		// bg(this.ctx, this.canvas.width, this.canvas.height, this.bgSeed, 0);
 
 		for (const obj of this.objects) obj.draw?.(this.ctx);
+		hudDraw(this.ctx);
 
 		// Fade overlay, 0 = clear, 1 = black
 		if (this.fade) {
