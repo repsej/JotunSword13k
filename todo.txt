@@ -19,12 +19,19 @@ Data per monster:
  - directional or dancing?  If directional it will look left and right depending on its movement.  If dancing it shall flip on its x axis once per second.
 
 The current monsters are:
-1: orc
-2: troll
-3: dragon
-4: octopus
-5: eel
-6: 
+17: orc
+18: troll
+19: octopus
+20: bear
+21: skeleton
+22: treeant
+23: warlock
+
+34+35: (player normal and attack)
+36: war pig
+37: eel
+38: fish
+39: dragon
 
 
 Some monsters can work is multiple terrains with different palettes and stats, eg. water dragon and wood dragon.

@@ -11,3 +11,4 @@ const PAL_YELLOW = ["#ffffa0", "#d9d661", "#7b7b2d"];
 
 const PAL_LOGO = ["#fff", "#aab", "#fc4"]; // sword white, letters gold
 const PAL_GREY = ["#999", "#666", "#333"];
+const PAL_WHITE = ["#fff", "#fff", "#fff"]; // hit blink

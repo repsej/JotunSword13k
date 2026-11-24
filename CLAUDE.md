@@ -27,7 +27,7 @@
   - `game.js` is the entry point. Code that runs at load time must only use things defined earlier, or run inside a callback (as `loadTileset(..., cb)` does).
 - [engine.js](src/js/engine.js): canvas, resize, keyboard input (`keyIsHeld`, `keyWasPressed`), the object list and the `requestAnimationFrame` loop. `update(dt)` takes seconds; `tweenUpdate` takes ms.
 - [_sprite.js](src/js/_sprite.js): tileset loading (15×15 tiles; tile 0 is the palette swatch) and `tileSprite(n).render(palette, scale)`.
-- [_gameobject.js](src/js/_gameobject.js) / [_player.js](src/js/_player.js): world-positioned objects. World coordinates are island coordinates; convert with `islandWorldToScreen`.
+- [_gameobject.js](src/js/_gameobject.js) / [_player.js](src/js/_player.js): `Creature`, the shared base of the player and monsters (world position, sprite drawing with flip, white hit blink, health bar, walking to a target). World coordinates are island coordinates; convert with `islandWorldToScreen`.
 - [island.js](src/js/island.js): procedural island (noise, shading, light map), the camera (`cam`, `islandSetCam`, zoom), the 3×3 world zones with reveal order and fog. Functions are prefixed `island…`. The tweakable constants at the top are tuning values.
 - [title.js](src/js/title.js): title screen (logo from tiles 11–12, drifting fog noise, credits). Clicking calls `gameStart()` in game.js.
 - [tween.js](src/js/tween.js): minimal property tweening with easing.

@@ -1,21 +1,75 @@
 /** @format */
 
-// x, y is the world (island) position of the sprite's centre. The sprite is drawn at a fixed size.
-class GameObject {
-	constructor(x, y, sprite, palette) {
-		this.canvas = sprite.render(palette, 10);
-
-		this.w = this.canvas.width;
-		this.h = this.canvas.height;
-
+// Shared base for the player and the monsters.
+// x, y is the world (island) position of the centre. Drawn from a tileset sprite at spriteScale() * size,
+// flipped by dir (the sprites face left), with a health bar over the head and a white blink when hit.
+class Creature {
+	constructor(x, y, tile, palette, size = 1, hp = 100) {
 		this.x = x;
 		this.y = y;
+		this.size = size; // times the player's size
+		this.hp = this.maxHp = hp;
+		this.dir = 1; // 1 = facing right, -1 = facing left
+		this.flash = 0; // seconds left of the white blink
+		/** @type {number[] | 0} world position to walk to, 0 = none */
+		this.target = 0;
+		this.canvases = creatureCanvases(tile, palette); // [normal, white]
 	}
+
+	/** Takes damage and blinks white */
+	hit(damage) {
+		this.hp = Math.max(0, this.hp - damage);
+		this.flash = CREATURE_FLASH;
+	}
+
+	/**
+	 * Step towards target this frame (step in world pixels). Clears target on arrival.
+	 * @returns {[number, number, boolean]} dx, dy, arrived
+	 */
+	stepToTarget(step) {
+		const tx = this.target[0] - this.x;
+		const ty = this.target[1] - this.y;
+		const f = Math.min(1, step / Math.hypot(tx, ty)); // 1 = arrives this frame
+		if (f == 1) this.target = 0;
+		return [tx * f, ty * f, f == 1];
+	}
+
+	update(dt) {
+		this.flash -= dt;
+	}
+
+	/** Drawn in the flipped sprite pixels after the sprite, e.g. the player's sword */
+	drawHeld(ctx) {}
 
 	draw(ctx) {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y);
-		ctx.drawImage(this.canvas, Math.round(sx - this.w / 2), Math.round(sy - this.h / 2));
-	}
+		const s = spriteScale() * this.size;
 
-	update(dt) {}
+		ctx.save();
+		ctx.translate(Math.round(sx), Math.round(sy));
+		ctx.scale(s, s); // 1 unit = 1 sprite pixel
+
+		ctx.save();
+		ctx.scale(-this.dir, 1); // the sprites face left, so flip when facing right
+		ctx.imageSmoothingEnabled = false; // reset when the canvas resizes
+		// Blinks between white and normal while hit
+		ctx.drawImage(this.canvases[+(this.flash > 0 && (this.flash * 20) % 2 < 1)], -7.5, -7.5, 15, 15);
+		this.drawHeld(ctx);
+		ctx.restore();
+
+		// Health bar over the head
+		ctx.fillStyle = "#000a";
+		ctx.fillRect(-6, -10, 12, 1.5);
+		ctx.fillStyle = "#4d4";
+		ctx.fillRect(-6, -10, (12 * this.hp) / this.maxHp, 1.5);
+
+		ctx.restore();
+	}
+}
+
+const CREATURE_FLASH = 0.3; // seconds of white blinking when hit
+
+/** [normal, all white] canvases of a tile, 1 canvas pixel per sprite pixel */
+function creatureCanvases(tile, palette) {
+	return [tileSprite(tile).render(palette), tileSprite(tile).render(PAL_WHITE)];
 }

@@ -478,16 +478,16 @@ function drawFog(ctx, px, py, x, y, alpha) {
 // Screen size globals and the (slow) light map. Rebuilds only when the size or settings change.
 // Called from the title screen too, so the first game frame isn't slow.
 function islandPrepare() {
-	// World coordinates follow the screen size. When it changes, scale the camera and player so they stay put on the island.
+	// World coordinates follow the screen size. When it changes, scale the camera and creatures so they stay put on the island.
 	const sx = engine.canvas.width / W,
 		sy = engine.canvas.height / H;
 	if (W && (sx != 1 || sy != 1)) {
 		cam.x *= sx;
 		cam.y *= sy;
-		if (player) {
-			player.x *= sx;
-			player.y *= sy;
-			player.target = 0;
+		for (const o of engine.objects) {
+			o.x *= sx;
+			o.y *= sy;
+			o.target = 0;
 		}
 	}
 

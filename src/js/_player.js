@@ -15,25 +15,24 @@ function spriteScale() {
 	return (PLAYER_SIZE * Math.min(W, H) * (Math.min(cam.zoom, GRID) + GRID)) / (2 * GRID) / TILE_SIZE;
 }
 
-class Player extends GameObject {
+class Player extends Creature {
 	constructor() {
-		super(...islandZoneCentre(START_ZONE), tileSprite(SPRITE_PLAYER), PAL_FIRE);
+		super(...islandZoneCentre(START_ZONE), SPRITE_PLAYER, PAL_FIRE);
 		this.place = PLACE_OVERWORLD;
 		this.camZone = -1; // the zone the camera is zoomed in on
 		/** @type {(typeof lairs)[number] | 0 | undefined} */
 		this.lair = 0; // the lair we're in, when place is PLACE_LAIR
 
-		this.idleCanvas = this.canvas;
-		this.attackCanvas = tileSprite(SPRITE_PLAYER_ATTACK).render(PAL_FIRE, 10);
+		this.idleCanvases = this.canvases;
+		this.attackCanvases = creatureCanvases(SPRITE_PLAYER_ATTACK, PAL_FIRE);
 		this.attackTime = 0; // seconds left of the current attack
-		this.dir = 1; // 1 = facing right, -1 = facing left
 		this.swordSize = 1; // sword scale, can grow later
 		engine.click = 0; // ignore the title screen click
-		/** @type {number[] | 0} world position to walk to (click/touch), 0 = none */
-		this.target = 0;
 	}
 
 	update(dt, engine) {
+		super.update(dt);
+
 		// Same speed on screen at every zoom level
 		const step = (PLAYER_SPEED * Math.min(W, H) * dt) / PIXEL_SIZE / cam.zoom;
 
@@ -47,6 +46,9 @@ class Player extends GameObject {
 			lairs = [];
 			lairsCreate();
 		}
+
+		// Debug: "h" hits the player, to test the blink and health bar
+		if (DEBUG && engine.keyWasPressed("h")) this.hit(10);
 
 		let dx = 0;
 		let dy = 0;
@@ -64,7 +66,7 @@ class Player extends GameObject {
 			const target = islandScreenToWorld(cx, cy);
 			const m = EDGE_CLICK * Math.min(W, H);
 
-			if (Math.hypot(cx - sx, cy - sy) < this.scale * 8) action = true;
+			if (Math.hypot(cx - sx, cy - sy) < spriteScale() * 8) action = true;
 			// Click/touch a revealed spot to walk there
 			else if (islandZoneRevealed(islandZoneAt(...target))) {
 				this.target = target;
@@ -93,19 +95,13 @@ class Player extends GameObject {
 			}
 		}
 		this.attackTime -= dt;
-		this.canvas = this.attackTime > 0 ? this.attackCanvas : this.idleCanvas;
+		this.canvases = this.attackTime > 0 ? this.attackCanvases : this.idleCanvases;
 
 		let leave = false; // arrived at an edge click
 		if (this.target) {
-			const tx = this.target[0] - this.x;
-			const ty = this.target[1] - this.y;
-			const f = Math.min(1, step / Math.hypot(tx, ty)); // 1 = arrives this frame
-			dx = tx * f;
-			dy = ty * f;
-			if (f == 1) {
-				this.target = 0;
-				leave = this.leave;
-			}
+			let arrived;
+			[dx, dy, arrived] = this.stepToTarget(step);
+			leave = arrived && this.leave;
 		}
 
 		// In a lair and walking off the screen: back to the zone view
@@ -137,15 +133,10 @@ class Player extends GameObject {
 	}
 
 	draw(ctx) {
-		const [sx, sy] = islandWorldToScreen(this.x, this.y);
-		const attacking = this.attackTime > 0;
-		const scale = (this.scale = spriteScale());
-
-		ctx.save();
-
 		// Small cross on the ground where the player is walking to, in sprite pixels
 		if (this.target) {
 			const [cx, cy] = islandWorldToScreen(...this.target);
+			const scale = spriteScale();
 			ctx.save();
 			ctx.translate(cx, cy);
 			ctx.scale(scale, scale);
@@ -160,20 +151,19 @@ class Player extends GameObject {
 			ctx.restore();
 		}
 
-		ctx.translate(Math.round(sx), Math.round(sy));
-		ctx.scale(-this.dir * scale, scale); // the sprites face left, so flip when facing right. 1 unit = 1 sprite pixel.
-		ctx.imageSmoothingEnabled = false; // reset when the canvas resizes
-		ctx.drawImage(this.canvas, -7.5, -7.5, 15, 15);
+		super.draw(ctx);
+	}
 
-		// Sword in the raised hand while idle; during an attack it swings from up to straight forward
+	// Sword in the raised hand while idle; during an attack it swings from up to straight forward
+	drawHeld(ctx) {
+		const attacking = this.attackTime > 0;
 		ctx.translate(attacking ? -7 : -5, attacking ? -0.5 : -3);
-		ctx.rotate(attacking ? (-Math.PI / 2) * 1 : 0);
+		ctx.rotate(attacking ? -Math.PI / 2 : 0);
 		ctx.scale(this.swordSize, this.swordSize);
 		for (const [colour, x, y, w, h] of SWORD_SHAPES) {
 			ctx.fillStyle = colour;
 			ctx.fillRect(x, y, w, h);
 		}
-		ctx.restore();
 	}
 }
 
