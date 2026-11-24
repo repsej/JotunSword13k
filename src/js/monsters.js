@@ -1,0 +1,86 @@
+/** @format */
+
+// ---------- monster data ----------
+
+// Terrains a monster lives in (bits), matching the island's height bands. Beach counts as grass, forest as jungle.
+const T_WATER = 1;
+const T_GRASS = 2;
+const T_JUNGLE = 4;
+const T_MOUNTAIN = 8;
+const T_SNOW = 16;
+
+// Palettes for the monster table: [light, mid, dark]
+const MONSTER_PALETTES = [
+	PAL_GREEN, // 0
+	PAL_RED, // 1
+	PAL_BLUE, // 2
+	PAL_PURPLE, // 3
+	PAL_YELLOW, // 4
+	PAL_GREY, // 5
+	PAL_FIRE, // 6
+	["#e0c090", "#8a5a30", "#3a2410"], // 7 brown
+	["#ffffff", "#a0d0f0", "#4070a0"], // 8 ice
+	["#f0f0e0", "#b0b0a0", "#505048"], // 9 bone
+	["#a0a0a0", "#404048", "#101018"], // 10 shadow
+	["#a0f0e0", "#30a090", "#105048"], // 11 sea
+];
+
+const MONSTER_HP = 30; // hp of a monster with hp multiplier 1, before level scaling (the player has 100)
+
+// Tiles 17-33 (second row) are dancing monsters: they flip once a second.
+// Tiles 34 and up (third row) are directional: they face the way they walk.
+// Some monsters appear several times with other terrains, palettes and stats (e.g. water and wood dragon).
+// prettier-ignore
+const MONSTERS = [
+	// tile, size, base level, hp ×, damage ×, speed, terrains, palettes: normal, hard, extreme
+	[17, 1,   1, 1,   1,   0.15, T_GRASS | T_JUNGLE,    0, 1, 10], // orc
+	[18, 1.4, 4, 2.5, 1.5, 0.1,  T_MOUNTAIN | T_SNOW,   5, 7, 10], // troll
+	[19, 1.2, 3, 1.5, 1,   0.12, T_WATER,               3, 1, 10], // octopus
+	[20, 1.3, 3, 2,   1.5, 0.15, T_GRASS | T_JUNGLE,    7, 1, 10], // bear
+	[20, 1.3, 4, 2,   1.5, 0.15, T_SNOW,                8, 2, 10], // ice bear
+	[21, 1,   2, 0.8, 1.2, 0.2,  T_GRASS | T_MOUNTAIN,  9, 4, 10], // skeleton
+	[22, 1.6, 5, 3,   1,   0.08, T_JUNGLE,              0, 7, 10], // treeant
+	[23, 1,   6, 1,   2.5, 0.18, T_MOUNTAIN | T_SNOW,   3, 1, 10], // warlock
+	[36, 1,   1, 0.8, 0.8, 0.25, T_GRASS | T_JUNGLE,    7, 1, 10], // war pig
+	[37, 1,   1, 0.7, 0.8, 0.3,  T_WATER,              11, 0, 10], // eel
+	[38, 0.8, 1, 0.5, 0.5, 0.3,  T_WATER,               2, 11, 10], // fish
+	[39, 2,   8, 5,   3,   0.12, T_MOUNTAIN | T_SNOW,   6, 1, 10], // fire dragon
+	[39, 2,   7, 5,   3,   0.12, T_WATER,              11, 2, 10], // water dragon
+	[39, 2,   7, 5,   3,   0.12, T_JUNGLE,              0, 7, 10], // wood dragon
+];
+
+// ---------- monster ----------
+
+class Monster extends Creature {
+	/**
+	 * @param {(typeof lairs)[number]} lair the lair it lives in: it wanders inside the lair's view
+	 * @param {number[]} type a row of MONSTERS
+	 */
+	constructor(lair, type) {
+		const [tile, size, level, hp, damage, speed, terrains, palette] = type;
+		super(...lairSpot(lair), tile, MONSTER_PALETTES[palette], size, MONSTER_HP * hp);
+		this.lair = lair;
+		this.speed = speed;
+		this.dancing = tile < 34;
+		this.phase = Math.random() * 2; // so the dancers don't all flip at the same time
+	}
+
+	update(dt) {
+		super.update(dt);
+
+		// Wander: walk to a random spot in the lair, then pick a new one
+		if (!this.target) this.target = lairSpot(this.lair);
+		const [dx, dy] = this.stepToTarget(creatureStep(this.speed, dt));
+		this.x += dx;
+		this.y += dy;
+
+		// Dancing monsters flip once a second, directional ones face the way they walk
+		if (this.dancing) this.dir = (engine.last / 1000 + this.phase) % 2 < 1 ? 1 : -1;
+		else if (dx) this.dir = Math.sign(dx);
+	}
+
+	draw(ctx) {
+		// Only once the camera has (almost) zoomed into the lair, so they don't show around the growing skull
+		if (cam.zoom > LAIR_ZOOM * 0.9) super.draw(ctx);
+	}
+}

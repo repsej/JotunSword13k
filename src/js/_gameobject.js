@@ -69,6 +69,11 @@ class Creature {
 
 const CREATURE_FLASH = 0.3; // seconds of white blinking when hit
 
+/** World pixels to move this frame at speed (fractions of the shorter screen side per second), the same on screen at every zoom */
+function creatureStep(speed, dt) {
+	return (speed * Math.min(W, H) * dt) / PIXEL_SIZE / cam.zoom;
+}
+
 /** [normal, all white] canvases of a tile, 1 canvas pixel per sprite pixel */
 function creatureCanvases(tile, palette) {
 	return [tileSprite(tile).render(palette), tileSprite(tile).render(PAL_WHITE)];

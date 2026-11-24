@@ -63,10 +63,28 @@ function lairOutside(l, x, y) {
 	return Math.max(Math.abs(x / widthInPixels - l.x), Math.abs(y / heightInPixels - l.y)) > 0.5 / LAIR_ZOOM;
 }
 
+const LAIR_MONSTERS = 5; // monsters spawned on enter: this many plus 0-5 more
+
+/** Random world position inside the zoomed in view of lair l, away from the screen edges */
+function lairSpot(l) {
+	return [
+		(l.x + (Math.random() - 0.5) * (0.7 / LAIR_ZOOM)) * widthInPixels,
+		(l.y + (Math.random() - 0.5) * (0.7 / LAIR_ZOOM)) * heightInPixels,
+	];
+}
+
 function lairEnter(l) {
 	lairIn = l;
 	islandSetCam(l.x * widthInPixels, l.y * heightInPixels, LAIR_ZOOM);
 	l.cleared = 1; // for now
+	// Spawn the monsters. For now any monster: the lair's terrain and level pick them later.
+	for (let i = LAIR_MONSTERS + Math.random() * 6; i-- > 1; )
+		engine.add(new Monster(l, MONSTERS[(Math.random() * MONSTERS.length) | 0]));
+}
+
+/** Leaving a lair: its monsters go away (a new group spawns next time) */
+function lairLeave() {
+	engine.objects = engine.objects.filter((o) => !(o instanceof Monster));
 }
 
 function lairsDraw(ctx) {

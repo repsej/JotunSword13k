@@ -33,8 +33,7 @@ class Player extends Creature {
 	update(dt, engine) {
 		super.update(dt);
 
-		// Same speed on screen at every zoom level
-		const step = (PLAYER_SPEED * Math.min(W, H) * dt) / PIXEL_SIZE / cam.zoom;
+		const step = creatureStep(PLAYER_SPEED, dt);
 
 		// Action (Space or click/touch the player): attack, and zoom in when on the overview map
 		let action = engine.keyWasPressed(" ");
@@ -108,6 +107,7 @@ class Player extends Creature {
 		if (this.place == PLACE_LAIR) {
 			if (leave || lairOutside(this.lair, this.x + dx, this.y + dy)) {
 				this.place = PLACE_ZONE;
+				lairLeave();
 				islandSetCam(...islandZoneCentre(this.camZone), GRID);
 			}
 		}
