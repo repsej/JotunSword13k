@@ -338,7 +338,6 @@ function lightAt(field, i, stride, scale, lx, ly, lz) {
  */
 function terrainHeight(x, y) {
 	let h = landscapeValue((x * PIXEL_SIZE) / SCALE / aspectRatio, (y * PIXEL_SIZE) / SCALE) * 5;
-	h *= riseFactor;
 
 	// Mask out the island
 	let nx = x / widthInPixels - 0.5;
@@ -383,7 +382,6 @@ function lightMapSettingsKey() {
 		seed,
 		SCALE,
 		WARP_FACTOR,
-		riseFactor,
 		SUN_HEIGHT,
 		HEIGHT_EXAGGERATION,
 		SHADE_BLUR_FINE,
@@ -498,9 +496,6 @@ function drawFog(ctx, px, py, x, y, alpha) {
 	ctx.fillRect(px * PIXEL_SIZE, py * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
 }
 
-let riseFactor = -1; // goes from 0 to 1
-riseFactor = 1;
-
 // Screen size globals and the (slow) light map. Rebuilds only when the size or settings change.
 // Called from the title screen too, so the first game frame isn't slow.
 function islandPrepare() {
@@ -533,9 +528,6 @@ function islandPrepare() {
 function islandDraw() {
 	//console.log(cam.zoom);
 	let ctx = engine.ctx;
-
-	riseFactor += 0.01;
-	if (riseFactor > 1) riseFactor = 1;
 
 	islandPrepare();
 
