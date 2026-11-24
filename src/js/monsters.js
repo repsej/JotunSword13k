@@ -42,21 +42,21 @@ const MONSTER_SPAWN_LEFT = 0.05; // monsters spawn right of this (in screen widt
 // and a monster every 8 levels or so, so a lair always finds monsters close to its level. Keep the rows sorted by level.
 // prettier-ignore
 const MONSTERS = [
-	// tile, size, base level, hp ×, damage ×, speed, terrains, palettes: normal, hard, extreme
-	[17, 1,   1,   1,   1,   0.15, T_GRASS | T_JUNGLE,              0, 1, 10], // orc
-	[36, 1,   1,   0.8, 0.8, 0.25, T_GRASS | T_JUNGLE,              7, 1, 10], // war pig
-	[21, 1,   1,   0.8, 1.2, 0.2,  T_GRASS | T_MOUNTAIN | T_SNOW,   9, 4, 10], // skeleton
-	[37, 1,   1,   0.7, 0.8, 0.3,  T_WATER,                        11, 0, 10], // eel
-	[38, 0.8, 1,   0.5, 0.5, 0.3,  T_WATER,                         2, 11, 10], // fish
-	[19, 1.2, 4,   1.5, 1,   0.12, T_WATER,                         3, 1, 10], // octopus
-	[20, 1.3, 4,   2,   1.5, 0.15, T_GRASS | T_JUNGLE,              7, 1, 10], // bear
-	[20, 1.3, 8,   2,   1.5, 0.15, T_SNOW,                          8, 2, 10], // ice bear
-	[18, 1.4, 16,  2.5, 1.5, 0.1,  T_GRASS | T_MOUNTAIN | T_SNOW,   5, 7, 10], // troll
-	[22, 1.6, 16,  3,   1,   0.08, T_JUNGLE,                        0, 7, 10], // treeant
-	[23, 1,   32,  1,   2.5, 0.18, T_GRASS | T_MOUNTAIN | T_SNOW,   3, 1, 10], // warlock
-	[39, 2,   32,  5,   3,   0.12, T_WATER,                        11, 2, 10], // water dragon
-	[39, 2,   64,  5,   3,   0.12, T_JUNGLE,                        0, 7, 10], // wood dragon
-	[39, 2,   128, 5,   3,   0.12, T_GRASS | T_MOUNTAIN | T_SNOW,   6, 1, 10], // fire dragon
+	// tile, size, base level, hp ×, damage ×, speed, terrains, palettes: normal, hard, extreme, name (in the combat log)
+	[17, 1,   1,   1,   1,   0.15, T_GRASS | T_JUNGLE,              0, 1, 10, "orc"],
+	[36, 1,   1,   0.8, 0.8, 0.25, T_GRASS | T_JUNGLE,              7, 1, 10, "war pig"],
+	[21, 1,   1,   0.8, 1.2, 0.2,  T_GRASS | T_MOUNTAIN | T_SNOW,   9, 4, 10, "skeleton"],
+	[37, 1,   1,   0.7, 0.8, 0.3,  T_WATER,                        11, 0, 10, "eel"],
+	[38, 0.8, 1,   0.5, 0.5, 0.3,  T_WATER,                         2, 11, 10, "fish"],
+	[19, 1.2, 4,   1.5, 1,   0.12, T_WATER,                         3, 1, 10, "octopus"],
+	[20, 1.3, 4,   2,   1.5, 0.15, T_GRASS | T_JUNGLE,              7, 1, 10, "bear"],
+	[20, 1.3, 8,   2,   1.5, 0.15, T_SNOW,                          8, 2, 10, "ice bear"],
+	[18, 1.4, 16,  2.5, 1.5, 0.1,  T_GRASS | T_MOUNTAIN | T_SNOW,   5, 7, 10, "troll"],
+	[22, 1.6, 16,  3,   1,   0.08, T_JUNGLE,                        0, 7, 10, "treeant"],
+	[23, 1,   32,  1,   2.5, 0.18, T_GRASS | T_MOUNTAIN | T_SNOW,   3, 1, 10, "warlock"],
+	[39, 2,   32,  5,   3,   0.12, T_WATER,                        11, 2, 10, "water dragon"],
+	[39, 2,   64,  5,   3,   0.12, T_JUNGLE,                        0, 7, 10, "wood dragon"],
+	[39, 2,   128, 5,   3,   0.12, T_GRASS | T_MOUNTAIN | T_SNOW,   6, 1, 10, "fire dragon"],
 ];
 
 // ---------- monster ----------
@@ -68,16 +68,17 @@ class Monster extends Creature {
 	 * @param {number} version 0 normal, 1 hard, 2 extreme
 	 */
 	constructor(lair, type, version) {
-		const [tile, size, base, hp, damage, speed, terrains, ...palettes] = type;
+		const [tile, size, base, hp, damage, speed, terrains, normal, hard, extreme, name] = type;
 		const level = base * 2 ** version;
 		super(
 			...lairSpot(lair, MONSTER_SPAWN_LEFT),
 			tile,
-			MONSTER_PALETTES[palettes[version]],
+			MONSTER_PALETTES[[normal, hard, extreme][version]],
 			size * (1 + version * MONSTER_GROW),
 			MONSTER_HP * hp * level
 		);
 		this.level = level;
+		this.name = name;
 		this.damage = MONSTER_DAMAGE * damage * level;
 		this.swing = 0; // the player's last swing that hit it
 		this.pause = 0; // seconds left standing still after a hit
@@ -95,6 +96,7 @@ class Monster extends Creature {
 		if (!this.hp) {
 			if (this.flash <= 0) {
 				engine.objects = engine.objects.filter((o) => o != this);
+				hudSay("You killed " + this.name);
 				if (Math.random() < GOLD_CHANCE) engine.add(new Gold(this));
 				if (!engine.objects.some((o) => o instanceof Monster)) lairClear(this.lair);
 			}
@@ -109,6 +111,7 @@ class Monster extends Creature {
 		) {
 			this.swing = player.swing;
 			this.hit(SWORD_DAMAGE);
+			hudSay("You hit " + this.name + " for " + SWORD_DAMAGE + " damage");
 			this.pause = MONSTER_PAUSE;
 			this.target = 0; // walk somewhere new after the pause
 			sound_splat.play();
@@ -117,6 +120,7 @@ class Monster extends Creature {
 		// Touching the player hurts it, then it's safe for a moment
 		if (player.flash <= 0 && this.touches(player)) {
 			player.hit(this.damage, PLAYER_SAFE);
+			hudSay("You take " + Math.round(this.damage) + " damage from " + this.name);
 			sound_squark.play();
 		}
 

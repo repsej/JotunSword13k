@@ -18,6 +18,7 @@ class Gold extends Creature {
 		super.update(dt);
 		if (this.touches(player)) {
 			player.gold += this.amount;
+			hudSay("+" + this.amount + " gold");
 			engine.objects = engine.objects.filter((o) => o != this);
 			sound_exit.play();
 		}

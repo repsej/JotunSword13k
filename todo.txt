@@ -1,22 +1,14 @@
 RPG TODO:
 
-- Only show player health inside lairs.  Health resets when outside a lair ... by winning or losing.
+- A normal dragon starts at level 10.  Hard at 20.  Extreme at 30. (x2 and x3)
+- A fish is 1, 2 and 3.
+- A war pig is 2, 4, and 6.
 
-- Hitting a monster makes it pause ... and choose a new go to target. 
+etc.  
 
-- Player auto attack when inside a lair.  Attack speed is a stat to upgrade later.
+The monsters start level shall be chosen so we have multiple monsters to chose between for all lairs.
 
-- Always start the player on the left side of a lair.  And the monsters away.  So the player has a chance to not get hit right away.
-
-- Fewer monster in the first zones.  Maybe a sum of monster levels per lair?  So if a big dragon is chosen it will be alone.
-
-- Most lairs should prefer having the same type of monsters.  Often a lot of normals and one leader.
-
-- Killing a monster can make it drop a sack of gold (sprite 4).  Gold can be picked up by moving close to it.  Gold is later used for upgrading stats and sword.
-
-- Hitting a monster shall spawn a text on screen with eg. "hitting skeleton for 4 damage".  This should be on an overlay as a terminal ... with a short life.
-
-- Monsters needs (on average) to double in level per zone: level 1, 2, 4, 8, etc.  The player needs to farm and upgrade to have a chance in the next zone.
+Invent new monster type if something is missing.
 
 
 

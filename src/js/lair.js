@@ -112,6 +112,7 @@ function lairEnter(l) {
 /** The last monster of lair l died. Clearing every lair in a zone opens the next zone (in dev, leaving the zone does). */
 function lairClear(l) {
 	l.cleared = 1;
+	hudSay("Lair cleared");
 	if (!DEBUG && lairs.every((m) => m.zone != l.zone || m.cleared)) islandClearZone(l.zone);
 }
 

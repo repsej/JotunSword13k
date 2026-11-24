@@ -52,6 +52,7 @@ class Player extends Creature {
 		if (!this.hp && !this.dying) {
 			this.dying = this.flash = PLAYER_DEATH;
 			sound_explosion.play();
+			hudSay("You died");
 		}
 		if (this.dying) {
 			this.dying = Math.max(0, this.dying - dt);
