@@ -23,10 +23,10 @@ let SHADE_MAP_RES = 2; // light map samples per world pixel (higher = sharper sh
 
 // ---------- island shape ----------
 let ISLAND_SQUARENESS = 50; // 2 = round island, higher = squarer (more land in the corners)
-let ISLAND_FALLOFF = 40; // how fast the land sinks towards the edge. Lower = more land, higher = smaller island
+let ISLAND_FALLOFF = 35; // how fast the land sinks towards the edge. Lower = more land, higher = smaller island
 let SEA_SLOPE = 10; // higher = wider band of shallow water along the coast
-let TERRAIN_GENTLE = 0.2; // height scale at the south edge: low = flat grassland
-let TERRAIN_WILD = 1.8; // height scale at the north edge: high = mountains and snow
+let TERRAIN_GENTLE = 0.1; // height scale at the south edge: low = flat grassland
+let TERRAIN_WILD = 1.0; // height scale at the north edge: high = mountains and snow
 let CLIFFS = 0.8; // 0 = smooth slopes, 1 = flat terraces with sheer cliffs (in the north, fading out to the south)
 let CLIFF_STEP = 0.3; // height between terraces
 
@@ -34,7 +34,7 @@ let CLIFF_STEP = 0.3; // height between terraces
 
 let seed = new Date().getTime();
 
-seed = 1795551194344
+seed = 1795551194344;
 
 console.log("SEED: ", seed);
 
@@ -504,6 +504,19 @@ riseFactor = 1;
 // Screen size globals and the (slow) light map. Rebuilds only when the size or settings change.
 // Called from the title screen too, so the first game frame isn't slow.
 function islandPrepare() {
+	// World coordinates follow the screen size. When it changes, scale the camera and player so they stay put on the island.
+	const sx = engine.canvas.width / W,
+		sy = engine.canvas.height / H;
+	if (W && (sx != 1 || sy != 1)) {
+		cam.x *= sx;
+		cam.y *= sy;
+		if (player) {
+			player.x *= sx;
+			player.y *= sy;
+			player.target = 0;
+		}
+	}
+
 	W = engine.canvas.width;
 	H = engine.canvas.height;
 	aspectRatio = W / H;
