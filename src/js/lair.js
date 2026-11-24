@@ -73,10 +73,13 @@ function lairOutside(l, x, y) {
 const LAIR_MONSTERS = 5; // monsters spawned on enter: this many plus 0-5 more
 const LAIR_LEVEL_SPREAD = 1; // lairs in a zone get its level plus 0 to this
 
-/** Random world position inside the zoomed in view of lair l, away from the screen edges */
-function lairSpot(l) {
+/**
+ * Random world position inside the zoomed in view of lair l, away from the screen edges.
+ * left is the leftmost x, from -0.35 (the whole view) to 0.35, in screen widths from the centre.
+ */
+function lairSpot(l, left = -0.35) {
 	return [
-		(l.x + (Math.random() - 0.5) * (0.7 / LAIR_ZOOM)) * widthInPixels,
+		(l.x + (left + Math.random() * (0.35 - left)) / LAIR_ZOOM) * widthInPixels,
 		(l.y + (Math.random() - 0.5) * (0.7 / LAIR_ZOOM)) * heightInPixels,
 	];
 }

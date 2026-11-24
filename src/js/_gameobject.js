@@ -58,6 +58,11 @@ class Creature {
 	/** Drawn in the flipped sprite pixels after the sprite, e.g. the player's sword */
 	drawHeld(ctx) {}
 
+	/** True if the health bar is drawn */
+	barShown() {
+		return 1;
+	}
+
 	draw(ctx) {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y);
 		const s = spriteScale() * this.size;
@@ -76,10 +81,12 @@ class Creature {
 		ctx.restore();
 
 		// Health bar over the head
-		ctx.fillStyle = "#000a";
-		ctx.fillRect(-6, -10, 12, 1.5);
-		ctx.fillStyle = "#4d4";
-		ctx.fillRect(-6, -10, (12 * this.hp) / this.maxHp, 1.5);
+		if (this.barShown()) {
+			ctx.fillStyle = "#000a";
+			ctx.fillRect(-6, -10, 12, 1.5);
+			ctx.fillStyle = "#4d4";
+			ctx.fillRect(-6, -10, (12 * this.hp) / this.maxHp, 1.5);
+		}
 
 		ctx.restore();
 	}

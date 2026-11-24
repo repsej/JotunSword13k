@@ -5,6 +5,8 @@ const PLAYER_SIZE = 0.15; // sprite height when zoomed in on a zone. On the over
 const PLAYER_SPEED = 0.35; // per second, at every zoom level
 const EDGE_CLICK = 0.1; // zoomed in, a click this close to the screen edge walks there and zooms out
 const PLAYER_SAFE = 1; // seconds the player blinks and can't be hurt again after a monster hit
+const PLAYER_LAIR_START = 0.3; // entering a lair, the player starts this far left of its centre (0.5 = the screen edge)
+const SWING_TIME = 0.5; // seconds the sword swing shows (shorter if attacks come faster)
 // The sword's hit circle during an attack, in sprite sizes (times swordSize): its centre this far in front, and radius
 const SWORD_REACH = 0.75;
 const SWORD_RADIUS = 0.35;
@@ -35,6 +37,8 @@ class Player extends Creature {
 		this.attackTime = 0; // seconds left of the current attack
 		this.swing = 0; // counts the attacks, so a swing hits each monster only once
 		this.swordSize = 1; // sword scale, can grow later
+		this.attackSpeed = 1.5; // attacks per second in a lair (automatic). A stat to upgrade later.
+		this.attackWait = 0; // seconds until the next automatic attack
 		this.dying = 0; // seconds left of the death animation, 0 = alive
 		engine.click = 0; // ignore the title screen click
 	}
@@ -112,16 +116,20 @@ class Player extends Creature {
 			} else if (lairLit) {
 				this.place = PLACE_LAIR;
 				lairEnter((this.lair = lairLit));
-				// Stand on the lair, or we could be outside its zoomed in view and leave it again right away
-				this.x = lairLit.x * widthInPixels;
+				// Start on the left side of the lair (the monsters spawn on the right), so we don't get hit right away
+				this.x = (lairLit.x - PLAYER_LAIR_START / LAIR_ZOOM) * widthInPixels;
 				this.y = lairLit.y * heightInPixels;
+				this.dir = 1;
 				this.target = 0;
 			}
-			if (this.attackTime <= 0) {
-				this.attackTime = 0.5;
-				this.swing++;
-				sound_score.play();
-			}
+			// Outside lairs the action swings the sword. Inside, it attacks by itself.
+			else if (this.place != PLACE_LAIR && this.attackTime <= 0) this.attack();
+		}
+		// Automatic attacks in a lair, once the monsters show
+		this.attackWait -= dt;
+		if (this.place == PLACE_LAIR && monstersShown() && this.attackWait <= 0) {
+			this.attack();
+			this.attackWait = 1 / this.attackSpeed;
 		}
 		this.attackTime -= dt;
 		this.canvases = this.attackTime > 0 ? this.attackCanvases : this.idleCanvases;
@@ -158,8 +166,20 @@ class Player extends Creature {
 		if (this.place == PLACE_ZONE) lairsFind(this.x, this.y);
 	}
 
-	/** Back to the zone view. Its monsters go away. */
+	attack() {
+		this.attackTime = Math.min(SWING_TIME, 0.8 / this.attackSpeed);
+		this.swing++;
+		sound_score.play();
+	}
+
+	/** Health only shows in a lair */
+	barShown() {
+		return this.place == PLACE_LAIR;
+	}
+
+	/** Back to the zone view, with full health (after winning, leaving or dying). Its monsters go away. */
 	leaveLair() {
+		this.hp = this.maxHp;
 		this.place = PLACE_ZONE;
 		lairLeave();
 		islandSetCam(...islandZoneCentre(this.camZone), GRID);

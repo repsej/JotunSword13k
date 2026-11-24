@@ -1,6 +1,6 @@
 RPG TODO:
 
-- Only show player health inside lairs.  Health resets when outside a lair.
+- Only show player health inside lairs.  Health resets when outside a lair ... by winning or losing.
 
 - Hitting a monster makes it pause ... and choose a new go to target. 
 
@@ -12,9 +12,12 @@ RPG TODO:
 
 - Most lairs should prefer having the same type of monsters.  Often a lot of normals and one leader.
 
-- Killing a monster can make it drop a sack of gold (sprite 4).  
+- Killing a monster can make it drop a sack of gold (sprite 4).  Gold can be picked up by moving close to it.  Gold is later used for upgrading stats and sword.
 
 - Hitting a monster shall spawn a text on screen with eg. "hitting skeleton for 4 damage".  This should be on an overlay as a terminal ... with a short life.
+
+- Monsters needs (on average) to double in level per zone: level 1, 2, 4, 8, etc.  The player needs to farm and upgrade to have a chance in the next zone.
+
 
 
 ---

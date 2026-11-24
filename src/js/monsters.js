@@ -29,6 +29,8 @@ const MONSTER_PALETTES = [
 
 const MONSTER_HP = 30; // hp of a monster with hp multiplier 1, before level scaling (the player has 100)
 const MONSTER_DAMAGE = 10; // damage to the player from a monster with damage multiplier 1, before level scaling
+const MONSTER_PAUSE = 0.4; // seconds a monster stands still when hit, before it walks somewhere new
+const MONSTER_SPAWN_LEFT = 0.05; // monsters spawn right of this (in screen widths from the lair centre), away from the player
 const MONSTER_LEVEL_UP = 0.25; // hp and damage grow by this for each level the lair is above the monster's base level
 // Levels above the base level for the hard and extreme versions (other palette, and stronger from the levels)
 const MONSTER_HARD = 2;
@@ -69,9 +71,10 @@ class Monster extends Creature {
 		const up = Math.max(0, lair.level - level);
 		const strength = 1 + up * MONSTER_LEVEL_UP;
 		const version = (up >= MONSTER_HARD) + (up >= MONSTER_EXTREME); // 0 normal, 1 hard, 2 extreme
-		super(...lairSpot(lair), tile, MONSTER_PALETTES[palettes[version]], size, MONSTER_HP * hp * strength);
+		super(...lairSpot(lair, MONSTER_SPAWN_LEFT), tile, MONSTER_PALETTES[palettes[version]], size, MONSTER_HP * hp * strength);
 		this.damage = MONSTER_DAMAGE * damage * strength;
 		this.swing = 0; // the player's last swing that hit it
+		this.pause = 0; // seconds left standing still after a hit
 		this.lair = lair;
 		this.speed = speed;
 		this.dancing = tile < 34;
@@ -99,6 +102,8 @@ class Monster extends Creature {
 		) {
 			this.swing = player.swing;
 			this.hit(SWORD_DAMAGE);
+			this.pause = MONSTER_PAUSE;
+			this.target = 0; // walk somewhere new after the pause
 			sound_splat.play();
 		}
 
@@ -109,6 +114,8 @@ class Monster extends Creature {
 		}
 
 		// Wander: walk to a random spot in the lair, then pick a new one
+		this.pause -= dt;
+		if (this.pause > 0) return;
 		if (!this.target) this.target = lairSpot(this.lair);
 		const [dx, dy] = this.stepToTarget(creatureStep(this.speed, dt));
 		this.x += dx;
