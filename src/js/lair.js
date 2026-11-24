@@ -16,6 +16,8 @@ let lairs = [];
 let lairCanvas, lairClearedCanvas, lairLitCanvas;
 /** @type {(typeof lairs)[number] | 0 | undefined} the lair the player is close to (lit up), set by the player */
 let lairLit;
+/** @type {(typeof lairs)[number] | undefined} the lair entered last. Its skull grows to fill the screen while zooming into it. */
+let lairIn;
 
 function lairsCreate() {
 	lairCanvas = tileSprite(SPRITE_LAIR).render(PAL_RED);
@@ -62,24 +64,29 @@ function lairOutside(l, x, y) {
 }
 
 function lairEnter(l) {
+	lairIn = l;
 	islandSetCam(l.x * widthInPixels, l.y * heightInPixels, LAIR_ZOOM);
 	l.cleared = 1; // for now
 	if (lairs.every((m) => m.zone != l.zone || m.cleared)) islandClearZone(l.zone);
 }
 
 function lairsDraw(ctx) {
-	const s = spriteScale() * TILE_SIZE;
+	const s = spriteScale() * TILE_SIZE,
+		fade = clamp(1 - Math.abs(cam.zoom - GRID)); // only in the zone view: fades out when zooming out to the map or into a lair
 	ctx.imageSmoothingEnabled = false;
-	ctx.globalAlpha = clamp(1 - Math.abs(cam.zoom - GRID)); // only in the zone view: fades out when zooming out to the map or into a lair
 	for (const l of lairs)
 		if (l.found) {
 			const [sx, sy] = islandWorldToScreen(l.x * widthInPixels, l.y * heightInPixels);
+			// Zooming into this lair: the skull grows faster than the zoom, fills the screen and fades out in the second half
+			const into = l == lairIn && cam.zoom > GRID,
+				z = into ? s * (cam.zoom / GRID) ** 1.5 : s;
+			ctx.globalAlpha = into ? clamp((2 * (LAIR_ZOOM - cam.zoom)) / (LAIR_ZOOM - GRID)) : fade;
 			ctx.drawImage(
-				l == lairLit ? lairLitCanvas : l.cleared ? lairClearedCanvas : lairCanvas,
-				sx - s / 2,
-				sy - s / 2,
-				s,
-				s
+				l == lairLit || into ? lairLitCanvas : l.cleared ? lairClearedCanvas : lairCanvas,
+				sx - z / 2,
+				sy - z / 2,
+				z,
+				z
 			);
 		}
 	ctx.globalAlpha = 1;
