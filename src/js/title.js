@@ -17,6 +17,7 @@ function titleStart() {
 	islandPrepare(); // precalc the island light map now, not on the first game frame
 
 	// Debug: "c" clears the savegame. Runs before the title's own key handler (capture) and hides the key from it.
+	// @ts-ignore
 	if (DEBUG)
 		addEventListener(
 			"keydown",
