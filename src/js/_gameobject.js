@@ -16,10 +16,26 @@ class Creature {
 		this.canvases = creatureCanvases(tile, palette); // [normal, white]
 	}
 
-	/** Takes damage and blinks white */
-	hit(damage) {
+	/** Takes damage and blinks white for `time` seconds */
+	hit(damage, time = CREATURE_FLASH) {
 		this.hp = Math.max(0, this.hp - damage);
-		this.flash = CREATURE_FLASH;
+		this.flash = time;
+	}
+
+	/**
+	 * Distance to creature o in sprite sizes on screen.
+	 * reach first moves this point forward (the way it faces) by that many sprite sizes, e.g. to the sword.
+	 */
+	distance(o, reach = 0) {
+		const [x1, y1] = islandWorldToScreen(this.x, this.y);
+		const [x2, y2] = islandWorldToScreen(o.x, o.y);
+		const s = spriteScale() * TILE_SIZE;
+		return Math.hypot(x2 - x1 - this.dir * reach * s, y2 - y1) / s;
+	}
+
+	/** True if this and creature o overlap */
+	touches(o) {
+		return this.distance(o) < (this.size + o.size) * CREATURE_RADIUS;
 	}
 
 	/**
@@ -68,6 +84,7 @@ class Creature {
 }
 
 const CREATURE_FLASH = 0.3; // seconds of white blinking when hit
+const CREATURE_RADIUS = 0.3; // hit circle radius in sprite sizes (times size): a bit inside the 15x15 tile
 
 /** World pixels to move this frame at speed (fractions of the shorter screen side per second), the same on screen at every zoom */
 function creatureStep(speed, dt) {

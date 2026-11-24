@@ -4,6 +4,11 @@
 const PLAYER_SIZE = 0.15; // sprite height when zoomed in on a zone. On the overview map it's 2 / 3 of this.
 const PLAYER_SPEED = 0.35; // per second, at every zoom level
 const EDGE_CLICK = 0.1; // zoomed in, a click this close to the screen edge walks there and zooms out
+const PLAYER_SAFE = 1; // seconds the player blinks and can't be hurt again after a monster hit
+// The sword's hit circle during an attack, in sprite sizes (times swordSize): its centre this far in front, and radius
+const SWORD_REACH = 0.75;
+const SWORD_RADIUS = 0.35;
+const SWORD_DAMAGE = 10;
 
 // Where the player is (player.place). Later also home, smithy and magic shop.
 const PLACE_OVERWORLD = 0; // the overview map. 0, so `if (this.place)` means zoomed in somewhere.
@@ -26,6 +31,7 @@ class Player extends Creature {
 		this.idleCanvases = this.canvases;
 		this.attackCanvases = creatureCanvases(SPRITE_PLAYER_ATTACK, PAL_FIRE);
 		this.attackTime = 0; // seconds left of the current attack
+		this.swing = 0; // counts the attacks, so a swing hits each monster only once
 		this.swordSize = 1; // sword scale, can grow later
 		engine.click = 0; // ignore the title screen click
 	}
@@ -90,6 +96,7 @@ class Player extends Creature {
 			}
 			if (this.attackTime <= 0) {
 				this.attackTime = 0.5;
+				this.swing++;
 				sound_score.play();
 			}
 		}

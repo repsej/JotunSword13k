@@ -28,6 +28,7 @@ const MONSTER_PALETTES = [
 ];
 
 const MONSTER_HP = 30; // hp of a monster with hp multiplier 1, before level scaling (the player has 100)
+const MONSTER_DAMAGE = 10; // damage to the player from a monster with damage multiplier 1, before level scaling
 const MONSTER_LEVEL_UP = 0.25; // hp and damage grow by this for each level the lair is above the monster's base level
 // Levels above the base level for the hard and extreme versions (other palette, and stronger from the levels)
 const MONSTER_HARD = 2;
@@ -69,7 +70,8 @@ class Monster extends Creature {
 		const strength = 1 + up * MONSTER_LEVEL_UP;
 		const version = (up >= MONSTER_HARD) + (up >= MONSTER_EXTREME); // 0 normal, 1 hard, 2 extreme
 		super(...lairSpot(lair), tile, MONSTER_PALETTES[palettes[version]], size, MONSTER_HP * hp * strength);
-		this.damage = damage * strength;
+		this.damage = MONSTER_DAMAGE * damage * strength;
+		this.swing = 0; // the player's last swing that hit it
 		this.lair = lair;
 		this.speed = speed;
 		this.dancing = tile < 34;
@@ -78,6 +80,33 @@ class Monster extends Creature {
 
 	update(dt) {
 		super.update(dt);
+		if (!monstersShown()) return; // wait while the camera zooms in
+
+		// Dead: blinks until the hit blink ends, then goes away. The last one clears the lair.
+		if (!this.hp) {
+			if (this.flash <= 0) {
+				engine.objects = engine.objects.filter((o) => o != this);
+				if (!engine.objects.some((o) => o instanceof Monster)) lairClear(this.lair);
+			}
+			return;
+		}
+
+		// Hit by the sword, once per swing
+		if (
+			player.attackTime > 0 &&
+			player.swing != this.swing &&
+			player.distance(this, SWORD_REACH * player.swordSize) < this.size * CREATURE_RADIUS + SWORD_RADIUS * player.swordSize
+		) {
+			this.swing = player.swing;
+			this.hit(SWORD_DAMAGE);
+			sound_splat.play();
+		}
+
+		// Touching the player hurts it, then it's safe for a moment
+		if (player.flash <= 0 && this.touches(player)) {
+			player.hit(this.damage, PLAYER_SAFE);
+			sound_squark.play();
+		}
 
 		// Wander: walk to a random spot in the lair, then pick a new one
 		if (!this.target) this.target = lairSpot(this.lair);
@@ -91,7 +120,11 @@ class Monster extends Creature {
 	}
 
 	draw(ctx) {
-		// Only once the camera has (almost) zoomed into the lair, so they don't show around the growing skull
-		if (cam.zoom > LAIR_ZOOM * 0.9) super.draw(ctx);
+		if (monstersShown()) super.draw(ctx);
 	}
+}
+
+/** Monsters show (and act) once the camera has (almost) zoomed into the lair, not around the growing skull */
+function monstersShown() {
+	return cam.zoom > LAIR_ZOOM * 0.9;
 }

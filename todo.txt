@@ -1,50 +1,10 @@
 RPG TODO:
 
+- Always start the player on the left side of a lair.  And the monsters away.  So the player has a chance to not get hit right away.
 
+- Fewer monster in the first zones.  
 
-Monster time.
-
-Make a file with monster data.
-
-Data per monster:
- - name
- - tile number
- - size multiplier (times player size)
- - base level
- - hp multiplier
- - damage multiplier
- - move speed
- - terrain types: water, grass, jungle, mountain or snow) (as the island)
- - palettes for normal, hard and extreme versions
- - directional or dancing?  If directional it will look left and right depending on its movement.  If dancing it shall flip on its x axis once per second.
-
-The current monsters are:
-17: orc
-18: troll
-19: octopus
-20: bear
-21: skeleton
-22: treeant
-23: warlock
-
-34+35: (player normal and attack)
-36: war pig
-37: eel
-38: fish
-39: dragon
-
-
-Some monsters can work is multiple terrains with different palettes and stats, eg. water dragon and wood dragon.
-
-Monster movement:  For now they just wander aimlessly around the screen.  Choose a random point move to that, choose a new.
-
-Each lair has a minimum level for the monsters it can spawn ... and a terrain type (from where it spawns).
-
-Each lair will spawn 5 to 10 "random" monsters on enter.  
-
-The monsters will move about and deal damage to the player if he overlaps with them ... they will take damage from the sword when it attacks ... 
-
-The player and the monsters shall have a health bar over their head.
+- 
 
 
 
@@ -64,6 +24,7 @@ MAYBE:
 
 
 DONE:
+ - Monster time
  - Make player smaller on overland map ... and make speed and size be independent of screen size
  - Fade to black and back when going from title to game ... might use it later for other screen changes
  - Make build work

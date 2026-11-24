@@ -4,7 +4,7 @@
 // Hidden until the player walks close to one, then the skull stays (grey when cleared).
 // The lair the player is close to lights up, and only a lit lair can be entered.
 // Action on a lit lair enters it: the camera zooms in further on it. Walking off the screen leaves it again.
-// For now entering a lair clears it. Clearing all lairs in a zone opens the next zone.
+// Killing all its monsters clears a lair. Clearing all lairs in a zone opens the next zone.
 // Each lair has a level (about the same for all lairs in a zone, higher in later zones) and the terrain it sits on.
 // Its monsters live in that terrain, so lairs on water only have water monsters.
 const SPRITE_LAIR = 6;
@@ -84,12 +84,17 @@ function lairSpot(l) {
 function lairEnter(l) {
 	lairIn = l;
 	islandSetCam(l.x * widthInPixels, l.y * heightInPixels, LAIR_ZOOM);
-	l.cleared = 1; // for now
 	// Spawn monsters living in the lair's terrain, up to its level. If none is low enough, any from its terrain.
 	const here = MONSTERS.filter((m) => m[6] & l.terrain);
 	const fit = here.filter((m) => m[2] <= l.level);
 	const pick = fit.length ? fit : here;
 	for (let i = LAIR_MONSTERS + Math.random() * 6; i-- > 1; ) engine.add(new Monster(l, pick[(Math.random() * pick.length) | 0]));
+}
+
+/** The last monster of lair l died. Clearing every lair in a zone opens the next zone (in dev, leaving the zone does). */
+function lairClear(l) {
+	l.cleared = 1;
+	if (!DEBUG && lairs.every((m) => m.zone != l.zone || m.cleared)) islandClearZone(l.zone);
 }
 
 /** Leaving a lair: its monsters go away (a new group spawns next time) */
