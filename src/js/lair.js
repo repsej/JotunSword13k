@@ -5,13 +5,15 @@
 // The lair the player is close to lights up, and only a lit lair can be entered.
 // Action on a lit lair enters it: the camera zooms in further on it. Walking off the screen leaves it again.
 // For now entering a lair clears it. Clearing all lairs in a zone opens the next zone.
+// Each lair has a level (about the same for all lairs in a zone, higher in later zones) and the terrain it sits on.
+// Its monsters live in that terrain, so lairs on water only have water monsters.
 const SPRITE_LAIR = 6;
 const LAIR_ZOOM = GRID * 10;
 // Distances in sprite sizes on screen
 const LAIR_FIND = 1.2; // walking this close finds a lair
 const LAIR_NEAR = 0.5; // walking this close lights it up, so action enters it
 
-/** @type {{x: number, y: number, zone: number, found: number, cleared: number}[]} x, y in fractions of the world (0-1), so they survive resizes */
+/** @type {{x: number, y: number, zone: number, level: number, terrain: number, found: number, cleared: number}[]} x, y in fractions of the world (0-1), so they survive resizes. terrain is a T_ bit. */
 let lairs = [];
 let lairCanvas, lairClearedCanvas, lairLitCanvas;
 /** @type {(typeof lairs)[number] | 0 | undefined} the lair the player is close to (lit up), set by the player */
@@ -31,14 +33,19 @@ function lairsCreate() {
 		const skip = rng.int(8);
 		for (let q = 0; q < 4; q++) {
 			if (q == skip) continue;
-			// Try a few spots, preferring land
-			let x, y;
-			for (let tries = 0; tries < 9; tries++) {
-				x = ((zone % GRID) + (q % 2) / 2 + 0.175 + rng.float(0.15)) / GRID;
-				y = (Math.floor(zone / GRID) + (q >> 1) / 2 + 0.175 + rng.float(0.15)) / GRID;
-				if (terrainHeight(x * widthInPixels, y * heightInPixels) > terrainThresholds[1]) break;
-			}
-			lairs.push({ x, y, zone, found: 0, cleared: 0 });
+			const x = ((zone % GRID) + (q % 2) / 2 + 0.175 + rng.float(0.15)) / GRID;
+			const y = (Math.floor(zone / GRID) + (q >> 1) / 2 + 0.175 + rng.float(0.15)) / GRID;
+			// Terrain band at the spot: the threshold index, with -1 (above all thresholds) = snow
+			const band = terrainThresholds.findIndex((t) => terrainHeight(x * widthInPixels, y * heightInPixels) <= t);
+			lairs.push({
+				x,
+				y,
+				zone,
+				level: REVEAL_ORDER.indexOf(zone) + 1 + rng.int(LAIR_LEVEL_SPREAD + 1), // zone 1-9 in reveal order, plus a little
+				terrain: TERRAIN_BITS.at(band),
+				found: 0,
+				cleared: 0,
+			});
 		}
 	}
 }
@@ -64,6 +71,7 @@ function lairOutside(l, x, y) {
 }
 
 const LAIR_MONSTERS = 5; // monsters spawned on enter: this many plus 0-5 more
+const LAIR_LEVEL_SPREAD = 1; // lairs in a zone get its level plus 0 to this
 
 /** Random world position inside the zoomed in view of lair l, away from the screen edges */
 function lairSpot(l) {
@@ -77,9 +85,11 @@ function lairEnter(l) {
 	lairIn = l;
 	islandSetCam(l.x * widthInPixels, l.y * heightInPixels, LAIR_ZOOM);
 	l.cleared = 1; // for now
-	// Spawn the monsters. For now any monster: the lair's terrain and level pick them later.
-	for (let i = LAIR_MONSTERS + Math.random() * 6; i-- > 1; )
-		engine.add(new Monster(l, MONSTERS[(Math.random() * MONSTERS.length) | 0]));
+	// Spawn monsters living in the lair's terrain, up to its level. If none is low enough, any from its terrain.
+	const here = MONSTERS.filter((m) => m[6] & l.terrain);
+	const fit = here.filter((m) => m[2] <= l.level);
+	const pick = fit.length ? fit : here;
+	for (let i = LAIR_MONSTERS + Math.random() * 6; i-- > 1; ) engine.add(new Monster(l, pick[(Math.random() * pick.length) | 0]));
 }
 
 /** Leaving a lair: its monsters go away (a new group spawns next time) */

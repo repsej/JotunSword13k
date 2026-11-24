@@ -8,6 +8,8 @@ const T_GRASS = 2;
 const T_JUNGLE = 4;
 const T_MOUNTAIN = 8;
 const T_SNOW = 16;
+// Terrain bit of each band in terrainThresholds: deep and shallow water, beach and grass, forest, mountain, snow
+const TERRAIN_BITS = [T_WATER, T_WATER, T_GRASS, T_GRASS, T_JUNGLE, T_MOUNTAIN, T_SNOW];
 
 // Palettes for the monster table: [light, mid, dark]
 const MONSTER_PALETTES = [
@@ -26,6 +28,10 @@ const MONSTER_PALETTES = [
 ];
 
 const MONSTER_HP = 30; // hp of a monster with hp multiplier 1, before level scaling (the player has 100)
+const MONSTER_LEVEL_UP = 0.25; // hp and damage grow by this for each level the lair is above the monster's base level
+// Levels above the base level for the hard and extreme versions (other palette, and stronger from the levels)
+const MONSTER_HARD = 2;
+const MONSTER_EXTREME = 4;
 
 // Tiles 17-33 (second row) are dancing monsters: they flip once a second.
 // Tiles 34 and up (third row) are directional: they face the way they walk.
@@ -53,12 +59,17 @@ const MONSTERS = [
 
 class Monster extends Creature {
 	/**
-	 * @param {(typeof lairs)[number]} lair the lair it lives in: it wanders inside the lair's view
+	 * @param {(typeof lairs)[number]} lair the lair it lives in: it wanders inside the lair's view.
+	 *   The lair's level above the monster's base level makes it stronger, and hard or extreme.
 	 * @param {number[]} type a row of MONSTERS
 	 */
 	constructor(lair, type) {
-		const [tile, size, level, hp, damage, speed, terrains, palette] = type;
-		super(...lairSpot(lair), tile, MONSTER_PALETTES[palette], size, MONSTER_HP * hp);
+		const [tile, size, level, hp, damage, speed, terrains, ...palettes] = type;
+		const up = Math.max(0, lair.level - level);
+		const strength = 1 + up * MONSTER_LEVEL_UP;
+		const version = (up >= MONSTER_HARD) + (up >= MONSTER_EXTREME); // 0 normal, 1 hard, 2 extreme
+		super(...lairSpot(lair), tile, MONSTER_PALETTES[palettes[version]], size, MONSTER_HP * hp * strength);
+		this.damage = damage * strength;
 		this.lair = lair;
 		this.speed = speed;
 		this.dancing = tile < 34;
