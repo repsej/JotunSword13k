@@ -36,7 +36,7 @@ function lairsCreate() {
 			for (let tries = 0; tries < 9; tries++) {
 				x = ((zone % GRID) + (q % 2) / 2 + 0.175 + rng.float(0.15)) / GRID;
 				y = (Math.floor(zone / GRID) + (q >> 1) / 2 + 0.175 + rng.float(0.15)) / GRID;
-				if (terrainHeight(x * widthInPixels, y * heightInPixels)[0] > terrainThresholds[1]) break;
+				if (terrainHeight(x * widthInPixels, y * heightInPixels) > terrainThresholds[1]) break;
 			}
 			lairs.push({ x, y, zone, found: 0, cleared: 0 });
 		}

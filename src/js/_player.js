@@ -40,6 +40,15 @@ class Player extends GameObject {
 		// Action (Space or click/touch the player): attack, and zoom in when on the overview map
 		let action = engine.keyWasPressed(" ");
 
+		// Debug: "s" on the overview map picks a new random island (the light map rebuilds by itself when the seed changes)
+		// @ts-ignore
+		if (DEBUG && !this.place && engine.keyWasPressed("s")) {
+			seed = Date.now();
+			console.log("SEED: ", seed);
+			lairs = [];
+			lairsCreate();
+		}
+
 		let dx = 0;
 		let dy = 0;
 		if (engine.keyWasPressed("ArrowLeft")) this.dir = -1;

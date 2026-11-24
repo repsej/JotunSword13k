@@ -21,13 +21,20 @@ let VALLEY_DARKEN = 1.5; // darken pixels lower than their surroundings (valleys
 let WATER_SHADE = 0.3; // how much of the shading is applied to water pixels
 let SHADE_MAP_RES = 2; // light map samples per world pixel (higher = sharper shading when zoomed in, slower start)
 
+// ---------- island shape ----------
+let ISLAND_SQUARENESS = 50; // 2 = round island, higher = squarer (more land in the corners)
+let ISLAND_FALLOFF = 40; // how fast the land sinks towards the edge. Lower = more land, higher = smaller island
+let SEA_SLOPE = 10; // higher = wider band of shallow water along the coast
+let TERRAIN_GENTLE = 0.2; // height scale at the south edge: low = flat grassland
+let TERRAIN_WILD = 1.8; // height scale at the north edge: high = mountains and snow
+let CLIFFS = 0.8; // 0 = smooth slopes, 1 = flat terraces with sheer cliffs (in the north, fading out to the south)
+let CLIFF_STEP = 0.3; // height between terraces
+
 // ---------- deterministic noise ----------
 
 let seed = new Date().getTime();
 
-//seed = 1784557116301
-
-seed = 1795189612288;
+seed = 1795551194344
 
 console.log("SEED: ", seed);
 
@@ -327,7 +334,7 @@ function lightAt(field, i, stride, scale, lx, ly, lz) {
 
 /**
  * Terrain height at world position (x, y), in world pixels (screen pixels at zoom 1).
- * @returns {[number, number]} [height, distance from island centre]
+ * @returns {number} height. Below 0 is open sea.
  */
 function terrainHeight(x, y) {
 	let h = landscapeValue((x * PIXEL_SIZE) / SCALE / aspectRatio, (y * PIXEL_SIZE) / SCALE) * 5;
@@ -337,24 +344,28 @@ function terrainHeight(x, y) {
 	let nx = x / widthInPixels - 0.5;
 	let ny = y / heightInPixels - 0.5;
 
-	// Round island
-	let distRound = Math.sqrt(nx * nx + ny * ny) - 0.05;
+	// Rounded square island (superellipse): exponent 2 = circle, higher = squarer, fills the corners more
+	let dist = (Math.abs(nx) ** ISLAND_SQUARENESS + Math.abs(ny) ** ISLAND_SQUARENESS) ** (1 / ISLAND_SQUARENESS);
 
-	let dist = distRound;
+	// Lower the terrain towards the edge (instead of scaling it), so the coast follows the hills and valleys:
+	// ridges reach out as headlands, valleys become bays. Below 0 is open sea: how far below says how deep.
+	h -= dist ** 4 * ISLAND_FALLOFF;
 
-	//let dist = Math.sqrt(nx * nx + ny * ny);
-	//let distSquared = Math.max(Math.abs(nx), Math.abs(ny)) * 1.1; // square island
-	//	let dist = (distSquared + distRound) / 2; //Math.max(distRound, distSquared); // round + square
-	//let dist = Math.max(distRound, distSquared); // round + square
-
-	//dist += Math.sin(nx * ny);
-
-	let mask = Math.max(0, 1 - dist * 2);
-	h *= mask;
+	// Wild north, gentle south. wild is 1 at the top edge and 0 at the bottom.
+	// Only the land is scaled, after the coast falloff and from the shallow water line up, so the coastline is the same
+	// in the north and south.
+	// The south is flattened into low rolling hills (grass and forest). The north is raised and pulled into
+	// terraces: flat shelves with steep steps between them, which the lighting shows as cliffs.
+	let wild = (0.5 - ny) ** 2;
+	let coast = terrainThresholds[1];
+	if (h > coast) {
+		h = coast + (h - coast) * (TERRAIN_GENTLE + (TERRAIN_WILD - TERRAIN_GENTLE) * wild);
+		h += (Math.round(h / CLIFF_STEP) * CLIFF_STEP - h) * wild * CLIFFS;
+	}
 
 	if (h > 0.07) h += smoothNoise(x * 5, y * 5) * 0.2; // a little randomness
 
-	return [h, dist];
+	return h;
 }
 
 // ---------- light map cache ----------
@@ -382,6 +393,12 @@ function lightMapSettingsKey() {
 		PEAK_KEEP,
 		VALLEY_DARKEN,
 		SHADE_MAP_RES,
+		ISLAND_SQUARENESS,
+		ISLAND_FALLOFF,
+		TERRAIN_GENTLE,
+		TERRAIN_WILD,
+		CLIFFS,
+		CLIFF_STEP,
 	].join();
 }
 
@@ -398,7 +415,7 @@ function buildLightMap() {
 
 	for (let my = 0; my < h; my++) {
 		for (let mx = 0; mx < w; mx++) {
-			let [th] = terrainHeight((mx - M) / R, (my - M) / R);
+			let th = terrainHeight((mx - M) / R, (my - M) / R);
 			heights[my * w + mx] = Math.max(th, waterLevel);
 		}
 	}
@@ -545,9 +562,10 @@ function islandDraw() {
 				continue;
 			}
 
-			let [h, dist] = terrainHeight(x, y);
+			let h = terrainHeight(x, y);
 
-			if (h < terrainThresholds[0]) h += (1 - dist) / 55; // only deep water in the sea
+			// Under water: a gentle slope down from the shallow water line, so the shallow band follows the coast
+			if (h < terrainThresholds[1]) h = Math.max(0, terrainThresholds[1] + (h - terrainThresholds[1]) / SEA_SLOPE);
 
 			let [col, diff] = convertToColor(h);
 
