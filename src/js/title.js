@@ -89,6 +89,7 @@ function titleDraw() {
 	ctx.font = s * 1.2 + "px monospace";
 	ctx.fillText("A 2027 Js13kGames entry by Jesper Rasmussen", w / 2, h * 0.75);
 
+	// @ts-ignore
 	if (DEBUG) {
 		ctx.fillText(titleDebugClear, w / 2, h * 0.95);
 		ctx.fillText(titleDebugOpenAll, w / 2, h * 0.97);
