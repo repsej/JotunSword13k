@@ -5,6 +5,9 @@
 let logo, logoShadow, logoWhite; // canvases with the logo at 1 pixel per tileset pixel
 const titleAnim = { boom: 0 }; // 0 -> 1 when clicked: the logo grows and flashes white
 let titleText = "Click for sound";
+let titleDebug = "c - clear savegame"; // debug only
+
+// DEBUG is set by the dev page (index_dev.html). The zip build defines it as false, so uglify strips the debug code.
 
 function titleStart() {
 	logo = tileSprite(SPRITE_LOGO, 2).render(PAL_LOGO);
@@ -12,6 +15,20 @@ function titleStart() {
 	logoWhite = tileSprite(SPRITE_LOGO, 2).render(["#eee", "#eee", "#eee"]);
 	engine.setBgFunction(titleDraw);
 	islandPrepare(); // precalc the island light map now, not on the first game frame
+
+	// Debug: "c" clears the savegame. Runs before the title's own key handler (capture) and hides the key from it.
+	if (DEBUG)
+		addEventListener(
+			"keydown",
+			(e) => {
+				if (e.key == "c" && engine.bgFunction == titleDraw) {
+					delete localStorage[SAVE_KEY];
+					titleDebug = "savegame cleared";
+					e.stopPropagation();
+				}
+			},
+			true
+		);
 
 	// Browsers block audio until the player clicks, touches or presses a key.
 	// So the first one starts the music, the next one starts the game.
@@ -59,6 +76,8 @@ function titleDraw() {
 	ctx.fillStyle = "#aab";
 	ctx.font = s * 1.2 + "px monospace";
 	ctx.fillText("A 2027 Js13kGames entry by Jesper Rasmussen", w / 2, h * 0.75);
+
+	if (DEBUG) ctx.fillText(titleDebug, w / 2, h * 0.95);
 
 	if (t % 1 < 0.7) {
 		ctx.fillStyle = "#fff";

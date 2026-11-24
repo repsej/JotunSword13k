@@ -21,6 +21,8 @@ function gameStart() {
 	// engine.add(orc2);
 	
 	lairsCreate();
-	engine.add(new Player());
+	const player = new Player();
+	saveLoad(player);
+	engine.add(player);
 	engine.setBgFunction(islandDraw);
 }
