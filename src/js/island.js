@@ -337,7 +337,7 @@ function terrainHeight(x, y) {
 	let nx = x / widthInPixels - 0.5;
 	let ny = y / heightInPixels - 0.5;
 
-	let dist = Math.sqrt(nx * nx + ny * ny);
+	let dist = Math.sqrt(nx * nx + ny * ny) - 0.05;
 	let mask = Math.max(0, 1 - dist * 2);
 	h *= mask;
 

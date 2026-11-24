@@ -5,7 +5,7 @@
 // The lair the player is close to lights up, and only a lit lair can be entered.
 // Action on a lit lair enters it: the camera zooms in further on it. Walking off the screen leaves it again.
 // For now entering a lair clears it. Clearing all lairs in a zone opens the next zone.
-const SPRITE_LAIR = 9;
+const SPRITE_LAIR = 6;
 const LAIR_ZOOM = GRID * 10;
 // Distances in sprite sizes on screen
 const LAIR_FIND = 1.2; // walking this close finds a lair

@@ -39,7 +39,7 @@ function musicNote(d) {
 }
 
 function createMusic(level) {
-	const rng = new RandomGenerator(424242 + (level + 1) * 9999);
+	const rng = new RandomGenerator(117234 + (level + 1) * 9999);
 	const pick = (a) => a[rng.int(a.length)];
 
 	const intensity = Math.ceil(level / 3); // 0 overworld, 1-3 for zones 1-3, 4-6 and 7-9
