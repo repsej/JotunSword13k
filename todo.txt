@@ -1,11 +1,20 @@
 RPG TODO:
 
+- Only show player health inside lairs.  Health resets when outside a lair.
+
+- Hitting a monster makes it pause ... and choose a new go to target. 
+
+- Player auto attack when inside a lair.  Attack speed is a stat to upgrade later.
+
 - Always start the player on the left side of a lair.  And the monsters away.  So the player has a chance to not get hit right away.
 
-- Fewer monster in the first zones.  
+- Fewer monster in the first zones.  Maybe a sum of monster levels per lair?  So if a big dragon is chosen it will be alone.
 
-- 
+- Most lairs should prefer having the same type of monsters.  Often a lot of normals and one leader.
 
+- Killing a monster can make it drop a sack of gold (sprite 4).  
+
+- Hitting a monster shall spawn a text on screen with eg. "hitting skeleton for 4 damage".  This should be on an overlay as a terminal ... with a short life.
 
 
 ---

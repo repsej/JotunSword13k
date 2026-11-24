@@ -9,6 +9,8 @@ const PLAYER_SAFE = 1; // seconds the player blinks and can't be hurt again afte
 const SWORD_REACH = 0.75;
 const SWORD_RADIUS = 0.35;
 const SWORD_DAMAGE = 10;
+const PLAYER_DEATH = 1.5; // seconds of the death animation: spinning, shrinking and blinking
+const PLAYER_DEATH_SPINS = 2; // turns during it
 
 // Where the player is (player.place). Later also home, smithy and magic shop.
 const PLACE_OVERWORLD = 0; // the overview map. 0, so `if (this.place)` means zoomed in somewhere.
@@ -33,11 +35,32 @@ class Player extends Creature {
 		this.attackTime = 0; // seconds left of the current attack
 		this.swing = 0; // counts the attacks, so a swing hits each monster only once
 		this.swordSize = 1; // sword scale, can grow later
+		this.dying = 0; // seconds left of the death animation, 0 = alive
 		engine.click = 0; // ignore the title screen click
 	}
 
 	update(dt, engine) {
 		super.update(dt);
+
+		// Out of health: the death animation, then wake up in the zone view with full health. The lair stays uncleared.
+		// Blinking the whole time also keeps the monsters from hurting it.
+		if (!this.hp && !this.dying) {
+			this.dying = this.flash = PLAYER_DEATH;
+			sound_explosion.play();
+		}
+		if (this.dying) {
+			this.dying = Math.max(0, this.dying - dt);
+			const left = this.dying / PLAYER_DEATH; // 1 -> 0
+			this.angle = (1 - left) * PLAYER_DEATH_SPINS * 2 * Math.PI;
+			this.size = left;
+			if (!this.dying) {
+				this.hp = this.maxHp;
+				this.size = 1;
+				this.angle = 0;
+				if (this.place == PLACE_LAIR) this.leaveLair();
+			}
+			return;
+		}
 
 		const step = creatureStep(PLAYER_SPEED, dt);
 
@@ -112,11 +135,7 @@ class Player extends Creature {
 
 		// In a lair and walking off the screen: back to the zone view
 		if (this.place == PLACE_LAIR) {
-			if (leave || lairOutside(this.lair, this.x + dx, this.y + dy)) {
-				this.place = PLACE_ZONE;
-				lairLeave();
-				islandSetCam(...islandZoneCentre(this.camZone), GRID);
-			}
+			if (leave || lairOutside(this.lair, this.x + dx, this.y + dy)) this.leaveLair();
 		}
 		// Zoomed in and walking off the edge of the zone: zoom out
 		else if (this.place == PLACE_ZONE && (leave || islandZoneAt(this.x + dx, this.y + dy) != this.camZone)) {
@@ -137,6 +156,13 @@ class Player extends Creature {
 		// Find and light up lairs. Only in the zone view, so never while inside a lair.
 		lairLit = 0;
 		if (this.place == PLACE_ZONE) lairsFind(this.x, this.y);
+	}
+
+	/** Back to the zone view. Its monsters go away. */
+	leaveLair() {
+		this.place = PLACE_ZONE;
+		lairLeave();
+		islandSetCam(...islandZoneCentre(this.camZone), GRID);
 	}
 
 	draw(ctx) {
