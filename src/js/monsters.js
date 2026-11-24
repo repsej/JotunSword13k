@@ -27,52 +27,57 @@ const MONSTER_PALETTES = [
 	["#a0f0e0", "#30a090", "#105048"], // 11 sea
 ];
 
-const MONSTER_HP = 30; // hp of a monster with hp multiplier 1, before level scaling (the player has 100)
-const MONSTER_DAMAGE = 10; // damage to the player from a monster with damage multiplier 1, before level scaling
+// A monster's level is its base level times 1, 2 or 4 for the normal, hard and extreme version.
+// Its hp and damage grow with its level, and the hard and extreme versions are a bit bigger.
+const MONSTER_HP = 30; // hp of a level 1 monster with hp multiplier 1 (the player has 100)
+const MONSTER_DAMAGE = 10; // damage to the player from a level 1 monster with damage multiplier 1
+const MONSTER_GROW = 0.1; // size added per version step
 const MONSTER_PAUSE = 0.4; // seconds a monster stands still when hit, before it walks somewhere new
 const MONSTER_SPAWN_LEFT = 0.05; // monsters spawn right of this (in screen widths from the lair centre), away from the player
-const MONSTER_LEVEL_UP = 0.25; // hp and damage grow by this for each level the lair is above the monster's base level
-// Levels above the base level for the hard and extreme versions (other palette, and stronger from the levels)
-const MONSTER_HARD = 2;
-const MONSTER_EXTREME = 4;
 
 // Tiles 17-33 (second row) are dancing monsters: they flip once a second.
 // Tiles 34 and up (third row) are directional: they face the way they walk.
 // Some monsters appear several times with other terrains, palettes and stats (e.g. water and wood dragon).
+// Base levels are on the lair scale, which doubles per zone (1, 2, 4 ... 256). Every terrain has a level 1 monster,
+// and a monster every 8 levels or so, so a lair always finds monsters close to its level. Keep the rows sorted by level.
 // prettier-ignore
 const MONSTERS = [
 	// tile, size, base level, hp ×, damage ×, speed, terrains, palettes: normal, hard, extreme
-	[17, 1,   1, 1,   1,   0.15, T_GRASS | T_JUNGLE,    0, 1, 10], // orc
-	[18, 1.4, 4, 2.5, 1.5, 0.1,  T_MOUNTAIN | T_SNOW,   5, 7, 10], // troll
-	[19, 1.2, 3, 1.5, 1,   0.12, T_WATER,               3, 1, 10], // octopus
-	[20, 1.3, 3, 2,   1.5, 0.15, T_GRASS | T_JUNGLE,    7, 1, 10], // bear
-	[20, 1.3, 4, 2,   1.5, 0.15, T_SNOW,                8, 2, 10], // ice bear
-	[21, 1,   2, 0.8, 1.2, 0.2,  T_GRASS | T_MOUNTAIN,  9, 4, 10], // skeleton
-	[22, 1.6, 5, 3,   1,   0.08, T_JUNGLE,              0, 7, 10], // treeant
-	[23, 1,   6, 1,   2.5, 0.18, T_MOUNTAIN | T_SNOW,   3, 1, 10], // warlock
-	[36, 1,   1, 0.8, 0.8, 0.25, T_GRASS | T_JUNGLE,    7, 1, 10], // war pig
-	[37, 1,   1, 0.7, 0.8, 0.3,  T_WATER,              11, 0, 10], // eel
-	[38, 0.8, 1, 0.5, 0.5, 0.3,  T_WATER,               2, 11, 10], // fish
-	[39, 2,   8, 5,   3,   0.12, T_MOUNTAIN | T_SNOW,   6, 1, 10], // fire dragon
-	[39, 2,   7, 5,   3,   0.12, T_WATER,              11, 2, 10], // water dragon
-	[39, 2,   7, 5,   3,   0.12, T_JUNGLE,              0, 7, 10], // wood dragon
+	[17, 1,   1,   1,   1,   0.15, T_GRASS | T_JUNGLE,              0, 1, 10], // orc
+	[36, 1,   1,   0.8, 0.8, 0.25, T_GRASS | T_JUNGLE,              7, 1, 10], // war pig
+	[21, 1,   1,   0.8, 1.2, 0.2,  T_GRASS | T_MOUNTAIN | T_SNOW,   9, 4, 10], // skeleton
+	[37, 1,   1,   0.7, 0.8, 0.3,  T_WATER,                        11, 0, 10], // eel
+	[38, 0.8, 1,   0.5, 0.5, 0.3,  T_WATER,                         2, 11, 10], // fish
+	[19, 1.2, 4,   1.5, 1,   0.12, T_WATER,                         3, 1, 10], // octopus
+	[20, 1.3, 4,   2,   1.5, 0.15, T_GRASS | T_JUNGLE,              7, 1, 10], // bear
+	[20, 1.3, 8,   2,   1.5, 0.15, T_SNOW,                          8, 2, 10], // ice bear
+	[18, 1.4, 16,  2.5, 1.5, 0.1,  T_GRASS | T_MOUNTAIN | T_SNOW,   5, 7, 10], // troll
+	[22, 1.6, 16,  3,   1,   0.08, T_JUNGLE,                        0, 7, 10], // treeant
+	[23, 1,   32,  1,   2.5, 0.18, T_GRASS | T_MOUNTAIN | T_SNOW,   3, 1, 10], // warlock
+	[39, 2,   32,  5,   3,   0.12, T_WATER,                        11, 2, 10], // water dragon
+	[39, 2,   64,  5,   3,   0.12, T_JUNGLE,                        0, 7, 10], // wood dragon
+	[39, 2,   128, 5,   3,   0.12, T_GRASS | T_MOUNTAIN | T_SNOW,   6, 1, 10], // fire dragon
 ];
 
 // ---------- monster ----------
 
 class Monster extends Creature {
 	/**
-	 * @param {(typeof lairs)[number]} lair the lair it lives in: it wanders inside the lair's view.
-	 *   The lair's level above the monster's base level makes it stronger, and hard or extreme.
+	 * @param {(typeof lairs)[number]} lair the lair it lives in: it wanders inside the lair's view
 	 * @param {number[]} type a row of MONSTERS
+	 * @param {number} version 0 normal, 1 hard, 2 extreme
 	 */
-	constructor(lair, type) {
-		const [tile, size, level, hp, damage, speed, terrains, ...palettes] = type;
-		const up = Math.max(0, lair.level - level);
-		const strength = 1 + up * MONSTER_LEVEL_UP;
-		const version = (up >= MONSTER_HARD) + (up >= MONSTER_EXTREME); // 0 normal, 1 hard, 2 extreme
-		super(...lairSpot(lair, MONSTER_SPAWN_LEFT), tile, MONSTER_PALETTES[palettes[version]], size, MONSTER_HP * hp * strength);
-		this.damage = MONSTER_DAMAGE * damage * strength;
+	constructor(lair, type, version) {
+		const [tile, size, base, hp, damage, speed, terrains, ...palettes] = type;
+		const level = base * 2 ** version;
+		super(
+			...lairSpot(lair, MONSTER_SPAWN_LEFT),
+			tile,
+			MONSTER_PALETTES[palettes[version]],
+			size * (1 + version * MONSTER_GROW),
+			MONSTER_HP * hp * level
+		);
+		this.damage = MONSTER_DAMAGE * damage * level;
 		this.swing = 0; // the player's last swing that hit it
 		this.pause = 0; // seconds left standing still after a hit
 		this.lair = lair;
