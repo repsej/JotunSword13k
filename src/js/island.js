@@ -370,34 +370,13 @@ function terrainHeight(x, y) {
 // ---------- light map cache ----------
 
 // Lighting is computed once in world space and reused every frame (and at every zoom level).
-// Rebuilt only when something it depends on changes (canvas size, terrain or shading settings).
+// Rebuilt only when the canvas size or the seed changes.
 let lightMap = null;
 let lightMapKey = "";
 let lightMapW, lightMapH, lightMapMargin;
 
 function lightMapSettingsKey() {
-	return [
-		W,
-		H,
-		seed,
-		SCALE,
-		WARP_FACTOR,
-		SUN_HEIGHT,
-		HEIGHT_EXAGGERATION,
-		SHADE_BLUR_FINE,
-		SHADE_BLUR_COARSE,
-		SHADE_COARSE_MIX,
-		BLUR_PASSES,
-		PEAK_KEEP,
-		VALLEY_DARKEN,
-		SHADE_MAP_RES,
-		ISLAND_SQUARENESS,
-		ISLAND_FALLOFF,
-		TERRAIN_GENTLE,
-		TERRAIN_WILD,
-		CLIFFS,
-		CLIFF_STEP,
-	].join();
+	return [W, H, seed].join(); // after tweaking a setting from the console, call buildLightMap()
 }
 
 function buildLightMap() {
