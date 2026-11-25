@@ -59,7 +59,10 @@ class Creature {
 	/** Drawn in the flipped sprite pixels after the sprite, e.g. the player's sword */
 	drawHeld(ctx) {}
 
-	/** True if the health bar is drawn */
+	/**
+	 * True if the health bar is drawn
+	 * @returns {number | boolean}
+	 */
 	barShown() {
 		return 1;
 	}

@@ -28,6 +28,8 @@ const MONSTER_SPAWN_LEFT = 0.05; // monsters spawn right of this (in screen widt
 // Some sprites are used for several monsters with other sizes, terrains, palettes and stats (e.g. the dragons).
 // Start levels are spread so every terrain has versions near every lair level (1, 2, 4 ... about 330):
 // each terrain has a level 1 monster, and the next ones at most about 4 times stronger.
+/** @typedef {[number, number, number, number, number, number, number, number, number, number, string]} MonsterType a row of MONSTERS */
+/** @type {MonsterType[]} */
 // prettier-ignore
 const MONSTERS = [
 	// tile, size, start level, hp ×, damage ×, speed, terrains, palettes (PALETTES index): normal, hard, extreme, name (in the combat log)
@@ -70,7 +72,7 @@ const MONSTERS = [
 class Monster extends Creature {
 	/**
 	 * @param {(typeof lairs)[number]} lair the lair it lives in: it wanders inside the lair's view
-	 * @param {number[]} type a row of MONSTERS
+	 * @param {MonsterType} type a row of MONSTERS
 	 * @param {number} version 0 normal, 1 hard, 2 extreme
 	 */
 	constructor(lair, type, version) {
@@ -105,7 +107,14 @@ class Monster extends Creature {
 				engine.objects = engine.objects.filter((o) => o != this);
 				hudSay("You killed " + this.name);
 				const last = !engine.objects.some((o) => o instanceof Monster);
-				for (let i = last ? GOLD_LAST + Math.random() * (GOLD_LAST_MORE + 1) : Math.random() < GOLD_CHANCE; i >= 1; i--)
+				// i is a number of sacks, or true (1) / false (0) for one sack by chance
+				for (
+					let i = /** @type {number} */ (
+						last ? GOLD_LAST + Math.random() * (GOLD_LAST_MORE + 1) : Math.random() < GOLD_CHANCE
+					);
+					i >= 1;
+					i--
+				)
 					engine.add(new Gold(this));
 				if (last) lairClear(this.lair);
 			}

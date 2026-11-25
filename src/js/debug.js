@@ -97,7 +97,7 @@ function debugTable(name, heads, makeRows, sortCol, color = () => "#fff", button
 function debugSprite(type, version) {
 	const c = document.createElement("canvas");
 	c.width = c.height = TILE_SIZE;
-	drawTile(c.getContext("2d"), MONSTERS[type][0], MONSTERS[type][7 + version], 0, 0);
+	drawTile(c.getContext("2d"), MONSTERS[type][0], /** @type {number} */ (MONSTERS[type][7 + version]), 0, 0);
 	const src = c.toDataURL();
 	return `<span class=s><img src=${src}><img class=big src=${src}></span>`;
 }
