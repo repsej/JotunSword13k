@@ -8,21 +8,6 @@ RPG TODO:
 
 
 ---
-
-I think the current handling of sprites and palettes is taking up too many bytes ...
-
-I think it could be handled better if a game object just had a sprite index and a palette index.  And changing either should just be handled by the underlying system.
-
-Maybe extend the sprite class with a palette index?
-
-Maybe some more bytes could be saved by not cacheing their calculated sprites?
-
-There are never more than 10 sprites on a screen - so caching sounds unnessary. 
-
-Before doing anything give me an estimate of what this could win.
-
-
----
  
 
 MAYBE:
