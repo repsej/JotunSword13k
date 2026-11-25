@@ -8,6 +8,7 @@ const T_GRASS = 2;
 const T_JUNGLE = 4;
 const T_MOUNTAIN = 8;
 const T_SNOW = 16;
+
 // Terrain bit of each band in terrainThresholds: deep and shallow water, beach and grass, forest, mountain, snow
 const TERRAIN_BITS = [T_WATER, T_WATER, T_GRASS, T_GRASS, T_JUNGLE, T_MOUNTAIN, T_SNOW];
 
@@ -52,12 +53,13 @@ const MONSTERS = [
 	[21, 1,   1,  0.8, 1.2, 0.2,  T_MOUNTAIN | T_SNOW,             9, 4, 10, "skeleton"],
 	[24, 0.8, 1,  0.8, 0.8, 0.2,  T_WATER,                         1, 6, 10, "crab"],
 	[25, 0.8, 1,  1.2, 0.6, 0.1,  T_GRASS | T_JUNGLE,              0, 3, 10, "slime"],
+	[40, 1.3, 2,  1.5,   2, 0.15, T_GRASS | T_JUNGLE | T_MOUNTAIN | T_SNOW,  3, 6, 10, "dodo"],
 	[26, 0.8, 2,  0.5, 1,   0.35, T_MOUNTAIN | T_SNOW,             5, 3, 10, "bat"],
 	[27, 0.9, 2,  0.7, 1.2, 0.3,  T_JUNGLE,                        3, 1, 10, "spider"],
 	[37, 1,   3,  0.7, 0.8, 0.3,  T_WATER,                        11, 0, 10, "eel"],
 	[36, 1,   4,  0.8, 0.8, 0.25, T_GRASS | T_JUNGLE,              7, 1, 10, "war pig"],
 	[23, 0.8, 4,  0.6, 1.2, 0.25, T_MOUNTAIN | T_SNOW,             1, 6, 10, "imp"],
-	[20, 1.3, 6,  2,   1.5, 0.15, T_GRASS | T_JUNGLE,              7, 1, 10, "bear"],
+	[20, 1.3, 6,  2,   1.5,  0.1, T_GRASS | T_JUNGLE,              7, 1, 10, "bear"],
 	[19, 1.2, 6,  1.5, 1,   0.12, T_WATER,                         3, 1, 10, "octopus"],
 	[20, 1.3, 8,  2,   1.5, 0.15, T_SNOW,                          8, 2, 10, "ice bear"],
 	[28, 1.4, 8,  1.5, 2,   0.3,  T_WATER,                         2, 5, 10, "shark"],
@@ -130,7 +132,8 @@ class Monster extends Creature {
 		if (
 			player.attackTime > 0 &&
 			player.swing != this.swing &&
-			player.distance(this, SWORD_REACH * player.swordSize) < this.size * CREATURE_RADIUS + SWORD_RADIUS * player.swordSize
+			player.distance(this, SWORD_REACH * player.swordSize) <
+				this.size * CREATURE_RADIUS + SWORD_RADIUS * player.swordSize
 		) {
 			this.swing = player.swing;
 			this.hit(SWORD_DAMAGE);
