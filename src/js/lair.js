@@ -23,7 +23,7 @@ const LAIR_ZOOM = GRID * 10;
 const LAIR_FIND = 1.2; // walking this close finds a lair
 const LAIR_NEAR = 0.5; // walking this close lights it up, so action enters it
 
-/** @type {{x: number, y: number, zone: number, level: number, terrain: number, random: boolean, monsters?: number[][], found: number, cleared: number}[]} x, y in fractions of the world (0-1), so they survive resizes. terrain: a T_ bit. monsters: [MONSTERS index, version]. */
+/** @type {{x: number, y: number, zone: number, level: number, random: boolean, monsters?: number[][], found: number, cleared: number}[]} x, y in fractions of the world (0-1), so they survive resizes. monsters: [MONSTERS index, version]. */
 let lairs = [];
 let lairCanvas, lairClearedCanvas, lairLitCanvas;
 /** @type {(typeof lairs)[number] | 0 | undefined} the lair the player is close to (lit up), set by the player */
@@ -46,11 +46,7 @@ function lairsCreate() {
 			const x = ((zone % GRID) + (q % 2) / 2 + 0.175 + rng.float(0.15)) / GRID;
 			const y = (Math.floor(zone / GRID) + (q >> 1) / 2 + 0.175 + rng.float(0.15)) / GRID;
 			const level = Math.round(2 ** REVEAL_ORDER.indexOf(zone) * (1 + rng.float(LAIR_LEVEL_SPREAD)));
-			// Terrain bit of the height band at the spot (threshold index -1 = above all = snow)
-			const terrain = TERRAIN_BITS.at(
-				terrainThresholds.findIndex((t) => terrainHeight(x * widthInPixels, y * heightInPixels) <= t)
-			);
-			const l = { x, y, zone, level, terrain, random: rng.float() < LAIR_RANDOM, found: 0, cleared: 0 };
+			const l = { x, y, zone, level, random: rng.float() < LAIR_RANDOM, found: 0, cleared: 0 };
 			lairPick(l, rng);
 			lairs.push(l);
 		}
@@ -64,10 +60,15 @@ function lairsCreate() {
  * @param {RandomGenerator} rng
  */
 function lairPick(l, rng) {
+	// Terrain bit of the height band at the lair (threshold index -1 = above all = snow). Looked up at every pick, not
+	// stored, so it always matches where the lair is (a save restores its position).
+	const terrain = TERRAIN_BITS.at(
+		terrainThresholds.findIndex((t) => terrainHeight(l.x * widthInPixels, l.y * heightInPixels) <= t)
+	);
 	const here = [];
 	MONSTERS.forEach((m, type) =>
 		MONSTER_VERSIONS.forEach(
-			(f, version) => m[6] & l.terrain && m[2] * f <= l.level && here.push([type, version, m[2] * f])
+			(f, version) => m[6] & terrain && m[2] * f <= l.level && here.push([type, version, m[2] * f])
 		)
 	);
 	here.sort((a, b) => a[2] - b[2]);
