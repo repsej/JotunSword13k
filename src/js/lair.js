@@ -8,11 +8,11 @@
 // Each lair has a level and the terrain it sits on. The level doubles per zone (1, 2, 4 ... 256), with a little variation.
 // Its monsters live in that terrain (lairs on water only have water monsters), and their levels add up to about
 // LAIR_BUDGET times the lair's level: a lot of small monsters, or a single big one.
-// Most lairs are one kind of monster with a leader (the same monster, one version up). The rest are mixed.
+// Some lairs are one kind of monster with a leader (the same monster, one version up). The rest are mixed.
 // The group is picked from the seed when the lairs are created, so it's the same every visit.
 const LAIR_LEVEL_SPREAD = 0.3; // lair level is the zone's level times 1 to 1 + this
 const LAIR_BUDGET = 2; // monster levels add up to this times the lair level, plus LAIR_BUDGET
-const LAIR_RANGE = 8; // monsters are picked from base levels down to the lair level / this
+const LAIR_RANGE = 4; // monsters are picked from levels down to the lair level / this
 const LAIR_GROUP = 0.5; // chance a lair is one kind of monster with a leader
 const LAIR_MAX = 8; // most monsters in a lair
 const SPRITE_LAIR = 6;
@@ -45,26 +45,34 @@ function lairsCreate() {
 			const y = (Math.floor(zone / GRID) + (q >> 1) / 2 + 0.175 + rng.float(0.15)) / GRID;
 			const level = Math.round(2 ** REVEAL_ORDER.indexOf(zone) * (1 + rng.float(LAIR_LEVEL_SPREAD)));
 
-			// Monsters of the terrain at the spot (the terrain band's threshold index, with -1 = above all = snow),
-			// not above the lair's level and close to it. If none is close, the strongest (MONSTERS is sorted by level).
+			// Monster versions [MONSTERS index, version, level] of the terrain at the spot (the terrain band's threshold
+			// index, with -1 = above all = snow), not above the lair's level and close to it. If none is close, the strongest.
 			const terrain = TERRAIN_BITS.at(
 				terrainThresholds.findIndex((t) => terrainHeight(x * widthInPixels, y * heightInPixels) <= t)
 			);
-			const here = MONSTERS.filter((m) => m[6] & terrain && m[2] <= level);
+			const here = [];
+			MONSTERS.forEach((m, type) =>
+				MONSTER_VERSIONS.forEach((f, version) => m[6] & terrain && m[2] * f <= level && here.push([type, version, m[2] * f]))
+			);
+			here.sort((a, b) => a[2] - b[2]);
 			const close = here.filter((m) => m[2] * LAIR_RANGE >= level);
 			if (!close.length) close.push(here.at(-1));
 			const pick = () => close[rng.int(close.length)];
 
-			// A group: a leader one version up, then normals of the same kind until the budget runs out
+			// A group: a leader one version up (if the budget leaves room for a follower), then the same monster until the
+			// budget runs out
 			let budget = LAIR_BUDGET * (level + 1);
 			const group = rng.float() < LAIR_GROUP && pick();
 			const monsters = [];
-			if (group) {
-				monsters.push([MONSTERS.indexOf(group), 1]);
-				budget -= group[2] * 2;
+			if (group && group[1] < 2) {
+				const leader = MONSTERS[group[0]][2] * MONSTER_VERSIONS[group[1] + 1];
+				if (leader + group[2] <= budget) {
+					monsters.push([group[0], group[1] + 1]);
+					budget -= leader;
+				}
 			}
 			for (let m; monsters.length < LAIR_MAX && (m = group || pick())[2] <= budget; budget -= m[2])
-				monsters.push([MONSTERS.indexOf(m), 0]);
+				monsters.push(m.slice(0, 2));
 
 			lairs.push({ x, y, zone, level, monsters, found: 0, cleared: 0 });
 		}
