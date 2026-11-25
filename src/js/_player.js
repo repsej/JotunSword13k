@@ -32,8 +32,6 @@ class Player extends Creature {
 		/** @type {(typeof lairs)[number] | 0 | undefined} */
 		this.lair = 0; // the lair we're in, when place is PLACE_LAIR
 
-		this.idleCanvases = this.canvases;
-		this.attackCanvases = creatureCanvases(SPRITE_PLAYER_ATTACK, PAL_FIRE);
 		this.attackTime = 0; // seconds left of the current attack
 		this.swing = 0; // counts the attacks, so a swing hits each monster only once
 		this.swordSize = 1; // sword scale, can grow later
@@ -138,7 +136,7 @@ class Player extends Creature {
 			this.attackWait = 1 / this.attackSpeed;
 		}
 		this.attackTime -= dt;
-		this.canvases = this.attackTime > 0 ? this.attackCanvases : this.idleCanvases;
+		this.tile = this.attackTime > 0 ? SPRITE_PLAYER_ATTACK : SPRITE_PLAYER;
 
 		let leave = false; // arrived at an edge click
 		if (this.target) {

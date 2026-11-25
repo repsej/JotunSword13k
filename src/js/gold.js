@@ -2,7 +2,6 @@
 
 // A sack of gold dropped by a killed monster. Walking over it picks it up. Gold left in a lair is lost when leaving.
 const SPRITE_GOLD = 4;
-const PAL_GOLD = ["#fff3a0", "#e0b030", "#7a5010"];
 const GOLD_CHANCE = 0.5; // chance a killed monster drops gold
 // The last monster in a lair drops GOLD_LAST to GOLD_LAST + GOLD_LAST_MORE sacks
 const GOLD_LAST = 3;

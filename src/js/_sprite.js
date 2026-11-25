@@ -55,55 +55,26 @@ function loadTileset(src, onLoad) {
 	img.src = src;
 }
 
+// ---------- drawing ----------
+
 /**
- * Sprite from the tileset. Tile 0 is the palette swatch, so actual sprites start at 1.
- * @param {number} index
+ * Draws a tile from the tileset in palette pal (an index into PALETTES), top left at x, y. No caching: it's drawn
+ * pixel by pixel every frame, as there are only a few sprites on screen.
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {number} tile tileset index. Tile 0 is the palette swatch, so actual sprites start at 1.
+ * @param {number} pal
+ * @param {number} s canvas pixels per sprite pixel
  * @param {number} tilesWide for sprites spanning several tiles to the right (e.g. the logo)
- * @returns {Sprite}
  */
-function tileSprite(index, tilesWide = 1) {
-	const w = TILE_SIZE * tilesWide;
-	const tilesPerRow = Math.floor(tilesetWidth / TILE_SIZE);
-	const startX = (index % tilesPerRow) * TILE_SIZE;
-	const startY = Math.floor(index / tilesPerRow) * TILE_SIZE;
-
-	const pixels = [];
-	for (let y = 0; y < TILE_SIZE; y++)
-		for (let x = 0; x < w; x++) pixels.push(tilesetIndices[(startY + y) * tilesetWidth + startX + x]);
-
-	return new Sprite(w, TILE_SIZE, pixels);
-}
-
-// ---------- sprite ----------
-
-class Sprite {
-	constructor(w, h, pixels) {
-		this.w = w;
-		this.h = h;
-		this.pixels = pixels; // 0-3
-	}
-
-	/**
-	 * @param {string[]} palette colours for index 1, 2 and 3 (light, mid, dark). Index 0 is transparent.
-	 * @param {number} scale
-	 */
-	render(palette, scale = 1) {
-		const c = document.createElement("canvas");
-		c.width = this.w * scale;
-		c.height = this.h * scale;
-
-		const ctx = c.getContext("2d");
-		if (!ctx) return;
-
-		for (let y = 0; y < this.h; y++)
-			for (let x = 0; x < this.w; x++) {
-				let i = this.pixels[y * this.w + x];
-				if (i > 0) {
-					ctx.fillStyle = palette[i - 1];
-					ctx.fillRect(x * scale, y * scale, scale, scale);
-				}
+function drawTile(ctx, tile, pal, x, y, s = 1, tilesWide = 1) {
+	const tilesPerRow = Math.floor(tilesetWidth / TILE_SIZE); // the tileset is trimmed, so not a whole number of tiles
+	const start = Math.floor(tile / tilesPerRow) * TILE_SIZE * tilesetWidth + (tile % tilesPerRow) * TILE_SIZE;
+	for (let py = 0; py < TILE_SIZE; py++)
+		for (let px = 0; px < TILE_SIZE * tilesWide; px++) {
+			const i = tilesetIndices[start + py * tilesetWidth + px];
+			if (i) {
+				ctx.fillStyle = PALETTES[pal][i - 1];
+				ctx.fillRect(x + px * s, y + py * s, s, s);
 			}
-
-		return c;
-	}
+		}
 }

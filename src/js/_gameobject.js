@@ -14,7 +14,8 @@ class Creature {
 		this.angle = 0; // rotation of the sprite (radians), e.g. spinning when dying
 		/** @type {number[] | 0} world position to walk to, 0 = none */
 		this.target = 0;
-		this.canvases = creatureCanvases(tile, palette); // [normal, white]
+		this.tile = tile;
+		this.pal = palette; // index into PALETTES
 	}
 
 	/** Takes damage and blinks white for `time` seconds */
@@ -74,9 +75,8 @@ class Creature {
 		ctx.save();
 		ctx.rotate(this.angle);
 		ctx.scale(-this.dir, 1); // the sprites face left, so flip when facing right
-		ctx.imageSmoothingEnabled = false; // reset when the canvas resizes
 		// Blinks between white and normal while hit
-		ctx.drawImage(this.canvases[+(this.flash > 0 && (this.flash * 20) % 2 < 1)], -7.5, -7.5, 15, 15);
+		drawTile(ctx, this.tile, this.flash > 0 && (this.flash * 20) % 2 < 1 ? PAL_WHITE : this.pal, -7.5, -7.5);
 		this.drawHeld(ctx);
 		ctx.restore();
 
@@ -98,9 +98,4 @@ const CREATURE_RADIUS = 0.3; // hit circle radius in sprite sizes (times size): 
 /** World pixels to move this frame at speed (fractions of the shorter screen side per second), the same on screen at every zoom */
 function creatureStep(speed, dt) {
 	return (speed * Math.min(W, H) * dt) / PIXEL_SIZE / cam.zoom;
-}
-
-/** [normal, all white] canvases of a tile, 1 canvas pixel per sprite pixel */
-function creatureCanvases(tile, palette) {
-	return [tileSprite(tile).render(palette), tileSprite(tile).render(PAL_WHITE)];
 }

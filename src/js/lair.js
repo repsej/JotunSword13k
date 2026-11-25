@@ -25,17 +25,12 @@ const LAIR_NEAR = 0.5; // walking this close lights it up, so action enters it
 
 /** @type {{x: number, y: number, zone: number, level: number, random: boolean, monsters?: number[][], found: number, cleared: number}[]} x, y in fractions of the world (0-1), so they survive resizes. monsters: [MONSTERS index, version]. */
 let lairs = [];
-let lairCanvas, lairClearedCanvas, lairLitCanvas;
 /** @type {(typeof lairs)[number] | 0 | undefined} the lair the player is close to (lit up), set by the player */
 let lairLit;
 /** @type {(typeof lairs)[number] | undefined} the lair entered last. Its skull grows to fill the screen while zooming into it. */
 let lairIn;
 
 function lairsCreate() {
-	lairCanvas = tileSprite(SPRITE_LAIR).render(PAL_RED);
-	lairClearedCanvas = tileSprite(SPRITE_LAIR).render(PAL_GREY);
-	lairLitCanvas = tileSprite(SPRITE_LAIR).render(PAL_YELLOW);
-
 	for (let zone = 0; zone < GRID * GRID; zone++) {
 		const rng = new RandomGenerator(seed + zone * 9999);
 		// One lair in each quarter of the zone, away from the zone edges so the zoomed in view stays inside the zone.
@@ -145,7 +140,6 @@ function lairLeave() {
 function lairsDraw(ctx) {
 	const s = spriteScale() * TILE_SIZE,
 		fade = clamp(1 - Math.abs(cam.zoom - GRID)); // only in the zone view: fades out when zooming out to the map or into a lair
-	ctx.imageSmoothingEnabled = false;
 	for (const l of lairs)
 		if (l.found) {
 			const [sx, sy] = islandWorldToScreen(l.x * widthInPixels, l.y * heightInPixels);
@@ -153,12 +147,13 @@ function lairsDraw(ctx) {
 			const into = l == lairIn && cam.zoom > GRID,
 				z = into ? s * (cam.zoom / GRID) ** 1.5 : s;
 			ctx.globalAlpha = into ? clamp((2 * (LAIR_ZOOM - cam.zoom)) / (LAIR_ZOOM - GRID)) : fade;
-			ctx.drawImage(
-				l == lairLit ? lairLitCanvas : l.cleared ? lairClearedCanvas : lairCanvas,
+			drawTile(
+				ctx,
+				SPRITE_LAIR,
+				l == lairLit ? PAL_YELLOW : l.cleared ? PAL_GREY : PAL_RED,
 				sx - z / 2,
 				sy - z / 2,
-				z,
-				z
+				z / TILE_SIZE
 			);
 		}
 	ctx.globalAlpha = 1;

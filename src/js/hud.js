@@ -2,7 +2,6 @@
 
 // Drawn over everything during the game (not on the title screen): the gold counter in the top right corner,
 // and the combat log in the bottom left: a terminal of short lived lines.
-let hudGoldCanvas;
 const HUD_LOG_LINES = 6; // most lines shown
 const HUD_LOG_TIME = 3; // seconds a line lives. It fades out in the last second.
 /** @type {[string, number][]} [text, time added in ms] */
@@ -16,11 +15,9 @@ function hudSay(text) {
 /** @param {CanvasRenderingContext2D} ctx */
 function hudDraw(ctx) {
 	if (!player) return;
-	hudGoldCanvas ||= tileSprite(SPRITE_GOLD).render(PAL_GOLD);
 
 	const s = Math.min(W, H) / 20; // icon size, and the text height
-	ctx.imageSmoothingEnabled = false;
-	ctx.drawImage(hudGoldCanvas, W - s * 1.5, s / 2, s, s);
+	drawTile(ctx, SPRITE_GOLD, PAL_GOLD, W - s * 1.5, s / 2, s / TILE_SIZE);
 	ctx.font = "bold " + s * 0.8 + "px monospace";
 	ctx.textAlign = "right";
 	ctx.fillStyle = "#fff";

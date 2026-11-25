@@ -95,9 +95,10 @@ function debugTable(name, heads, makeRows, sortCol, color = () => "#fff", button
 
 /** Sprite cell html of a monster version (MONSTERS index, version), with a big copy shown on hover */
 function debugSprite(type, version) {
-	const src = tileSprite(MONSTERS[type][0])
-		.render(MONSTER_PALETTES[MONSTERS[type][7 + version]])
-		.toDataURL();
+	const c = document.createElement("canvas");
+	c.width = c.height = TILE_SIZE;
+	drawTile(c.getContext("2d"), MONSTERS[type][0], MONSTERS[type][7 + version], 0, 0);
+	const src = c.toDataURL();
 	return `<span class=s><img src=${src}><img class=big src=${src}></span>`;
 }
 

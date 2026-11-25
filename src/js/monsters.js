@@ -12,22 +12,6 @@ const T_SNOW = 16;
 // Terrain bit of each band in terrainThresholds: deep and shallow water, beach and grass, forest, mountain, snow
 const TERRAIN_BITS = [T_WATER, T_WATER, T_GRASS, T_GRASS, T_JUNGLE, T_MOUNTAIN, T_SNOW];
 
-// Palettes for the monster table: [light, mid, dark]
-const MONSTER_PALETTES = [
-	PAL_GREEN, // 0
-	PAL_RED, // 1
-	PAL_BLUE, // 2
-	PAL_PURPLE, // 3
-	PAL_YELLOW, // 4
-	PAL_GREY, // 5
-	PAL_FIRE, // 6
-	["#e0c090", "#8a5a30", "#3a2410"], // 7 brown
-	["#ffffff", "#a0d0f0", "#4070a0"], // 8 ice
-	["#f0f0e0", "#b0b0a0", "#505048"], // 9 bone
-	["#a0a0a0", "#404048", "#101018"], // 10 shadow
-	["#a0f0e0", "#30a090", "#105048"], // 11 sea
-];
-
 // Every monster type has a start level for its normal version. The hard and extreme versions are 2 and 5 times that,
 // so an extreme war pig (4 x 5) is as strong as a normal dragon (20).
 // Its hp and damage grow with its level, and the hard and extreme versions are a bit bigger.
@@ -46,7 +30,7 @@ const MONSTER_SPAWN_LEFT = 0.05; // monsters spawn right of this (in screen widt
 // each terrain has a level 1 monster, and the next ones at most about 4 times stronger.
 // prettier-ignore
 const MONSTERS = [
-	// tile, size, start level, hp ×, damage ×, speed, terrains, palettes: normal, hard, extreme, name (in the combat log)
+	// tile, size, start level, hp ×, damage ×, speed, terrains, palettes (PALETTES index): normal, hard, extreme, name (in the combat log)
 	//t, s, lvl,  hpx, damx, sp,  terrains,                        pn, ph, pe, 
 	[38, 0.8, 1,  0.5, 0.5, 0.3,  T_WATER,                         2, 11, 10, "fish"],
 	[17, 1,   1,  1,   1,   0.15, T_GRASS | T_JUNGLE,              0, 1, 10, "orc"],
@@ -95,7 +79,7 @@ class Monster extends Creature {
 		super(
 			...lairSpot(lair, MONSTER_SPAWN_LEFT),
 			tile,
-			MONSTER_PALETTES[[normal, hard, extreme][version]],
+			[normal, hard, extreme][version],
 			size * (1 + version * MONSTER_GROW),
 			MONSTER_HP * hp * level
 		);
