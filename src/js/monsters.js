@@ -112,13 +112,16 @@ class Monster extends Creature {
 		super.update(dt);
 		if (!monstersShown()) return; // wait while the camera zooms in
 
-		// Dead: blinks until the hit blink ends, then goes away. The last one clears the lair.
+		// Dead: blinks until the hit blink ends, then goes away and maybe drops gold.
+		// The last one drops several sacks (so kill the strongest last) and clears the lair.
 		if (!this.hp) {
 			if (this.flash <= 0) {
 				engine.objects = engine.objects.filter((o) => o != this);
 				hudSay("You killed " + this.name);
-				if (Math.random() < GOLD_CHANCE) engine.add(new Gold(this));
-				if (!engine.objects.some((o) => o instanceof Monster)) lairClear(this.lair);
+				const last = !engine.objects.some((o) => o instanceof Monster);
+				for (let i = last ? GOLD_LAST + Math.random() * (GOLD_LAST_MORE + 1) : Math.random() < GOLD_CHANCE; i >= 1; i--)
+					engine.add(new Gold(this));
+				if (last) lairClear(this.lair);
 			}
 			return;
 		}
@@ -165,4 +168,9 @@ class Monster extends Creature {
 /** Monsters show (and act) once the camera has (almost) zoomed into the lair, not around the growing skull */
 function monstersShown() {
 	return cam.zoom > LAIR_ZOOM * 0.9;
+}
+
+/** True while a monster in the lair is still alive (dying ones don't count) */
+function monstersAlive() {
+	return engine.objects.some((o) => o instanceof Monster && o.hp);
 }

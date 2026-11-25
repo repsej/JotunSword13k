@@ -127,9 +127,9 @@ class Player extends Creature {
 			// Outside lairs the action swings the sword. Inside, it attacks by itself.
 			else if (this.place != PLACE_LAIR && this.attackTime <= 0) this.attack();
 		}
-		// Automatic attacks in a lair, once the monsters show
+		// Automatic attacks in a lair, once the monsters show and while any is alive
 		this.attackWait -= dt;
-		if (this.place == PLACE_LAIR && monstersShown() && this.attackWait <= 0) {
+		if (this.place == PLACE_LAIR && monstersShown() && monstersAlive() && this.attackWait <= 0) {
 			this.attack();
 			this.attackWait = 1 / this.attackSpeed;
 		}
