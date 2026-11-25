@@ -84,8 +84,9 @@ class Player extends Creature {
 		// Debug: "h" hits the player, to test the blink and health bar
 		if (DEBUG && engine.keyWasPressed("h")) this.hit(10);
 
-		// Debug: "m" toggles the monster table (debug.js)
+		// Debug: "m" toggles the monster table, "l" the lair table (debug.js)
 		if (DEBUG && engine.keyWasPressed("m")) debugMonstersToggle();
+		if (DEBUG && engine.keyWasPressed("l")) debugLairsToggle();
 
 		let dx = 0;
 		let dy = 0;

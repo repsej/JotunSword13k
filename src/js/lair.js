@@ -9,19 +9,21 @@
 // Its monsters live in that terrain (lairs on water only have water monsters), and their levels add up to about
 // LAIR_BUDGET times the lair's level: a lot of small monsters, or a single big one.
 // Some lairs are one kind of monster with a leader (the same monster, one version up). The rest are mixed.
-// The group is picked from the seed when the lairs are created, so it's the same every visit.
+// The group is picked from the seed when the lairs are created, so it's the same every visit,
+// except in random lairs (LAIR_RANDOM), which pick a new group every time they're entered.
 const LAIR_LEVEL_SPREAD = 0.3; // lair level is the zone's level times 1 to 1 + this
 const LAIR_BUDGET = 2; // monster levels add up to this times the lair level, plus LAIR_BUDGET
 const LAIR_RANGE = 4; // monsters are picked from levels down to the lair level / this
 const LAIR_GROUP = 0.5; // chance a lair is one kind of monster with a leader
 const LAIR_MAX = 8; // most monsters in a lair
+const LAIR_RANDOM = 0.3; // chance a lair gets new random monsters every time it's entered (the rest are always the same)
 const SPRITE_LAIR = 6;
 const LAIR_ZOOM = GRID * 10;
 // Distances in sprite sizes on screen
 const LAIR_FIND = 1.2; // walking this close finds a lair
 const LAIR_NEAR = 0.5; // walking this close lights it up, so action enters it
 
-/** @type {{x: number, y: number, zone: number, level: number, monsters: number[][], found: number, cleared: number}[]} x, y in fractions of the world (0-1), so they survive resizes. monsters: [MONSTERS index, version]. */
+/** @type {{x: number, y: number, zone: number, level: number, terrain: number, random: boolean, monsters?: number[][], found: number, cleared: number}[]} x, y in fractions of the world (0-1), so they survive resizes. terrain: a T_ bit. monsters: [MONSTERS index, version]. */
 let lairs = [];
 let lairCanvas, lairClearedCanvas, lairLitCanvas;
 /** @type {(typeof lairs)[number] | 0 | undefined} the lair the player is close to (lit up), set by the player */
@@ -44,39 +46,49 @@ function lairsCreate() {
 			const x = ((zone % GRID) + (q % 2) / 2 + 0.175 + rng.float(0.15)) / GRID;
 			const y = (Math.floor(zone / GRID) + (q >> 1) / 2 + 0.175 + rng.float(0.15)) / GRID;
 			const level = Math.round(2 ** REVEAL_ORDER.indexOf(zone) * (1 + rng.float(LAIR_LEVEL_SPREAD)));
-
-			// Monster versions [MONSTERS index, version, level] of the terrain at the spot (the terrain band's threshold
-			// index, with -1 = above all = snow), not above the lair's level and close to it. If none is close, the strongest.
+			// Terrain bit of the height band at the spot (threshold index -1 = above all = snow)
 			const terrain = TERRAIN_BITS.at(
 				terrainThresholds.findIndex((t) => terrainHeight(x * widthInPixels, y * heightInPixels) <= t)
 			);
-			const here = [];
-			MONSTERS.forEach((m, type) =>
-				MONSTER_VERSIONS.forEach((f, version) => m[6] & terrain && m[2] * f <= level && here.push([type, version, m[2] * f]))
-			);
-			here.sort((a, b) => a[2] - b[2]);
-			const close = here.filter((m) => m[2] * LAIR_RANGE >= level);
-			if (!close.length) close.push(here.at(-1));
-			const pick = () => close[rng.int(close.length)];
-
-			// A group: a leader one version up (if the budget leaves room for a follower), then the same monster until the
-			// budget runs out
-			let budget = LAIR_BUDGET * (level + 1);
-			const group = rng.float() < LAIR_GROUP && pick();
-			const monsters = [];
-			if (group && group[1] < 2) {
-				const leader = MONSTERS[group[0]][2] * MONSTER_VERSIONS[group[1] + 1];
-				if (leader + group[2] <= budget) {
-					monsters.push([group[0], group[1] + 1]);
-					budget -= leader;
-				}
-			}
-			for (let m; monsters.length < LAIR_MAX && (m = group || pick())[2] <= budget; budget -= m[2])
-				monsters.push(m.slice(0, 2));
-
-			lairs.push({ x, y, zone, level, monsters, found: 0, cleared: 0 });
+			const l = { x, y, zone, level, terrain, random: rng.float() < LAIR_RANDOM, found: 0, cleared: 0 };
+			lairPick(l, rng);
+			lairs.push(l);
 		}
 	}
+}
+
+/**
+ * Picks lair l's monsters with rng: versions [MONSTERS index, version, level] of the lair's terrain, not above its
+ * level and close to it. If none is close, the strongest.
+ * @param {(typeof lairs)[number]} l
+ * @param {RandomGenerator} rng
+ */
+function lairPick(l, rng) {
+	const here = [];
+	MONSTERS.forEach((m, type) =>
+		MONSTER_VERSIONS.forEach(
+			(f, version) => m[6] & l.terrain && m[2] * f <= l.level && here.push([type, version, m[2] * f])
+		)
+	);
+	here.sort((a, b) => a[2] - b[2]);
+	const close = here.filter((m) => m[2] * LAIR_RANGE >= l.level);
+	if (!close.length) close.push(here.at(-1));
+	const pick = () => close[rng.int(close.length)];
+
+	// A group: a leader one version up (if the budget leaves room for a follower), then the same monster until the
+	// budget runs out
+	let budget = LAIR_BUDGET * (l.level + 1);
+	const group = rng.float() < LAIR_GROUP && pick();
+	const monsters = (l.monsters = []);
+	if (group && group[1] < 2) {
+		const leader = MONSTERS[group[0]][2] * MONSTER_VERSIONS[group[1] + 1];
+		if (leader + group[2] <= budget) {
+			monsters.push([group[0], group[1] + 1]);
+			budget -= leader;
+		}
+	}
+	for (let m; monsters.length < LAIR_MAX && (m = group || pick())[2] <= budget; budget -= m[2])
+		monsters.push(m.slice(0, 2));
 }
 
 /** Finds the lairs close to world position (x, y) and lights up the one we're on (lairLit) */
@@ -99,7 +111,6 @@ function lairOutside(l, x, y) {
 	return Math.max(Math.abs(x / widthInPixels - l.x), Math.abs(y / heightInPixels - l.y)) > 0.5 / LAIR_ZOOM;
 }
 
-
 /**
  * Random world position inside the zoomed in view of lair l, away from the screen edges.
  * left is the leftmost x, from -0.35 (the whole view) to 0.35, in screen widths from the centre.
@@ -114,6 +125,7 @@ function lairSpot(l, left = -0.35) {
 function lairEnter(l) {
 	lairIn = l;
 	islandSetCam(l.x * widthInPixels, l.y * heightInPixels, LAIR_ZOOM);
+	if (l.random) lairPick(l, new RandomGenerator(Math.random() * 1e9));
 	for (const [type, version] of l.monsters) engine.add(new Monster(l, MONSTERS[type], version));
 }
 
