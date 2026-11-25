@@ -13,7 +13,10 @@ loadTileset("t.png", () => {
 	engine.start();
 });
 
-var player; // the player object, created in gameStart() after the title screen
+// The player object, created in gameStart() after the title screen.
+// let, not var: roadroller's unpacker leaves short globals behind (o, M, x ...) and evals the game, so a mangled
+// `var` without a value would start as one of those.
+let player;
 
 function gameStart() {
 	// let orc1 = new GameObject(17.5, 17.5, tileSprite(SPRITE_ORC), PAL_GREEN);
