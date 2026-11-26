@@ -14,8 +14,8 @@ RPG TODO:
  
 
 MAYBE:
- - Consider make sprite cache?  Nah?  There'll never be more than 20 sprites on screen. And they are fast to generate.  Wasted code.
 
+- If cache problems persists: Load the tileset as "t.png?" + Date.now() in dev builds only. That's a few bytes of dev-only code.
 
 DONE:
 
