@@ -118,6 +118,34 @@ Watch out for:
 Size: about -200 for the monster-only palettes and the columns, +60-80 for the hue column and the colour code, -20
 for the filter.
 
+## Best remaining wins (measured)
+
+Without visible change, about 275 bytes:
+- **Tileset: blank the unused tiles 3, 5, 7, 8** (gem, gem, house, pyramid; no code uses them): about 157. Plus
+  **crop it to 255x45** (only the top 3 tile rows are used): about 33. Both in the xcf.
+- **Dead tuning branches in island.js:** with the current values the fine light term is multiplied by
+  `(1 - SHADE_COARSE_MIX)` = 0, the `PEAK_KEEP` check and the `WARP_FACTOR > 0` check never matter. Uglify doesn't
+  fold them (not even as `const`), so remove them by hand: about 49. Removes those tuning knobs.
+- **`console.log("SEED")` and the unused `new Date()` seed** ship in the build: about 37.
+
+Lossy, the only ones worth it:
+- **Drop the hp x and damage x columns in `MONSTERS`** (derive from size or level): about 67. Loses per-monster
+  balance.
+- **One blur for the lighting** (no fine blur, peak keeping or valley darkening): about 59. Softer shading.
+
+Measured and too small to bother: no domain warp (27, and it makes a new island), flat terrain alpha (23), plain
+camera easing (19), about 12 per monster type dropped, one fog noise layer (6), rounded sound parameters (3).
+
+## Fewer digits in numbers, a few bytes (unmeasured)
+
+Done: palette and terrain colours cut from 6 to 3 hex digits (about 57 + 10-20 bytes).
+
+Same idea, not done yet:
+- **ZzFX sound parameters** in [gameeffects.js](src/js/gameeffects.js) carry more precision than anyone can hear
+  (`523.2511`, `4.59`, `-46.2` ...). Round to 2-3 significant digits, then listen to check.
+- **Tuning constants** like `0.175` (lair placement) or `0.65`/`0.2` (the island's noisy alpha) could often lose a
+  digit. Tiny savings, and some values were picked on purpose.
+
 ## Tileset loader, about 40-60 bytes
 
 `loadTileset` matches every pixel to the nearest of the 4 swatch colours by distance in all four channels. The PNG
