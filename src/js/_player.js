@@ -68,16 +68,16 @@ class Player extends Creature {
 
 		const step = creatureStep(PLAYER_SPEED, dt);
 
-		// Action (Space or click/touch the player): attack, and zoom in when on the overview map
+		// Action (Space, or click/touch the player outside a lair): attack, and zoom in when on the overview map
 		let action = engine.keyWasPressed(" ");
 
 		// Debug: "s" on the overview map picks a new random island (the light map rebuilds by itself when the seed changes)
-		if (DEBUG && !this.place && engine.keyWasPressed("s")) {
-			seed = Date.now();
-			console.log("SEED: ", seed);
-			lairs = [];
-			lairsCreate();
-		}
+		// if (DEBUG && !this.place && engine.keyWasPressed("s")) {
+		// 	seed = Date.now();
+		// 	console.log("SEED: ", seed);
+		// 	lairs = [];
+		// 	lairsCreate();
+		// }
 
 		// Debug: "h" hits the player, to test the blink and health bar
 		if (DEBUG && engine.keyWasPressed("h")) this.hit(10);
@@ -102,9 +102,9 @@ class Player extends Creature {
 			const target = islandScreenToWorld(cx, cy);
 			const m = EDGE_CLICK * Math.min(W, H);
 
-			if (Math.hypot(cx - sx, cy - sy) < spriteScale() * 8) action = true;
-			// Click/touch a revealed spot to walk there
-			else if (islandZoneRevealed(islandZoneAt(...target))) {
+			if (this.place != PLACE_LAIR && Math.hypot(cx - sx, cy - sy) < spriteScale() * 8) action = true;
+			// Click/touch a revealed spot to walk there, also when it's the action
+			if (islandZoneRevealed(islandZoneAt(...target))) {
 				this.target = target;
 				this.dir = target[0] < this.x ? -1 : 1;
 				this.leave = this.place && (cx < m || cy < m || cx > W - m || cy > H - m);
@@ -113,6 +113,8 @@ class Player extends Creature {
 		}
 
 		if (action) {
+			// Outside lairs the action swings the sword, also when it enters a zone or a lair. Inside, it attacks by itself.
+			if (this.place != PLACE_LAIR && this.attackTime <= 0) this.attack();
 			if (this.place == PLACE_OVERWORLD) {
 				this.place = PLACE_ZONE;
 				this.camZone = islandZoneAt(this.x, this.y);
@@ -126,8 +128,6 @@ class Player extends Creature {
 				this.dir = 1;
 				this.target = 0;
 			}
-			// Outside lairs the action swings the sword. Inside, it attacks by itself.
-			else if (this.place != PLACE_LAIR && this.attackTime <= 0) this.attack();
 		}
 		// Automatic attacks in a lair, once the monsters show and while any is alive
 		this.attackWait -= dt;
