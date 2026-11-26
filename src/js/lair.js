@@ -20,7 +20,7 @@ const LAIR_RANDOM = 0.3; // chance a lair gets new random monsters every time it
 const LAIR_ZOOM = GRID * 10;
 // Distances in sprite sizes on screen
 const LAIR_FIND = 1.2; // walking this close finds a lair
-const LAIR_NEAR = 0.5; // walking this close lights it up, so action enters it
+const LAIR_NEAR = 1.0; // walking this close lights it up, so action enters it
 
 /** @type {{x: number, y: number, zone: number, level: number, random: boolean, monsters?: number[][], found: number, cleared: number}[]} x, y in fractions of the world (0-1), so they survive resizes. monsters: [MONSTERS index, version]. */
 let lairs = [];

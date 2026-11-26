@@ -177,9 +177,10 @@ class Player extends Creature {
 		if (islandZoneRevealed(islandZoneAt(this.x, this.y + dy))) this.y += dy;
 		if (this.x == oldX && this.y == oldY) this.target = 0; // blocked, give up
 
-		// Find and light up lairs. Only in the zone view, so never while inside a lair.
+		// Find and light up lairs. Only in the zone view once the camera is done zooming (in from the overview map, or
+		// out of a lair), so never while inside a lair. The zoom tween ends exactly on GRID.
 		lairLit = 0;
-		if (this.place == PLACE_ZONE) lairsFind(this.x, this.y);
+		if (this.place == PLACE_ZONE && cam.zoom == GRID) lairsFind(this.x, this.y);
 	}
 
 	attack() {
