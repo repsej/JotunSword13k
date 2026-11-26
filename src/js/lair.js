@@ -55,7 +55,7 @@ function lairsCreate() {
  */
 function lairPick(l, rng) {
 	// Terrain bit of the height band at the lair (threshold index -1 = above all = snow). Looked up at every pick, not
-	// stored, so it always matches where the lair is (a save restores its position).
+	// stored, so it always matches where the lair is.
 	const terrain = TERRAIN_BITS.at(
 		terrainThresholds.findIndex((t) => terrainHeight(l.x * widthInPixels, l.y * heightInPixels) <= t)
 	);

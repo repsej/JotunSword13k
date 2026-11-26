@@ -1,7 +1,9 @@
 /** @format */
 
 // Saves the game in localStorage when the page is hidden (tab switch, reload, close), and loads it on start:
-// the zones, the lairs (found, cleared), where the player is and its gold.
+// the zones (revealed, cleared), the lairs (found, cleared), where the player is and its gold.
+// Only what the player changed is saved. Everything generated from the seed (lair positions, monsters) is made again.
+// Each zone and lair is saved as one number: bit 0 = revealed/found, bit 1 = cleared.
 const SAVE_KEY = "jotun13k";
 
 /** Loads the saved game into the zones, the lairs and player p, then keeps saving it */
@@ -10,8 +12,8 @@ function saveLoad(p) {
 	if (s) {
 		const [z, l, place, x, y, camZone, lair, gold] = JSON.parse(s);
 		p.gold = gold || 0; // saves from before gold have none
-		z.map((v, i) => Object.assign(zones[i], v, { fade: +v.revealed })); // the fog could have been fading
-		l.map((v, i) => Object.assign(lairs[i], v));
+		z.map((v, i) => Object.assign(zones[i], { revealed: v & 1, cleared: v >> 1, fade: v & 1 })); // the fog could have been fading
+		l.map((v, i) => Object.assign(lairs[i], { found: v & 1, cleared: v >> 1 }));
 		// Position in fractions of the world, so it survives a different screen size
 		p.x = x * widthInPixels;
 		p.y = y * heightInPixels;
@@ -22,8 +24,8 @@ function saveLoad(p) {
 	}
 	document.onvisibilitychange = () =>
 		(localStorage[SAVE_KEY] = JSON.stringify([
-			zones,
-			lairs,
+			zones.map((v) => v.revealed + 2 * v.cleared),
+			lairs.map((v) => v.found + 2 * v.cleared),
 			p.place,
 			p.x / widthInPixels,
 			p.y / heightInPixels,

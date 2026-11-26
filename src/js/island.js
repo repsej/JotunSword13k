@@ -199,10 +199,10 @@ const ZONE_LINE_WIDTH = 2; // canvas pixels
 const ZONE_LINE_COLOR = "0,0,0"; // r,g,b
 const ZONE_LINE_ALPHA = 0.35; // on the overview map. Fades out when zooming in on a zone.
 
-/** @type {{revealed: boolean, cleared: boolean, fade: number}[]} fade goes 0 (fog) -> 1 (visible) */
+/** @type {{revealed: number, cleared: number, fade: number}[]} fade goes 0 (fog) -> 1 (visible) */
 let zones = [];
-for (let i = 0; i < GRID * GRID; i++) zones.push({ revealed: false, cleared: false, fade: 0 });
-zones[START_ZONE].revealed = true;
+for (let i = 0; i < GRID * GRID; i++) zones.push({ revealed: 0, cleared: 0, fade: 0 });
+zones[START_ZONE].revealed = 1;
 zones[START_ZONE].fade = 1;
 
 /** Index of the zone at world position (x, y), or -1 if outside the world */
@@ -227,7 +227,7 @@ function islandZoneRevealed(i) {
 
 function islandZoneOpen(i) {
 	if (zones[i].revealed) return;
-	zones[i].revealed = true;
+	zones[i].revealed = 1;
 	tween(zones[i], "fade", 0, 1, ZONE_FADE_MS, easeInOut);
 }
 
@@ -238,7 +238,7 @@ function islandZoneOpen(i) {
  */
 function islandClearZone(i) {
 	if (zones[i].cleared) return -1;
-	zones[i].cleared = true;
+	zones[i].cleared = 1;
 
 	let next = REVEAL_ORDER.find((j) => !zones[j].revealed);
 	if (next === undefined) return -1;
