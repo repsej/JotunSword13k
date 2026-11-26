@@ -96,20 +96,24 @@ class Player extends Creature {
 		if (engine.keys["ArrowDown"]) dy += step;
 		if (dx || dy) this.target = 0; // the keys cancel click-to-move
 
-		if (engine.click) {
+		// Click/touch, or drag while held. Dragging moves the walk target but keeps the facing, so you can walk
+		// around while hacking away at a group of monsters.
+		const click = engine.click;
+		if (click || engine.drag) {
 			const [sx, sy] = islandWorldToScreen(this.x, this.y);
-			const [cx, cy] = engine.click;
+			const [cx, cy] = click || engine.drag;
 			const target = islandScreenToWorld(cx, cy);
 			const m = EDGE_CLICK * Math.min(W, H);
 
-			if (this.place != PLACE_LAIR && Math.hypot(cx - sx, cy - sy) < spriteScale() * 8) action = true;
+			if (click && this.place != PLACE_LAIR && Math.hypot(cx - sx, cy - sy) < spriteScale() * 8) action = true;
 			// Click/touch a revealed spot to walk there, also when it's the action
 			if (islandZoneRevealed(islandZoneAt(...target))) {
 				this.target = target;
-				this.dir = target[0] < this.x ? -1 : 1;
-				this.leave = this.place && (cx < m || cy < m || cx > W - m || cy > H - m);
+				if (click) this.dir = target[0] < this.x ? -1 : 1;
+				// Only a click on the edge leaves. Dragging keeps it while still on the edge (a tap jitters a little).
+				this.leave = (click || this.leave) && this.place && (cx < m || cy < m || cx > W - m || cy > H - m);
 			}
-			engine.click = 0;
+			engine.click = engine.drag = 0;
 		}
 
 		if (action) {

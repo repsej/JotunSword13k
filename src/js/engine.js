@@ -15,10 +15,14 @@ class Engine {
 
 		window.addEventListener("keyup", (e) => (this.keys[e.key] = false));
 
-		// Last click/touch position in canvas pixels, until something uses it and sets it to 0
+		// Last click/touch position in canvas pixels, and where it was dragged to while held.
+		// Each is kept until something uses it and sets it to 0.
 		/** @type {number[] | 0} */
 		this.click = 0;
+		/** @type {number[] | 0} */
+		this.drag = 0;
 		canvas.onpointerdown = (e) => (this.click = [e.x, e.y]);
+		canvas.onpointermove = (e) => e.buttons && (this.drag = [e.x, e.y]);
 
 		this.objects = [];
 
