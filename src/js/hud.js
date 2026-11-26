@@ -16,12 +16,19 @@ function hudSay(text) {
 function hudDraw(ctx) {
 	if (!player) return;
 
-	const s = Math.min(W, H) / 20; // icon size, and the text height
+	const s = Math.min(W, H) / 15; // icon size, and the text height
+	const dropShadow = s / 10; // for the gold counter
+
+	drawTile(ctx, SPRITE_GOLD, PAL_BLACK, W - s * 1.5 + dropShadow, s / 2 + dropShadow, s / TILE_SIZE);
 	drawTile(ctx, SPRITE_GOLD, PAL_GOLD, W - s * 1.5, s / 2, s / TILE_SIZE);
+
 	ctx.font = "bold " + s * 0.8 + "px monospace";
 	ctx.textAlign = "right";
+	// Hard drop shadow, so it reads on light ground like snow
+	ctx.fillStyle = "#000";
+	ctx.fillText(player.gold, W - s * 1.7 + s / 10, s * 1.4 + s / 10);
 	ctx.fillStyle = "#fff";
-	ctx.fillText(player.gold, W - s * 1.7, s * 1.25);
+	ctx.fillText(player.gold, W - s * 1.7, s * 1.4);
 
 	// Combat log: newest line at the bottom
 	hudLog = hudLog.filter(([, time]) => engine.last - time < HUD_LOG_TIME * 1000).slice(-HUD_LOG_LINES);
