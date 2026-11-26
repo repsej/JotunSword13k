@@ -106,17 +106,9 @@ function landscapeValue(x, y) {
 	return n;
 }
 
-// As [r, g, b], for writing pixels straight into ImageData
-let terrainColors = [
-	"145c85", // deep ocean
-	"3b9db5", // shallow water
-	"e7d28a", // beach
-	"55a84f", // grass
-	"286b38", // forest
-	"888888", // mointains
-	"dddddd", // snow
-	"ffffff", // above all thresholds
-].map((c) => [0, 2, 4].map((k) => parseInt(c.substr(k, 2), 16)));
+// Deep ocean, shallow water, beach, grass, forest, mountains, snow, and white above all thresholds.
+// 3 digit hex, turned into [r, g, b] for writing pixels straight into ImageData.
+let terrainColors = "158 39b ec8 5a5 263 888 ddd fff".split(" ").map((c) => [...c].map((d) => parseInt(d, 16) * 17));
 
 let terrainThresholds = [
 	0.01, // deep ocean
