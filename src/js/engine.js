@@ -21,7 +21,11 @@ class Engine {
 		this.click = 0;
 		/** @type {number[] | 0} */
 		this.drag = 0;
-		canvas.onpointerdown = (e) => (this.click = [e.x, e.y]);
+		this.touch = false; // the last press was a finger, not a mouse or pen
+		canvas.onpointerdown = (e) => {
+			this.click = [e.x, e.y];
+			this.touch = e.pointerType == "touch";
+		};
 		canvas.onpointermove = (e) => e.buttons && (this.drag = [e.x, e.y]);
 
 		this.objects = [];

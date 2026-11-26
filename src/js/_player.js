@@ -4,6 +4,7 @@
 const PLAYER_SIZE = 0.15; // sprite height when zoomed in on a zone. On the overview map it's 2 / 3 of this.
 const PLAYER_SPEED = 0.35; // per second, at every zoom level
 const EDGE_CLICK = 0.1; // zoomed in, a click this close to the screen edge walks there and zooms out
+const TOUCH_LIFT = 5; // with touch, the feet walk to this many sprite pixels above the finger, so it doesn't cover the player
 const PLAYER_SAFE = 1; // seconds the player blinks and can't be hurt again after a monster hit
 const PLAYER_LAIR_START = 0.3; // entering a lair, the player starts this far left of its centre (0.5 = the screen edge)
 const SWING_TIME = 0.5; // seconds the sword swing shows (shorter if attacks come faster)
@@ -102,16 +103,21 @@ class Player extends Creature {
 		if (click || engine.drag) {
 			const [sx, sy] = islandWorldToScreen(this.x, this.y);
 			const [cx, cy] = click || engine.drag;
-			const target = islandScreenToWorld(cx, cy);
 			const m = EDGE_CLICK * Math.min(W, H);
+			// Only a click on the edge leaves. Dragging keeps it while still on the edge (a tap jitters a little).
+			const leave = (click || this.leave) && this.place && (cx < m || cy < m || cx > W - m || cy > H - m);
+			// The feet walk to the click (sprite pixels from the centre down to them), higher with touch.
+			// Not on the edge, so leaving walks right to it.
+			const lift = leave ? 0 : TILE_SIZE / 2 + (engine.touch ? TOUCH_LIFT : 0);
+			const target = islandScreenToWorld(cx, cy - lift * spriteScale());
 
 			if (click && this.place != PLACE_LAIR && Math.hypot(cx - sx, cy - sy) < spriteScale() * 8) action = true;
 			// Click/touch a revealed spot to walk there, also when it's the action
 			if (islandZoneRevealed(islandZoneAt(...target))) {
 				this.target = target;
 				if (click) this.dir = target[0] < this.x ? -1 : 1;
-				// Only a click on the edge leaves. Dragging keeps it while still on the edge (a tap jitters a little).
-				this.leave = (click || this.leave) && this.place && (cx < m || cy < m || cx > W - m || cy > H - m);
+				this.leave = leave;
+				this.lift = lift;
 			}
 			engine.click = engine.drag = 0;
 		}
@@ -194,13 +200,14 @@ class Player extends Creature {
 	}
 
 	draw(ctx) {
-		// Small cross on the ground where the player is walking to, in sprite pixels
+		// Small cross on the ground where the player is walking to (at the feet, unless leaving), in sprite pixels
 		if (this.target) {
 			const [cx, cy] = islandWorldToScreen(...this.target);
 			const scale = spriteScale();
 			ctx.save();
 			ctx.translate(cx, cy);
 			ctx.scale(scale, scale);
+			ctx.translate(0, this.lift && TILE_SIZE / 2);
 			ctx.strokeStyle = this.leave && this.place ? "#f00b" : "#fffa"; // red = leave the zone
 			ctx.lineWidth = 0.8;
 			ctx.beginPath();
