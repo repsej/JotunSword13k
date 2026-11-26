@@ -27,6 +27,7 @@ class Engine {
 			this.touch = e.pointerType == "touch";
 		};
 		canvas.onpointermove = (e) => e.buttons && (this.drag = [e.x, e.y]);
+		canvas.oncontextmenu = (e) => e.preventDefault(); // a long press (touch) opens the context menu
 
 		this.objects = [];
 
@@ -97,6 +98,8 @@ class Engine {
 			this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 			this.ctx.globalAlpha = 1;
 		}
+
+		if (DEBUG) debugFps(this.ctx);
 	}
 }
 

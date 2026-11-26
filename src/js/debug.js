@@ -208,3 +208,27 @@ function debugLairsToggle() {
 		]
 	);
 }
+
+// ---------- fps counter ----------
+
+let debugFrames = 0; // frames since the last update of the shown fps
+let debugFpsTime = 0; // performance.now() at that update
+let debugFpsText = "";
+
+/** Draws the frame rate in the top left corner, averaged over half a second. Called after everything else is drawn. */
+function debugFps(ctx) {
+	const now = performance.now();
+	debugFrames++;
+	if (now - debugFpsTime > 500) {
+		debugFpsText = Math.round((debugFrames * 1000) / (now - debugFpsTime)) + " fps";
+		debugFrames = 0;
+		debugFpsTime = now;
+	}
+	const h = Math.min(W, H) / 20; // line height, scaled with the screen like the HUD
+	ctx.font = h * 0.8 + "px monospace";
+	ctx.textAlign = "left";
+	ctx.fillStyle = "#000a";
+	ctx.fillRect(0, 0, ctx.measureText(debugFpsText).width + h / 2, h);
+	ctx.fillStyle = "#ff0";
+	ctx.fillText(debugFpsText, h / 4, h * 0.75);
+}
