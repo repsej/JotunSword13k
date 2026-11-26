@@ -4,7 +4,7 @@
 // PALETTES. Kept as one string of hex colours (3, 4 or 6 digits), "," between palettes, as that's fewer bytes.
 // prettier-ignore
 const PALETTES = (
-	"c0f8a0 50c040 1a6020," + // 0 green
+	"e0f0a0 a0b048 383c10," + // 0 green (olive, apart from the grass and forest)
 	"ffc0c8 e03040 580010," + // 1 red
 	"8888ff 12347a 080462," + // 2 blue
 	"e6b4ff 7c32d9 1e0032," + // 3 purple
