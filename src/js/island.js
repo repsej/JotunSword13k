@@ -475,16 +475,28 @@ function drawZoneLines(ctx) {
 	}
 }
 
-/** Brightness of the cloudy fog at world (x, y). Its colour is [v, v + 6, v + 14]. */
-function fogValue(x, y) {
-	return 20 + 25 * smoothNoise(x * 0.3, y * 0.3) + 8 * smoothNoise(x * 2000, y * 2000);
+/** [r, g, b] of the cloudy fog at world (x, y): dark, a little blue */
+function fogColor(x, y) {
+	const v = 20 + 25 * smoothNoise(x * 0.3, y * 0.3) + 8 * smoothNoise(x * 2000, y * 2000);
+	return [v, v + 6, v + 14];
 }
 
-/** Cloudy fog pixel at screen pixel (px, py), world (x, y) */
-function drawFog(ctx, px, py, x, y, alpha) {
-	let v = Math.floor(fogValue(x, y));
-	ctx.fillStyle = `rgba(${v},${v + 6},${v + 14},${alpha})`;
-	ctx.fillRect(px * PIXEL_SIZE, py * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
+/** New ImageData with one pixel per island pixel, covering the screen */
+function islandPixels() {
+	// From the canvas, not widthInPixels: the title screen draws before islandPrepare sees a resize
+	return new ImageData(Math.ceil(engine.canvas.width / PIXEL_SIZE), Math.ceil(engine.canvas.height / PIXEL_SIZE));
+}
+
+/**
+ * Draws img (from islandPixels) scaled up to the screen in one drawImage, with hard edged pixels.
+ * Much faster than a fillRect per pixel. ctx.globalAlpha applies, as with any drawImage.
+ */
+function drawPixels(ctx, img) {
+	islandCanvas.width = img.width;
+	islandCanvas.height = img.height;
+	islandCtx.putImageData(img, 0, 0);
+	ctx.imageSmoothingEnabled = false; // reset by every canvas resize, so set each time
+	ctx.drawImage(islandCanvas, 0, 0, img.width * PIXEL_SIZE, img.height * PIXEL_SIZE);
 }
 
 // Screen size globals and the (slow) light map. Rebuilds only when the size or settings change.
@@ -534,15 +546,11 @@ function islandDraw() {
 	// 		zoom += Math.min(diff, .1);
 	// }
 
-	let cols = Math.ceil(widthInPixels);
-	let rows = Math.ceil(heightInPixels);
-
-	// One pixel per island pixel, written straight into ImageData and scaled up in one drawImage
-	// (instead of 2-3 fillRects per pixel). Each pixel is mixed by hand as the layers would blend:
+	// One pixel per island pixel, scaled up by drawPixels. Each pixel is mixed by hand as the layers would blend:
 	// the terrain colour over black, then the hillshading, then the fog.
-	islandCanvas.width = cols;
-	islandCanvas.height = rows;
-	const img = islandCtx.createImageData(cols, rows);
+	const img = islandPixels();
+	const cols = img.width;
+	const rows = img.height;
 
 	let waterLevel = terrainThresholds[1];
 
@@ -588,8 +596,8 @@ function islandDraw() {
 
 			// Hidden or being revealed: fog over it, fading away as the zone is revealed
 			if (fade < 1) {
-				const v = fogValue(x, y);
-				rgb = rgb.map((c, k) => c * fade + (v + [0, 6, 14][k]) * (1 - fade)); // fog colour [v, v + 6, v + 14]
+				const fog = fogColor(x, y);
+				rgb = rgb.map((c, k) => c * fade + fog[k] * (1 - fade));
 			}
 
 			const i = (py * cols + px) * 4;
@@ -598,9 +606,7 @@ function islandDraw() {
 		}
 	}
 
-	islandCtx.putImageData(img, 0, 0);
-	ctx.imageSmoothingEnabled = false; // hard edged island pixels (reset by every canvas resize, so set each frame)
-	ctx.drawImage(islandCanvas, 0, 0, cols * PIXEL_SIZE, rows * PIXEL_SIZE);
+	drawPixels(ctx, img);
 
 	drawZoneLines(ctx);
 	lairsDraw(ctx);

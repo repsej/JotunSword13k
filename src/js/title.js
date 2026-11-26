@@ -60,9 +60,17 @@ function titleDraw() {
 	const h = engine.canvas.height;
 	const t = engine.last / 1000; // seconds
 
-	// Drifting fog noise.
-	for (let py = 0; py < h / PIXEL_SIZE; py++)
-		for (let px = 0; px < w / PIXEL_SIZE; px++) drawFog(ctx, px, py, px + t, py - t / 2, 0.1);
+	// Drifting fog noise, at 0.1 alpha over the last frame (no clear), so it blends into soft trails
+	const img = islandPixels();
+	for (let py = 0; py < img.height; py++)
+		for (let px = 0; px < img.width; px++) {
+			const i = (py * img.width + px) * 4;
+			img.data.set(fogColor(px + t, py - t / 2), i);
+			img.data[i + 3] = 255;
+		}
+	ctx.globalAlpha = 0.1;
+	drawPixels(ctx, img);
+	ctx.globalAlpha = 1;
 
 	// Logo, scaled up in whole pixels (until it grows when clicked)
 	const s = Math.floor(Math.min(w / 40, h / 30));
