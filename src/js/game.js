@@ -2,10 +2,11 @@
 
 const engine = new Engine(document.getElementById("game"));
 
-loadTileset("t.png", () => {
+// Started on load, after the whole script has run: the files after this one (title.js ...) aren't set up yet here
+onload = () => {
 	titleStart();
 	engine.start();
-});
+};
 
 // The player object, created in gameStart() after the title screen.
 // let, not var: roadroller's unpacker leaves short globals behind (o, M, x ...) and evals the game, so a mangled

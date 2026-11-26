@@ -120,9 +120,10 @@ for the filter.
 
 ## Best remaining wins (measured)
 
-Without visible change, about 275 bytes:
-- **Tileset: blank the unused tiles 3, 5, 7, 8** (gem, gem, house, pyramid; no code uses them): about 157. Plus
-  **crop it to 255x45** (only the top 3 tile rows are used): about 33. Both in the xcf.
+Done: the tileset ships as JS data (`tools/tiles.cjs`, only the used tiles): the zip went from 10,336 to 9,668
+bytes (-668). That also covers the unused tiles, the cropping and the PNG loader.
+
+Without visible change, about 85 bytes:
 - **Dead tuning branches in island.js:** with the current values the fine light term is multiplied by
   `(1 - SHADE_COARSE_MIX)` = 0, the `PEAK_KEEP` check and the `WARP_FACTOR > 0` check never matter. Uglify doesn't
   fold them (not even as `const`), so remove them by hand: about 49. Removes those tuning knobs.
@@ -145,16 +146,6 @@ Same idea, not done yet:
   (`523.2511`, `4.59`, `-46.2` ...). Round to 2-3 significant digits, then listen to check.
 - **Tuning constants** like `0.175` (lair placement) or `0.65`/`0.2` (the island's noisy alpha) could often lose a
   digit. Tiny savings, and some values were picked on purpose.
-
-## Tileset loader, about 40-60 bytes
-
-`loadTileset` matches every pixel to the nearest of the 4 swatch colours by distance in all four channels. The PNG
-has exactly 4 colours, so an exact match on one channel would do, if the swatch colours differ in that channel.
-
-## Tileset PNG, about 30-80 bytes (unmeasured)
-
-The PNG is 256x256, but the highest tile used is 40 (row 3 of 17). If the rows below are empty, crop the xcf to
-255x45. Clearing unused tiles inside the used rows (3, 5, 7-16, 30-33, if really unused) helps too.
 
 ## Property mangling, maybe 100-300 bytes (risky)
 

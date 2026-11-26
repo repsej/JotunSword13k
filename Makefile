@@ -1,24 +1,26 @@
 # Jotun Sword 13k build
 #
-#   make                 dev build in dist/ (index.html, index.js, t.png)
+#   make                 dev build in dist/ (index.html, index.js)
 #   make dev             dev build + http://localhost:3216 + rebuild and browser reload on changes (Ctrl-C stops)
 #   make zip             production dist/a.zip, checked against the 13,312 byte limit
 #   make zip RRSECS=600  same, but lets roadroller search for 600 s (-OO) instead of -O2. For the final build.
 #   make clean
 #
-# Needs: npm install, plus pngquant and zopflipng (brew install pngquant zopfli).
+# Needs: npm install.
 # GIMP 3 is only needed when the xcf is newer than the png. Override its path with GIMP=...
 
 BIN := node_modules/.bin
 GIMP ?= /Applications/GIMP.app/Contents/MacOS/gimp-console
-JS := $(shell find src/js -name '*.js' | LC_ALL=C sort)
+# The tileset data is generated, so it may not exist yet: added by name. $(sort) also drops the duplicate.
+TILES := src/js/_tiles_GEN.js
+JS := $(sort $(shell find src/js -name '*.js') $(TILES))
 P := dist/prod
 LIMIT := 13312
 
 all: dist/stamp
 
 # The dev page polls this file and reloads when it changes
-dist/stamp: dist/index.html dist/index.js dist/t.png
+dist/stamp: dist/index.html dist/index.js
 	date > $@
 
 # All js files concatenated alphabetically into one script (_-prefixed files sort first)
@@ -28,8 +30,9 @@ dist/index.js: $(JS) Makefile
 dist/index.html: src/html/index_dev.html
 	cp $< $@
 
-dist/t.png: src/gfx/rpg-tileset.png
-	cp $< $@
+# The used tiles of the tileset as a JS string (see tools/tiles.cjs). Shipped inside the js, so the zip has one file.
+$(TILES): src/gfx/rpg-tileset.png tools/tiles.cjs
+	node tools/tiles.cjs $< > $@
 
 # Export the tileset xcf with GIMP 3. Edit the xcf, not the png.
 src/gfx/rpg-tileset.png: src/gfx/rpg-tileset.xcf
@@ -43,21 +46,19 @@ dev: all
 	echo "http://localhost:3216"; while sleep 1; do $(MAKE) -s --no-print-directory all; done
 
 # Debug code (if (DEBUG) ...) is stripped: the dev page sets DEBUG, uglify defines it as false.
-# Always rebuilds everything: uglify -> roadroller -> js inlined in index.html -> png -> zip + advzip.
+# Always rebuilds everything: uglify -> roadroller -> js inlined in index.html -> zip + advzip.
 # index_prod.html ends with an open <script>, so the roadrolled js goes right after it.
-zip: dist/index.js src/gfx/rpg-tileset.png
+zip: dist/index.js
 	rm -rf $(P) dist/a.zip && mkdir -p $(P)
 	$(BIN)/uglifyjs dist/index.js --compress unsafe,passes=3 --define DEBUG=false --mangle --toplevel > $(P)/i.ugly.js
 	if [ -n "$(RRSECS)" ]; then \
 		$(BIN)/roadroller -D -OO $(P)/i.ugly.js -o $(P)/i.js & pid=$$!; sleep $(RRSECS); kill -INT $$pid; wait $$pid; \
 	else $(BIN)/roadroller -D -O2 $(P)/i.ugly.js -o $(P)/i.js; fi
 	{ tr -d '\n' < src/html/index_prod.html; cat $(P)/i.js; printf '</script>'; } > $(P)/index.html
-	pngquant -s1 --force --output $(P)/q.png src/gfx/rpg-tileset.png
-	zopflipng -m -y $(P)/q.png $(P)/t.png >/dev/null
-	cd $(P) && zip -qX9 ../a.zip index.html t.png && ../../$(BIN)/advzip --recompress -4 -i 1000 ../a.zip
+	cd $(P) && zip -qX9 ../a.zip index.html && ../../$(BIN)/advzip --recompress -4 -i 1000 ../a.zip
 	@z=$$(wc -c < dist/a.zip); echo; echo "zip: $$((z)) bytes, $$(($(LIMIT) - z)) left of $(LIMIT)"; test $$z -le $(LIMIT)
 
 clean:
-	rm -rf dist/index.html dist/index.js dist/t.png dist/stamp dist/a.zip $(P)
+	rm -rf dist/index.html dist/index.js dist/stamp dist/a.zip $(TILES) $(P)
 
 .PHONY: all dev zip clean

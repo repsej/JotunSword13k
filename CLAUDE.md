@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-**Jotun Sword 13k**: a small action RPG for **Js13kGames**. The final `dist/a.zip` must be **≤ 13,312 bytes** (index.html with the JS inlined + t.png, after minify + roadroller + zip/advzip). Every byte counts. Design notes are in [README.md](README.md).
+**Jotun Sword 13k**: a small action RPG for **Js13kGames**. The final `dist/a.zip` must be **≤ 13,312 bytes** (only index.html, with the JS and the tile data inlined, after minify + roadroller + zip/advzip). Every byte counts. Design notes are in [README.md](README.md).
 
 - Questions are just questions, answer them, but don't change anything before you have my blessing.
 
@@ -16,7 +16,7 @@
   - Avoid long property/method names that are used many times. Mangling can't rename object properties (e.g. `this.camZone`, `obj.update`) the way it renames locals.
   - Avoid string literals and DOM/API names where a number or shared helper will do.
 - **Don't add defensive code** (null checks, input validation, error handling, try/catch) unless it's actually needed. Browser targets are modern evergreen browsers.
-- **Graphics:** sprites come from the 2-bit (4-colour) tileset PNG, recoloured at runtime with palettes ([_palette.js](src/js/_palette.js)). The terrain is procedural ([island.js](src/js/island.js)). Generate graphics in code rather than adding images. The source is `src/gfx/rpg-tileset.xcf`. The [Makefile](Makefile) exports it to `rpg-tileset.png` with GIMP 3 (`gimp-console`, overridable with `GIMP=...`) whenever the xcf is newer, and the build ships it as `dist/t.png`, so edit the xcf, not the PNG. Keep it indexed and trimmed.
+- **Graphics:** sprites come from the 2-bit (4-colour) tileset, recoloured at runtime with palettes ([_palette.js](src/js/_palette.js)). The terrain is procedural ([island.js](src/js/island.js)). Generate graphics in code rather than adding images. The source is `src/gfx/rpg-tileset.xcf`. The [Makefile](Makefile) exports it to `rpg-tileset.png` with GIMP 3 (`gimp-console`, overridable with `GIMP=...`) whenever the xcf is newer, so edit the xcf, not the PNG. Keep it indexed (4 colours, tile 0 is the swatch). [tools/tiles.cjs](tools/tiles.cjs) then packs the used tiles into the string `TILESET` in `src/js/_tiles_GEN.js` (generated, git-ignored), one character per pixel. Only the tiles in its `USED` list ship, and in code a tile's number is its place in `USED`, not in the xcf: add a new tile to `USED` and use its new number (`SPRITE_*`, the `MONSTERS` tile column).
 - **No caches or optimisations "just in case".** Only a handful of objects are on screen, so simple beats clever unless something is measurably slow.
 - When a change adds a noticeable amount of code, mention the rough size cost. If a cheaper alternative exists, say so.
 
@@ -24,9 +24,9 @@
 
 - All `src/js/**/*.js` files are **concatenated alphabetically into one script** (by the [Makefile](Makefile), into `dist/index.js`). No modules, imports or exports: everything is a global in one shared scope.
   - Concat order matters for `class` and `const`/`let` (no hoisting across order). `_`-prefixed files (`_sprite`, `_gameobject`, `_player`, `_palette`) sort before lowercase files and hold base pieces. `engine.js` comes before `game.js`.
-  - `game.js` is the entry point. Code that runs at load time must only use things defined earlier, or run inside a callback (as `loadTileset(..., cb)` does).
+  - `game.js` is the entry point. Code that runs at load time must only use things defined earlier, or run inside a callback. The game starts in `onload`, after the whole script has run.
 - [engine.js](src/js/engine.js): canvas, resize, keyboard input (`engine.keys`, `keyWasPressed`), the object list and the `requestAnimationFrame` loop. `update(dt)` takes seconds; `tweenUpdate` takes ms.
-- [_sprite.js](src/js/_sprite.js): tileset loading (15×15 tiles; tile 0 is the palette swatch) and `drawTile(ctx, tile, pal, x, y, scale)`, which draws a tile pixel by pixel every frame (no cached canvases). `pal` is an index into `PALETTES` ([_palette.js](src/js/_palette.js)), one hex string split at load.
+- [_sprite.js](src/js/_sprite.js): the sprite tile numbers (15×15 tiles, data in `TILESET`) and `drawTile(ctx, tile, pal, x, y, scale)`, which draws a tile pixel by pixel every frame (no cached canvases). `pal` is an index into `PALETTES` ([_palette.js](src/js/_palette.js)), one hex string split at load.
 - [_gameobject.js](src/js/_gameobject.js) / [_player.js](src/js/_player.js): `Creature`, the shared base of the player and monsters (world position, sprite drawing with flip, white hit blink, health bar, walking to a target). World coordinates are island coordinates; convert with `islandWorldToScreen`.
 - [island.js](src/js/island.js): procedural island (noise, shading, light map), the camera (`cam`, `islandSetCam`, zoom), the 3×3 world zones with reveal order and fog. Functions are prefixed `island…`. The tweakable constants at the top are tuning values.
 - [title.js](src/js/title.js): title screen (logo from tiles 11–12, drifting fog noise, credits). Clicking calls `gameStart()` in game.js.
@@ -36,9 +36,9 @@
 
 ## Commands
 
-- All builds go through the [Makefile](Makefile). Setup: `npm install` once, plus `brew install pngquant zopfli` for the prod PNG step.
+- All builds go through the [Makefile](Makefile). Setup: `npm install` once.
 - `make dev` for the dev build + http-server on **http://localhost:3216** + a watcher that rebuilds `dist/` from `src/` every second. Plain `make` does the dev build only.
-- `make zip` for the production build (in `dist/prod/`, zip at `dist/a.zip`): uglifyjs → roadroller `-D -O2` → JS inlined in index.html → pngquant + zopflipng → zip + advzip. It prints the zip size against the 13,312 target and fails if over. `make zip RRSECS=600` lets roadroller search with `-OO` for 600 s instead (for the final build). **Don't run it as part of normal work.** It's slow, and the developer checks the size themselves now and then. To test a change, use the dev build (`make`, served from `dist/`). Only run `make zip` when asked.
+- `make zip` for the production build (in `dist/prod/`, zip at `dist/a.zip`): uglifyjs → roadroller `-D -O2` → JS inlined in index.html → zip + advzip. It prints the zip size against the 13,312 target and fails if over. `make zip RRSECS=600` lets roadroller search with `-OO` for 600 s instead (for the final build). **Don't run it as part of normal work.** It's slow, and the developer checks the size themselves now and then. To test a change, use the dev build (`make`, served from `dist/`). Only run `make zip` when asked.
 - `./ziptest.sh` unzips `dist/a.zip` into `tmp/` and serves it, to test the real packaged build.
 - There are no tests or linter. Check by running the game in the browser.
 
