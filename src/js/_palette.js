@@ -15,7 +15,7 @@ const PALETTES = (
 	"fff a0d0f0 4070a0," + // 8 ice
 	"fff8d8 d8c8a0 786848," + // 9 bone
 	"808088 282830 000," + // 10 shadow
-	"a0f0e0 30a090 105048," + // 11 sea
+	"a0f0e0 30a090 103028," + // 11 sea
 	"ffe8a0 e0a020 704000," + // 12 gold
 	"fff fff fff," + // 13 white: hit blink, logo flash
 	"fff aab fc4," + // 14 logo: sword white, letters gold
