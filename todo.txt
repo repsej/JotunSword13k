@@ -1,17 +1,11 @@
 RPG TODO:
 
-
-
- - Make dodo use the dodo squark.
+ - Add temples for: damage, hp, move speed, sword size and attack speed.
 
 
 
 
  - Particle effect on gold appear, pick up, monster hit, player hit, monster die and player hit.  The gold shall have white sparks.  Blood particles using the palette of the entity.
-
-
-
- - Monster dance speed shall depend on their move speed.
 
  - Extreme monsters shall blink one of their colors.  The bright color.  Just flash between two colors.
 
@@ -20,7 +14,6 @@ RPG TODO:
 
 
 
-Pressing F12 (ie rescaling the window) while in a zone makes the player leave the zone.  Don't do that pls.
 
 ---
  
@@ -32,6 +25,11 @@ MAYBE:
 DONE:
 
 
+ - On game startup.  If player is placed in an unopened zone delete savegame and restart.
+ - Monster dance speed shall depend on their move speed.
+ - Fixed: Pressing F12 (ie rescaling the window) while in a zone makes the player leave the zone.  Don't do that pls.
+ - All monsters be dancing
+ - Make dodo use the dodo squark.
  - Player feet shall move to the move point (where you click / drag).  
 
  - Lairs needs only save if they have been seen and cleared.  Everything else, their pos and the monsters is given by the seed.

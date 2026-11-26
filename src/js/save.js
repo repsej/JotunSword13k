@@ -17,6 +17,12 @@ function saveLoad(p) {
 		// Position in fractions of the world, so it survives a different screen size
 		p.x = x * widthInPixels;
 		p.y = y * heightInPixels;
+		// A broken save (e.g. an old format) puts the player in a hidden zone: delete it and start over.
+		// Returns before the save handler is set, so the reload doesn't save it again.
+		if (!islandZoneRevealed(islandZoneAt(p.x, p.y))) {
+			delete localStorage[SAVE_KEY];
+			return location.reload();
+		}
 		// Zoom from the overview map back to where the player was
 		if (place) islandZoomToZone((p.camZone = camZone));
 		if (place == PLACE_LAIR) lairEnter((p.lair = lairs[lair]));
