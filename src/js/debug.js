@@ -97,7 +97,13 @@ function debugTable(name, heads, makeRows, sortCol, color = () => "#fff", button
 function debugSprite(type, version) {
 	const c = document.createElement("canvas");
 	c.width = c.height = TILE_SIZE;
-	drawTile(c.getContext("2d"), MONSTERS[type][0], /** @type {number} */ (MONSTERS[type][7 + version]), 0, 0);
+	const ctx = /** @type {CanvasRenderingContext2D} */ (c.getContext("2d"));
+	drawTile(ctx, MONSTERS[type][0], /** @type {number} */ (MONSTERS[type][7 + version]), 0, 0);
+	// drawTile fills each pixel 1.15 wide (against seams), which leaves faint half-transparent pixels on the
+	// right/bottom edges. Upscaled they show as ghost pixels, so clear them.
+	const img = ctx.getImageData(0, 0, TILE_SIZE, TILE_SIZE);
+	for (let i = 3; i < img.data.length; i += 4) if (img.data[i] < 255) img.data[i] = 0;
+	ctx.putImageData(img, 0, 0);
 	const src = c.toDataURL();
 	return `<span class=s><img src=${src}><img class=big src=${src}></span>`;
 }
