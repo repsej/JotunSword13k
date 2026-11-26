@@ -42,13 +42,13 @@ function titleStart() {
 	onclick = onkeydown = () => {
 		audioContext.resume();
 		musicInit(0);
-		sound_score.play();
+		sound_ping.play();
 		titleText = "Click to play";
 
 		onclick = onkeydown = () => {
 			onclick = onkeydown = null;
 			fadeScreen(gameStart);
-			sound_score.play();
+			sound_ping.play();
 			tween(titleAnim, "boom", 0, 5, 500, easeInOut);
 		};
 	};

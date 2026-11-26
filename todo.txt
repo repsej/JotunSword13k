@@ -1,6 +1,6 @@
 RPG TODO:
 
- - Player feet shall move to the move point (where you click / drag).
+ - Player feet shall move to the move point (where you click / drag).  
  - Dragging the move point shall make the player keep their attack direction.  So you can hack away at a group of monsters.
 
  - Extreme monsters shall blink one of their colors.  The bright color.  Just flash between two colors.

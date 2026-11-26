@@ -116,6 +116,7 @@ class Monster extends Creature {
 					i--
 				)
 					engine.add(new Gold(this));
+
 				if (last) lairClear(this.lair);
 			}
 			return;
@@ -133,7 +134,7 @@ class Monster extends Creature {
 			hudSay("You hit " + this.name + " for " + SWORD_DAMAGE + " damage");
 			this.pause = MONSTER_PAUSE;
 			this.target = 0; // walk somewhere new after the pause
-			sound_splat.play();
+			sound_monster_hit.play();
 		}
 
 		// Touching the player hurts it, then it's safe for a moment

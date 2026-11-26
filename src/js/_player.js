@@ -49,7 +49,7 @@ class Player extends Creature {
 		// Blinking the whole time also keeps the monsters from hurting it.
 		if (!this.hp && !this.dying) {
 			this.dying = this.flash = PLAYER_DEATH;
-			sound_explosion.play();
+			sound_player_die.play();
 			hudSay("You died");
 		}
 		if (this.dying) {
@@ -173,7 +173,7 @@ class Player extends Creature {
 	attack() {
 		this.attackTime = Math.min(SWING_TIME, 0.8 / this.attackSpeed);
 		this.swing++;
-		sound_score.play();
+		sound_swing.play();
 	}
 
 	/** Health only shows in a lair */

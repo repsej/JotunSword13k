@@ -2,10 +2,11 @@
 
 // A sack of gold dropped by a killed monster. Walking over it picks it up. Gold left in a lair is lost when leaving.
 const GOLD_CHANCE = 0.5; // chance a killed monster drops gold
+
 // The last monster in a lair drops GOLD_LAST to GOLD_LAST + GOLD_LAST_MORE sacks
 const GOLD_LAST = 3;
-const GOLD_LAST_MORE = 2;
-const GOLD_SPREAD = 1; // sacks land up to this far from the monster, in sprite sizes
+const GOLD_LAST_MORE = 4;
+const GOLD_SPREAD = 2; // sacks land up to this far from the monster, in sprite sizes
 const GOLD_SIZE = 0.6; // times the player's size
 
 class Gold extends Creature {
@@ -16,16 +17,27 @@ class Gold extends Creature {
 		super(m.x + (Math.random() - 0.5) * s, m.y + (Math.random() - 0.5) * s, SPRITE_GOLD, PAL_GOLD, GOLD_SIZE);
 		this.dir = -1; // as drawn in the tileset (Creature flips sprites facing right)
 		this.amount = m.level; // a coin per level of the monster
+		this.wait = 0.1 + Math.random() * 0.2; // seconds until it shows
 	}
 
 	update(dt) {
+		// Hidden while waiting, then shows with a sound
+		if (this.wait > 0) {
+			if ((this.wait -= dt) <= 0) sound_ping.play();
+			return;
+		}
 		super.update(dt);
 		if (this.touches(player)) {
 			player.gold += this.amount;
 			hudSay("+" + this.amount + " gold");
 			engine.objects = engine.objects.filter((o) => o != this);
-			sound_exit.play();
+			sound_ping.play();
+			sound_pickup.play();
 		}
+	}
+
+	draw(ctx) {
+		if (this.wait <= 0) super.draw(ctx);
 	}
 
 	barShown() {

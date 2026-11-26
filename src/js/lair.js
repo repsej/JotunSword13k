@@ -93,7 +93,7 @@ function lairsFind(x, y) {
 		const [sx, sy] = islandWorldToScreen(l.x * widthInPixels, l.y * heightInPixels);
 		const d = Math.hypot(sx - px, sy - py) / spriteScale() / TILE_SIZE;
 		if (d < LAIR_FIND) {
-			if (l.found == 0) sound_exitAppear.play();
+			if (l.found == 0) sound_appear.play();
 
 			l.found = 1;
 		}
