@@ -37,10 +37,6 @@ class Engine {
 		this.fade = undefined;
 	}
 
-	keyIsHeld(key) {
-		return this.keys[key];
-	}
-
 	keyWasPressed(key) {
 		return !this.keysLast[key] && this.keys[key];
 	}
