@@ -60,7 +60,7 @@ function titleDraw() {
 	const h = engine.canvas.height;
 	const t = engine.last / 1000; // seconds
 
-	// Drifting fog noise. Whole pixel steps, so the fine grain moves along instead of flickering.
+	// Drifting fog noise.
 	for (let py = 0; py < h / PIXEL_SIZE; py++)
 		for (let px = 0; px < w / PIXEL_SIZE; px++) drawFog(ctx, px, py, px + t, py - t / 2, 0.1);
 

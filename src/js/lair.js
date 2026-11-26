@@ -17,7 +17,6 @@ const LAIR_RANGE = 4; // monsters are picked from levels down to the lair level 
 const LAIR_GROUP = 0.5; // chance a lair is one kind of monster with a leader
 const LAIR_MAX = 8; // most monsters in a lair
 const LAIR_RANDOM = 0.3; // chance a lair gets new random monsters every time it's entered (the rest are always the same)
-const SPRITE_LAIR = 6;
 const LAIR_ZOOM = GRID * 10;
 // Distances in sprite sizes on screen
 const LAIR_FIND = 1.2; // walking this close finds a lair

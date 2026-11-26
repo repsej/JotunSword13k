@@ -7,6 +7,14 @@
 // Tile 0 holds the palette swatch: its first 4 pixels are the colours for index 0, 1, 2 and 3.
 const TILE_SIZE = 15;
 
+// Tile indexes of the sprites
+const SPRITE_LOGO = 1; // 2 tiles wide
+const SPRITE_ORC = 2;
+const SPRITE_GOLD = 4;
+const SPRITE_LAIR = 6;
+const SPRITE_PLAYER = 34;
+const SPRITE_PLAYER_ATTACK = 35;
+
 let tilesetIndices; // Uint8Array of colour indices (0-3), one per tileset pixel
 let tilesetWidth;
 

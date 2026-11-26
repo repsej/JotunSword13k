@@ -1,10 +1,18 @@
 RPG TODO:
 
+ - Lairs needs only save if they have been seen and cleared.  Everything else, their pos and the monsters is given by the seed.
+ - Generally don't save and load anything that is generated.
+
+ 
+
  - Player feet shall move to the move point (where you click / drag).
  - Dragging the move point shall make the player keep their attack direction.  So you can hack away at a group of monsters.
  - Clicking close to the player shall still set the move point.  It is ignored today ... from earlier when you clicked the player to attack.  Auto attack works much better.
 
  - Extreme monsters shall blink one of their colors.  The bright color.  Just flash between two colors.
+
+
+ - Monster and player die animation by increasing the pixel gaps ... while fading the sprite out ... 
 
 
 ---
