@@ -1,15 +1,45 @@
-RPG TODO:
+MUSTS:
 
- - Add temples for: damage, hp, move speed, sword size and attack speed.
+ - Add temples for: sword damage, hp, move speed, sword size and attack speed.  
+   Add these as saved player stats.
+   Temples are in the center-ish of each zone.  Closed (greyed out) until all lairs are cleared.
+   Trying to enter a closed one shall write: "Temple of XXX is closed"
+   
+   Inside temple:  
+   - Player no auto attack
+   - Big temple icon as background (on top of the landscape).
+   - Title: "Temple of Strength"
+   - "You current strength is Y"
+   - Button:  "Donate YYY gold to improve" ... the prize is current stat * 100.   
+  
+ - Gold counter needs an outline or drop shadow.  The white text is unreadable on snow bg.
+
+ - Remove unused sprites from spritesheet
 
 
+
+MAYBES:
+ - Each palette shall be randomized by the tile - so a purple dodo is different from a purple tentacle.
+
+ - Som different palettes are too similar.  
+
+ - Add monster and player ouch sound and randomize it based on the sprite.
+
+ - When all monsters are killed write on screen: "Move to screen edge to leave the lair"
+ - When all lairs have been cleared write on screen: "Move to screen edge to leave the zone"
+
+ - First zone shall have all lairs found from the start.
+
+ - Only fade in the new zone when returning to the over map.  Play the reveal sound.
 
 
  - Particle effect on gold appear, pick up, monster hit, player hit, monster die and player hit.  The gold shall have white sparks.  Blood particles using the palette of the entity.
 
  - Extreme monsters shall blink one of their colors.  The bright color.  Just flash between two colors.
 
- - Monster and player die animation by increasing the pixel gaps ... while fading the sprite out ... 
+ - Monster and player die animation by making their pixels into a particle effect :) 
+ 
+ -  or increasing the pixel gaps ... while fading the sprite out ... 
 
 
 
