@@ -12,7 +12,9 @@ let titleOpenAll; // debug only: "o" was pressed, so gameStart() opens all zones
 
 function titleStart() {
 	engine.setBgFunction(titleDraw);
-	islandPrepare(); // precalc the island light map now, not on the first game frame
+	// Precalc the island light map now, not on the first game frame. It takes about a second, so after a short delay:
+	// the title shows first, instead of a blank page. (A requestAnimationFrame would still run before the first frame.)
+	setTimeout(islandPrepare, 99);
 
 	// Debug: "c" clears the savegame. Runs before the title's own key handler (capture) and hides the key from it.
 	if (DEBUG)
