@@ -66,9 +66,10 @@ function lairPick(l, rng) {
 		)
 	);
 	here.sort((a, b) => a[2] - b[2]);
-	const close = here.filter((m) => m[2] * LAIR_RANGE >= l.level);
+	let close = here.filter((m) => m[2] * LAIR_RANGE >= l.level);
 	if (!close.length) close.push(here.at(-1));
 	const pick = () => close[rng.int(close.length)];
+	const pal = (m) => MONSTERS[m[0]][7 + m[1]];
 
 	// A group: a leader one version up (if the budget leaves room for a follower), then the same monster until the
 	// budget runs out
@@ -82,8 +83,11 @@ function lairPick(l, rng) {
 			budget -= leader;
 		}
 	}
-	for (let m; monsters.length < LAIR_MAX && (m = group || pick())[2] <= budget; budget -= m[2])
+	// Different monsters never share a palette: each pick drops the other versions with its palette from the choices
+	for (let m; monsters.length < LAIR_MAX && (m = group || pick())[2] <= budget; budget -= m[2]) {
 		monsters.push(m.slice(0, 2));
+		close = close.filter((c) => c == m || pal(c) != pal(m));
+	}
 }
 
 /** Finds the lairs close to world position (x, y) and lights up the one we're on (lairLit) */
