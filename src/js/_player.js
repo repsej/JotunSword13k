@@ -109,9 +109,11 @@ class Player extends Creature {
 			// The feet walk to the click (sprite pixels from the centre down to them), higher with touch.
 			// Not on the edge, so leaving walks right to it.
 			const lift = leave ? 0 : TILE_SIZE / 2 + (engine.touch ? TOUCH_LIFT : 0);
-			const target = islandScreenToWorld(cx, cy - lift * spriteScale());
+			const ty = cy - lift * spriteScale();
+			const target = islandScreenToWorld(cx, ty);
 
-			if (click && this.place != PLACE_LAIR && Math.hypot(cx - sx, cy - sy) < spriteScale() * 8) action = true;
+			// Action when the click would walk the player to where it already is (on the player, offset by the lift)
+			if (click && this.place != PLACE_LAIR && Math.hypot(cx - sx, ty - sy) < spriteScale() * 8) action = true;
 			// Click/touch a revealed spot to walk there, also when it's the action
 			if (islandZoneRevealed(islandZoneAt(...target))) {
 				this.target = target;
