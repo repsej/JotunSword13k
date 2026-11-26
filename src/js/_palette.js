@@ -4,19 +4,19 @@
 // PALETTES. Kept as one string of hex colours (3, 4 or 6 digits), "," between palettes, as that's fewer bytes.
 // prettier-ignore
 const PALETTES = (
-	"e0f0a0 a0b048 383c10," + // 0 green (olive, apart from the grass and forest)
-	"ffc0c8 e03040 580010," + // 1 red
-	"8888ff 12347a 080462," + // 2 blue
-	"e6b4ff 7c32d9 1e0032," + // 3 purple
-	"ffff90 e8e030 8a8000," + // 4 yellow
+	"de9 9a4 341," + // 0 green (olive, apart from the grass and forest)
+	"fbc d34 501," + // 1 red
+	"88f 137 006," + // 2 blue
+	"ebf 73d 203," + // 3 purple
+	"ff8 ed3 880," + // 4 yellow
 	"bbb 777 333," + // 5 grey
-	"ffc080 f06020 983008," + // 6 fire
-	"e0c090 8a5a30 3a2410," + // 7 brown
-	"fff a0d0f0 4070a0," + // 8 ice
-	"fff8d8 d8c8a0 786848," + // 9 bone
-	"808088 282830 000," + // 10 shadow
-	"a0f0e0 30a090 103028," + // 11 sea
-	"ffe8a0 e0a020 704000," + // 12 gold
+	"fb8 e62 930," + // 6 fire
+	"db8 853 321," + // 7 brown
+	"fff 9ce 479," + // 8 ice
+	"ffd dc9 764," + // 9 bone
+	"888 223 000," + // 10 shadow
+	"9ed 398 132," + // 11 sea
+	"fe9 d92 740," + // 12 gold
 	"fff fff fff," + // 13 white: hit blink, logo flash
 	"fff aab fc4," + // 14 logo: sword white, letters gold
 	"0001 0001 0001," + // 15 logo shadow: semi-transparent black
