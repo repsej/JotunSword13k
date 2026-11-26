@@ -23,8 +23,7 @@ const MONSTER_GROW = 0.1; // size added per version step
 const MONSTER_PAUSE = 0.4; // seconds a monster stands still when hit, before it walks somewhere new
 const MONSTER_SPAWN_LEFT = 0.05; // monsters spawn right of this (in screen widths from the lair centre), away from the player
 
-// Tiles 17-33 (second row) are dancing monsters: they flip once a second.
-// Tiles 34 and up (third row) are directional: they face the way they walk.
+// All monsters are dancing monsters: they flip from side to side.
 // Some sprites are used for several monsters with other sizes, terrains, palettes and stats (e.g. the dragons).
 // Start levels are spread so every terrain has versions near every lair level (1, 2, 4 ... about 330):
 // each terrain has a level 1 monster, and the next ones at most about 4 times stronger.
@@ -92,7 +91,6 @@ class Monster extends Creature {
 		this.pause = 0; // seconds left standing still after a hit
 		this.lair = lair;
 		this.speed = speed;
-		this.dancing = tile < 34;
 		this.phase = Math.random() * 2; // so the dancers don't all flip at the same time
 	}
 
@@ -134,6 +132,9 @@ class Monster extends Creature {
 			hudSay("You hit " + this.name + " for " + SWORD_DAMAGE + " damage");
 			this.pause = MONSTER_PAUSE;
 			this.target = 0; // walk somewhere new after the pause
+
+			if (this.tile == SPRITE_DODO) sound_squark.play();
+
 			sound_monster_hit.play();
 		}
 
@@ -152,9 +153,8 @@ class Monster extends Creature {
 		this.x += dx;
 		this.y += dy;
 
-		// Dancing monsters flip once a second, directional ones face the way they walk
-		if (this.dancing) this.dir = (engine.last / 1000 + this.phase) % 2 < 1 ? 1 : -1;
-		else if (dx) this.dir = Math.sign(dx);
+		// All monster are dancing ie. flipping
+		this.dir = ((engine.last * (1 + this.speed * 2)) / 500 + this.phase) % 2 < 1 ? 1 : -1;
 	}
 
 	draw(ctx) {

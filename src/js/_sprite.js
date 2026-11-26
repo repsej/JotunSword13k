@@ -14,6 +14,7 @@ const SPRITE_GOLD = 4;
 const SPRITE_LAIR = 6;
 const SPRITE_PLAYER = 34;
 const SPRITE_PLAYER_ATTACK = 35;
+const SPRITE_DODO = 40;
 
 let tilesetIndices; // Uint8Array of colour indices (0-3), one per tileset pixel
 let tilesetWidth;
