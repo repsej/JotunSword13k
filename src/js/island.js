@@ -207,18 +207,15 @@ zones[START_ZONE].fade = 1;
 
 /** Index of the zone at world position (x, y), or -1 if outside the world */
 function islandZoneAt(x, y) {
-	let cx = Math.floor((x / (engine.canvas.width / PIXEL_SIZE)) * GRID);
-	let cy = Math.floor((y / (engine.canvas.height / PIXEL_SIZE)) * GRID);
+	let cx = Math.floor((x / widthInPixels) * GRID);
+	let cy = Math.floor((y / heightInPixels) * GRID);
 	if (cx < 0 || cy < 0 || cx >= GRID || cy >= GRID) return -1;
 	return cy * GRID + cx;
 }
 
 /** World position of the centre of zone i */
 function islandZoneCentre(i) {
-	return [
-		((i % GRID) + 0.5) * (engine.canvas.width / PIXEL_SIZE / GRID),
-		(Math.floor(i / GRID) + 0.5) * (engine.canvas.height / PIXEL_SIZE / GRID),
-	];
+	return [((i % GRID) + 0.5) * (widthInPixels / GRID), (Math.floor(i / GRID) + 0.5) * (heightInPixels / GRID)];
 }
 
 function islandZoneRevealed(i) {
@@ -256,7 +253,7 @@ function islandZoomToZone(i) {
 
 /** Zooms out to show the whole world */
 function islandZoomOut() {
-	islandSetCam(engine.canvas.width / PIXEL_SIZE / 2, engine.canvas.height / PIXEL_SIZE / 2, 1);
+	islandSetCam(widthInPixels / 2, heightInPixels / 2, 1);
 	musicInit(0); // overworld music
 }
 
