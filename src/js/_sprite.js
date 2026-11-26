@@ -83,7 +83,7 @@ function drawTile(ctx, tile, pal, x, y, s = 1, tilesWide = 1) {
 			const i = tilesetIndices[start + py * tilesetWidth + px];
 			if (i) {
 				ctx.fillStyle = PALETTES[pal][i - 1];
-				ctx.fillRect(x + px * s, y + py * s, s * 1.15, s * 1.15); // a bit bigger, so anti-aliasing leaves no seams
+				ctx.fillRect(x + px * s, y + py * s, s * 1.05, s * 1.05); // a bit bigger, so anti-aliasing leaves no seams
 			}
 		}
 }
