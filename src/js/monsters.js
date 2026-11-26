@@ -13,7 +13,7 @@ const T_SNOW = 16;
 const TERRAIN_BITS = [T_WATER, T_WATER, T_GRASS, T_GRASS, T_JUNGLE, T_MOUNTAIN, T_SNOW];
 
 // Every monster type has a start level for its normal version. The hard and extreme versions are 2 and 5 times that,
-// so an extreme war pig (4 x 5) is as strong as a normal dragon (20).
+// so an extreme war pig (4 x 5) is as strong as a normal demon (20).
 // Its hp and damage grow with its level, and the hard and extreme versions are a bit bigger.
 const MONSTER_VERSIONS = [1, 2, 5]; // level times this for the normal, hard and extreme version
 const MONSTER_VERSION_NAMES = ["", "hard ", "extreme "];
@@ -24,7 +24,7 @@ const MONSTER_PAUSE = 0.4; // seconds a monster stands still when hit, before it
 const MONSTER_SPAWN_LEFT = 0.05; // monsters spawn right of this (in screen widths from the lair centre), away from the player
 
 // All monsters are dancing monsters: they flip from side to side.
-// Some sprites are used for several monsters with other sizes, terrains, palettes and stats (e.g. the dragons).
+// Some sprites are used for several monsters with other sizes, terrains, palettes and stats (e.g. the demons).
 // Start levels are spread so every terrain has versions near every lair level (1, 2, 4 ... about 330):
 // each terrain has a level 1 monster, and the next ones at most about 4 times stronger.
 /** @typedef {[number, number, number, number, number, number, number, number, number, number, string]} MonsterType a row of MONSTERS */
