@@ -90,6 +90,34 @@ in `MONSTERS` about 65.
   forest colours.
 - **Drop the extreme column (always 10), about 6 bytes.** Hardly worth it.
 
+### Preferred: picked hues for a few, seeded for the rest, strength by version (about 130-170 bytes)
+
+The idea:
+- **One optional hue column in `MONSTERS`** instead of the three palette columns. Some monsters get a hand-picked
+  hue (the dodo purple, the bear brown, maybe the ice bear blue, the skeleton bone, the fish and eel sea, one colour
+  per demon). The rest get a hue from their type index, spread by the golden angle so it's random-looking but fixed.
+- **The version sets the saturation:** e.g. 25% normal (washed out), 55% hard, 90% extreme (strong), with fixed
+  lightness steps for the light, mid and dark shades (`hsl()`). How strong the colour is shows how dangerous the
+  monster is.
+- **Extreme is no longer the dark shadow palette**, but the strongest colour.
+- **Extreme monsters could flash one of their colours** (e.g. the mid shade pulsing in lightness, or towards white)
+  to show how special they are. Cheap, since the colours are made per draw anyway: maybe 20-40 bytes.
+
+Watch out for:
+- **The fixed palettes stay:** the player's fire, the lair skulls (red, yellow, grey), the coin gold and the special
+  ones. Only the 8 palettes used just by monsters go away.
+- **Fire is the player's colour:** random hues should skip the orange band (about 15-40°), or a strong orange
+  extreme looks like the player.
+- **Brown, grey, bone and ice don't fit a saturation ramp:** brown is a dark orange, so a strong brown bear turns
+  orange, and grey/bone/ice barely have a hue. Live with it, or let a picked entry give a lightness too (a few bytes).
+- **Terrain:** strong greens blend into the grass and forest again. Skip green in the random hues, or use it only
+  for picked ones.
+- **The lair "no shared palette" filter can go** (about 20 bytes), since every type and version gets its own
+  colour. Two random hues can still land close together.
+
+Size: about -200 for the monster-only palettes and the columns, +60-80 for the hue column and the colour code, -20
+for the filter.
+
 ## Tileset loader, about 40-60 bytes
 
 `loadTileset` matches every pixel to the nearest of the 4 swatch colours by distance in all four channels. The PNG
