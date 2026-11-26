@@ -14,6 +14,7 @@ class Engine {
 		window.addEventListener("keydown", (e) => (this.keys[e.key] = true));
 
 		window.addEventListener("keyup", (e) => (this.keys[e.key] = false));
+		window.onblur = () => (this.keys = {}); // no keyup comes while another window has focus, so keys would stick
 
 		// Last click/touch position in canvas pixels, and where it was dragged to while held.
 		// Each is kept until something uses it and sets it to 0.
