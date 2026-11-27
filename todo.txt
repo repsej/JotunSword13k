@@ -1,19 +1,37 @@
 MUSTS:
 
- - Add temples for: sword damage, hp, move speed, sword size and attack speed.  
-   Add these as saved player stats.
-   Temples are in the center-ish of each zone.  Closed (greyed out) until all lairs are cleared.
-   Trying to enter a closed one shall write: "Temple of XXX is closed"
-   
-   Inside temple:  
-   - Player no auto attack
-   - Big temple icon as background (on top of the landscape).
-   - Title: "Temple of Strength"
-   - "You current strength is Y"
-   - Button:  "Donate YYY gold to improve" ... the prize is current stat * 100.   
-  
- - Remove unused sprites from spritesheet
 
+ultrathink
+
+Pls make a plan for the next big thing: "Upgrade player for gold."
+
+ - Player needs these saved level stats: lvl_hp, lvl_moveSpeed, lvl_swordDamage, lvl_swordSize, lvl_attackSpeed 
+ - They all start as level 1
+ - Each level is converted into the real stat.  Eg. player max hp = (lvl_hp + 25) * 2 (so he starts at 50 hp and gains two per level)
+ 
+ - Each stat can be increased at a temple
+ - The temple is like a lair but are in the center-ish of each zone.  Closed (greyed out) until all lairs are cleared.
+ - The temple is sprite index 8 in the spritesheet
+ - The temples shall generate a new palette so they all look similar in colour scheme, but in different hues.
+
+ - Inside temple:  
+    - Player no auto attack
+    - Big temple icon as background (on top of the landscape).
+    - Title: "Temple of Strength"
+    - "You current strength is Y"
+    - An alter (sprite index 9) that highlights when you are near (like the lairs/temples) ... if you have enough gold
+	- Text under the alter: "Donate YYY gold to improve" ... the prize is current stat * 100.   
+    - When you attack/activate at the alter your stat++ and your gold reduces
+
+Ask me if you have any questions.
+
+
+
+
+---
+
+
+ - Remove unused sprites from spritesheet
  - Call zones for realms in player communication.
 
 
@@ -27,6 +45,7 @@ Feedback text top center in hud.
  - When all lairs have been cleared write on screen: "Move to screen edge to leave the zone"
  - "A new ream is discovered"
  - "Attack to enter the realm"
+ - Trying to enter a closed one shall write: "Temple of XXX is closed"
 
 
 MAYBES:

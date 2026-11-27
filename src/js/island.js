@@ -14,9 +14,6 @@ let SUN_HEIGHT = 1.2; // lower = sun closer to the horizon = stronger, longer sh
 let HEIGHT_EXAGGERATION = 5; // how steep the terrain is treated when lighting it
 let SHADE_BLUR_FINE = 1; // blur radius (pixels) for the small-scale lighting
 let SHADE_BLUR_COARSE = 3; // blur radius (pixels) for the large-scale lighting
-let SHADE_COARSE_MIX = 1; // 0 = only fine detail, 1 = only large shapes
-let BLUR_PASSES = 1; // repeated box blurs approximate a gaussian blur
-let PEAK_KEEP = 1; // 0 = plain blur (rounded peaks), 1 = blur never lowers terrain (sharp peaks and ridges, smoothed valleys)
 let VALLEY_DARKEN = 1.5; // darken pixels lower than their surroundings (valleys, rivers), lighten ridges
 let WATER_SHADE = 0.3; // how much of the shading is applied to water pixels
 let SHADE_MAP_RES = 2; // light map samples per world pixel (higher = sharper shading when zoomed in, slower start)
@@ -32,11 +29,7 @@ let CLIFF_STEP = 0.3; // height between terraces
 
 // ---------- deterministic noise ----------
 
-let seed = new Date().getTime();
-
-seed = 1795551194344;
-
-console.log("SEED: ", seed);
+let seed = 1795551194344;
 
 function hash(x, y) {
 	let h = Math.sin(x * 127.1 + y * 311.7 + seed) * 43758.5453;
@@ -84,13 +77,10 @@ function fbm(x, y) {
 
 function landscapeValue(x, y) {
 	// coordinate warp
-	if (WARP_FACTOR > 0) {
-		let warpX = fbm(x * 0.8 + 50, y * 0.8);
-		let warpY = fbm(x * 0.8, y * 0.8 + 50);
-
-		x += (warpX - 0.5) * WARP_FACTOR;
-		y += (warpY - 0.5) * WARP_FACTOR;
-	}
+	let warpX = fbm(x * 0.8 + 50, y * 0.8);
+	let warpY = fbm(x * 0.8, y * 0.8 + 50);
+	x += (warpX - 0.5) * WARP_FACTOR;
+	y += (warpY - 0.5) * WARP_FACTOR;
 
 	let n = fbm(x, y);
 	// minn = Math.min(minn, n);
@@ -254,38 +244,33 @@ function islandZoomOut() {
 // ---------- blur ----------
 
 /**
- * Separable box blur, repeated `passes` times. Edges are clamped.
+ * Separable box blur of radius r (above 0). Edges are clamped.
  * @param {Float32Array} src
  * @param {number} w
  * @param {number} h
  * @param {number} r
- * @param {number} passes
  * @returns {Float32Array}
  */
-function blurHeights(src, w, h, r, passes) {
-	let a = Float32Array.from(src);
-	if (r <= 0) return a;
-
-	let b = new Float32Array(a.length);
+function blurHeights(src, w, h, r) {
+	let a = new Float32Array(src.length);
+	let b = new Float32Array(src.length);
 	let n = 2 * r + 1;
 
-	for (let pass = 0; pass < passes; pass++) {
-		// horizontal: a -> b
-		for (let y = 0; y < h; y++) {
-			let row = y * w;
-			for (let x = 0; x < w; x++) {
-				let sum = 0;
-				for (let k = -r; k <= r; k++) sum += a[row + Math.min(w - 1, Math.max(0, x + k))];
-				b[row + x] = sum / n;
-			}
+	// horizontal: src -> b
+	for (let y = 0; y < h; y++) {
+		let row = y * w;
+		for (let x = 0; x < w; x++) {
+			let sum = 0;
+			for (let k = -r; k <= r; k++) sum += src[row + Math.min(w - 1, Math.max(0, x + k))];
+			b[row + x] = sum / n;
 		}
-		// vertical: b -> a
-		for (let y = 0; y < h; y++) {
-			for (let x = 0; x < w; x++) {
-				let sum = 0;
-				for (let k = -r; k <= r; k++) sum += b[Math.min(h - 1, Math.max(0, y + k)) * w + x];
-				a[y * w + x] = sum / n;
-			}
+	}
+	// vertical: b -> a
+	for (let y = 0; y < h; y++) {
+		for (let x = 0; x < w; x++) {
+			let sum = 0;
+			for (let k = -r; k <= r; k++) sum += b[Math.min(h - 1, Math.max(0, y + k)) * w + x];
+			a[y * w + x] = sum / n;
 		}
 	}
 
@@ -293,19 +278,14 @@ function blurHeights(src, w, h, r, passes) {
 }
 
 /**
- * Pushes blurred heights back up towards the original where the blur lowered them (peaks and ridges),
+ * Lifts blurred heights back up to the original where the blur lowered them (peaks and ridges),
  * so only valleys and slopes get smoothed.
  * @param {Float32Array} blurred modified in place
  * @param {Float32Array} original
- * @param {number} amount 0..1
  * @returns {Float32Array}
  */
-function keepPeaks(blurred, original, amount) {
-	if (amount <= 0) return blurred;
-	for (let i = 0; i < blurred.length; i++) {
-		let d = original[i] - blurred[i];
-		if (d > 0) blurred[i] += d * amount;
-	}
+function keepPeaks(blurred, original) {
+	for (let i = 0; i < blurred.length; i++) blurred[i] = Math.max(blurred[i], original[i]);
 	return blurred;
 }
 
@@ -375,7 +355,7 @@ function lightMapSettingsKey() {
 
 function buildLightMap() {
 	const R = SHADE_MAP_RES;
-	const M = (SHADE_BLUR_COARSE * BLUR_PASSES + 2) * R; // margin so blurs are correct at the edges
+	const M = (SHADE_BLUR_COARSE + 2) * R; // margin so blurs are correct at the edges
 
 	// The island fits inside [0, widthInPixels] x [0, heightInPixels] in world pixels
 	let w = Math.ceil(widthInPixels * R) + 2 * M;
@@ -394,8 +374,8 @@ function buildLightMap() {
 
 	// Blurred copies of the heights for smooth, less local lighting (radii in world pixels)
 	// The coarse blur keeps the peaks and ridges of the fine one (not the raw heights, which are noisy)
-	let fine = blurHeights(heights, w, h, SHADE_BLUR_FINE * R, BLUR_PASSES);
-	let coarse = keepPeaks(blurHeights(heights, w, h, SHADE_BLUR_COARSE * R, BLUR_PASSES), fine, PEAK_KEEP);
+	let fine = blurHeights(heights, w, h, SHADE_BLUR_FINE * R);
+	let coarse = keepPeaks(blurHeights(heights, w, h, SHADE_BLUR_COARSE * R), fine);
 
 	// Direction towards the sun: top left and up
 	let lLen = Math.sqrt(2 + SUN_HEIGHT * SUN_HEIGHT);
@@ -411,8 +391,7 @@ function buildLightMap() {
 		for (let mx = 1; mx < w - 1; mx++) {
 			let i = my * w + mx;
 			light[i] =
-				lightAt(fine, i, w, slopeScale, lx, ly, lz) * (1 - SHADE_COARSE_MIX) +
-				lightAt(coarse, i, w, slopeScale, lx, ly, lz) * SHADE_COARSE_MIX +
+				lightAt(coarse, i, w, slopeScale, lx, ly, lz) +
 				// Valleys (lower than the surroundings) get darker, ridges lighter
 				(fine[i] - coarse[i]) * VALLEY_DARKEN;
 		}

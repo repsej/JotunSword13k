@@ -123,11 +123,9 @@ for the filter.
 Done: the tileset ships as JS data (`tools/tiles.cjs`, only the used tiles): the zip went from 10,336 to 9,668
 bytes (-668). That also covers the unused tiles, the cropping and the PNG loader.
 
-Without visible change, about 85 bytes:
-- **Dead tuning branches in island.js:** with the current values the fine light term is multiplied by
-  `(1 - SHADE_COARSE_MIX)` = 0, the `PEAK_KEEP` check and the `WARP_FACTOR > 0` check never matter. Uglify doesn't
-  fold them (not even as `const`), so remove them by hand: about 49. Removes those tuning knobs.
-- **`console.log("SEED")` and the unused `new Date()` seed** ship in the build: about 37.
+Also done: the dead tuning branches in island.js (`SHADE_COARSE_MIX`, `PEAK_KEEP`, `BLUR_PASSES`, the
+`WARP_FACTOR > 0` check) and the `console.log("SEED")` + unused `new Date()` seed, about 85 bytes. The light and
+height maps came out identical.
 
 Lossy, the only ones worth it:
 - **Drop the hp x and damage x columns in `MONSTERS`** (derive from size or level): about 67. Loses per-monster
