@@ -103,7 +103,6 @@ class Monster extends Creature {
 		if (!this.hp) {
 			if (this.flash <= 0) {
 				engine.objects = engine.objects.filter((o) => o != this);
-				hudSay("You killed " + this.name);
 				const last = !engine.objects.some((o) => o instanceof Monster);
 				const luck = playerStat(STAT_LUCK);
 				// i is a number of sacks, or true (1) / false (0) for one sack by chance, times luck
@@ -132,7 +131,8 @@ class Monster extends Creature {
 			const damage = playerStat(STAT_STRENGTH);
 			this.swing = player.swing;
 			this.hit(damage);
-			hudSay("You hit " + this.name + " for " + damage + " damage");
+			hudSay("Hit " + this.name + " (level " + this.level + ")");
+			engine.add(new FloatText(this, damage, this.pal));
 			this.pause = MONSTER_PAUSE;
 			this.target = 0; // walk somewhere new after the pause
 
@@ -144,7 +144,7 @@ class Monster extends Creature {
 		// Touching the player hurts it, then it's safe for a moment
 		if (player.flash <= 0 && this.touches(player)) {
 			player.hit(this.damage, PLAYER_SAFE);
-			hudSay("You take " + Math.round(this.damage) + " damage from " + this.name);
+			engine.add(new FloatText(player, Math.round(this.damage), player.pal));
 			sound_squark.play();
 		}
 

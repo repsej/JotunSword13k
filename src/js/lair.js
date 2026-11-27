@@ -32,6 +32,8 @@ const LAIR_NEAR = 1.0; // walking this close lights it up, so action enters it
 let lairs = [];
 /** @type {Lair | 0 | undefined} the lair the player is close to (lit up), set by the player */
 let lairLit;
+/** @type {Lair | 0} the lair the player stands on, as last announced in the feedback message */
+let lairOver = 0;
 /** @type {Lair | undefined} the lair entered last. Its skull grows to fill the screen while zooming into it. */
 let lairIn;
 
@@ -64,9 +66,7 @@ function lairsCreate() {
 function lairPick(l, rng) {
 	// Terrain bit of the height band at the lair (threshold index -1 = above all = snow). Looked up at every pick, not
 	// stored, so it always matches where the lair is.
-	const terrain = TERRAIN_BITS.at(
-		terrainThresholds.findIndex((t) => terrainHeight(l.x * widthInPixels, l.y * heightInPixels) <= t)
-	);
+	const terrain = TERRAIN_BITS.at(lairBand(l));
 	const here = [];
 	MONSTERS.forEach((m, type) =>
 		MONSTER_VERSIONS.forEach(
@@ -98,22 +98,60 @@ function lairPick(l, rng) {
 	}
 }
 
-/** Finds the lairs close to world position (x, y) and lights up the one we're on (lairLit) */
+/** Lair names by height band (as terrainThresholds, -1 = above all = snow) */
+const LAIR_NAMES = ["Sea", "Sea", "Grassland", "Grassland", "Jungle", "Mountain", "Snow"];
+
+/** Height band at lair l (index in terrainThresholds, -1 = above all = snow). Looked up, not stored, so it always matches. */
+function lairBand(l) {
+	return terrainThresholds.findIndex((t) => terrainHeight(l.x * widthInPixels, l.y * heightInPixels) <= t);
+}
+
+/** Name of lair l for the feedback message, e.g. "Jungle lair (cleared)" or "Temple of Strength (closed)" */
+function lairName(l) {
+	return l.temple
+		? "Temple of " + STATS[l.stat][0] + (zones[l.zone].cleared ? "" : " (closed)")
+		: LAIR_NAMES.at(lairBand(l)) + " lair" + (l.cleared ? " (cleared)" : "");
+}
+
+/**
+ * Feedback for zone: what to do next there, or "" when its lairs are all found and cleared.
+ * Shown when there's no other message.
+ */
+function lairsHint(zone) {
+	const here = lairs.filter((l) => l.zone == zone && !l.temple);
+	return here.some((l) => !l.found)
+		? "Search for hidden lairs"
+		: here.some((l) => !l.cleared)
+			? "Enter and clear lairs"
+			: "";
+}
+
+/**
+ * Finds the lairs close to world position (x, y) and lights up the one we're on (lairLit).
+ * In the zone view, it names the lair the player walks onto (or finds) in the feedback message.
+ */
 function lairsFind(x, y) {
 	const [px, py] = islandWorldToScreen(x, y);
+	/** @type {Lair | 0} */
+	let over = 0;
 	for (const l of lairs) {
 		const [sx, sy] = islandWorldToScreen(l.x * widthInPixels, l.y * heightInPixels);
 		// Inside a temple, its spot is the altar, lower down
 		const d = Math.hypot(sx - px, sy + (l == player.lair ? H * ALTAR_DOWN : 0) - py) / spriteScale() / TILE_SIZE;
 		if (d < LAIR_FIND) {
-			if (l.found == 0) sound_appear.play();
-
+			over = l;
+			if (!l.found) {
+				sound_appear.play();
+				hudSay("Found " + lairName(l).toLowerCase());
+				lairOver = l; // already announced
+			}
 			l.found = 1;
 		}
 		// A temple opens when its zone is cleared. Inside it, its spot is the altar: lit only with enough gold.
 		if (d < LAIR_NEAR && (!l.temple || (zones[l.zone].cleared && (!player.lair || player.gold >= templePrice(l)))))
 			lairLit = l;
 	}
+	if (over != lairOver && (lairOver = over) && !player.lair) hudSay(lairName(over));
 }
 
 /** True if world position (x, y) is outside the zoomed in view of lair l */

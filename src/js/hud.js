@@ -1,25 +1,50 @@
 /** @format */
 
 // Drawn over everything during the game (not on the title screen): the gold counter in the top right corner,
-// the combat log in the bottom left (a terminal of short lived lines), and the texts in a temple (temple.js).
-const HUD_LOG_LINES = 6; // most lines shown
-const HUD_LOG_TIME = 3; // seconds a line lives. It fades out in the last second.
-/** @type {[string, number][]} [text, time added in ms] */
-let hudLog = [];
+// the feedback message in the bottom centre, and the texts in a temple (temple.js).
+// The feedback message helps the player along. The last one stays, until the next or a screen change clears it.
+// Damage shows as numbers floating up from the creature (FloatText), in its palette's colour.
+const FLOAT_TIME = 1; // seconds a floating number lives. It rises half a sprite and fades out in the second half.
 
-/** Adds a line to the combat log */
+let hudMessage = "";
+
+/** Shows the feedback message (until the next one, or a screen change) */
 function hudSay(text) {
-	hudLog.push([text, engine.last]);
+	hudMessage = text;
 }
 
-/** White text with a hard drop shadow, so it reads on light ground like snow. size = the font size in canvas pixels. */
-function hudText(ctx, text, x, y, size, align = "center") {
+/** Text with a hard drop shadow, so it reads on light ground like snow. size = the font size in canvas pixels. */
+function hudText(ctx, text, x, y, size, align = "center", colour = "#fff") {
 	ctx.font = "bold " + size + "px monospace";
 	ctx.textAlign = align;
 	ctx.fillStyle = "#000";
 	ctx.fillText(text, x + size / 8, y + size / 8);
-	ctx.fillStyle = "#fff";
+	ctx.fillStyle = colour;
 	ctx.fillText(text, x, y);
+}
+
+/** A number floating up from creature o (e.g. damage), in the light colour of palette pal */
+class FloatText {
+	constructor(o, text, pal) {
+		this.x = o.x;
+		this.y = o.y;
+		this.text = text;
+		this.colour = PALETTES[pal][0];
+		this.time = 0;
+	}
+
+	update(dt) {
+		if ((this.time += dt) > FLOAT_TIME) engine.objects = engine.objects.filter((o) => o != this);
+	}
+
+	draw(ctx) {
+		const [sx, sy] = islandWorldToScreen(this.x, this.y),
+			s = spriteScale() * TILE_SIZE,
+			t = this.time / FLOAT_TIME;
+		ctx.globalAlpha = clamp(2 - 2 * t);
+		hudText(ctx, this.text, sx, sy - s * (0.5 + t / 2), s / 3, "center", this.colour);
+		ctx.globalAlpha = 1;
+	}
 }
 
 /** @param {CanvasRenderingContext2D} ctx */
@@ -36,18 +61,5 @@ function hudDraw(ctx) {
 
 	templeTextDraw(ctx, s);
 
-	// Combat log: newest line at the bottom
-	hudLog = hudLog.filter(([, time]) => engine.last - time < HUD_LOG_TIME * 1000).slice(-HUD_LOG_LINES);
-	const h = s / 2; // line height
-	ctx.font = h * 0.8 + "px monospace";
-	ctx.textAlign = "left";
-	hudLog.forEach(([text, time], i) => {
-		const y = H - h * (hudLog.length - i + 0.5);
-		ctx.globalAlpha = clamp(HUD_LOG_TIME - (engine.last - time) / 1000);
-		ctx.fillStyle = "#000a";
-		ctx.fillRect(h / 2, y - h * 0.8, ctx.measureText(text).width + h / 2, h);
-		ctx.fillStyle = "#8f8";
-		ctx.fillText(text, h * 0.75, y);
-	});
-	ctx.globalAlpha = 1;
+	hudText(ctx, hudMessage, W / 2, H - s * 0.8, s / 2);
 }

@@ -214,6 +214,20 @@ class Player extends Creature {
 		lairLit = 0;
 		if (this.place == PLACE_LAIR ? !fighting && monstersShown() : this.place && cam.zoom == GRID)
 			lairsFind(this.x, this.y);
+
+		// Feedback hints when there's nothing else to say: what to do in the zone; in a lair once its monsters and gold
+		// are gone (in a temple right away), the way out, or the price at an altar the player can afford
+		if (this.place == PLACE_ZONE && cam.zoom == GRID && !hudMessage) hudSay(lairsHint(this.camZone));
+		if (
+			this.place == PLACE_LAIR &&
+			monstersShown() &&
+			!engine.objects.some((o) => o instanceof Monster || o instanceof Gold)
+		)
+			hudSay(
+				this.lair.temple && this.gold >= templePrice(this.lair)
+					? "Donate " + templePrice(this.lair) + " gold to improve"
+					: "Move to screen edge to leave"
+			);
 	}
 
 	attack() {
