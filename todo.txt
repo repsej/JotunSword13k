@@ -1,10 +1,6 @@
 MUSTS:
 
-Sprites shall be rendered to a cached canvas and drawn together with one drawImage.
-
-
  - Add home in first zone instead of a temple.  Sprite index 7.  See all you stats.  
-
 
 ---
 
@@ -40,9 +36,11 @@ MAYBES:
 ---
 
 DONE:
+ - Sprites shall be rendered to a cached canvas and drawn together with one drawImage.
+
  - Added temples and upgradeable stats
-Before upgrade temples: zip: 9578 bytes, 3734 left of 13312
-After first temple stab: zip: 10076 bytes, 3236 left of 13312
+		Before upgrade temples: zip: 9578 bytes, 3734 left of 13312
+		After first temple stab: zip: 10076 bytes, 3236 left of 13312
 
  - Som different palettes are too similar.  
  - NO: Each palette shall be randomized by the tile - so a purple dodo is different from a purple tentacle.

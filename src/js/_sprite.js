@@ -20,9 +20,12 @@ const SPRITE_ALTAR = 25;
 
 // ---------- drawing ----------
 
+/** @type {Record<string, HTMLCanvasElement>} each tile in each palette drawn once, one canvas pixel per sprite pixel */
+const tileCanvases = {};
+
 /**
- * Draws a tile from the tileset in palette pal (an index into PALETTES), top left at x, y. No caching: it's drawn
- * pixel by pixel every frame, as there are only a few sprites on screen.
+ * Draws a tile from the tileset in palette pal (an index into PALETTES), top left at x, y. The first time a tile is
+ * drawn in a palette, it's drawn pixel by pixel into its own small canvas. After that it's one scaled drawImage.
  * @param {CanvasRenderingContext2D} ctx
  * @param {number} tile tile number (see TILESET)
  * @param {number} pal
@@ -30,13 +33,24 @@ const SPRITE_ALTAR = 25;
  * @param {number} tilesWide for sprites spanning several tiles to the right (e.g. the logo)
  */
 function drawTile(ctx, tile, pal, x, y, s = 1, tilesWide = 1) {
-	for (let py = 0; py < TILE_SIZE; py++)
-		for (let px = 0; px < TILE_SIZE * tilesWide; px++) {
-			// Past the right edge of a tile: the next tile
-			const i = +TILESET[(tile + Math.floor(px / TILE_SIZE)) * TILE_SIZE * TILE_SIZE + py * TILE_SIZE + (px % TILE_SIZE)];
-			if (i) {
-				ctx.fillStyle = PALETTES[pal][i - 1];
-				ctx.fillRect(x + px * s, y + py * s, s * 1.05, s * 1.05); // a bit bigger, so anti-aliasing leaves no seams
+	const w = TILE_SIZE * tilesWide,
+		key = [tile, pal, tilesWide].join();
+	let c = tileCanvases[key];
+	if (!c) {
+		c = tileCanvases[key] = document.createElement("canvas");
+		c.width = w;
+		c.height = TILE_SIZE;
+		const cx = /** @type {CanvasRenderingContext2D} */ (c.getContext("2d"));
+		for (let py = 0; py < TILE_SIZE; py++)
+			for (let px = 0; px < w; px++) {
+				// Past the right edge of a tile: the next tile
+				const i = +TILESET[(tile + Math.floor(px / TILE_SIZE)) * TILE_SIZE * TILE_SIZE + py * TILE_SIZE + (px % TILE_SIZE)];
+				if (i) {
+					cx.fillStyle = PALETTES[pal][i - 1];
+					cx.fillRect(px, py, 1, 1);
+				}
 			}
-		}
+	}
+	ctx.imageSmoothingEnabled = false; // hard edged pixels (reset by every canvas resize, so set each time)
+	ctx.drawImage(c, x, y, w * s, TILE_SIZE * s);
 }
