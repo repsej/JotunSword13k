@@ -79,6 +79,7 @@ class Player extends Creature {
 			this.attackTime = 0; // end the swing (update stops here while dying, so it would stay out and keep hitting)
 			this.tile = SPRITE_PLAYER;
 			sound_player_die.play();
+			engine.add(new Burst(this, this.pal, 24, 1, 1));
 			hudSay("You died");
 		}
 		if (this.dying) {

@@ -25,7 +25,10 @@ class Gold extends Creature {
 	update(dt) {
 		// Hidden while waiting, then shows with a sound
 		if (this.wait > 0) {
-			if ((this.wait -= dt) <= 0) sound_ping.play();
+			if ((this.wait -= dt) <= 0) {
+				sound_ping.play();
+				engine.add(new Burst(this, PAL_GOLD, 6, 0.6));
+			}
 			return;
 		}
 		super.update(dt);
@@ -35,6 +38,7 @@ class Gold extends Creature {
 			sound_ping.play();
 			sound_pickup.play();
 
+			engine.add(new Burst(this, PAL_GOLD, 10));
 			engine.add(new FloatText(this, "+" + this.amount + " gold", this.pal, FLOAT_GOLD_SIZE, FLOAT_GOLD_TIME));
 		}
 	}

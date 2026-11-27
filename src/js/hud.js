@@ -36,24 +36,31 @@ function hudText(ctx, text, x, y, size, align = "center", colour = "#fff", outli
 	ctx.fillText(text, x, y);
 }
 
-/** A number floating up from creature o (e.g. damage), in the light colour of palette pal */
-class FloatText {
-	/** size = font size at the start, in sprite sizes. life = seconds it shows. */
-	constructor(o, text, pal, size = FLOAT_SIZE, life = FLOAT_TIME) {
+/** A short effect at the spot of creature o (world position). It goes away after life seconds. */
+class Effect {
+	constructor(o, life) {
 		this.x = o.x;
 		this.y = o.y;
-		this.text = text;
-		this.colour = PALETTES[pal][0];
-		this.size = size;
 		this.life = life;
 		this.time = 0;
-		// Random offset in sprite sizes, so numbers from quick hits don't land on top of each other
-		this.ox = (Math.random() - 0.5) * FLOAT_SPREAD;
-		this.oy = (Math.random() - 0.5) * FLOAT_SPREAD;
 	}
 
 	update(dt) {
 		if ((this.time += dt) > this.life) engine.objects = engine.objects.filter((o) => o != this);
+	}
+}
+
+/** A number at creature o (e.g. damage), in the light colour of palette pal */
+class FloatText extends Effect {
+	/** size = font size at the start, in sprite sizes. life = seconds it shows. */
+	constructor(o, text, pal, size = FLOAT_SIZE, life = FLOAT_TIME) {
+		super(o, life);
+		this.text = text;
+		this.colour = PALETTES[pal][0];
+		this.size = size;
+		// Random offset in sprite sizes, so numbers from quick hits don't land on top of each other
+		this.ox = (Math.random() - 0.5) * FLOAT_SPREAD;
+		this.oy = (Math.random() - 0.5) * FLOAT_SPREAD;
 	}
 
 	draw(ctx) {

@@ -37,6 +37,7 @@ function templeDonate(t) {
 	player.gold -= templePrice(t);
 	player.lvl[t.stat]++;
 	sound_pickup.play();
+	engine.add(new Burst(player, t.pal, 24, 2));
 }
 
 /** Inside temple t once zoomed in: its altar, lit or not. sx, sy = the temple's spot on screen, s = the sprite size. */

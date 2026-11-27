@@ -173,6 +173,7 @@ function lairsFind(x, y) {
 			over = l;
 			if (!l.found) {
 				sound_appear.play();
+				engine.add(new Burst({ x: l.x * widthInPixels, y: l.y * heightInPixels }, PAL_YELLOW, 16, 1.5));
 				hudSay("Found " + lairName(l).toLowerCase());
 				lairOver = l; // already announced
 			}
