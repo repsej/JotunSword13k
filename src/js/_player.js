@@ -32,7 +32,7 @@ const STATS = [
 	["Health", 50, 25, 2, 100], // max hp
 	["Movement", 0.35, 0.05, 3, 100], // move speed: fractions of the shorter screen side per second, at every zoom level
 	["Sword Size", 1, 0.5, 4, 100], // sword size
-	["Fury", 1.5, 0.2, 5, 100], // attacks per second in a lair (automatic)
+	["Fury", 1.5, 0.1, 5, 100], // attacks per second in a lair (automatic)
 	["Luck", 1, 0.1, 6, 100], // times the gold drop chance, and the number of sacks from the last monster
 ];
 const STAT_STRENGTH = 0;
@@ -240,7 +240,7 @@ class Player extends Creature {
 	}
 
 	attack() {
-		this.attackTime = Math.min(SWING_TIME, 0.8 / playerStat(STAT_HASTE));
+		this.attackTime = Math.min(SWING_TIME, 0.5 / playerStat(STAT_HASTE));
 		this.swing++;
 		sound_swing.play();
 	}
