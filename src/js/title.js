@@ -85,7 +85,7 @@ function titleDraw() {
 
 	// White flash: full white right after the click, fading back to the logo colours
 	ctx.globalAlpha = titleAnim.boom && 1 - titleAnim.boom;
-	drawTile(ctx, SPRITE_LOGO, PAL_WHITE, x, y, ls, 2);
+	drawTile(ctx, SPRITE_LOGO, PAL_HIT, x, y, ls, 2);
 	ctx.globalAlpha = 1;
 
 	ctx.textAlign = "center";

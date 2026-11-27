@@ -85,7 +85,7 @@ class Creature {
 		// White once at the start of a hit.
 		const white = this.flash > 0 && this.flash < CREATURE_FLASH;
 
-		drawTile(ctx, this.tile, white ? PAL_WHITE : this.pal, -7.5, -7.5);
+		drawTile(ctx, this.tile, white ? PAL_HIT : this.pal, -7.5, -7.5);
 		this.drawHeld(ctx);
 		ctx.restore();
 

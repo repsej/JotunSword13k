@@ -17,19 +17,20 @@ const PALETTES = (
 	"888 223 000," + // 10 shadow
 	"9ed 398 132," + // 11 sea
 	"fe9 d92 740," + // 12 gold
-	"fff fff fff," + // 13 white: hit blink, logo flash
+	"ddd ddd ddd," + // 13 hit blink, logo flash
 	"fff aab fc4," + // 14 logo: sword white, letters gold
 	"0001 0001 0001," + // 15 logo shadow: semi-transparent black
 	"000 000 000" // 16 black
 )
 	.split(",")
 	.map((p) => p.split(" ").map((c) => "#" + c));
+
 const PAL_RED = 1;
 const PAL_YELLOW = 4;
 const PAL_GREY = 5;
 const PAL_FIRE = 6;
 const PAL_GOLD = 12;
-const PAL_WHITE = 13;
+const PAL_HIT = 13;
 const PAL_LOGO = 14;
 const PAL_LOGO_SHADOW = 15;
 const PAL_BLACK = 16;

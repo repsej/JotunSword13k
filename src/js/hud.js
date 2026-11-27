@@ -9,6 +9,8 @@
 const FLOAT_TIME = 0.6;
 const FLOAT_WHITE = 0.15;
 const FLOAT_SIZE = 0.5; // font size at the start, in sprite sizes
+const FLOAT_GOLD_SIZE = 0.3; // gold pickups: smaller,
+const FLOAT_GOLD_TIME = 1.2; // and longer
 const FLOAT_SPREAD = 0.3; // random offset from the creature, up to this many sprite sizes across
 
 let hudMessage = "";
@@ -36,11 +38,14 @@ function hudText(ctx, text, x, y, size, align = "center", colour = "#fff", outli
 
 /** A number floating up from creature o (e.g. damage), in the light colour of palette pal */
 class FloatText {
-	constructor(o, text, pal) {
+	/** size = font size at the start, in sprite sizes. life = seconds it shows. */
+	constructor(o, text, pal, size = FLOAT_SIZE, life = FLOAT_TIME) {
 		this.x = o.x;
 		this.y = o.y;
 		this.text = text;
 		this.colour = PALETTES[pal][0];
+		this.size = size;
+		this.life = life;
 		this.time = 0;
 		// Random offset in sprite sizes, so numbers from quick hits don't land on top of each other
 		this.ox = (Math.random() - 0.5) * FLOAT_SPREAD;
@@ -48,20 +53,20 @@ class FloatText {
 	}
 
 	update(dt) {
-		if ((this.time += dt) > FLOAT_TIME) engine.objects = engine.objects.filter((o) => o != this);
+		if ((this.time += dt) > this.life) engine.objects = engine.objects.filter((o) => o != this);
 	}
 
 	draw(ctx) {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y),
 			s = spriteScale() * TILE_SIZE,
-			f = clamp((2 * this.time) / FLOAT_TIME - 1); // 0 in the first half, then 0 -> 1 while it fades and shrinks
+			f = clamp((2 * this.time) / this.life - 1); // 0 in the first half, then 0 -> 1 while it fades and shrinks
 		ctx.globalAlpha = 1 - f;
 		hudText(
 			ctx,
 			this.text,
 			sx + s * this.ox,
 			sy - s * (0.5 + this.oy),
-			s * FLOAT_SIZE * (1 - f / 2),
+			s * this.size * (1 - f / 2),
 			"center",
 			this.time < FLOAT_WHITE ? "#fff" : this.colour,
 			1
