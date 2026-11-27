@@ -9,6 +9,8 @@ const GOLD_LAST_MORE = 4;
 const GOLD_SPREAD = 2; // sacks land up to this far from the monster, in sprite sizes
 const GOLD_SIZE = 0.6; // times the player's size
 
+const GOLD_FACTOR = 5; // easy tweak for how much gold the player gets. The monster's level is multiplied by this to get the amount of gold in a sack.
+
 class Gold extends Creature {
 	/** @param {Monster} m the monster that dropped it. The amount is its level. */
 	constructor(m) {
@@ -16,7 +18,7 @@ class Gold extends Creature {
 		const s = (spriteScale() * TILE_SIZE * GOLD_SPREAD) / PIXEL_SIZE / cam.zoom;
 		super(m.x + (Math.random() - 0.5) * s, m.y + (Math.random() - 0.5) * s, SPRITE_GOLD, PAL_GOLD, GOLD_SIZE);
 		this.dir = -1; // as drawn in the tileset (Creature flips sprites facing right)
-		this.amount = m.level; // a coin per level of the monster
+		this.amount = m.level * GOLD_FACTOR; // a coin per level of the monster
 		this.wait = 0.1 + Math.random() * 0.2; // seconds until it shows
 	}
 
@@ -32,6 +34,8 @@ class Gold extends Creature {
 			engine.objects = engine.objects.filter((o) => o != this);
 			sound_ping.play();
 			sound_pickup.play();
+
+			engine.add(new FloatText(this, "+" + this.amount + " gold", this.pal));
 		}
 	}
 

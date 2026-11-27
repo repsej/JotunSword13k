@@ -104,17 +104,12 @@ class Monster extends Creature {
 			if (this.flash <= 0) {
 				engine.objects = engine.objects.filter((o) => o != this);
 				const last = !engine.objects.some((o) => o instanceof Monster);
+				// Sacks to drop: the last one drops several, the others maybe one. Luck raises both.
 				const luck = playerStat(STAT_LUCK);
-				// i is a number of sacks, or true (1) / false (0) for one sack by chance, times luck
-				for (
-					let i =
-						/** @type {number} */ (
-							last ? GOLD_LAST + Math.random() * (GOLD_LAST_MORE + 1) : Math.random() < GOLD_CHANCE * luck
-						) * luck;
-					i >= 1;
-					i--
-				)
-					engine.add(new Gold(this));
+				const sacks = last
+					? Math.floor((GOLD_LAST + Math.random() * (GOLD_LAST_MORE + 1)) * luck)
+					: +(Math.random() < GOLD_CHANCE * luck);
+				for (let i = 0; i < sacks; i++) engine.add(new Gold(this));
 
 				if (last) lairClear(this.lair);
 			}
