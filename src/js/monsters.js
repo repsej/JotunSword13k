@@ -26,26 +26,30 @@ const MONSTER_DEAD = 0.4; // seconds a killed monster stays, shown as hit, befor
 const MONSTER_PAUSE = 0.6;
 const MONSTER_SPAWN_LEFT = 0.05; // monsters spawn right of this (in screen widths from the lair centre), away from the player
 
-// Hurt voices: each monster type gets its own, made once from a seed by changing the player's ouch (OUCH). Bigger
-// monsters sound lower, and hard and extreme versions play it MONSTER_VOICE_DOWN semitones lower per version.
-// The dodo has its own squark.
+// Hurt voices: each monster type gets its own, made once from the dodo's squark (SQUARK), which sounds like a throat.
+// Its throat parts stay; what an animal voice varies in follows the monster's size, with a little seeded variation:
+// bigger monsters sound lower, longer, croakier and darker. Water monsters are breathy.
+// Hard and extreme versions play it MONSTER_VOICE_DOWN semitones lower per version. The dodo has the squark itself.
 const MONSTER_VOICE_DOWN = 4;
 /** @type {Sound[]} by MONSTERS index */
 const monsterVoices = [];
 
 /** The hurt voice of MONSTERS row type */
 function monsterVoice(type) {
-	const i = MONSTERS.indexOf(type);
+	const i = MONSTERS.indexOf(type),
+		size = type[1],
+		big = clamp((size - 0.8) / 1.6); // 0 for the smallest monsters, 1 for the biggest
 	if (type[0] == SPRITE_DODO) return sound_squark;
 	if (!monsterVoices[i]) {
 		const rng = new RandomGenerator(i * 999 + 7),
-			p = OUCH.slice();
-		p[2] = (OUCH[2] / type[1]) * rng.float(0.5, 1.5); // pitch
-		p[4] = rng.float(0.03, 0.15); // length
-		p[6] = rng.int(4); // wave: sine, triangle, saw or tan
-		p[8] = rng.float(-80, 80); // slide
-		p[13] = rng.float(0, 0.5); // noise
-		p[14] = rng.float(0, 40); // modulation
+			p = SQUARK.slice();
+		p[2] = (SQUARK[2] / size ** 1.5) * rng.float(0.8, 1.25); // pitch
+		p[4] = (0.06 + 0.1 * big) * rng.float(0.8, 1.25); // length
+		p[8] = (rng.sign() * rng.float(20, 60)) / size; // slide: up = a yelp, down = a groan
+		p[12] = 0.015 + 0.025 * big; // throat pulses: smooth when small, a croak or growl when big
+		p[13] = type[6] & T_WATER ? 0.5 : 0; // noise: breathy, bubbly
+		p[14] = rng.float(0, 30); // modulation: nasal, beaky or clean
+		p[20] = 6000 - 4500 * big; // filter: darker when big
 		monsterVoices[i] = new Sound(p);
 	}
 	return monsterVoices[i];

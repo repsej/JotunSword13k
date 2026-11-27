@@ -22,8 +22,7 @@ const sound_appear = new Sound([, , 336, 0.03, 0.21, 0.3, , 2.1, , -22, , , 0.1,
 // const sound_walk = new Sound([0.3, 0.1, 50, 0.005, , 0.01, 4, , , , , , , , 10, , , 0.5]);
 
 
-// Ouch: the player's hurt sound, a short saw sliding down with some noise. Also the template the monsters' hurt
-// voices are made from (monsterVoice in monsters.js).
+// Ouch: the player's hurt sound
 // prettier-ignore
 const OUCH = [2,,174,.01,.03,.04,,1.7774561036300067,-1,,,,,2,,.1,.1,.9,.03]
 const OUCH_DELAY = 0.12; // seconds after the hit: the ouch is the response to the damage
@@ -33,9 +32,11 @@ const OUCH_DELAY = 0.12; // seconds after the hit: the ouch is the response to t
 
 const sound_player_hurt = new Sound(OUCH);
 
-// The dodo's own hurt sound
+// The dodo's own hurt sound. Also the template the other monsters' voices are made from (monsterVoice in
+// monsters.js): its soft start, rounded saw, fast repeat (a croaky throat), modulation, tremolo and filter.
 // prettier-ignore
-const sound_squark = new Sound([1, 0.2, 600, 0.05, 0.13, 0.13, 2, 0.5, 50, , 10, 0.11, 0.02, , 20, 0.12, , , , 0.5, 5e3 ]);
+const SQUARK = [1, 0.2, 600, 0.05, 0.13, 0.13, 2, 0.5, 50, , 10, 0.11, 0.02, , 20, 0.12, , , , 0.5, 5e3 ];
+const sound_squark = new Sound(SQUARK);
 
 
 //const sound_rocketFly = new Sound([0.2, 0.1, 1e3, , 0.2, 2, , 0, -0.1, , , , , 0.3, , , , , 0.15]);

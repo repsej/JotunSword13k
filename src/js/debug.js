@@ -21,8 +21,9 @@ const DEBUG_BANDS = ["deep water", "shallow water", "beach", "grass", "forest", 
  * @param {number} sortCol column sorted by at first
  * @param {(row: any[]) => string} color text colour of a row
  * @param {[string, () => void]} [button] a button in the top right corner: [label, action]. The rows are made again after it.
+ * @param {(row: any[]) => void} [rowClick] called with the row clicked (not on the column titles)
  */
-function debugTable(name, heads, makeRows, sortCol, color = () => "#fff", button) {
+function debugTable(name, heads, makeRows, sortCol, color = () => "#fff", button, rowClick) {
 	debugDiv?.remove();
 	if (debugOpen == name) return (debugOpen = debugDiv = null);
 	debugOpen = name;
@@ -79,7 +80,10 @@ function debugTable(name, heads, makeRows, sortCol, color = () => "#fff", button
 	debugDiv = document.createElement("div");
 	debugDiv.style.cssText = "position:fixed;inset:0;overflow:auto;background:#000e;color:#fff;font:16px monospace";
 	debugDiv.onclick = (e) => {
-		const { col, button: pressed } = /** @type {HTMLElement} */ (e.target).dataset;
+		const target = /** @type {HTMLElement} */ (e.target);
+		const { col, button: pressed } = target.dataset;
+		const tr = /** @type {HTMLTableRowElement} */ (target.closest("tr"));
+		if (rowClick && tr?.rowIndex) return rowClick(rows[tr.rowIndex - 1]); // row 0 is the column titles
 		if (pressed) {
 			button[1]();
 			rows = makeRows();
@@ -132,7 +136,7 @@ function debugMonstersToggle() {
 				MONSTER_VERSIONS.map((_, version) => {
 					const m = debugMonster(type, version);
 					return [
-						{ v: MONSTERS[type][0], html: debugSprite(type, version) },
+						{ v: MONSTERS[type][0], html: debugSprite(type, version), type },
 						m.level,
 						m.name,
 						{ v: version, html: DEBUG_VERSIONS[version] },
@@ -149,7 +153,10 @@ function debugMonstersToggle() {
 				})
 			),
 		1,
-		(row) => DEBUG_VERSION_COLORS[row[3].v]
+		(row) => DEBUG_VERSION_COLORS[row[3].v],
+		undefined,
+		// Clicking a monster plays its hurt voice, as in the game
+		(row) => monsterVoice(MONSTERS[row[0].type]).playNotePure(-MONSTER_VOICE_DOWN * row[3].v, 0, 1)
 	);
 }
 
