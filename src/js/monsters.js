@@ -26,30 +26,35 @@ const MONSTER_DEAD = 0.4; // seconds a killed monster stays, shown as hit, befor
 const MONSTER_PAUSE = 0.6;
 const MONSTER_SPAWN_LEFT = 0.05; // monsters spawn right of this (in screen widths from the lair centre), away from the player
 
-// Hurt voices: each monster type gets its own, made once from the dodo's squark (SQUARK), which sounds like a throat.
-// Its throat parts stay; what an animal voice varies in follows the monster's size, with a little seeded variation:
-// bigger monsters sound lower, longer, croakier and darker. Water monsters are breathy.
+// Hurt voices: each monster type gets its own, made once from its kind of animal voice (the voice column of MONSTERS),
+// changed by its size with a little seeded variation: bigger monsters sound lower and longer.
 // Hard and extreme versions play it MONSTER_VOICE_DOWN semitones lower per version. The dodo has the squark itself.
 const MONSTER_VOICE_DOWN = 4;
+// ZzFX parameters of the kinds of voice, pitched for a monster of size 1
+// prettier-ignore
+const MONSTER_VOICES = [
+	SQUARK, // 0 squawk: beaky, like a bird
+	[1, 0.1, 150, 0.04, 0.2, 0.2, 2, 2, -5, , , , 0.04, 0.6, 5, 0.2, , 0.8, , 0.4, 1500], // 1 growl: low, rough pulses
+	[0.6, 0.1, 800, 0.03, 0.2, 0.2, 4, , , , , , , , , , , 0.7, , , 2e3], // 2 hiss: noise, like a snake or a cat
+	[1, 0.1, 350, 0.12, 0.25, 0.3, 0, 1, -12, , , , , , , , , 0.9, , 0.6], // 3 moan: a slow wail sliding down
+	[0.8, 0.1, 1100, 0.01, 0.08, 0.15, 1, 1, 80, , 200, 0.05, 0.03, , 40, , , 0.7, , 0.3], // 4 screech: high, rising, jumping
+	[1.2, 0.1, 220, 0.01, 0.08, 0.1, 2, 0.5, , , , , 0.025, 0.3, 30, 0.3, , 0.6, , 0.7], // 5 croak: a short rattle, like a frog
+];
 /** @type {Sound[]} by MONSTERS index */
 const monsterVoices = [];
 
 /** The hurt voice of MONSTERS row type */
 function monsterVoice(type) {
 	const i = MONSTERS.indexOf(type),
-		size = type[1],
-		big = clamp((size - 0.8) / 1.6); // 0 for the smallest monsters, 1 for the biggest
+		size = type[1];
 	if (type[0] == SPRITE_DODO) return sound_squark;
 	if (!monsterVoices[i]) {
 		const rng = new RandomGenerator(i * 999 + 7),
-			p = SQUARK.slice();
-		p[2] = (SQUARK[2] / size ** 1.5) * rng.float(0.8, 1.25); // pitch
-		p[4] = (0.06 + 0.1 * big) * rng.float(0.8, 1.25); // length
-		p[8] = (rng.sign() * rng.float(20, 60)) / size; // slide: up = a yelp, down = a groan
-		p[12] = 0.015 + 0.025 * big; // throat pulses: smooth when small, a croak or growl when big
-		p[13] = type[6] & T_WATER ? 0.5 : 0; // noise: breathy, bubbly
-		p[14] = rng.float(0, 30); // modulation: nasal, beaky or clean
-		p[20] = 6000 - 4500 * big; // filter: darker when big
+			p = MONSTER_VOICES[type[11]].slice();
+		p[2] *= rng.float(0.7, 1.4) / size ** 1.2; // pitch: lower when big
+		p[4] *= rng.float(0.7, 1.4) * size ** 0.5; // length: longer when big
+		p[8] = (p[8] || 0) * rng.float(0.5, 1.5); // slide
+		p[14] = (p[14] || 0) + rng.float(0, 20); // modulation: nasal, beaky or clean
 		monsterVoices[i] = new Sound(p);
 	}
 	return monsterVoices[i];
@@ -59,43 +64,43 @@ function monsterVoice(type) {
 // Some sprites are used for several monsters with other sizes, terrains, palettes and stats (e.g. the demons).
 // Start levels are spread so every terrain has versions near every lair level (1, 2, 4 ... about 330):
 // each terrain has a level 1 monster, and the next ones at most about 4 times stronger.
-/** @typedef {[number, number, number, number, number, number, number, number, number, number, string]} MonsterType a row of MONSTERS */
+/** @typedef {[number, number, number, number, number, number, number, number, number, number, string, number]} MonsterType a row of MONSTERS */
 /** @type {MonsterType[]} */
 // prettier-ignore
 const MONSTERS = [
-	// tile (TILESET number), size, start level, hp ×, damage ×, speed, terrains, palettes (PALETTES index): normal, hard, extreme, name (in the combat log)
+	// tile (TILESET number), size, start level, hp ×, damage ×, speed, terrains, palettes (PALETTES index): normal, hard, extreme, name, voice (MONSTER_VOICES index)
 	//t, s, lvl,  hpx, damx, sp,  terrains,                        pn, ph, pe, 
-	[21, 0.8, 1,  0.5, 0.5, 0.3,  T_WATER,                         2, 11, 10, "fish"],
-	[4,  1,   1,  1,   1,   0.15, T_GRASS | T_JUNGLE,              0, 1, 10, "orc"],
-	[8,  1,   1,  0.8, 1.2, 0.2,  T_MOUNTAIN | T_SNOW,             9, 4, 10, "skeleton"],
-	[11, 0.8, 1,  0.8, 0.8, 0.2,  T_WATER,                         1, 12, 10, "crab"],
-	[12, 0.8, 1,  1.2, 0.6, 0.1,  T_GRASS | T_JUNGLE,              0, 3, 10, "slime"],
-	[23, 1.3, 2,  1.5,   2, 0.15, T_GRASS | T_JUNGLE | T_MOUNTAIN | T_SNOW,  3, 4, 10, "dodo"],
-	[13, 0.8, 2,  0.5, 1,   0.35, T_MOUNTAIN | T_SNOW,             5, 3, 10, "bat"],
-	[14, 0.9, 2,  0.7, 1.2, 0.3,  T_JUNGLE,                        3, 1, 10, "spider"],
-	[20, 1,   3,  0.7, 0.8, 0.3,  T_WATER,                        11, 0, 10, "eel"],
-	[19, 1,   4,  0.8, 0.8, 0.25, T_GRASS | T_JUNGLE,              7, 1, 10, "war pig"],
-	[10, 0.8, 4,  0.6, 1.2, 0.25, T_MOUNTAIN | T_SNOW,             1, 3, 10, "imp"],
-	[7,  1.3, 6,  2,   1.5,  0.1, T_GRASS | T_JUNGLE,              7, 1, 10, "bear"],
-	[6,  1.2, 6,  1.5, 1,   0.12, T_WATER,                         3, 1, 10, "octopus"],
-	[7,  1.3, 8,  2,   1.5, 0.15, T_SNOW,                          8, 2, 10, "ice bear"],
-	[15, 1.4, 8,  1.5, 2,   0.3,  T_WATER,                         2, 5, 10, "shark"],
-	[16, 1.1, 8,  1.2, 1.5, 0.35, T_MOUNTAIN | T_SNOW,             5, 7, 10, "wolf"],
-	[9,  1.6, 10, 3,   1,   0.08, T_JUNGLE,                        0, 7, 10, "treant"],
-	[5,  1.4, 12, 2.5, 1.5, 0.1,  T_MOUNTAIN | T_SNOW,             5, 7, 10, "troll"],
-	[5,  1.5, 12, 2.5, 1.5, 0.1,  T_GRASS,                         0, 1, 10, "ogre"],
-	[20, 1.8, 12, 2,   1.5, 0.2,  T_WATER,                        11, 2, 10, "sea serpent"],
-	[10, 1,   16, 1,   2.5, 0.18, T_GRASS | T_MOUNTAIN | T_SNOW,   3, 1, 10, "warlock"],
-	[5,  1.8, 20, 3,   2,   0.08, T_SNOW,                          8, 2, 10, "frost giant"],
-	[22, 2,   20, 3,   2,   0.12, T_WATER,                        11, 2, 10, "water demon"],
-	[22, 2,   20, 3,   2,   0.12, T_JUNGLE,                        0, 7, 10, "wood demon"],
-	[22, 2,   22, 3,   2,   0.12, T_GRASS,                         4, 1, 10, "golden demon"],
-	[22, 2,   25, 3,   2.5, 0.12, T_MOUNTAIN,                      1, 4, 10, "fire demon"],
-	[8,  1.4, 45, 1.5, 3,   0.2,  T_GRASS | T_MOUNTAIN | T_SNOW,   3, 1, 10, "lich"],
-	[6,  2.2, 50, 4,   2,   0.1,  T_WATER,                         3, 2, 10, "kraken"],
-	[9,  2.2, 50, 4,   1.5, 0.06, T_JUNGLE,                        7, 0, 10, "elder treant"],
-	[5,  2.2, 60, 4,   2.5, 0.08, T_MOUNTAIN | T_SNOW,             5, 8, 10, "titan"],
-	[22, 2.4, 70, 4,   3,   0.12, T_GRASS | T_JUNGLE | T_MOUNTAIN | T_SNOW, 1, 3, 10, "elder demon"],
+	[21, 0.8, 1,  0.5, 0.5, 0.3,  T_WATER,                         2, 11, 10, "fish", 5],
+	[4,  1,   1,  1,   1,   0.15, T_GRASS | T_JUNGLE,              0, 1, 10, "orc", 1],
+	[8,  1,   1,  0.8, 1.2, 0.2,  T_MOUNTAIN | T_SNOW,             9, 4, 10, "skeleton", 5],
+	[11, 0.8, 1,  0.8, 0.8, 0.2,  T_WATER,                         1, 12, 10, "crab", 2],
+	[12, 0.8, 1,  1.2, 0.6, 0.1,  T_GRASS | T_JUNGLE,              0, 3, 10, "slime", 3],
+	[23, 1.3, 2,  1.5,   2, 0.15, T_GRASS | T_JUNGLE | T_MOUNTAIN | T_SNOW,  3, 4, 10, "dodo", 0],
+	[13, 0.8, 2,  0.5, 1,   0.35, T_MOUNTAIN | T_SNOW,             5, 3, 10, "bat", 4],
+	[14, 0.9, 2,  0.7, 1.2, 0.3,  T_JUNGLE,                        3, 1, 10, "spider", 2],
+	[20, 1,   3,  0.7, 0.8, 0.3,  T_WATER,                        11, 0, 10, "eel", 2],
+	[19, 1,   4,  0.8, 0.8, 0.25, T_GRASS | T_JUNGLE,              7, 1, 10, "war pig", 4],
+	[10, 0.8, 4,  0.6, 1.2, 0.25, T_MOUNTAIN | T_SNOW,             1, 3, 10, "imp", 4],
+	[7,  1.3, 6,  2,   1.5,  0.1, T_GRASS | T_JUNGLE,              7, 1, 10, "bear", 1],
+	[6,  1.2, 6,  1.5, 1,   0.12, T_WATER,                         3, 1, 10, "octopus", 3],
+	[7,  1.3, 8,  2,   1.5, 0.15, T_SNOW,                          8, 2, 10, "ice bear", 1],
+	[15, 1.4, 8,  1.5, 2,   0.3,  T_WATER,                         2, 5, 10, "shark", 3],
+	[16, 1.1, 8,  1.2, 1.5, 0.35, T_MOUNTAIN | T_SNOW,             5, 7, 10, "wolf", 0],
+	[9,  1.6, 10, 3,   1,   0.08, T_JUNGLE,                        0, 7, 10, "treant", 3],
+	[5,  1.4, 12, 2.5, 1.5, 0.1,  T_MOUNTAIN | T_SNOW,             5, 7, 10, "troll", 1],
+	[5,  1.5, 12, 2.5, 1.5, 0.1,  T_GRASS,                         0, 1, 10, "ogre", 1],
+	[20, 1.8, 12, 2,   1.5, 0.2,  T_WATER,                        11, 2, 10, "sea serpent", 2],
+	[10, 1,   16, 1,   2.5, 0.18, T_GRASS | T_MOUNTAIN | T_SNOW,   3, 1, 10, "warlock", 3],
+	[5,  1.8, 20, 3,   2,   0.08, T_SNOW,                          8, 2, 10, "frost giant", 1],
+	[22, 2,   20, 3,   2,   0.12, T_WATER,                        11, 2, 10, "water demon", 5],
+	[22, 2,   20, 3,   2,   0.12, T_JUNGLE,                        0, 7, 10, "wood demon", 4],
+	[22, 2,   22, 3,   2,   0.12, T_GRASS,                         4, 1, 10, "golden demon", 5],
+	[22, 2,   25, 3,   2.5, 0.12, T_MOUNTAIN,                      1, 4, 10, "fire demon", 2],
+	[8,  1.4, 45, 1.5, 3,   0.2,  T_GRASS | T_MOUNTAIN | T_SNOW,   3, 1, 10, "lich", 3],
+	[6,  2.2, 50, 4,   2,   0.1,  T_WATER,                         3, 2, 10, "kraken", 5],
+	[9,  2.2, 50, 4,   1.5, 0.06, T_JUNGLE,                        7, 0, 10, "elder treant", 3],
+	[5,  2.2, 60, 4,   2.5, 0.08, T_MOUNTAIN | T_SNOW,             5, 8, 10, "titan", 1],
+	[22, 2.4, 70, 4,   3,   0.12, T_GRASS | T_JUNGLE | T_MOUNTAIN | T_SNOW, 1, 3, 10, "elder demon", 4],
 ];
 
 // ---------- monster ----------

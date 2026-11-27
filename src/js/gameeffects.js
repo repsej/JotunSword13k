@@ -32,8 +32,8 @@ const OUCH_DELAY = 0.12; // seconds after the hit: the ouch is the response to t
 
 const sound_player_hurt = new Sound(OUCH);
 
-// The dodo's own hurt sound. Also the template the other monsters' voices are made from (monsterVoice in
-// monsters.js): its soft start, rounded saw, fast repeat (a croaky throat), modulation, tremolo and filter.
+// The dodo's own hurt sound. Also one of the kinds of voice the other monsters' voices are made from
+// (MONSTER_VOICES in monsters.js).
 // prettier-ignore
 const SQUARK = [1, 0.2, 600, 0.05, 0.13, 0.13, 2, 0.5, 50, , 10, 0.11, 0.02, , 20, 0.12, , , , 0.5, 5e3 ];
 const sound_squark = new Sound(SQUARK);
