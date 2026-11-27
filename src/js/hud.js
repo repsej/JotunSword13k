@@ -4,9 +4,10 @@
 // the feedback message in the bottom centre, and the texts in a temple (temple.js).
 // The feedback message helps the player along. The last one stays, until the next or a screen change clears it.
 // Damage shows as numbers floating up from the creature (FloatText), in its palette's colour.
-// Seconds a floating number lives. It shows white while its creature flashes (CREATURE_FLASH), then stays still in
+// Seconds a floating number lives. It shows white for FLOAT_WHITE seconds, then stays still in
 // its colour, and fades out in the second half.
-const FLOAT_TIME = .5;
+const FLOAT_TIME = 0.6;
+const FLOAT_WHITE = 0.15;
 const FLOAT_SPREAD = 0.5; // random offset from the creature, up to this many sprite sizes across
 
 let hudMessage = "";
@@ -61,7 +62,7 @@ class FloatText {
 			sy - s * (0.5 + this.oy),
 			s / 3,
 			"center",
-			this.time < CREATURE_FLASH ? "#fff" : this.colour,
+			this.time < FLOAT_WHITE ? "#fff" : this.colour,
 			1
 		);
 		ctx.globalAlpha = 1;
