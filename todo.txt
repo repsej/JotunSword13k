@@ -1,6 +1,6 @@
 MUSTS:
 
-
+ - Also disable spell check for md files
 
  - Add home in first realm instead of a temple.  Sprite index 7.  See all you stats.  
 

@@ -20,7 +20,9 @@ const MONSTER_VERSION_NAMES = ["", "hard ", "extreme "];
 const MONSTER_HP = 30; // hp of a level 1 monster with hp multiplier 1 (the player has 100)
 const MONSTER_DAMAGE = 10; // damage to the player from a level 1 monster with damage multiplier 1
 const MONSTER_GROW = 0.1; // size added per version step
-const MONSTER_PAUSE = 0.4; // seconds a monster stands still when hit, before it walks somewhere new
+// Share of the time between the player's attacks a monster stands still when hit, before it walks somewhere new.
+// Follows Fury, so faster attacks can't hold a monster in place.
+const MONSTER_PAUSE = 0.6;
 const MONSTER_SPAWN_LEFT = 0.05; // monsters spawn right of this (in screen widths from the lair centre), away from the player
 
 // All monsters are dancing monsters: they flip from side to side.
@@ -131,7 +133,7 @@ class Monster extends Creature {
 			this.hit(damage);
 			hudSay("Hit " + this.name + " (level " + this.level + ")");
 			engine.add(new FloatText(this, damage, this.pal));
-			this.pause = MONSTER_PAUSE;
+			this.pause = MONSTER_PAUSE / playerStat(STAT_HASTE);
 			this.target = 0; // walk somewhere new after the pause
 
 			if (this.tile == SPRITE_DODO) sound_squark.play();
