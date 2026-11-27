@@ -1,8 +1,38 @@
 MUSTS:
 
- - Add home in first zone instead of a temple.  Sprite index 7.  See all you stats.  
+
+ - Combat logs no more.  Instead have two things:
+   - Float texts for damage to monsters and player ... just the number ... color coded by their palette ... 
+   - And a feedback text bottom center in the hud.  For helping and communicating many things.  
+
+ - Feedback text:
+   - The last message shall stay on screen
+   - Clear message when moving between screens 
+
+ - Feedback in game:
+   - "Hit hard fish (level X)"
+   - When all monsters are killed write on screen: "Lair cleared"
+   - When all money is collected:  "Move to screen edge to leave"
+ 
+ - Feedback in temple
+    - "Donate " + templePrice(t) + " gold to improve" (when you have the gold)
+	- If not enough money: "Move to screen edge to leave"
+
+ - Feedback in realm:
+	 - "Search for hidden lairs" (when not all has been discovered)
+	 - "Enter and clear lairs" (when not all has been cleared)
+     - "Found jungle lair" etc (when discovering it)
+	 - "Jungle lair" / "Jungle lair (cleared)" (when standing over a lair)
+     - "Temple of strength (closed)" / "Temple of strength"
+
+
+
+ - Add home in first realm instead of a temple.  Sprite index 7.  See all you stats.  
 
  - And a library where you can see all monsters in the game that you have killed.  
+
+
+
 
 ---
 
@@ -14,11 +44,7 @@ MUSTS:
 
 
 Feedback text bottom center in hud.
- - "Find hidden lairs"
- - "Jungle lair" etc
- - "Closed/open temple of strength" 
  - "Hit fish (lvl 3)" + float text with dam
- - When all monsters are killed write on screen: "Move to screen edge to leave the lair"
  - When all lairs have been cleared write on screen: "Move to screen edge to leave the zone"
  - "A new ream is discovered"
  - "Attack to enter the realm"
@@ -26,6 +52,8 @@ Feedback text bottom center in hud.
 
 
 MAYBES:
+ - Feedback text: Have a queue for showing many messages one after the other.  The feedback shall show each message at least 1 second before showing the next ... queuing up messages if neccesary
+
  - Add monster and player ouch sound and randomize it based on the sprite.
  - First zone shall have all lairs found from the start.
  - Only fade in the new zone when returning to the over map.  Play the reveal sound.

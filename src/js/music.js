@@ -16,6 +16,8 @@ let instrumentParamaters = [
 
 let instrumentList = [];
 
+const MUSIC_INTRO = 4; // bars at the start of the song with no tune, only the drone and drums
+
 // Dorian mode, semitones from the tonic
 const MUSIC_SCALE = [0, 2, 3, 5, 7, 9, 10];
 
@@ -73,7 +75,7 @@ function createMusic(level) {
 	const play = (m, d) => m.map((o) => (o == undefined ? o : clamp(d + o, -3, 10)));
 	const hold = (d) => [d, ...Array(bar - 1)];
 
-	// A A2 B A2, four bars each, all built from the one motif. A: statement, sequence (moved up or down),
+	// Intro, then A A2 B A2, four bars each, all built from the one motif. A: statement, sequence (moved up or down),
 	// statement, long note on the 3rd or 5th (open). A2 answers it and lands home on the tonic.
 	// B is higher up, using the motif upside down, and ends on the 5th.
 	const start = pick([0, 2, 4]);
@@ -82,7 +84,7 @@ function createMusic(level) {
 	const a = [...play(motif, start), ...play(motif, start + move), ...play(motif, start), ...hold(pick([2, 4]))];
 	const a2 = [...a.slice(0, 2 * bar), ...play(motif, start - move), ...hold(0)];
 	const b = [...play(inverted, high), ...play(inverted, high - 1), ...play(motif, high - 2), ...hold(4)];
-	const tune = [...a, ...a2, ...b, ...a2];
+	const tune = [...Array(MUSIC_INTRO * bar), ...a, ...a2, ...b, ...a2]; // the intro is rests
 
 	const bRoot = pick([0, 3, 6]); // the drone moves to IV or VII in the B parts (or stays)
 
@@ -93,7 +95,7 @@ function createMusic(level) {
 
 	tune.forEach((d, i) => {
 		const pos = i % bar;
-		const root = Math.floor(i / bar / 4) == 2 ? bRoot : 0; // B part
+		const root = Math.floor((i / bar - MUSIC_INTRO) / 4) == 2 ? bRoot : 0; // B part
 		melody.push(d == undefined ? undefined : key + musicNote(d + 7));
 		droneRoot.push(pos ? undefined : key + musicNote(root));
 		droneFifth.push(pos ? undefined : key + musicNote(root + 4));
