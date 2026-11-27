@@ -39,6 +39,7 @@ let lairOver = 0;
 let lairIn;
 
 function lairsCreate() {
+	islandPrepare(); // the height map, which lairBand reads
 	for (let zone = 0; zone < GRID * GRID; zone++) {
 		const rng = new RandomGenerator(seed + zone * 9999);
 		// One lair in each quarter of the zone, away from the zone edges so the zoomed in view stays inside the zone.
@@ -119,11 +120,12 @@ function lairPick(l, rng) {
 }
 
 /** Lair names by height band (as terrainThresholds, -1 = above all = snow) */
-const LAIR_NAMES = ["Sea", "Sea", "Grassland", "Grassland", "Jungle", "Mountain", "Snow"];
+const LAIR_NAMES = ["Sea", "Sea", "Beach", "Grassland", "Jungle", "Mountain", "Snow"];
 
 /** Height band at lair l (index in terrainThresholds, -1 = above all = snow). Looked up, not stored, so it always matches. */
 function lairBand(l, dx = 0, dy = 0) {
-	const h = terrainHeight((l.x + dx) * widthInPixels, (l.y + dy) * heightInPixels);
+	// From the height map, as islandDraw draws it (terrainHeight has fine noise between the map's samples)
+	const h = sampleMap(heightMap, (l.x + dx) * widthInPixels, (l.y + dy) * heightInPixels);
 	return terrainThresholds.findIndex((t) => h <= t);
 }
 

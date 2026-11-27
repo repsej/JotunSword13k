@@ -1,8 +1,11 @@
 MUSTS:
 
+ - Home shall only write those levels that are over 1
+
+
+
  - Nicer temples.  
 
- - Add home in center realm realm instead of a temple.  Sprite index 7.  See all you stats.  
  
  - Home: Toggle music on/off.  Reset game somehow ... kill static thing when dead your game resets.
 
@@ -27,6 +30,7 @@ MAYBES:
 ---
 
 DONE:
+ - Add home in center realm realm instead of a temple.  Sprite index 7.  See all you stats.  
  - Particle effects.
  - Nicer floattexts
  - Call zones for realms in player communication.
