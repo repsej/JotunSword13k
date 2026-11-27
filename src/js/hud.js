@@ -6,8 +6,8 @@
 // Damage shows as numbers floating up from the creature (FloatText), in its palette's colour.
 // Seconds a floating number lives. It shows white while its creature flashes (CREATURE_FLASH), then stays still in
 // its colour, and fades out in the second half.
-const FLOAT_TIME = 1;
-const FLOAT_SPREAD = 0.4; // random offset from the creature, up to this many sprite sizes across
+const FLOAT_TIME = .5;
+const FLOAT_SPREAD = 0.5; // random offset from the creature, up to this many sprite sizes across
 
 let hudMessage = "";
 
@@ -21,7 +21,7 @@ function hudSay(text) {
  * size = the font size in canvas pixels.
  */
 function hudText(ctx, text, x, y, size, align = "center", colour = "#fff", outline = 0) {
-	ctx.font = "bold " + size + "px monospace";
+	ctx.font = "bold " + size + "px Courier New,monospace";
 	ctx.textAlign = align;
 	ctx.fillStyle = ctx.strokeStyle = "#000";
 	ctx.lineWidth = size / 5;

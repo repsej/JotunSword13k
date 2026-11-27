@@ -90,7 +90,7 @@ function titleDraw() {
 
 	ctx.textAlign = "center";
 	ctx.fillStyle = "#aab";
-	ctx.font = s * 1.2 + "px monospace";
+	ctx.font = s * 1.2 + "px Courier New,monospace";
 	ctx.fillText("A 2027 Js13kGames entry by Jesper Rasmussen", w / 2, h * 0.75);
 
 	if (DEBUG) {
@@ -100,7 +100,7 @@ function titleDraw() {
 
 	if (t % 1 < 0.7) {
 		ctx.fillStyle = "#fff";
-		ctx.font = "bold " + s * 1.6 + "px monospace";
+		ctx.font = "bold " + s * 1.6 + "px Courier New,monospace";
 		ctx.fillText(titleText, w / 2, h * 0.88);
 	}
 }
