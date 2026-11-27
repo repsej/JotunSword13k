@@ -1,13 +1,13 @@
 MUSTS:
 
 
-ultrathink
+Before upgrade temples: zip: 9578 bytes, 3734 left of 13312
 
-Pls make a plan for the next big thing: "Upgrade player for gold."
+Pls make a plan for the next big thing: "Upgrade for gold."
 
- - Player needs these saved level stats: lvl_hp, lvl_moveSpeed, lvl_swordDamage, lvl_swordSize, lvl_attackSpeed 
+ - Player needs these saved level stats: lvl_endurance, lvl_moveSpeed, lvl_swordDamage, lvl_swordSize, lvl_attackSpeed 
  - They all start as level 1
- - Each level is converted into the real stat.  Eg. player max hp = (lvl_hp + 25) * 2 (so he starts at 50 hp and gains two per level)
+ - Each level is converted into the real stat.  Eg. player max hp = (lvl_endurance + 25) * 2 (so he starts at 50 hp and gains two per level)
  
  - Each stat can be increased at a temple
  - The temple is like a lair but are in the center-ish of each zone.  Closed (greyed out) until all lairs are cleared.
@@ -25,6 +25,9 @@ Pls make a plan for the next big thing: "Upgrade player for gold."
 
 Ask me if you have any questions.
 
+Lairs and temples must be able to share some code.
+
+Give estimates of zip/code size of different designs.
 
 
 
