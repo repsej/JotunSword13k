@@ -181,14 +181,17 @@ const GRID = 3;
 // Bottom row left to right, up the right side, top row right to left, down to 4 and end in the centre.
 const REVEAL_ORDER = [7, 8, 9, 6, 5, 4, 1, 2, 3].map((n) => n - 1); // -> indices
 const START_ZONE = REVEAL_ORDER[0];
-const ZONE_FADE_MS = 3000; // how long the fog takes to fade away when a zone is revealed
+const ZONE_FADE_MS = 1500; // how long the fog takes to fade away when a zone is revealed
 const ZONE_LINE_WIDTH = 2; // canvas pixels
 const ZONE_LINE_COLOR = "0,0,0"; // r,g,b
 const ZONE_LINE_ALPHA = 0.35; // on the overview map. Fades out when zooming in on a zone.
 
-/** @type {{revealed: number, cleared: number, fade: number}[]} fade goes 0 (fog) -> 1 (visible) */
+/**
+ * fade goes 0 (fog) -> 1 (visible). open: its temple has been shown open (after the zone was cleared).
+ * @type {{revealed: number, cleared: number, fade: number, open: number}[]}
+ */
 let zones = [];
-for (let i = 0; i < GRID * GRID; i++) zones.push({ revealed: 0, cleared: 0, fade: 0 });
+for (let i = 0; i < GRID * GRID; i++) zones.push({ revealed: 0, cleared: 0, fade: 0, open: 0 });
 zones[START_ZONE].revealed = 1;
 zones[START_ZONE].fade = 1;
 
@@ -209,10 +212,20 @@ function islandZoneRevealed(i) {
 	return i >= 0 && zones[i].revealed;
 }
 
+/** Reveals zone i. The player sees it later, on the overview map (islandZonesShow). */
 function islandZoneOpen(i) {
-	if (zones[i].revealed) return;
 	zones[i].revealed = 1;
-	tween(zones[i], "fade", 0, 1, ZONE_FADE_MS, easeInOut);
+}
+
+/** On the overview map: zones revealed since the player last saw it lose their fog, with a sound and sparkles */
+function islandZonesShow() {
+	zones.forEach((z, i) => {
+		if (z.revealed && !z.fade) {
+			tween(z, "fade", 0, 1, ZONE_FADE_MS, easeInOut);
+			sound_appear.play();
+			engine.add(new Sparkle(i));
+		}
+	});
 }
 
 /**

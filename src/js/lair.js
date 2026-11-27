@@ -140,7 +140,7 @@ function lairInside(l) {
 /** Name of lair l for the feedback message, e.g. "Jungle lair (cleared)" or "Temple of Strength (closed)" */
 function lairName(l) {
 	return l.temple
-		? "Temple of " + STATS[l.stat][0] + (zones[l.zone].cleared ? "" : " (closed)")
+		? "Temple of " + STATS[l.stat][0] + (zones[l.zone].open ? "" : " (closed)")
 		: LAIR_NAMES.at(lairBand(l)) + " lair" + (l.cleared ? " (cleared)" : "");
 }
 
@@ -180,7 +180,7 @@ function lairsFind(x, y) {
 			l.found = 1;
 		}
 		// A temple opens when its zone is cleared. Inside it, its spot is the altar: lit only with enough gold.
-		if (d < LAIR_NEAR && (!l.temple || (zones[l.zone].cleared && (!player.lair || player.gold >= templePrice(l)))))
+		if (d < LAIR_NEAR && (!l.temple || (zones[l.zone].open && (!player.lair || player.gold >= templePrice(l)))))
 			lairLit = l;
 	}
 	if (over != lairOver && (lairOver = over) && !player.lair) hudSay(lairName(over));
@@ -215,8 +215,7 @@ function lairClear(l) {
 	l.cleared = 1;
 	hudSay("Lair cleared");
 	if (!zones[l.zone].cleared && lairs.every((m) => m.zone != l.zone || m.cleared)) {
-		islandClearZone(l.zone);
-		if (lairs.some((t) => t.temple && t.zone == l.zone)) sound_appear.play(); // its temple opens
+		islandClearZone(l.zone); // its temple opens and the next zone shows when the player sees them
 	}
 }
 
@@ -245,7 +244,7 @@ function lairsDraw(ctx) {
 				l == lairLit && !into
 					? PAL_YELLOW
 					: l.temple
-						? zones[l.zone].cleared
+						? zones[l.zone].open
 							? l.pal
 							: PAL_GREY
 						: l.cleared

@@ -22,7 +22,7 @@ function gameStart() {
 
 	lairsCreate();
 	gameSaveLoad();
-	if (DEBUG && titleOpenAll) for (let z = 0; z < GRID * GRID; z++) islandZoneOpen(z);
+	if (DEBUG && titleOpenAll) for (const z of zones) z.revealed = z.fade = 1;
 
 	engine.add(player);
 	engine.setBgFunction(islandDraw);

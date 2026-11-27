@@ -27,6 +27,16 @@ function templeCreate(zone, step) {
 		});
 }
 
+/** In the zone view of zone: if it was cleared since the player last saw it, its temple opens with a sound and a burst */
+function templeShow(zone) {
+	const z = zones[zone],
+		t = lairs.find((t) => t.temple && t.zone == zone);
+	if (z.cleared && !z.open && (z.open = 1) && t) {
+		sound_appear.play();
+		engine.add(new Burst({ x: t.x * widthInPixels, y: t.y * heightInPixels }, t.pal, 24, 1.5));
+	}
+}
+
 /** Gold the next level of temple t's stat costs: its gold per level times the shown level */
 function templePrice(t) {
 	return (player.lvl[t.stat] + 1) * STATS[t.stat][4];

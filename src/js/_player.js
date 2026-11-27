@@ -224,6 +224,9 @@ class Player extends Creature {
 		// out of a lair), so never while inside a lair. The zoom tween ends exactly on GRID.
 		// Inside a temple once zoomed in, it lights up the altar (on the temple's own spot).
 		lairLit = 0;
+		// Once the player can see them: the temple of a newly cleared zone opens, newly revealed zones show
+		if (this.place == PLACE_ZONE && cam.zoom == GRID) templeShow(this.camZone);
+		if (!this.place && cam.zoom == 1) islandZonesShow();
 		if (this.place == PLACE_LAIR ? !fighting && monstersShown() : this.place && cam.zoom == GRID)
 			lairsFind(this.x, this.y);
 

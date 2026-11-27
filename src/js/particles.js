@@ -69,3 +69,32 @@ function burstDeath(m) {
 	const n = BURST_DEATH + BURST_DEATH_HP * Math.max(0, Math.log2(m.maxHp / MONSTER_HP));
 	engine.add(new Burst(m, m.pal, Math.round(n), BURST_DEATH_REACH * m.size, BURST_DEATH_HIGH * m.size));
 }
+
+const SPARKLE_COUNT = 60; // white particles over a zone being revealed
+const SPARKLE_RISE = 8; // how far each rises, in sprite pixels
+
+/** White particles over all of zone i while its fog fades: each pops up at a random moment, rises a bit and shrinks */
+class Sparkle extends Effect {
+	constructor(i) {
+		super({ x: 0, y: 0 }, ZONE_FADE_MS / 1000);
+		// Each: world x, y somewhere in the zone, and when it starts (share of the time)
+		this.parts = [...Array(SPARKLE_COUNT)].map(() => [
+			((i % GRID) + Math.random()) * (widthInPixels / GRID),
+			(Math.floor(i / GRID) + Math.random()) * (heightInPixels / GRID),
+			Math.random() / 2,
+		]);
+	}
+
+	draw(ctx) {
+		const p = spriteScale();
+		ctx.fillStyle = "#fff";
+		for (const [x, y, start] of this.parts) {
+			const t = (this.time / this.life - start) * 2; // 0 -> 1 over half the time, from its start
+			if (t > 0 && t < 1) {
+				const [sx, sy] = islandWorldToScreen(x, y),
+					w = p * BURST_PIXEL * Math.sin(t * Math.PI); // grows, then shrinks away
+				ctx.fillRect(sx - w / 2, sy - t * p * SPARKLE_RISE - w / 2, w, w);
+			}
+		}
+	}
+}
