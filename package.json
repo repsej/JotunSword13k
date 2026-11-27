@@ -4,6 +4,7 @@
   "private": true,
   "devDependencies": {
     "http-server": "^14.1.1",
+    "prettier": "^3.10.1",
     "roadroller": "^2.1.0",
     "typescript": "^7.0.2",
     "uglify-js": "^3.19.3"

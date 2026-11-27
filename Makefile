@@ -5,6 +5,7 @@
 #   make zip             production dist/a.zip, checked against the 13,312 byte limit
 #   make zip RRSECS=600  same, but lets roadroller search for 600 s (-OO) instead of -O2. For the final build.
 #   make check           type-check src/js (tsconfig.json) with tsc
+#   make format          format the sources with Prettier (.prettierrc.json: only files starting with /** @format */)
 #   make clean
 #
 # Needs: npm install.
@@ -46,6 +47,10 @@ src/gfx/rpg-tileset.png: src/gfx/rpg-tileset.xcf
 check: $(TILES)
 	$(BIN)/tsc -p .
 
+# Only files with the /** @format */ pragma are touched (requirePragma), so generated files stay as they are
+format:
+	$(BIN)/prettier --write --log-level warn "src/js/**/*.{js,ts}" "tools/**/*.{js,cjs}"
+
 dev: all
 	@$(BIN)/http-server dist -p 3216 -c-1 -s & pid=$$!; trap 'kill $$pid; exit' INT TERM; \
 	echo "http://localhost:3216"; while sleep 1; do $(MAKE) -s --no-print-directory all; done
@@ -66,4 +71,4 @@ zip: dist/index.js
 clean:
 	rm -rf dist/index.html dist/index.js dist/stamp dist/a.zip $(TILES) $(P)
 
-.PHONY: all dev zip check clean
+.PHONY: all dev zip check format clean

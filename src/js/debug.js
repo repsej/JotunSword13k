@@ -175,32 +175,34 @@ function debugLairsToggle() {
 			lairs
 				.filter((l) => !l.temple)
 				.map((l) => {
-				const monsters = l.monsters.map(([type, version]) => debugMonster(type, version));
-				const names = l.monsters.map(([type, version]) => MONSTER_VERSION_NAMES[version] + MONSTERS[type][10]);
-				const sum = (key) => monsters.reduce((s, m) => s + m[key], 0);
-				const band = terrainThresholds.findIndex((t) => terrainHeight(l.x * widthInPixels, l.y * heightInPixels) <= t);
-				return [
-					l.level,
-					l.zone,
-					REVEAL_ORDER.indexOf(l.zone),
-					{ v: (band + 7) % 7, html: DEBUG_BANDS.at(band) },
-					LAIR_BUDGET * (l.level + 1),
-					sum("level"),
-					sum("hp"),
-					sum("damage"),
-					{ v: +l.random, html: l.random ? "yes" : "" },
-					{ v: l.found, html: l.found ? "yes" : "" },
-					{ v: l.cleared, html: l.cleared ? "yes" : "" },
-					{ v: monsters.length, html: l.monsters.map(([type, version]) => debugSprite(type, version)).join("") },
-					// Repeated names counted, e.g. "hard orc, 4× orc"
-					[...new Set(names)]
-						.map((n) => {
-							const count = names.filter((m) => m == n).length;
-							return (count > 1 ? count + "× " : "") + n;
-						})
-						.join(", "),
-				];
-			}),
+					const monsters = l.monsters.map(([type, version]) => debugMonster(type, version));
+					const names = l.monsters.map(([type, version]) => MONSTER_VERSION_NAMES[version] + MONSTERS[type][10]);
+					const sum = (key) => monsters.reduce((s, m) => s + m[key], 0);
+					const band = terrainThresholds.findIndex(
+						(t) => terrainHeight(l.x * widthInPixels, l.y * heightInPixels) <= t
+					);
+					return [
+						l.level,
+						l.zone,
+						REVEAL_ORDER.indexOf(l.zone),
+						{ v: (band + 7) % 7, html: DEBUG_BANDS.at(band) },
+						LAIR_BUDGET * (l.level + 1),
+						sum("level"),
+						sum("hp"),
+						sum("damage"),
+						{ v: +l.random, html: l.random ? "yes" : "" },
+						{ v: l.found, html: l.found ? "yes" : "" },
+						{ v: l.cleared, html: l.cleared ? "yes" : "" },
+						{ v: monsters.length, html: l.monsters.map(([type, version]) => debugSprite(type, version)).join("") },
+						// Repeated names counted, e.g. "hard orc, 4× orc"
+						[...new Set(names)]
+							.map((n) => {
+								const count = names.filter((m) => m == n).length;
+								return (count > 1 ? count + "× " : "") + n;
+							})
+							.join(", "),
+					];
+				}),
 		0,
 		(row) => (row[10].v ? "#888" : "#fff"), // cleared lairs grey
 		// The random lairs pick new monsters, as when they're entered

@@ -166,7 +166,9 @@ function lairsDraw(ctx) {
 			// A temple grows to the screen size and stays, faint, as the background, with its altar on top.
 			const into = l == lairIn && cam.zoom > GRID,
 				z = into ? Math.min(s * (cam.zoom / GRID) ** 1.5, l.temple ? Math.min(W, H) : 1e9) : s;
-			ctx.globalAlpha = into ? Math.max(l.temple ? 0.4 : 0, clamp((2 * (LAIR_ZOOM - cam.zoom)) / (LAIR_ZOOM - GRID))) : fade;
+			ctx.globalAlpha = into
+				? Math.max(l.temple ? 0.4 : 0, clamp((2 * (LAIR_ZOOM - cam.zoom)) / (LAIR_ZOOM - GRID)))
+				: fade;
 			drawTile(
 				ctx,
 				l.temple ? SPRITE_TEMPLE : SPRITE_LAIR,

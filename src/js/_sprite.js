@@ -44,7 +44,8 @@ function drawTile(ctx, tile, pal, x, y, s = 1, tilesWide = 1) {
 		for (let py = 0; py < TILE_SIZE; py++)
 			for (let px = 0; px < w; px++) {
 				// Past the right edge of a tile: the next tile
-				const i = +TILESET[(tile + Math.floor(px / TILE_SIZE)) * TILE_SIZE * TILE_SIZE + py * TILE_SIZE + (px % TILE_SIZE)];
+				const i =
+					+TILESET[(tile + Math.floor(px / TILE_SIZE)) * TILE_SIZE * TILE_SIZE + py * TILE_SIZE + (px % TILE_SIZE)];
 				if (i) {
 					cx.fillStyle = PALETTES[pal][i - 1];
 					cx.fillRect(px, py, 1, 1);
