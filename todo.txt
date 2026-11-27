@@ -1,14 +1,8 @@
 MUSTS:
 
-
-
-
  - Nicer temples.  
 
- - Particle effects.
-
-
- - Add home in first realm instead of a temple.  Sprite index 7.  See all you stats.  
+ - Add home in center realm realm instead of a temple.  Sprite index 7.  See all you stats.  
  
  - Home: Toggle music on/off.  Reset game somehow ... kill static thing when dead your game resets.
 
@@ -33,6 +27,7 @@ MAYBES:
 ---
 
 DONE:
+ - Particle effects.
  - Nicer floattexts
  - Call zones for realms in player communication.
  - Also disable spell check for md files

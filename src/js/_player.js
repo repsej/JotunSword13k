@@ -237,7 +237,7 @@ class Player extends Creature {
 			!engine.objects.some((o) => o instanceof Monster || o instanceof Gold)
 		)
 			hudSay(
-				this.lair.temple && this.gold >= templePrice(this.lair)
+				this.lair.temple && !this.lair.home && this.gold >= templePrice(this.lair)
 					? "Donate " + templePrice(this.lair) + " gold to improve"
 					: "Move to screen edge to leave"
 			);

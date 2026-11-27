@@ -32,7 +32,7 @@ Screens:
 	- Game ends on the mountain top.
  - Zone screen.
     - bg: Zoomed in zone of map.
-	- 3-4 hidden lairs, found by walking close. Maybe a boss.
+	- 4 hidden lairs, found by walking close (the first zone has the home in place of one). Maybe a boss.
 	- A temple in some zones, closed until all its lairs are cleared.
 	- Clearing all lairs opens the next zone.
  - Lair screen

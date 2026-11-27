@@ -1,6 +1,6 @@
 /** @format */
 
-// Monster lairs: 3-4 per zone, seeded. Only seen and found when zoomed in on a zone.
+// Monster lairs: 4 per zone (in the home's zone one is the home), seeded. Only seen and found when zoomed in on a zone.
 // Hidden until the player walks close to one, then the skull stays (grey when cleared).
 // The lair the player is close to lights up, and only a lit lair can be entered.
 // Action on a lit lair enters it: the camera zooms in further on it. Walking off the screen leaves it again.
@@ -27,7 +27,7 @@ const LAIR_NEAR = 1.0; // walking this close lights it up, so action enters it
 /**
  * A lair or a temple. x, y in fractions of the world (0-1), so they survive resizes. monsters: [MONSTERS index, version].
  * Temples: stat is a STATS index, pal its own palette.
- * @typedef {{x: number, y: number, zone: number, level?: number, random?: boolean, monsters?: number[][], found: number, cleared: number, temple?: number, stat?: number, pal?: number}} Lair
+ * @typedef {{x: number, y: number, zone: number, level?: number, random?: boolean, monsters?: number[][], found: number, cleared: number, temple?: number, home?: number, stat?: number, pal?: number}} Lair
  */
 /** @type {Lair[]} */
 let lairs = [];
@@ -42,11 +42,9 @@ function lairsCreate() {
 	for (let zone = 0; zone < GRID * GRID; zone++) {
 		const rng = new RandomGenerator(seed + zone * 9999);
 		// One lair in each quarter of the zone, away from the zone edges so the zoomed in view stays inside the zone.
-		// Half the zones skip a random quarter, so they get 3 lairs.
-		const skip = rng.int(8);
+		// In the home's zone, the top left one is the home.
 		const step = REVEAL_ORDER.indexOf(zone);
 		for (let q = 0; q < 4; q++) {
-			if (q == skip) continue;
 			// Prefers land: tries up to LAIR_TRIES spots in the quarter and keeps the best: well inside one land terrain,
 			// else on land, else the sea. The sea is height bands 0 and 1 (snow is -1, so unsigned it's big).
 			/** @type {Lair} */
@@ -66,9 +64,13 @@ function lairsCreate() {
 					best = score;
 				}
 			}
-			l.level = Math.round(2 ** step * (1 + rng.float(LAIR_LEVEL_SPREAD)));
-			l.random = rng.float() < LAIR_RANDOM;
-			lairPick(l, rng);
+			if (!q && step + 1 == HOME_REALM)
+				Object.assign(l, { temple: 1, home: 1, pal: PAL_FIRE, monsters: [], found: 1, cleared: 1 }); // in the player's colours
+			else {
+				l.level = Math.round(2 ** step * (1 + rng.float(LAIR_LEVEL_SPREAD)));
+				l.random = rng.float() < LAIR_RANDOM;
+				lairPick(l, rng);
+			}
 			lairs.push(l);
 		}
 		templeCreate(zone, step);
@@ -139,9 +141,11 @@ function lairInside(l) {
 
 /** Name of lair l for the feedback message, e.g. "Jungle lair (cleared)" or "Temple of Strength (closed)" */
 function lairName(l) {
-	return l.temple
-		? "Temple of " + STATS[l.stat][0] + (zones[l.zone].open ? "" : " (closed)")
-		: LAIR_NAMES.at(lairBand(l)) + " lair" + (l.cleared ? " (cleared)" : "");
+	return l.home
+		? "Home"
+		: l.temple
+			? "Temple of " + STATS[l.stat][0] + (templeOpen(l) ? "" : " (closed)")
+			: LAIR_NAMES.at(lairBand(l)) + " lair" + (l.cleared ? " (cleared)" : "");
 }
 
 /**
@@ -180,7 +184,7 @@ function lairsFind(x, y) {
 			l.found = 1;
 		}
 		// A temple opens when its zone is cleared. Inside it, its spot is the altar: lit only with enough gold.
-		if (d < LAIR_NEAR && (!l.temple || (zones[l.zone].open && (!player.lair || player.gold >= templePrice(l)))))
+		if (d < LAIR_NEAR && (!l.temple || (templeOpen(l) && (!player.lair || (!l.home && player.gold >= templePrice(l))))))
 			lairLit = l;
 	}
 	if (over != lairOver && (lairOver = over) && !player.lair) hudSay(lairName(over));
@@ -240,11 +244,11 @@ function lairsDraw(ctx) {
 				: fade;
 			drawTile(
 				ctx,
-				l.temple ? SPRITE_TEMPLE : SPRITE_LAIR,
+				l.home ? SPRITE_HOME : l.temple ? SPRITE_TEMPLE : SPRITE_LAIR,
 				l == lairLit && !into
 					? PAL_YELLOW
 					: l.temple
-						? zones[l.zone].open
+						? templeOpen(l)
 							? l.pal
 							: PAL_GREY
 						: l.cleared
@@ -255,6 +259,6 @@ function lairsDraw(ctx) {
 				z / TILE_SIZE
 			);
 			ctx.globalAlpha = 1;
-			if (into && l.temple) templeAltarDraw(ctx, l, sx, sy, s);
+			if (into && l.temple && !l.home) templeAltarDraw(ctx, l, sx, sy, s);
 		}
 }

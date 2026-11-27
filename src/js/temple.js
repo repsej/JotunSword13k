@@ -5,6 +5,9 @@
 // Unlike lairs they're always shown, and closed (grey) until every lair in their zone is cleared.
 // Inside, a temple has no monsters: its big picture stays as the background, with an altar lower down. The altar lights
 // up when the player is close and has the gold, and the action then donates the gold and raises the temple's stat.
+// The home is a temple too (home: 1), in the HOME_REALM in place of its top left lair (lairsCreate): always open,
+// no altar, and inside it lists all the stats.
+const HOME_REALM = 1; // 1-9 in reveal order, like the temples' realms in STATS
 const ALTAR_DOWN = 0.25; // in a temple, the altar is this far below the temple's spot (the screen centre), in screen heights
 
 /**
@@ -27,10 +30,15 @@ function templeCreate(zone, step) {
 		});
 }
 
+/** True when temple t is open: the home always, a temple once the player has seen its zone cleared */
+function templeOpen(t) {
+	return t.home || zones[t.zone].open;
+}
+
 /** In the zone view of zone: if it was cleared since the player last saw it, its temple opens with a sound and sparkles */
 function templeShow(zone) {
 	const z = zones[zone],
-		t = lairs.find((t) => t.temple && t.zone == zone);
+		t = lairs.find((t) => t.temple && !t.home && t.zone == zone);
 	if (z.cleared && !z.open && (z.open = 1) && t) {
 		sound_appear.play();
 		sparkleLair(t);
@@ -69,7 +77,12 @@ function templeAltarDraw(ctx, t, sx, sy, s) {
  */
 function templeTextDraw(ctx, s) {
 	const t = player.lair;
-	if (t.temple && monstersShown()) {
+	if (t.home && monstersShown()) {
+		hudText(ctx, "Home", W / 2, s * 3, s * 0.8);
+		STATS.forEach(([name], i) =>
+			hudText(ctx, name + " level " + (player.lvl[i] + 1), W / 2, s * (3.8 + i * 0.7), s / 2)
+		);
+	} else if (t.temple && monstersShown()) {
 		const [name] = STATS[t.stat];
 		hudText(ctx, "Temple of " + name, W / 2, s * 3, s * 0.8);
 		hudText(ctx, "Current level is " + (player.lvl[t.stat] + 1), W / 2, s * 3.8, s / 2);
