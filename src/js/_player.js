@@ -18,18 +18,19 @@ const PLACE_OVERWORLD = 0; // the overview map. 0, so `if (this.place)` means zo
 const PLACE_ZONE = 1; // zoomed in on a zone
 const PLACE_LAIR = 2; // inside a lair (or a temple)
 
-// The stats raised at the temples. The player's levels (player.lvl) start at 1, and a stat is its value at level 0 plus
-// its gain per level. Each stat has one temple, in the realm given here (1-9 in reveal order, see REVEAL_ORDER), and a
-// level costs its gold per level times the current level.
+// The stats raised at the temples. The player's levels (player.lvl) start at 0 (shown to the player as 1), and a stat
+// is its start value plus its gain per level. Each stat has one temple, in the realm given here (1-9 in reveal order,
+// see REVEAL_ORDER), and the next level costs its gold per level times the shown level.
+/** @type {[string, number, number, number, number][]} */
 // prettier-ignore
 const STATS = [
-	// name, value at level 0, gain per level, realm of its temple, gold per level
-	["Strength", 8, 2, 1, 100], // sword damage
-	["Health", 48, 2, 2, 100], // max hp: (lvl + 24) * 2
-	["Agility", 0.33, 0.02, 3, 100], // move speed: fractions of the shorter screen side per second, at every zoom level
-	["Reach", 0.9, 0.1, 4, 100], // sword size
-	["Haste", 1.4, 0.1, 5, 100], // attacks per second in a lair (automatic)
-	["Luck", 0.9, 0.1, 6, 100], // times the gold drop chance, and the number of sacks from the last monster
+	// name, start value, gain per level, realm of its temple, gold per level
+	["Strength", 10, 2, 1, 100], // sword damage
+	["Health", 50, 5, 2, 100], // max hp
+	["Agility", 0.35, 0.02, 3, 100], // move speed: fractions of the shorter screen side per second, at every zoom level
+	["Reach", 1, 0.1, 4, 100], // sword size
+	["Haste", 1.5, 0.1, 5, 100], // attacks per second in a lair (automatic)
+	["Luck", 1, 0.1, 6, 100], // times the gold drop chance, and the number of sacks from the last monster
 ];
 const STAT_STRENGTH = 0;
 const STAT_HEALTH = 1;
@@ -53,12 +54,12 @@ class Player extends Creature {
 		super(...islandZoneCentre(START_ZONE), SPRITE_PLAYER, PAL_FIRE);
 		this.place = PLACE_OVERWORLD;
 		this.camZone = -1; // the zone the camera is zoomed in on
-		/** @type {(typeof lairs)[number] | 0 | undefined} */
-		this.lair = 0; // the lair we're in, when place is PLACE_LAIR
+		/** @type {Lair} the lair (or temple) we're in when place is PLACE_LAIR, else 0. Typed without the 0, so its properties can be read. */
+		this.lair = /** @type {any} */ (0);
 
 		this.attackTime = 0; // seconds left of the current attack
 		this.swing = 0; // counts the attacks, so a swing hits each monster only once
-		this.lvl = [1, 1, 1, 1, 1, 1]; // level of each stat (STATS), raised at the temples
+		this.lvl = [0, 0, 0, 0, 0, 0]; // level of each stat (STATS), raised at the temples. Shown as 1 higher.
 		this.attackWait = 0; // seconds until the next automatic attack
 		this.dying = 0; // seconds left of the death animation, 0 = alive
 		this.gold = 0; // spent at the temples
@@ -160,10 +161,7 @@ class Player extends Creature {
 				this.camZone = islandZoneAt(this.x, this.y);
 				islandZoomToZone(this.camZone);
 			} else if (lairLit && this.place == PLACE_LAIR) {
-				// At the lit altar of a temple: donate gold to raise its stat
-				this.gold -= templePrice(lairLit);
-				this.lvl[lairLit.stat]++;
-				sound_pickup.play();
+				templeDonate(lairLit); // at the lit altar of a temple
 			} else if (lairLit) {
 				this.place = PLACE_LAIR;
 				lairEnter((this.lair = lairLit));

@@ -11,11 +11,7 @@
 // Some lairs are one kind of monster with a leader (the same monster, one version up). The rest are mixed.
 // The group is picked from the seed when the lairs are created, so it's the same every visit,
 // except in random lairs (LAIR_RANDOM), which pick a new group every time they're entered.
-//
-// Temples are lairs too (temple: 1, in the same list), one per stat in the realm STATS gives, near the zone centre.
-// Unlike lairs they're always shown, and closed (grey) until every lair in their zone is cleared. Entering one works as
-// for a lair, but it has no monsters: its big picture stays as the background, with an altar on its spot. The altar
-// lights up when the player is close and has the gold, and the action then raises the temple's stat.
+// Temples (temple.js) are in the same list, and share the finding, lighting up, entering, leaving and drawing.
 const LAIR_LEVEL_SPREAD = 0.3; // lair level is the zone's level times 1 to 1 + this
 const LAIR_BUDGET = 2; // monster levels add up to this times the lair level, plus LAIR_BUDGET
 const LAIR_RANGE = 4; // monsters are picked from levels down to the lair level / this
@@ -26,13 +22,17 @@ const LAIR_ZOOM = GRID * 10;
 // Distances in sprite sizes on screen
 const LAIR_FIND = 1.2; // walking this close finds a lair
 const LAIR_NEAR = 1.0; // walking this close lights it up, so action enters it
-const ALTAR_DOWN = 0.25; // in a temple, the altar is this far below the temple's spot (the screen centre), in screen heights
 
-/** @type {{x: number, y: number, zone: number, level?: number, random?: boolean, monsters?: number[][], found: number, cleared: number, temple?: number, stat?: number, pal?: number}[]} x, y in fractions of the world (0-1), so they survive resizes. monsters: [MONSTERS index, version]. Temples: stat is a STATS index, pal its own palette. */
+/**
+ * A lair or a temple. x, y in fractions of the world (0-1), so they survive resizes. monsters: [MONSTERS index, version].
+ * Temples: stat is a STATS index, pal its own palette.
+ * @typedef {{x: number, y: number, zone: number, level?: number, random?: boolean, monsters?: number[][], found: number, cleared: number, temple?: number, stat?: number, pal?: number}} Lair
+ */
+/** @type {Lair[]} */
 let lairs = [];
-/** @type {(typeof lairs)[number] | 0 | undefined} the lair the player is close to (lit up), set by the player */
+/** @type {Lair | 0 | undefined} the lair the player is close to (lit up), set by the player */
 let lairLit;
-/** @type {(typeof lairs)[number] | undefined} the lair entered last. Its skull grows to fill the screen while zooming into it. */
+/** @type {Lair | undefined} the lair entered last. Its skull grows to fill the screen while zooming into it. */
 let lairIn;
 
 function lairsCreate() {
@@ -51,33 +51,14 @@ function lairsCreate() {
 			lairPick(l, rng);
 			lairs.push(l);
 		}
-		// The zone's temple, if a stat has it here. A little above the centre, where the player starts in the first zone.
-		// Its own palette: the same lightness for all temples, the hue from the stat. cleared: 1 so lairClear skips it.
-		const stat = STATS.findIndex((s) => s[3] == step + 1);
-		if (stat >= 0)
-			lairs.push({
-				x: ((zone % GRID) + 0.5) / GRID,
-				y: (Math.floor(zone / GRID) + 0.4) / GRID,
-				zone,
-				temple: 1,
-				stat,
-				pal: PALETTES.push([80, 55, 25].map((l) => `hsl(${stat * 60} 60% ${l}%)`)) - 1,
-				monsters: [],
-				found: 1,
-				cleared: 1,
-			});
+		templeCreate(zone, step);
 	}
-}
-
-/** Gold the next level of temple t's stat costs */
-function templePrice(t) {
-	return player.lvl[t.stat] * STATS[t.stat][4];
 }
 
 /**
  * Picks lair l's monsters with rng: versions [MONSTERS index, version, level] of the lair's terrain, not above its
  * level and close to it. If none is close, the strongest.
- * @param {(typeof lairs)[number]} l
+ * @param {Lair} l
  * @param {RandomGenerator} rng
  */
 function lairPick(l, rng) {
@@ -172,7 +153,7 @@ function lairClear(l) {
 /** Leaving a lair: its monsters and gold go away (the group spawns again next time) */
 function lairLeave() {
 	engine.objects = [player];
-	player.lair = 0;
+	player.lair = /** @type {any} */ (0);
 }
 
 function lairsDraw(ctx) {
@@ -203,7 +184,6 @@ function lairsDraw(ctx) {
 				z / TILE_SIZE
 			);
 			ctx.globalAlpha = 1;
-			if (into && l.temple && monstersShown())
-				drawTile(ctx, SPRITE_ALTAR, l == lairLit ? PAL_YELLOW : l.pal, sx - s / 2, sy + H * ALTAR_DOWN - s / 2, s / TILE_SIZE);
+			if (into && l.temple) templeAltarDraw(ctx, l, sx, sy, s);
 		}
 }

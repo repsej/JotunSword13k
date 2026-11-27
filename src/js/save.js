@@ -12,7 +12,7 @@ function saveLoad(p) {
 	if (s) {
 		const [z, l, place, x, y, camZone, lair, gold, lvl] = JSON.parse(s);
 		p.gold = gold || 0; // saves from before gold have none
-		Object.assign(p.lvl, lvl); // nor stat levels. Older saves can have fewer stats: the new ones stay at level 1.
+		Object.assign(p.lvl, lvl); // nor stat levels. Older saves can have fewer stats: the new ones stay at level 0.
 		z.map((v, i) => Object.assign(zones[i], { revealed: v & 1, cleared: v >> 1, fade: v & 1 })); // the fog could have been fading
 		l.map((v, i) => Object.assign(lairs[i], { found: v & 1, cleared: v >> 1 }));
 		// Position in fractions of the world, so it survives a different screen size

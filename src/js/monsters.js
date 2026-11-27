@@ -70,7 +70,7 @@ const MONSTERS = [
 
 class Monster extends Creature {
 	/**
-	 * @param {(typeof lairs)[number]} lair the lair it lives in: it wanders inside the lair's view
+	 * @param {Lair} lair the lair it lives in: it wanders inside the lair's view
 	 * @param {MonsterType} type a row of MONSTERS
 	 * @param {number} version 0 normal, 1 hard, 2 extreme
 	 */
@@ -108,9 +108,9 @@ class Monster extends Creature {
 				const luck = playerStat(STAT_LUCK);
 				// i is a number of sacks, or true (1) / false (0) for one sack by chance, times luck
 				for (
-					let i = /** @type {number} */ (
-						(last ? GOLD_LAST + Math.random() * (GOLD_LAST_MORE + 1) : Math.random() < GOLD_CHANCE * luck) * luck
-					);
+					let i =
+						/** @type {number} */ (last ? GOLD_LAST + Math.random() * (GOLD_LAST_MORE + 1) : Math.random() < GOLD_CHANCE * luck) *
+						luck;
 					i >= 1;
 					i--
 				)

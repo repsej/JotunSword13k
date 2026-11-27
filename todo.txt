@@ -2,6 +2,7 @@ MUSTS:
 
  - Add home in first zone instead of a temple.  Sprite index 7.  See all you stats.  
 
+ - And a library where you can see all monsters in the game that you have killed.  
 
 ---
 
