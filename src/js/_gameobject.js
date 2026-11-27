@@ -82,8 +82,8 @@ class Creature {
 		ctx.rotate(this.angle);
 		ctx.scale(-this.dir, 1); // the sprites face left, so flip when facing right
 
-		// White once at the start of a hit.
-		const white = this.flash > 0 && this.flash < CREATURE_FLASH;
+		// White once at the start of a hit. A killed monster stays white until it goes (MONSTER_DEAD).
+		const white = this.flash > 0 && (this.flash < CREATURE_FLASH || (!this.hp && this instanceof Monster));
 
 		drawTile(ctx, this.tile, white ? PAL_HIT : this.pal, -7.5, -7.5);
 		this.drawHeld(ctx);

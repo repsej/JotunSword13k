@@ -20,6 +20,7 @@ const MONSTER_VERSION_NAMES = ["", "hard ", "extreme "];
 const MONSTER_HP = 30; // hp of a level 1 monster with hp multiplier 1 (the player has 100)
 const MONSTER_DAMAGE = 10; // damage to the player from a level 1 monster with damage multiplier 1
 const MONSTER_GROW = 0.1; // size added per version step
+const MONSTER_DEAD = 0.4; // seconds a killed monster stays, shown as hit, before it goes
 // Share of the time between the player's attacks a monster stands still when hit, before it walks somewhere new.
 // Follows Fury, so faster attacks can't hold a monster in place.
 const MONSTER_PAUSE = 0.6;
@@ -105,7 +106,6 @@ class Monster extends Creature {
 		if (!this.hp) {
 			if (this.flash <= 0) {
 				engine.objects = engine.objects.filter((o) => o != this);
-				engine.add(new Burst(this, this.pal, 16, this.size, 1));
 				const last = !engine.objects.some((o) => o instanceof Monster);
 				// Sacks to drop: the last one drops several, the others maybe one. Luck raises both.
 				const luck = playerStat(STAT_LUCK);
@@ -131,10 +131,11 @@ class Monster extends Creature {
 		) {
 			const damage = playerStat(STAT_STRENGTH);
 			this.swing = player.swing;
-			this.hit(damage);
+			this.hit(damage, this.hp > damage ? CREATURE_FLASH : MONSTER_DEAD);
+			if (!this.hp) burstDeath(this);
 			hudSay("Hit " + this.name + " (level " + this.level + ")");
 			engine.add(new FloatText(this, damage, this.pal));
-			engine.add(new Burst(this, this.pal, 6, 0.7 * this.size, 1));
+			burstHit(this, damage);
 			this.pause = MONSTER_PAUSE / playerStat(STAT_HASTE);
 			this.target = 0; // walk somewhere new after the pause
 
@@ -147,7 +148,7 @@ class Monster extends Creature {
 		if (player.flash <= 0 && this.touches(player)) {
 			player.hit(this.damage, PLAYER_SAFE);
 			engine.add(new FloatText(player, Math.round(this.damage), player.pal));
-			engine.add(new Burst(player, player.pal, 6, 0.7, 1));
+			burstHit(player, this.damage);
 			sound_squark.play();
 		}
 

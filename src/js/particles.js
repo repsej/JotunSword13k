@@ -8,11 +8,16 @@ const BURST_TIME = 0.5; // seconds a burst lasts
 const BURST_PIXEL = 1.5; // size of a particle at the start, in sprite pixels
 const BURST_FALL_TIME = 1.5; // seconds a falling burst lasts. Its particles shrink away in the last BURST_TIME.
 const BURST_GRAVITY = 12; // sprite sizes per second squared
+const BURST_HIT = 8; // most particles from a hit (taking all the creature's health). Fewer for less.
+const BURST_DEATH = 12; // particles when a monster dies,
+const BURST_DEATH_HP = 4; // plus this many each time its max health doubles over MONSTER_HP
+const BURST_DEATH_REACH = 0.6; // how far out they fly,
+const BURST_DEATH_HIGH = 1.5; // and how high they jump (see Burst), times the monster's size
 
 class Burst extends Effect {
 	/**
 	 * n particles in palette pal from creature o (or anything with a world x, y), reach sprite sizes out.
-	 * fall: they jump up and fall to the ground.
+	 * fall: they jump up about fall / 3 sprite sizes high and fall to the ground (0 = they don't fall).
 	 * @param {{x: number, y: number}} o
 	 */
 	constructor(o, pal, n = 8, reach = 1, fall = 0) {
@@ -24,8 +29,8 @@ class Burst extends Effect {
 				r = reach * (0.3 + Math.random() * 0.7);
 			if (!fall) return [Math.cos(a) * r, Math.sin(a) * r, Math.floor(Math.random() * 3), 0];
 			const vx = Math.cos(a) * r * 2,
-				vy = -Math.sqrt(reach) * (2 + Math.random() * 2), // so it jumps about reach / 3 high
-				ground = (0.2 + Math.random() * 0.3) * reach; // below the centre, around the feet
+				vy = -Math.sqrt(fall) * (2 + Math.random() * 2),
+				ground = (0.2 + Math.random() * 0.3) * fall; // below the centre, around the feet
 			// Lands when vy t + g t² / 2 = ground
 			return [
 				vx,
@@ -50,4 +55,17 @@ class Burst extends Effect {
 			ctx.fillRect(sx + dx * s - w / 2, sy + dy * s - w / 2, w, w);
 		}
 	}
+}
+
+/** Falling burst for a hit of damage on creature o: more and faster particles the bigger share of its health it takes */
+function burstHit(o, damage) {
+	const f = Math.min(1, damage / o.maxHp);
+	const r = o.size * (0.3 + 0.5 * f);
+	engine.add(new Burst(o, o.pal, Math.ceil(BURST_HIT * f), r, r));
+}
+
+/** Falling burst for monster m dying: bigger the more health it had */
+function burstDeath(m) {
+	const n = BURST_DEATH + BURST_DEATH_HP * Math.max(0, Math.log2(m.maxHp / MONSTER_HP));
+	engine.add(new Burst(m, m.pal, Math.round(n), BURST_DEATH_REACH * m.size, BURST_DEATH_HIGH * m.size));
 }
