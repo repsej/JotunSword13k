@@ -73,6 +73,8 @@ class Player extends Creature {
 		// Blinking the whole time also keeps the monsters from hurting it.
 		if (!this.hp && !this.dying) {
 			this.dying = this.flash = PLAYER_DEATH;
+			this.attackTime = 0; // end the swing (update stops here while dying, so it would stay out and keep hitting)
+			this.tile = SPRITE_PLAYER;
 			sound_player_die.play();
 			hudSay("You died");
 		}
@@ -117,8 +119,11 @@ class Player extends Creature {
 
 		let dx = 0;
 		let dy = 0;
-		if (engine.keyWasPressed("ArrowLeft")) this.dir = -1;
-		if (engine.keyWasPressed("ArrowRight")) this.dir = 1;
+		// Holding Space keeps the facing, so you can back away while still hitting what's in front
+		if (!engine.keys[" "]) {
+			if (engine.keyWasPressed("ArrowLeft")) this.dir = -1;
+			if (engine.keyWasPressed("ArrowRight")) this.dir = 1;
+		}
 		if (engine.keys["ArrowLeft"]) dx -= step;
 		if (engine.keys["ArrowRight"]) dx += step;
 		if (engine.keys["ArrowUp"]) dy -= step;

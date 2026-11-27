@@ -18,6 +18,7 @@ const LAIR_RANGE = 4; // monsters are picked from levels down to the lair level 
 const LAIR_GROUP = 0.5; // chance a lair is one kind of monster with a leader
 const LAIR_MAX = 8; // most monsters in a lair
 const LAIR_RANDOM = 0.3; // chance a lair gets new random monsters every time it's entered (the rest are always the same)
+const LAIR_TRIES = 12; // spots tried per lair to find one well inside a land terrain
 const LAIR_ZOOM = GRID * 10;
 // Distances in sprite sizes on screen
 const LAIR_FIND = 1.2; // walking this close finds a lair
@@ -46,10 +47,20 @@ function lairsCreate() {
 		const step = REVEAL_ORDER.indexOf(zone);
 		for (let q = 0; q < 4; q++) {
 			if (q == skip) continue;
-			const x = ((zone % GRID) + (q % 2) / 2 + 0.175 + rng.float(0.15)) / GRID;
-			const y = (Math.floor(zone / GRID) + (q >> 1) / 2 + 0.175 + rng.float(0.15)) / GRID;
-			const level = Math.round(2 ** step * (1 + rng.float(LAIR_LEVEL_SPREAD)));
-			const l = { x, y, zone, level, random: rng.float() < LAIR_RANDOM, found: 0, cleared: 0 };
+			// Prefers land: tries up to LAIR_TRIES spots in the quarter, and keeps the first that's well inside one land
+			// terrain (or the last). The sea is height bands 0 and 1 (snow is -1, so unsigned it's big).
+			/** @type {Lair} */
+			let l = /** @type {any} */ (0);
+			for (let t = LAIR_TRIES; t-- && (!l || lairBand(l) >>> 0 < 2 || !lairInside(l));)
+				l = {
+					x: ((zone % GRID) + (q % 2) / 2 + 0.175 + rng.float(0.15)) / GRID,
+					y: (Math.floor(zone / GRID) + (q >> 1) / 2 + 0.175 + rng.float(0.15)) / GRID,
+					zone,
+					found: 0,
+					cleared: 0,
+				};
+			l.level = Math.round(2 ** step * (1 + rng.float(LAIR_LEVEL_SPREAD)));
+			l.random = rng.float() < LAIR_RANDOM;
 			lairPick(l, rng);
 			lairs.push(l);
 		}
@@ -102,8 +113,21 @@ function lairPick(l, rng) {
 const LAIR_NAMES = ["Sea", "Sea", "Grassland", "Grassland", "Jungle", "Mountain", "Snow"];
 
 /** Height band at lair l (index in terrainThresholds, -1 = above all = snow). Looked up, not stored, so it always matches. */
-function lairBand(l) {
-	return terrainThresholds.findIndex((t) => terrainHeight(l.x * widthInPixels, l.y * heightInPixels) <= t);
+function lairBand(l, dx = 0, dy = 0) {
+	const h = terrainHeight((l.x + dx) * widthInPixels, (l.y + dy) * heightInPixels);
+	return terrainThresholds.findIndex((t) => h <= t);
+}
+
+/**
+ * True when the lair's sprite is (mostly) on one terrain: at least 3 of the 4 points a quarter of a sprite in from its
+ * corners are in the same height band as its centre. Sprite size in fractions of the world, the same on every screen
+ * (fixed lairs).
+ */
+function lairInside(l) {
+	const d = PLAYER_SIZE / GRID / 4;
+	let same = 0;
+	for (const dx of [-d, d]) for (const dy of [-d, d]) same += +(lairBand(l, dx, dy) == lairBand(l));
+	return same > 2;
 }
 
 /** Name of lair l for the feedback message, e.g. "Jungle lair (cleared)" or "Temple of Strength (closed)" */

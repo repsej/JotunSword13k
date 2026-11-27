@@ -2,20 +2,11 @@ MUSTS:
 
 
 
-
-
- - Stop attacking when player dies
-
-
  - Add home in first realm instead of a temple.  Sprite index 7.  See all you stats.  
 
  - And a library where you can see all monsters in the game that you have killed.  
 
-
-
-
 ---
-
 
  - Call zones for realms in player communication.
 
@@ -46,6 +37,8 @@ MAYBES:
 ---
 
 DONE:
+ - Stop player attacking when dying
+ - Less water lairs
  - Only flash once per hit both player and monsters ... too much flashing
  - Combat logs no more.  Instead have two things:
    - Float texts for damage to monsters and player ... just the number ... color coded by their palette ... 
