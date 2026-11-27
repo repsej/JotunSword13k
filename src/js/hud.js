@@ -4,7 +4,10 @@
 // the feedback message in the bottom centre, and the texts in a temple (temple.js).
 // The feedback message helps the player along. The last one stays, until the next or a screen change clears it.
 // Damage shows as numbers floating up from the creature (FloatText), in its palette's colour.
-const FLOAT_TIME = 1; // seconds a floating number lives. It rises half a sprite and fades out in the second half.
+// Seconds a floating number lives. It shows white while its creature flashes (CREATURE_FLASH), then stays still in
+// its colour, and fades out in the second half.
+const FLOAT_TIME = 1;
+const FLOAT_SPREAD = 0.4; // random offset from the creature, up to this many sprite sizes across
 
 let hudMessage = "";
 
@@ -37,6 +40,9 @@ class FloatText {
 		this.text = text;
 		this.colour = PALETTES[pal][0];
 		this.time = 0;
+		// Random offset in sprite sizes, so numbers from quick hits don't land on top of each other
+		this.ox = (Math.random() - 0.5) * FLOAT_SPREAD;
+		this.oy = (Math.random() - 0.5) * FLOAT_SPREAD;
 	}
 
 	update(dt) {
@@ -46,9 +52,18 @@ class FloatText {
 	draw(ctx) {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y),
 			s = spriteScale() * TILE_SIZE,
-			t = this.time / FLOAT_TIME;
-		ctx.globalAlpha = clamp(2 - 2 * t);
-		hudText(ctx, this.text, sx, sy - s * (0.5 + t / 2), s / 3, "center", this.colour, 1);
+			f = clamp((2 * this.time) / FLOAT_TIME - 1); // 0 in the first half, then 0 -> 1 while it fades
+		ctx.globalAlpha = 1 - f;
+		hudText(
+			ctx,
+			this.text,
+			sx + s * this.ox,
+			sy - s * (0.5 + this.oy),
+			s / 3,
+			"center",
+			this.time < CREATURE_FLASH ? "#fff" : this.colour,
+			1
+		);
 		ctx.globalAlpha = 1;
 	}
 }

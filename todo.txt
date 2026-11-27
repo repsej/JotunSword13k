@@ -2,7 +2,6 @@ MUSTS:
 
 
 
- - Floattexts shall stay still until they float up while they fade.  Also they should have a little randomness to their position.  And blink white as they appar.
 
  - Nicer temples.  
 
@@ -34,6 +33,7 @@ MAYBES:
 ---
 
 DONE:
+ - Nicer floattexts
  - Call zones for realms in player communication.
  - Also disable spell check for md files
  - Stop player attacking when dying
