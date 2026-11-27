@@ -34,13 +34,13 @@ function hudDraw(ctx) {
 
 	hudText(ctx, player.gold, W - s * 1.7, s * 1.4, s * 0.8, "right");
 
-	// In a temple once zoomed in: its name and stat level at the top, the price under the altar (in the screen centre)
+	// In a temple once zoomed in: its name and stat level at the top (under the gold counter), the price under the altar
 	const t = player.lair;
 	if (t.temple && monstersShown()) {
 		const [name] = STATS[t.stat];
-		hudText(ctx, "Temple of " + name, W / 2, s * 1.4, s * 0.8);
-		hudText(ctx, "Your current " + name.toLowerCase() + " is " + player.lvl[t.stat], W / 2, s * 2.2, s / 2);
-		hudText(ctx, "Donate " + templePrice(t) + " gold to improve", W / 2, H / 2 + s * 2, s / 2);
+		hudText(ctx, "Temple of " + name, W / 2, s * 3, s * 0.8);
+		hudText(ctx, "Your current " + name.toLowerCase() + " is " + player.lvl[t.stat], W / 2, s * 3.8, s / 2);
+		hudText(ctx, "Donate " + templePrice(t) + " gold to improve", W / 2, H * (0.5 + ALTAR_DOWN) + s * 2, s / 2);
 	}
 
 	// Combat log: newest line at the bottom

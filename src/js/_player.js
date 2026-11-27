@@ -103,7 +103,7 @@ class Player extends Creature {
 		// }
 
 		// Debug: "g" gives gold, to test the temples
-		if (DEBUG && engine.keyWasPressed("g")) this.gold += 1000;
+		if (DEBUG && engine.keyWasPressed("g")) this.gold += 500;
 
 		// Debug: "h" hits the player, to test the blink and health bar
 		if (DEBUG && engine.keyWasPressed("h")) this.hit(10);
@@ -229,6 +229,8 @@ class Player extends Creature {
 
 	/** Back to the zone view, with full health (after winning, leaving or dying). Its monsters go away. */
 	leaveLair() {
+		// Dev: leaving a lair clears it, so you don't have to fight it (as leaving a zone clears the zone)
+		if (DEBUG && !this.lair.temple && !this.lair.cleared) lairClear(this.lair);
 		this.hp = this.maxHp;
 		this.place = PLACE_ZONE;
 		lairLeave();

@@ -26,6 +26,7 @@ const LAIR_ZOOM = GRID * 10;
 // Distances in sprite sizes on screen
 const LAIR_FIND = 1.2; // walking this close finds a lair
 const LAIR_NEAR = 1.0; // walking this close lights it up, so action enters it
+const ALTAR_DOWN = 0.25; // in a temple, the altar is this far below the temple's spot (the screen centre), in screen heights
 
 /** @type {{x: number, y: number, zone: number, level?: number, random?: boolean, monsters?: number[][], found: number, cleared: number, temple?: number, stat?: number, pal?: number}[]} x, y in fractions of the world (0-1), so they survive resizes. monsters: [MONSTERS index, version]. Temples: stat is a STATS index, pal its own palette. */
 let lairs = [];
@@ -121,7 +122,8 @@ function lairsFind(x, y) {
 	const [px, py] = islandWorldToScreen(x, y);
 	for (const l of lairs) {
 		const [sx, sy] = islandWorldToScreen(l.x * widthInPixels, l.y * heightInPixels);
-		const d = Math.hypot(sx - px, sy - py) / spriteScale() / TILE_SIZE;
+		// Inside a temple, its spot is the altar, lower down
+		const d = Math.hypot(sx - px, sy + (l == player.lair ? H * ALTAR_DOWN : 0) - py) / spriteScale() / TILE_SIZE;
 		if (d < LAIR_FIND) {
 			if (l.found == 0) sound_appear.play();
 
@@ -157,11 +159,14 @@ function lairEnter(l) {
 	for (const [type, version] of l.monsters) engine.add(new Monster(l, MONSTERS[type], version));
 }
 
-/** The last monster of lair l died. Clearing every lair in a zone opens the next zone (in dev, leaving the zone does). */
+/** The last monster of lair l died. Clearing every lair in a zone opens the next zone and its temple (in dev, leaving the zone also clears it). */
 function lairClear(l) {
 	l.cleared = 1;
 	hudSay("Lair cleared");
-	if (!DEBUG && lairs.every((m) => m.zone != l.zone || m.cleared)) islandClearZone(l.zone);
+	if (!zones[l.zone].cleared && lairs.every((m) => m.zone != l.zone || m.cleared)) {
+		islandClearZone(l.zone);
+		if (lairs.some((t) => t.temple && t.zone == l.zone)) sound_appear.play(); // its temple opens
+	}
 }
 
 /** Leaving a lair: its monsters and gold go away (the group spawns again next time) */
@@ -180,7 +185,7 @@ function lairsDraw(ctx) {
 			// A temple grows to the screen size and stays, faint, as the background, with its altar on top.
 			const into = l == lairIn && cam.zoom > GRID,
 				z = into ? Math.min(s * (cam.zoom / GRID) ** 1.5, l.temple ? Math.min(W, H) : 1e9) : s;
-			ctx.globalAlpha = into ? Math.max(l.temple && 0.4, clamp((2 * (LAIR_ZOOM - cam.zoom)) / (LAIR_ZOOM - GRID))) : fade;
+			ctx.globalAlpha = into ? Math.max(l.temple ? 0.4 : 0, clamp((2 * (LAIR_ZOOM - cam.zoom)) / (LAIR_ZOOM - GRID))) : fade;
 			drawTile(
 				ctx,
 				l.temple ? SPRITE_TEMPLE : SPRITE_LAIR,
@@ -199,6 +204,6 @@ function lairsDraw(ctx) {
 			);
 			ctx.globalAlpha = 1;
 			if (into && l.temple && monstersShown())
-				drawTile(ctx, SPRITE_ALTAR, l == lairLit ? PAL_YELLOW : l.pal, sx - s / 2, sy - s / 2, s / TILE_SIZE);
+				drawTile(ctx, SPRITE_ALTAR, l == lairLit ? PAL_YELLOW : l.pal, sx - s / 2, sy + H * ALTAR_DOWN - s / 2, s / TILE_SIZE);
 		}
 }

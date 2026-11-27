@@ -1,45 +1,21 @@
 MUSTS:
 
+Sprites shall be rendered to a cached canvas and drawn together with one drawImage.
 
-Before upgrade temples: zip: 9578 bytes, 3734 left of 13312
 
-Pls make a plan for the next big thing: "Upgrade for gold."
-
- - Player needs these saved level stats: lvl_endurance, lvl_moveSpeed, lvl_swordDamage, lvl_swordSize, lvl_attackSpeed 
- - They all start as level 1
- - Each level is converted into the real stat.  Eg. player max hp = (lvl_endurance + 25) * 2 (so he starts at 50 hp and gains two per level)
- 
- - Each stat can be increased at a temple
- - The temple is like a lair but are in the center-ish of each zone.  Closed (greyed out) until all lairs are cleared.
- - The temple is sprite index 8 in the spritesheet
- - The temples shall generate a new palette so they all look similar in colour scheme, but in different hues.
-
- - Inside temple:  
-    - Player no auto attack
-    - Big temple icon as background (on top of the landscape).
-    - Title: "Temple of Strength"
-    - "You current strength is Y"
-    - An alter (sprite index 9) that highlights when you are near (like the lairs/temples) ... if you have enough gold
-	- Text under the alter: "Donate YYY gold to improve" ... the prize is current stat * 100.   
-    - When you attack/activate at the alter your stat++ and your gold reduces
-
-Ask me if you have any questions.
-
-Lairs and temples must be able to share some code.
-
-Give estimates of zip/code size of different designs.
-
+ - Add home in first zone instead of a temple.  Sprite index 7.  See all you stats.  
 
 
 ---
 
 
- - Remove unused sprites from spritesheet
  - Call zones for realms in player communication.
 
 
 
-Feedback text top center in hud.
+
+
+Feedback text bottom center in hud.
  - "Find hidden lairs"
  - "Jungle lair" etc
  - "Closed/open temple of strength" 
@@ -64,6 +40,10 @@ MAYBES:
 ---
 
 DONE:
+ - Added temples and upgradeable stats
+Before upgrade temples: zip: 9578 bytes, 3734 left of 13312
+After first temple stab: zip: 10076 bytes, 3236 left of 13312
+
  - Som different palettes are too similar.  
  - NO: Each palette shall be randomized by the tile - so a purple dodo is different from a purple tentacle.
  - Gold counter needs a drop shadow.  The white text is unreadable on snow bg.
