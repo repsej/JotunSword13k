@@ -14,6 +14,13 @@ const BURST_DEATH_HP = 4; // plus this many each time its max health doubles ove
 const BURST_DEATH_REACH = 0.6; // how far out they fly,
 const BURST_DEATH_HIGH = 1.5; // and how high they jump (see Burst), times the monster's size
 
+// Sparkles: white particles over a revealed area (a zone, a lair, a temple), each popping up at a random moment,
+// rising quickly a little and shrinking away
+const SPARKLE_DENSITY = 4; // particles per 100 x 100 screen pixels of the area (at the zoom when it starts)
+const SPARKLE_LIFE = 0.2; // seconds each particle shows
+const SPARKLE_RISE = 2; // how far each rises, in sprite pixels
+const SPARKLE_LAIR = 2; // width and height of the sparkles around a lair or temple, in sprite sizes
+
 class Burst extends Effect {
 	/**
 	 * n particles in palette pal from creature o (or anything with a world x, y), reach sprite sizes out.
@@ -70,18 +77,16 @@ function burstDeath(m) {
 	engine.add(new Burst(m, m.pal, Math.round(n), BURST_DEATH_REACH * m.size, BURST_DEATH_HIGH * m.size));
 }
 
-const SPARKLE_COUNT = 60; // white particles over a zone being revealed
-const SPARKLE_RISE = 8; // how far each rises, in sprite pixels
-
-/** White particles over all of zone i while its fog fades: each pops up at a random moment, rises a bit and shrinks */
 class Sparkle extends Effect {
-	constructor(i) {
-		super({ x: 0, y: 0 }, ZONE_FADE_MS / 1000);
-		// Each: world x, y somewhere in the zone, and when it starts (share of the time)
-		this.parts = [...Array(SPARKLE_COUNT)].map(() => [
-			((i % GRID) + Math.random()) * (widthInPixels / GRID),
-			(Math.floor(i / GRID) + Math.random()) * (heightInPixels / GRID),
-			Math.random() / 2,
+	/** Over the world rectangle x, y, w, h, for life seconds */
+	constructor(x, y, w, h, life) {
+		super({ x, y }, life);
+		const z = (PIXEL_SIZE * cam.zoom) / 100; // hundreds of screen pixels per world pixel
+		// Each: world x, y in the rectangle, and when it starts (seconds)
+		this.parts = [...Array(Math.ceil(SPARKLE_DENSITY * w * h * z * z))].map(() => [
+			x + Math.random() * w,
+			y + Math.random() * h,
+			Math.random() * (life - SPARKLE_LIFE),
 		]);
 	}
 
@@ -89,7 +94,7 @@ class Sparkle extends Effect {
 		const p = spriteScale();
 		ctx.fillStyle = "#fff";
 		for (const [x, y, start] of this.parts) {
-			const t = (this.time / this.life - start) * 2; // 0 -> 1 over half the time, from its start
+			const t = (this.time - start) / SPARKLE_LIFE; // 0 -> 1 from its start
 			if (t > 0 && t < 1) {
 				const [sx, sy] = islandWorldToScreen(x, y),
 					w = p * BURST_PIXEL * Math.sin(t * Math.PI); // grows, then shrinks away
@@ -97,4 +102,10 @@ class Sparkle extends Effect {
 			}
 		}
 	}
+}
+
+/** Sparkles around a lair or temple l, SPARKLE_LAIR sprite sizes across, as long as a zone reveal */
+function sparkleLair(l) {
+	const s = (SPARKLE_LAIR * spriteScale() * TILE_SIZE) / PIXEL_SIZE / cam.zoom;
+	engine.add(new Sparkle(l.x * widthInPixels - s / 2, l.y * heightInPixels - s / 2, s, s, ZONE_FADE_MS / 1000));
 }

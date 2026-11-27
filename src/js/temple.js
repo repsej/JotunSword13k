@@ -27,13 +27,13 @@ function templeCreate(zone, step) {
 		});
 }
 
-/** In the zone view of zone: if it was cleared since the player last saw it, its temple opens with a sound and a burst */
+/** In the zone view of zone: if it was cleared since the player last saw it, its temple opens with a sound and sparkles */
 function templeShow(zone) {
 	const z = zones[zone],
 		t = lairs.find((t) => t.temple && t.zone == zone);
 	if (z.cleared && !z.open && (z.open = 1) && t) {
 		sound_appear.play();
-		engine.add(new Burst({ x: t.x * widthInPixels, y: t.y * heightInPixels }, t.pal, 24, 1.5));
+		sparkleLair(t);
 	}
 }
 
