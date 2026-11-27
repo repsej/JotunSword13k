@@ -2,7 +2,6 @@
 
 // Fractions of the shorter screen side, so the game looks the same on every screen size, portrait or landscape
 const PLAYER_SIZE = 0.15; // sprite height when zoomed in on a zone. On the overview map it's 2 / 3 of this.
-const PLAYER_SPEED = 0.35; // per second, at every zoom level
 const EDGE_CLICK = 0.1; // zoomed in, a click this close to the screen edge walks there and zooms out
 const TOUCH_LIFT = 5; // with touch, the feet walk to this many sprite pixels above the finger, so it doesn't cover the player
 const PLAYER_SAFE = 1; // seconds the player blinks and can't be hurt again after a monster hit
@@ -11,14 +10,36 @@ const SWING_TIME = 0.5; // seconds the sword swing shows (shorter if attacks com
 // The sword's hit circle during an attack, in sprite sizes (times swordSize): its centre this far in front, and radius
 const SWORD_REACH = 0.75;
 const SWORD_RADIUS = 0.35;
-const SWORD_DAMAGE = 10;
 const PLAYER_DEATH = 1.5; // seconds of the death animation: spinning, shrinking and blinking
 const PLAYER_DEATH_SPINS = 2; // turns during it
 
 // Where the player is (player.place). Later also home, smithy and magic shop.
 const PLACE_OVERWORLD = 0; // the overview map. 0, so `if (this.place)` means zoomed in somewhere.
 const PLACE_ZONE = 1; // zoomed in on a zone
-const PLACE_LAIR = 2; // inside a lair
+const PLACE_LAIR = 2; // inside a lair (or a temple)
+
+// The stats raised at the temples. The player's levels (player.lvl) start at 1, and a stat is its value at level 0 plus
+// its gain per level. Each stat has one temple, in the realm given here (1-9 in reveal order, see REVEAL_ORDER), and a
+// level costs its gold per level times the current level.
+// prettier-ignore
+const STATS = [
+	// name, value at level 0, gain per level, realm of its temple, gold per level
+	["Strength", 8, 2, 1, 100], // sword damage
+	["Endurance", 48, 2, 2, 100], // max hp: (lvl + 24) * 2
+	["Agility", 0.33, 0.02, 3, 100], // move speed: fractions of the shorter screen side per second, at every zoom level
+	["Reach", 0.9, 0.1, 4, 100], // sword size
+	["Haste", 1.4, 0.1, 5, 100], // attacks per second in a lair (automatic)
+];
+const STAT_STRENGTH = 0;
+const STAT_ENDURANCE = 1;
+const STAT_AGILITY = 2;
+const STAT_REACH = 3;
+const STAT_HASTE = 4;
+
+/** The player's current value of stat i (STAT_*) */
+function playerStat(i) {
+	return STATS[i][1] + STATS[i][2] * player.lvl[i];
+}
 
 /** Canvas pixels per sprite pixel. Grows with the zoom up to the zone view (stays that size in a lair). */
 function spriteScale() {
@@ -35,11 +56,10 @@ class Player extends Creature {
 
 		this.attackTime = 0; // seconds left of the current attack
 		this.swing = 0; // counts the attacks, so a swing hits each monster only once
-		this.swordSize = 1; // sword scale, can grow later
-		this.attackSpeed = 1.5; // attacks per second in a lair (automatic). A stat to upgrade later.
+		this.lvl = [1, 1, 1, 1, 1]; // level of each stat (STATS), raised at the temples
 		this.attackWait = 0; // seconds until the next automatic attack
 		this.dying = 0; // seconds left of the death animation, 0 = alive
-		this.gold = 0; // for upgrades later
+		this.gold = 0; // spent at the temples
 		engine.click = 0; // ignore the title screen click
 	}
 
@@ -67,7 +87,9 @@ class Player extends Creature {
 			return;
 		}
 
-		const step = creatureStep(PLAYER_SPEED, dt);
+		const step = creatureStep(playerStat(STAT_AGILITY), dt);
+		// In a lair with monsters, not a temple
+		const fighting = this.place == PLACE_LAIR && !this.lair.temple;
 
 		// Action (Space, or click/touch the player outside a lair): attack, and zoom in when on the overview map
 		let action = engine.keyWasPressed(" ");
@@ -79,6 +101,9 @@ class Player extends Creature {
 		// 	lairs = [];
 		// 	lairsCreate();
 		// }
+
+		// Debug: "g" gives gold, to test the temples
+		if (DEBUG && engine.keyWasPressed("g")) this.gold += 1000;
 
 		// Debug: "h" hits the player, to test the blink and health bar
 		if (DEBUG && engine.keyWasPressed("h")) this.hit(10);
@@ -113,7 +138,7 @@ class Player extends Creature {
 			const target = islandScreenToWorld(cx, ty);
 
 			// Action when the click would walk the player to where it already is (on the player, offset by the lift)
-			if (click && this.place != PLACE_LAIR && Math.hypot(cx - sx, ty - sy) < spriteScale() * 8) action = true;
+			if (click && !fighting && Math.hypot(cx - sx, ty - sy) < spriteScale() * 8) action = true;
 			// Click/touch a revealed spot to walk there, also when it's the action
 			if (islandZoneRevealed(islandZoneAt(...target))) {
 				this.target = target;
@@ -125,12 +150,18 @@ class Player extends Creature {
 		}
 
 		if (action) {
-			// Outside lairs the action swings the sword, also when it enters a zone or a lair. Inside, it attacks by itself.
-			if (this.place != PLACE_LAIR && this.attackTime <= 0) this.attack();
+			// Outside lairs the action swings the sword, also when it enters a zone or a lair, or donates at an altar.
+			// Inside a lair, it attacks by itself.
+			if (!fighting && this.attackTime <= 0) this.attack();
 			if (this.place == PLACE_OVERWORLD) {
 				this.place = PLACE_ZONE;
 				this.camZone = islandZoneAt(this.x, this.y);
 				islandZoomToZone(this.camZone);
+			} else if (lairLit && this.place == PLACE_LAIR) {
+				// At the lit altar of a temple: donate gold to raise its stat
+				this.gold -= templePrice(lairLit);
+				this.lvl[lairLit.stat]++;
+				sound_pickup.play();
 			} else if (lairLit) {
 				this.place = PLACE_LAIR;
 				lairEnter((this.lair = lairLit));
@@ -145,7 +176,7 @@ class Player extends Creature {
 		this.attackWait -= dt;
 		if (this.place == PLACE_LAIR && monstersShown() && monstersAlive() && this.attackWait <= 0) {
 			this.attack();
-			this.attackWait = 1 / this.attackSpeed;
+			this.attackWait = 1 / playerStat(STAT_HASTE);
 		}
 		this.attackTime -= dt;
 		this.tile = this.attackTime > 0 ? SPRITE_PLAYER_ATTACK : SPRITE_PLAYER;
@@ -179,12 +210,14 @@ class Player extends Creature {
 
 		// Find and light up lairs. Only in the zone view once the camera is done zooming (in from the overview map, or
 		// out of a lair), so never while inside a lair. The zoom tween ends exactly on GRID.
+		// Inside a temple once zoomed in, it lights up the altar (on the temple's own spot).
 		lairLit = 0;
-		if (this.place == PLACE_ZONE && cam.zoom == GRID) lairsFind(this.x, this.y);
+		if (this.place == PLACE_LAIR ? !fighting && monstersShown() : this.place && cam.zoom == GRID)
+			lairsFind(this.x, this.y);
 	}
 
 	attack() {
-		this.attackTime = Math.min(SWING_TIME, 0.8 / this.attackSpeed);
+		this.attackTime = Math.min(SWING_TIME, 0.8 / playerStat(STAT_HASTE));
 		this.swing++;
 		sound_swing.play();
 	}
@@ -230,7 +263,8 @@ class Player extends Creature {
 		const attacking = this.attackTime > 0;
 		ctx.translate(attacking ? -7 : -5, attacking ? -0.5 : -3);
 		ctx.rotate(attacking ? -Math.PI / 2 : 0);
-		ctx.scale(this.swordSize, this.swordSize);
+		const reach = playerStat(STAT_REACH);
+		ctx.scale(reach, reach);
 		for (const [colour, x, y, w, h] of SWORD_SHAPES) {
 			ctx.fillStyle = colour;
 			ctx.fillRect(x, y, w, h);

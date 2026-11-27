@@ -172,7 +172,9 @@ function debugLairsToggle() {
 			"monsters",
 		],
 		() =>
-			lairs.map((l) => {
+			lairs
+				.filter((l) => !l.temple)
+				.map((l) => {
 				const monsters = l.monsters.map(([type, version]) => debugMonster(type, version));
 				const names = l.monsters.map(([type, version]) => MONSTER_VERSION_NAMES[version] + MONSTERS[type][10]);
 				const sum = (key) => monsters.reduce((s, m) => s + m[key], 0);

@@ -16,6 +16,7 @@ const USED = [
 	17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, // 4-16 monsters
 	34, 35, // 17-18 player, player attacking
 	36, 37, 38, 39, 40, // 19-23 monsters
+	8, 9, // 24-25 temple, altar
 ];
 
 const fs = require("fs");

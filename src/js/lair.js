@@ -11,6 +11,11 @@
 // Some lairs are one kind of monster with a leader (the same monster, one version up). The rest are mixed.
 // The group is picked from the seed when the lairs are created, so it's the same every visit,
 // except in random lairs (LAIR_RANDOM), which pick a new group every time they're entered.
+//
+// Temples are lairs too (temple: 1, in the same list), one per stat in the realm STATS gives, near the zone centre.
+// Unlike lairs they're always shown, and closed (grey) until every lair in their zone is cleared. Entering one works as
+// for a lair, but it has no monsters: its big picture stays as the background, with an altar on its spot. The altar
+// lights up when the player is close and has the gold, and the action then raises the temple's stat.
 const LAIR_LEVEL_SPREAD = 0.3; // lair level is the zone's level times 1 to 1 + this
 const LAIR_BUDGET = 2; // monster levels add up to this times the lair level, plus LAIR_BUDGET
 const LAIR_RANGE = 4; // monsters are picked from levels down to the lair level / this
@@ -22,7 +27,7 @@ const LAIR_ZOOM = GRID * 10;
 const LAIR_FIND = 1.2; // walking this close finds a lair
 const LAIR_NEAR = 1.0; // walking this close lights it up, so action enters it
 
-/** @type {{x: number, y: number, zone: number, level: number, random: boolean, monsters?: number[][], found: number, cleared: number}[]} x, y in fractions of the world (0-1), so they survive resizes. monsters: [MONSTERS index, version]. */
+/** @type {{x: number, y: number, zone: number, level?: number, random?: boolean, monsters?: number[][], found: number, cleared: number, temple?: number, stat?: number, pal?: number}[]} x, y in fractions of the world (0-1), so they survive resizes. monsters: [MONSTERS index, version]. Temples: stat is a STATS index, pal its own palette. */
 let lairs = [];
 /** @type {(typeof lairs)[number] | 0 | undefined} the lair the player is close to (lit up), set by the player */
 let lairLit;
@@ -35,16 +40,37 @@ function lairsCreate() {
 		// One lair in each quarter of the zone, away from the zone edges so the zoomed in view stays inside the zone.
 		// Half the zones skip a random quarter, so they get 3 lairs.
 		const skip = rng.int(8);
+		const step = REVEAL_ORDER.indexOf(zone);
 		for (let q = 0; q < 4; q++) {
 			if (q == skip) continue;
 			const x = ((zone % GRID) + (q % 2) / 2 + 0.175 + rng.float(0.15)) / GRID;
 			const y = (Math.floor(zone / GRID) + (q >> 1) / 2 + 0.175 + rng.float(0.15)) / GRID;
-			const level = Math.round(2 ** REVEAL_ORDER.indexOf(zone) * (1 + rng.float(LAIR_LEVEL_SPREAD)));
+			const level = Math.round(2 ** step * (1 + rng.float(LAIR_LEVEL_SPREAD)));
 			const l = { x, y, zone, level, random: rng.float() < LAIR_RANDOM, found: 0, cleared: 0 };
 			lairPick(l, rng);
 			lairs.push(l);
 		}
+		// The zone's temple, if a stat has it here. A little above the centre, where the player starts in the first zone.
+		// Its own palette: the same lightness for all temples, the hue from the stat. cleared: 1 so lairClear skips it.
+		const stat = STATS.findIndex((s) => s[3] == step + 1);
+		if (stat >= 0)
+			lairs.push({
+				x: ((zone % GRID) + 0.5) / GRID,
+				y: (Math.floor(zone / GRID) + 0.4) / GRID,
+				zone,
+				temple: 1,
+				stat,
+				pal: PALETTES.push([80, 55, 25].map((l) => `hsl(${stat * 72} 60% ${l}%)`)) - 1,
+				monsters: [],
+				found: 1,
+				cleared: 1,
+			});
 	}
+}
+
+/** Gold the next level of temple t's stat costs */
+function templePrice(t) {
+	return player.lvl[t.stat] * STATS[t.stat][4];
 }
 
 /**
@@ -101,7 +127,9 @@ function lairsFind(x, y) {
 
 			l.found = 1;
 		}
-		if (d < LAIR_NEAR) lairLit = l;
+		// A temple opens when its zone is cleared. Inside it, its spot is the altar: lit only with enough gold.
+		if (d < LAIR_NEAR && (!l.temple || (zones[l.zone].cleared && (!player.lair || player.gold >= templePrice(l)))))
+			lairLit = l;
 	}
 }
 
@@ -123,6 +151,7 @@ function lairSpot(l, left = -0.35) {
 
 function lairEnter(l) {
 	lairIn = l;
+	player.hp = player.maxHp = playerStat(STAT_ENDURANCE); // the max hp may have grown since the last lair
 	islandSetCam(l.x * widthInPixels, l.y * heightInPixels, LAIR_ZOOM);
 	if (l.random) lairPick(l, new RandomGenerator(Math.random() * 1e9));
 	for (const [type, version] of l.monsters) engine.add(new Monster(l, MONSTERS[type], version));
@@ -138,6 +167,7 @@ function lairClear(l) {
 /** Leaving a lair: its monsters and gold go away (the group spawns again next time) */
 function lairLeave() {
 	engine.objects = [player];
+	player.lair = 0;
 }
 
 function lairsDraw(ctx) {
@@ -146,18 +176,29 @@ function lairsDraw(ctx) {
 	for (const l of lairs)
 		if (l.found) {
 			const [sx, sy] = islandWorldToScreen(l.x * widthInPixels, l.y * heightInPixels);
-			// Zooming into this lair: the skull grows faster than the zoom, fills the screen and fades out in the second half
+			// Zooming into this lair: the skull grows faster than the zoom, fills the screen and fades out in the second half.
+			// A temple grows to the screen size and stays, faint, as the background, with its altar on top.
 			const into = l == lairIn && cam.zoom > GRID,
-				z = into ? s * (cam.zoom / GRID) ** 1.5 : s;
-			ctx.globalAlpha = into ? clamp((2 * (LAIR_ZOOM - cam.zoom)) / (LAIR_ZOOM - GRID)) : fade;
+				z = into ? Math.min(s * (cam.zoom / GRID) ** 1.5, l.temple ? Math.min(W, H) : 1e9) : s;
+			ctx.globalAlpha = into ? Math.max(l.temple && 0.4, clamp((2 * (LAIR_ZOOM - cam.zoom)) / (LAIR_ZOOM - GRID))) : fade;
 			drawTile(
 				ctx,
-				SPRITE_LAIR,
-				l == lairLit ? PAL_YELLOW : l.cleared ? PAL_GREY : PAL_RED,
+				l.temple ? SPRITE_TEMPLE : SPRITE_LAIR,
+				l == lairLit && !into
+					? PAL_YELLOW
+					: l.temple
+						? zones[l.zone].cleared
+							? l.pal
+							: PAL_GREY
+						: l.cleared
+							? PAL_GREY
+							: PAL_RED,
 				sx - z / 2,
 				sy - z / 2,
 				z / TILE_SIZE
 			);
+			ctx.globalAlpha = 1;
+			if (into && l.temple && monstersShown())
+				drawTile(ctx, SPRITE_ALTAR, l == lairLit ? PAL_YELLOW : l.pal, sx - s / 2, sy - s / 2, s / TILE_SIZE);
 		}
-	ctx.globalAlpha = 1;
 }

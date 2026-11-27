@@ -124,12 +124,13 @@ class Monster extends Creature {
 		if (
 			player.attackTime > 0 &&
 			player.swing != this.swing &&
-			player.distance(this, SWORD_REACH * player.swordSize) <
-				this.size * CREATURE_RADIUS + SWORD_RADIUS * player.swordSize
+			player.distance(this, SWORD_REACH * playerStat(STAT_REACH)) <
+				this.size * CREATURE_RADIUS + SWORD_RADIUS * playerStat(STAT_REACH)
 		) {
+			const damage = playerStat(STAT_STRENGTH);
 			this.swing = player.swing;
-			this.hit(SWORD_DAMAGE);
-			hudSay("You hit " + this.name + " for " + SWORD_DAMAGE + " damage");
+			this.hit(damage);
+			hudSay("You hit " + this.name + " for " + damage + " damage");
 			this.pause = MONSTER_PAUSE;
 			this.target = 0; // walk somewhere new after the pause
 
