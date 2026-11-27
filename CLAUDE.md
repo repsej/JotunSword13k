@@ -4,7 +4,7 @@
 
 - Questions are just questions, answer them, but don't change anything before you have my blessing.
 
-**Never read, edit or reference `todo.txt`.** It is the developer's personal file.
+**Never read, edit or reference `todo.txt`.** It is the developer's personal file. The one exception: "commit all" commits it too (`git add -A`).
 
 ## Size-first rules (most important)
 
@@ -25,11 +25,15 @@
 - All `src/js/**/*.js` files are **concatenated alphabetically into one script** (by the [Makefile](Makefile), into `dist/index.js`). No modules, imports or exports: everything is a global in one shared scope.
   - Concat order matters for `class` and `const`/`let` (no hoisting across order). `_`-prefixed files (`_sprite`, `_gameobject`, `_player`, `_palette`) sort before lowercase files and hold base pieces. `engine.js` comes before `game.js`.
   - `game.js` is the entry point. Code that runs at load time must only use things defined earlier, or run inside a callback. The game starts in `onload`, after the whole script has run.
-- [engine.js](src/js/engine.js): canvas, resize, keyboard input (`engine.keys`, `keyWasPressed`), the object list and the `requestAnimationFrame` loop. `update(dt)` takes seconds; `tweenUpdate` takes ms.
+- [engine.js](src/js/engine.js): canvas, resize, keyboard input (`engine.keys`, `keyWasPressed`), pointer input (`engine.click`, `engine.drag`), the object list and the `requestAnimationFrame` loop. `update(dt)` takes seconds; `tweenUpdate` takes ms.
 - [_sprite.js](src/js/_sprite.js): the sprite tile numbers (15×15 tiles, data in `TILESET`) and `drawTile(ctx, tile, pal, x, y, scale)`, which draws each tile and palette once into a small cached canvas, then scales it up with one `drawImage`. `pal` is an index into `PALETTES` ([_palette.js](src/js/_palette.js)), one hex string split at load.
-- [_gameobject.js](src/js/_gameobject.js) / [_player.js](src/js/_player.js): `Creature`, the shared base of the player and monsters (world position, sprite drawing with flip, white hit blink, health bar, walking to a target). World coordinates are island coordinates; convert with `islandWorldToScreen`.
+- [_gameobject.js](src/js/_gameobject.js) / [_player.js](src/js/_player.js): `Creature`, the shared base of the player and monsters (world position, sprite drawing with flip, white hit flash, health bar, walking to a target). [_player.js](src/js/_player.js) also has the `STATS` table (name, start value, gain per level, temple realm, gold per level) and `playerStat(i)`. World coordinates are island coordinates; convert with `islandWorldToScreen`.
 - [island.js](src/js/island.js): procedural island (noise, shading, light map), the camera (`cam`, `islandSetCam`, zoom), the 3×3 world zones with reveal order and fog. Functions are prefixed `island…`. The tweakable constants at the top are tuning values.
-- [title.js](src/js/title.js): title screen (logo from tiles 11–12, drifting fog noise, credits). Clicking calls `gameStart()` in game.js.
+- [lair.js](src/js/lair.js): lairs (placement, monster groups, finding, entering, leaving, drawing). [temple.js](src/js/temple.js): temples, which are entries in the same `lairs` list (`temple: 1`), plus the altar and donating.
+- [monsters.js](src/js/monsters.js): the `MONSTERS` table and `Monster`. [gold.js](src/js/gold.js): dropped gold sacks.
+- [hud.js](src/js/hud.js): gold counter, the bottom feedback message (`hudSay`) and floating damage numbers (`FloatText`).
+- [save.js](src/js/save.js): save and load in localStorage. [music.js](src/js/music.js): generated music per zone. [gameeffects.js](src/js/gameeffects.js): ZzFX sound effects. [debug.js](src/js/debug.js): debug-only tables (behind `DEBUG`).
+- [title.js](src/js/title.js): title screen (logo from game tiles 0–1, drifting fog noise, credits). Clicking calls `gameStart()` in game.js.
 - [tween.js](src/js/tween.js): minimal property tweening with easing.
 - [bg.js](src/js/bg.js): background generator, currently unused but kept for possible later use. Don't delete it. Uglify's `--toplevel` drops it from the build while it's unused.
 - `Inspiration/` holds old reference HTML experiments. It isn't part of the build, so don't edit it.

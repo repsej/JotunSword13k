@@ -6,18 +6,20 @@ DESIGN
 
 (a tad bit Ginormo Sword inspired)
 
-Controlled with arrow keys, mouse click or touch.  Auto hitting all the time.
+Controlled with arrow keys, mouse click or touch. Auto hitting in lairs.
 
-Stats:
+Stats, raised by donating gold at the temples (one temple per stat):
 
-Strength
-Endurance
-Attack speed
-Sword level (=size of sword)
+Strength (sword damage)
+Health (max hp)
+Movement (move speed)
+Sword Size
+Fury (attack speed)
+Luck (gold drops)
 
 
 If I have the space for it:
- - Elementary magic 
+ - Elementary magic
  - Player spells
 
 Screens:
@@ -25,25 +27,21 @@ Screens:
  - Title screen with logo and maybe choose difficulty
 
  - Map screen:
-    - One overview map of the whole island.  
-    - Divided into 9 zones put in a spiral pattern.  
+    - One overview map of the whole island.
+    - Divided into 9 zones ("realms"), opened one by one from the bottom left, snaking up to the top right.
 	- Game ends on the mountain top.
- - Zone screen.  
-    - bg: Zoomed in zone of map.   
-	- 4 normal lairs and one boss.
-	- Maybe a special building: home, smith, shrines
+ - Zone screen.
+    - bg: Zoomed in zone of map.
+	- 3-4 hidden lairs, found by walking close. Maybe a boss.
+	- A temple in some zones, closed until all its lairs are cleared.
+	- Clearing all lairs opens the next zone.
  - Lair screen
-    - bg: Very zoomed in map?  With 
+    - bg: Very zoomed in map.
 	- Fight monsters
-	- Collect loot
- - Home:
-	- See stats
- - Smith:
-	- Improve sword
- - Shrines:
-   - Improve stats
+	- Collect gold
+ - Temple screen:
+	- See the stat's level
+	- Donate gold at the altar to raise it
 
  - Win screen:
    - You won in x minutes
-
-   

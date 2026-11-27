@@ -67,7 +67,8 @@ too needs something to show while the new map builds (the old map, or fog), whic
 light map (`buildLightMap`), which can be slow on phones now that the viewport meta gives the canvas full resolution.
 
 **Catch:** octaves 8-10 add at most about 1/128 of the height, invisible except up close. The terrain still changes
-very slightly everywhere, so a lair right on a terrain border could change terrain, and so its monsters.
+very slightly everywhere. Lairs now pick spots well inside one terrain, but a lair could still change spot,
+terrain, and so its monsters.
 
 # Zip size ideas
 

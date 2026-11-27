@@ -1,8 +1,9 @@
 {
 	"spellright.language": ["en"],
-	"spellright.documentTypes": ["markdown", "latex", "plaintext"],
+	"spellright.documentTypes": ["latex", "plaintext"], // not markdown
 	"spellright.ignoreFiles": ["**/.gitignore", "**/.spellignore", "**/CLAUDE.md", "**/todo.txt"],
 	"spellchecker.ignoreFilenames": ["CLAUDE.md", "todo.txt"],
+	"spellchecker.documentTypes": ["latex", "plaintext"], // not markdown
 	"makefile.configureOnOpen": false,
 	// No colour swatches in plain text (todo.txt)
 	"[plaintext]": { "editor.colorDecorators": false }
