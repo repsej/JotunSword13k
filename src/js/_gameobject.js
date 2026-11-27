@@ -1,5 +1,8 @@
 /** @format */
 
+const CREATURE_FLASH = 0.2; // seconds a hit lasts (the player can't be hit again, a killed monster stays)
+const CREATURE_RADIUS = 0.3; // hit circle radius in sprite sizes (times size): a bit inside the 15x15 tile
+
 // Shared base for the player and the monsters.
 // x, y is the world (island) position of the centre. Drawn from a tileset sprite at spriteScale() * size,
 // flipped by dir (the sprites face left), with a health bar over the head and a white blink when hit.
@@ -10,7 +13,7 @@ class Creature {
 		this.size = size; // times the player's size
 		this.hp = this.maxHp = hp;
 		this.dir = 1; // 1 = facing right, -1 = facing left
-		this.flash = 0; // seconds left of the white blink
+		this.flash = 0; // seconds left of the hit (white at its start)
 		this.angle = 0; // rotation of the sprite (radians), e.g. spinning when dying
 		/** @type {number[] | 0} world position to walk to, 0 = none */
 		this.target = 0;
@@ -18,7 +21,7 @@ class Creature {
 		this.pal = palette; // index into PALETTES
 	}
 
-	/** Takes damage and blinks white for `time` seconds */
+	/** Takes damage and flashes white (see CREATURE_WHITE). time = seconds the hit lasts */
 	hit(damage, time = CREATURE_FLASH) {
 		this.hp = Math.max(0, this.hp - damage);
 		this.flash = time;
@@ -78,8 +81,11 @@ class Creature {
 		ctx.save();
 		ctx.rotate(this.angle);
 		ctx.scale(-this.dir, 1); // the sprites face left, so flip when facing right
-		// Blinks between white and normal while hit
-		drawTile(ctx, this.tile, this.flash > 0 && (this.flash * 20) % 2 < 1 ? PAL_WHITE : this.pal, -7.5, -7.5);
+
+		// White once at the start of a hit. Longer flashes (the player dying) blink once every CREATURE_FLASH.
+		const white = this.flash > 0 && this.flash < CREATURE_FLASH;
+
+		drawTile(ctx, this.tile, white ? PAL_WHITE : this.pal, -7.5, -7.5);
 		this.drawHeld(ctx);
 		ctx.restore();
 
@@ -94,9 +100,6 @@ class Creature {
 		ctx.restore();
 	}
 }
-
-const CREATURE_FLASH = 0.3; // seconds of white blinking when hit
-const CREATURE_RADIUS = 0.3; // hit circle radius in sprite sizes (times size): a bit inside the 15x15 tile
 
 /** World pixels to move this frame at speed (fractions of the shorter screen side per second), the same on screen at every zoom */
 function creatureStep(speed, dt) {

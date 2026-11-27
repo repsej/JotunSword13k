@@ -3,7 +3,6 @@ MUSTS:
 
 
 
- - Only flash once per hit both player and monsters ... too much flashing
 
  - Stop attacking when player dies
 
@@ -47,6 +46,7 @@ MAYBES:
 ---
 
 DONE:
+ - Only flash once per hit both player and monsters ... too much flashing
  - Combat logs no more.  Instead have two things:
    - Float texts for damage to monsters and player ... just the number ... color coded by their palette ... 
    - And a feedback text bottom center in the hud.  For helping and communicating many things.  
