@@ -5,10 +5,11 @@
 // The feedback message helps the player along. The last one stays, until the next or a screen change clears it.
 // Damage shows as numbers floating up from the creature (FloatText), in its palette's colour.
 // Seconds a floating number lives. It shows white for FLOAT_WHITE seconds, then stays still in
-// its colour, and fades out in the second half.
+// its colour, and fades out and shrinks to half its size in the second half.
 const FLOAT_TIME = 0.6;
 const FLOAT_WHITE = 0.15;
-const FLOAT_SPREAD = 0.5; // random offset from the creature, up to this many sprite sizes across
+const FLOAT_SIZE = 0.5; // font size at the start, in sprite sizes
+const FLOAT_SPREAD = 0.3; // random offset from the creature, up to this many sprite sizes across
 
 let hudMessage = "";
 
@@ -53,14 +54,14 @@ class FloatText {
 	draw(ctx) {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y),
 			s = spriteScale() * TILE_SIZE,
-			f = clamp((2 * this.time) / FLOAT_TIME - 1); // 0 in the first half, then 0 -> 1 while it fades
+			f = clamp((2 * this.time) / FLOAT_TIME - 1); // 0 in the first half, then 0 -> 1 while it fades and shrinks
 		ctx.globalAlpha = 1 - f;
 		hudText(
 			ctx,
 			this.text,
 			sx + s * this.ox,
 			sy - s * (0.5 + this.oy),
-			s / 3,
+			s * FLOAT_SIZE * (1 - f / 2),
 			"center",
 			this.time < FLOAT_WHITE ? "#fff" : this.colour,
 			1
