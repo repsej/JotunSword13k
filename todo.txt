@@ -11,17 +11,6 @@ MUSTS:
  - Call zones for realms in player communication.
 
 
-
-
-
-Feedback text bottom center in hud.
- - "Hit fish (lvl 3)" + float text with dam
- - When all lairs have been cleared write on screen: "Move to screen edge to leave the zone"
- - "A new ream is discovered"
- - "Attack to enter the realm"
- - Trying to enter a closed one shall write: "Temple of XXX is closed"
-
-
 MAYBES:
  - Feedback text: Have a queue for showing many messages one after the other.  The feedback shall show each message at least 1 second before showing the next ... queuing up messages if neccesary
 

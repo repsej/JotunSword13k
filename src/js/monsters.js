@@ -120,8 +120,11 @@ class Monster extends Creature {
 		if (
 			player.attackTime > 0 &&
 			player.swing != this.swing &&
-			player.distance(this, SWORD_REACH * playerStat(STAT_REACH)) <
-				this.size * CREATURE_RADIUS + SWORD_RADIUS * playerStat(STAT_REACH)
+			SWORD_HITS.some(
+				(p) =>
+					player.distance(this, (SWORD_HAND + p * playerStat(STAT_REACH)) / TILE_SIZE) <
+					this.size * CREATURE_RADIUS + SWORD_RADIUS * playerStat(STAT_REACH)
+			)
 		) {
 			const damage = playerStat(STAT_STRENGTH);
 			this.swing = player.swing;

@@ -7,9 +7,12 @@ const TOUCH_LIFT = 5; // with touch, the feet walk to this many sprite pixels ab
 const PLAYER_SAFE = 1; // seconds the player blinks and can't be hurt again after a monster hit
 const PLAYER_LAIR_START = 0.3; // entering a lair, the player starts this far left of its centre (0.5 = the screen edge)
 const SWING_TIME = 0.5; // seconds the sword swing shows (shorter if attacks come faster)
-// The sword's hit circle during an attack, in sprite sizes (times swordSize): its centre this far in front, and radius
-const SWORD_REACH = 0.75;
-const SWORD_RADIUS = 0.35;
+// During an attack the sword points forward from the hand, SWORD_HAND sprite pixels in front of the player's centre.
+// It hits with SWORD_HITS circles along the blade (sprite pixels from the hand, times Reach), each SWORD_RADIUS
+// sprite sizes (times Reach) wide, so the hit area grows with the drawn sword.
+const SWORD_HAND = 7;
+const SWORD_HITS = [2, 4, 6, 8];
+const SWORD_RADIUS = 0.15;
 const PLAYER_DEATH = 1.5; // seconds of the death animation: spinning, shrinking and blinking
 const PLAYER_DEATH_SPINS = 2; // turns during it
 
@@ -283,7 +286,7 @@ class Player extends Creature {
 	// Sword in the raised hand while idle; during an attack it swings from up to straight forward
 	drawHeld(ctx) {
 		const attacking = this.attackTime > 0;
-		ctx.translate(attacking ? -7 : -5, attacking ? -0.5 : -3);
+		ctx.translate(attacking ? -SWORD_HAND : -5, attacking ? -0.5 : -3);
 		ctx.rotate(attacking ? -Math.PI / 2 : 0);
 		const reach = playerStat(STAT_REACH);
 		ctx.scale(reach, reach);
