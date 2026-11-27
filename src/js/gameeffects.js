@@ -9,8 +9,9 @@ const sound_ping = new Sound([1.04, 0, 2e3, , 0.02, 0.01, , 2.2, , , 50, , , , ,
 // prettier-ignore
 const sound_monster_hit = new Sound([2,.1,523.2511,.13,,.12,4,1.23,-46.2,,-100,.01,.01,,114,,.21,.85,.05]); // Loaded Sound 1385
 
+// Explosion: a monster or the player dies
 // prettier-ignore
-const sound_player_die = new Sound([4,.5,802,.1,.05,.5,4,4.59,,,,,,1.2,,2,.21,.31,.1,.1]);
+const sound_explode = new Sound([4,.5,802,.1,.05,.5,4,4.59,,,,,,1.2,,2,.21,.31,.1,.1]);
 
 // prettier-ignore
 const sound_pickup = new Sound([.7,,118,.03,.28,.41,1,.2,-6,-162,-109,.05,.1,,,,,.51,.27,.06,496]); // Powerup 1173
@@ -24,7 +25,12 @@ const sound_appear = new Sound([, , 336, 0.03, 0.21, 0.3, , 2.1, , -22, , , 0.1,
 // Ouch: the player's hurt sound, a short saw sliding down with some noise. Also the template the monsters' hurt
 // voices are made from (monsterVoice in monsters.js).
 // prettier-ignore
-const OUCH = [1.5, 0.1, 250, 0.01, 0.05, 0.15, 2, 1.5, -6, , , , , 0.5, , , , 0.7, 0.05];
+const OUCH = [2,,174,.01,.03,.04,,1.7774561036300067,-1,,,,,2,,.1,.1,.9,.03]
+const OUCH_DELAY = 0.12; // seconds after the hit: the ouch is the response to the damage
+
+
+
+
 const sound_player_hurt = new Sound(OUCH);
 
 // The dodo's own hurt sound

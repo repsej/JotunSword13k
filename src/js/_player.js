@@ -13,8 +13,11 @@ const SWING_TIME = 0.5; // seconds the sword swing shows (shorter if attacks com
 const SWORD_HAND = 7;
 const SWORD_HITS = [2, 4, 6, 8];
 const SWORD_RADIUS = 0.15;
-const PLAYER_DEATH = 1.5; // seconds of the death animation: spinning, shrinking and blinking
-const PLAYER_DEATH_SPINS = 2; // turns during it
+const PLAYER_DEATH = 1.5; // seconds the player is gone after exploding, before waking up in the zone view
+// Its explosion: particles, how far out they fly and how high they jump (see Burst), in sprite sizes
+const PLAYER_BURST = 60;
+const PLAYER_BURST_REACH = 1.5;
+const PLAYER_BURST_HIGH = 3;
 
 // Where the player is (player.place). Later also home, smithy and magic shop.
 const PLACE_OVERWORLD = 0; // the overview map. 0, so `if (this.place)` means zoomed in somewhere.
@@ -72,25 +75,20 @@ class Player extends Creature {
 	update(dt, engine) {
 		super.update(dt);
 
-		// Out of health: the death animation, then wake up in the zone view with full health. The lair stays uncleared.
-		// Blinking the whole time also keeps the monsters from hurting it.
+		// Out of health: explodes like a monster and is gone for a while, then wakes up in the zone view with full
+		// health. The lair stays uncleared. The flash the whole time also keeps the monsters from hurting it.
 		if (!this.hp && !this.dying) {
 			this.dying = this.flash = PLAYER_DEATH;
 			this.attackTime = 0; // end the swing (update stops here while dying, so it would stay out and keep hitting)
 			this.tile = SPRITE_PLAYER;
-			sound_player_die.play();
-			engine.add(new Burst(this, this.pal, 24, 1, 1));
+			sound_explode.play();
+			engine.add(new Burst(this, this.pal, PLAYER_BURST, PLAYER_BURST_REACH, PLAYER_BURST_HIGH));
 			hudSay("You died");
 		}
 		if (this.dying) {
 			this.dying = Math.max(0, this.dying - dt);
-			const left = this.dying / PLAYER_DEATH; // 1 -> 0
-			this.angle = (1 - left) * PLAYER_DEATH_SPINS * 2 * Math.PI;
-			this.size = left;
 			if (!this.dying) {
 				this.hp = this.maxHp;
-				this.size = 1;
-				this.angle = 0;
 				if (this.place == PLACE_LAIR) this.leaveLair();
 			}
 			return;
@@ -267,6 +265,7 @@ class Player extends Creature {
 	}
 
 	draw(ctx) {
+		if (this.dying) return; // exploded
 		// Small cross on the ground where the player is walking to (at the feet, unless leaving), in sprite pixels
 		if (this.target) {
 			const [cx, cy] = islandWorldToScreen(...this.target);

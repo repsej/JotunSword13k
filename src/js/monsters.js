@@ -159,14 +159,17 @@ class Monster extends Creature {
 			const damage = playerStat(STAT_STRENGTH);
 			this.swing = player.swing;
 			this.hit(damage, this.hp > damage ? CREATURE_FLASH : MONSTER_DEAD);
-			if (!this.hp) burstDeath(this);
+			if (!this.hp) {
+				burstDeath(this);
+				sound_explode.play();
+			}
 			hudSay("Hit " + this.name + " (level " + this.level + ")");
 			engine.add(new FloatText(this, damage, this.pal));
 			burstHit(this, damage);
 			this.pause = MONSTER_PAUSE / playerStat(STAT_HASTE);
 			this.target = 0; // walk somewhere new after the pause
 
-			this.voice.playNotePure(this.pitch, 0, 1);
+			this.voice.playNotePure(this.pitch, 0, 1, audioContext.currentTime + OUCH_DELAY);
 			sound_monster_hit.play();
 		}
 
@@ -175,7 +178,7 @@ class Monster extends Creature {
 			player.hit(this.damage, PLAYER_SAFE);
 			engine.add(new FloatText(player, Math.round(this.damage), player.pal));
 			burstHit(player, this.damage);
-			sound_player_hurt.play();
+			sound_player_hurt.playNotePure(0, 0, 1, audioContext.currentTime + OUCH_DELAY);
 		}
 
 		// Wander: walk to a random spot in the lair, then pick a new one

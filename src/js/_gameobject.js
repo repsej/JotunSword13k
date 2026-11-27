@@ -14,7 +14,6 @@ class Creature {
 		this.hp = this.maxHp = hp;
 		this.dir = 1; // 1 = facing right, -1 = facing left
 		this.flash = 0; // seconds left of the hit (white at its start)
-		this.angle = 0; // rotation of the sprite (radians), e.g. spinning when dying
 		/** @type {number[] | 0} world position to walk to, 0 = none */
 		this.target = 0;
 		this.tile = tile;
@@ -79,7 +78,6 @@ class Creature {
 		ctx.scale(s, s); // 1 unit = 1 sprite pixel
 
 		ctx.save();
-		ctx.rotate(this.angle);
 		ctx.scale(-this.dir, 1); // the sprites face left, so flip when facing right
 
 		// White once at the start of a hit. A killed monster stays white until it goes (MONSTER_DEAD).
