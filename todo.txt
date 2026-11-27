@@ -2,6 +2,7 @@ MUSTS:
 
  - Add home in first zone instead of a temple.  Sprite index 7.  See all you stats.  
 
+
 ---
 
 
@@ -36,6 +37,8 @@ MAYBES:
 ---
 
 DONE:
+ - Temple of health, not endurance
+ - Temple of luck
  - Sprites shall be rendered to a cached canvas and drawn together with one drawImage.
 
  - Added temples and upgradeable stats

@@ -25,16 +25,18 @@ const PLACE_LAIR = 2; // inside a lair (or a temple)
 const STATS = [
 	// name, value at level 0, gain per level, realm of its temple, gold per level
 	["Strength", 8, 2, 1, 100], // sword damage
-	["Endurance", 48, 2, 2, 100], // max hp: (lvl + 24) * 2
+	["Health", 48, 2, 2, 100], // max hp: (lvl + 24) * 2
 	["Agility", 0.33, 0.02, 3, 100], // move speed: fractions of the shorter screen side per second, at every zoom level
 	["Reach", 0.9, 0.1, 4, 100], // sword size
 	["Haste", 1.4, 0.1, 5, 100], // attacks per second in a lair (automatic)
+	["Luck", 0.9, 0.1, 6, 100], // times the gold drop chance, and the number of sacks from the last monster
 ];
 const STAT_STRENGTH = 0;
-const STAT_ENDURANCE = 1;
+const STAT_HEALTH = 1;
 const STAT_AGILITY = 2;
 const STAT_REACH = 3;
 const STAT_HASTE = 4;
+const STAT_LUCK = 5;
 
 /** The player's current value of stat i (STAT_*) */
 function playerStat(i) {
@@ -56,7 +58,7 @@ class Player extends Creature {
 
 		this.attackTime = 0; // seconds left of the current attack
 		this.swing = 0; // counts the attacks, so a swing hits each monster only once
-		this.lvl = [1, 1, 1, 1, 1]; // level of each stat (STATS), raised at the temples
+		this.lvl = [1, 1, 1, 1, 1, 1]; // level of each stat (STATS), raised at the temples
 		this.attackWait = 0; // seconds until the next automatic attack
 		this.dying = 0; // seconds left of the death animation, 0 = alive
 		this.gold = 0; // spent at the temples

@@ -1,7 +1,7 @@
 /** @format */
 
 // A sack of gold dropped by a killed monster. Walking over it picks it up. Gold left in a lair is lost when leaving.
-const GOLD_CHANCE = 0.5; // chance a killed monster drops gold
+const GOLD_CHANCE = 0.5; // chance a killed monster drops gold. Luck (STAT_LUCK) multiplies it and the sacks below.
 
 // The last monster in a lair drops GOLD_LAST to GOLD_LAST + GOLD_LAST_MORE sacks
 const GOLD_LAST = 3;

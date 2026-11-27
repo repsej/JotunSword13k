@@ -105,10 +105,11 @@ class Monster extends Creature {
 				engine.objects = engine.objects.filter((o) => o != this);
 				hudSay("You killed " + this.name);
 				const last = !engine.objects.some((o) => o instanceof Monster);
-				// i is a number of sacks, or true (1) / false (0) for one sack by chance
+				const luck = playerStat(STAT_LUCK);
+				// i is a number of sacks, or true (1) / false (0) for one sack by chance, times luck
 				for (
 					let i = /** @type {number} */ (
-						last ? GOLD_LAST + Math.random() * (GOLD_LAST_MORE + 1) : Math.random() < GOLD_CHANCE
+						(last ? GOLD_LAST + Math.random() * (GOLD_LAST_MORE + 1) : Math.random() < GOLD_CHANCE * luck) * luck
 					);
 					i >= 1;
 					i--

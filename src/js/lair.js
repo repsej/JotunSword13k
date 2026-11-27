@@ -61,7 +61,7 @@ function lairsCreate() {
 				zone,
 				temple: 1,
 				stat,
-				pal: PALETTES.push([80, 55, 25].map((l) => `hsl(${stat * 72} 60% ${l}%)`)) - 1,
+				pal: PALETTES.push([80, 55, 25].map((l) => `hsl(${stat * 60} 60% ${l}%)`)) - 1,
 				monsters: [],
 				found: 1,
 				cleared: 1,
@@ -153,7 +153,7 @@ function lairSpot(l, left = -0.35) {
 
 function lairEnter(l) {
 	lairIn = l;
-	player.hp = player.maxHp = playerStat(STAT_ENDURANCE); // the max hp may have grown since the last lair
+	player.hp = player.maxHp = playerStat(STAT_HEALTH); // the max hp may have grown since the last lair
 	islandSetCam(l.x * widthInPixels, l.y * heightInPixels, LAIR_ZOOM);
 	if (l.random) lairPick(l, new RandomGenerator(Math.random() * 1e9));
 	for (const [type, version] of l.monsters) engine.add(new Monster(l, MONSTERS[type], version));
