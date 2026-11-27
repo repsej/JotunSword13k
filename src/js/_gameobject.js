@@ -82,7 +82,7 @@ class Creature {
 		ctx.rotate(this.angle);
 		ctx.scale(-this.dir, 1); // the sprites face left, so flip when facing right
 
-		// White once at the start of a hit. Longer flashes (the player dying) blink once every CREATURE_FLASH.
+		// White once at the start of a hit.
 		const white = this.flash > 0 && this.flash < CREATURE_FLASH;
 
 		drawTile(ctx, this.tile, white ? PAL_WHITE : this.pal, -7.5, -7.5);
