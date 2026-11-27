@@ -25,11 +25,11 @@ const PLACE_LAIR = 2; // inside a lair (or a temple)
 // prettier-ignore
 const STATS = [
 	// name, start value, gain per level, realm of its temple, gold per level
-	["Strength", 10, 2, 1, 100], // sword damage
-	["Health", 50, 5, 2, 100], // max hp
-	["Agility", 0.35, 0.02, 3, 100], // move speed: fractions of the shorter screen side per second, at every zoom level
-	["Reach", 1, 0.1, 4, 100], // sword size
-	["Haste", 1.5, 0.1, 5, 100], // attacks per second in a lair (automatic)
+	["Strength", 10, 5, 1, 100], // sword damage
+	["Health", 50, 25, 2, 100], // max hp
+	["Movement", 0.35, 0.05, 3, 100], // move speed: fractions of the shorter screen side per second, at every zoom level
+	["Sword Size", 1, 0.5, 4, 100], // sword size
+	["Fury", 1.5, 0.2, 5, 100], // attacks per second in a lair (automatic)
 	["Luck", 1, 0.1, 6, 100], // times the gold drop chance, and the number of sacks from the last monster
 ];
 const STAT_STRENGTH = 0;

@@ -18,7 +18,7 @@ const LAIR_RANGE = 4; // monsters are picked from levels down to the lair level 
 const LAIR_GROUP = 0.5; // chance a lair is one kind of monster with a leader
 const LAIR_MAX = 8; // most monsters in a lair
 const LAIR_RANDOM = 0.3; // chance a lair gets new random monsters every time it's entered (the rest are always the same)
-const LAIR_TRIES = 12; // spots tried per lair to find one well inside a land terrain
+const LAIR_TRIES = 30; // spots tried per lair to find one well inside a land terrain
 const LAIR_ZOOM = GRID * 10;
 // Distances in sprite sizes on screen
 const LAIR_FIND = 1.2; // walking this close finds a lair
@@ -47,18 +47,25 @@ function lairsCreate() {
 		const step = REVEAL_ORDER.indexOf(zone);
 		for (let q = 0; q < 4; q++) {
 			if (q == skip) continue;
-			// Prefers land: tries up to LAIR_TRIES spots in the quarter, and keeps the first that's well inside one land
-			// terrain (or the last). The sea is height bands 0 and 1 (snow is -1, so unsigned it's big).
+			// Prefers land: tries up to LAIR_TRIES spots in the quarter and keeps the best: well inside one land terrain,
+			// else on land, else the sea. The sea is height bands 0 and 1 (snow is -1, so unsigned it's big).
 			/** @type {Lair} */
 			let l = /** @type {any} */ (0);
-			for (let t = LAIR_TRIES; t-- && (!l || lairBand(l) >>> 0 < 2 || !lairInside(l));)
-				l = {
+			for (let t = LAIR_TRIES, best = -1; t-- && best < 3;) {
+				/** @type {Lair} */
+				const c = {
 					x: ((zone % GRID) + (q % 2) / 2 + 0.175 + rng.float(0.15)) / GRID,
 					y: (Math.floor(zone / GRID) + (q >> 1) / 2 + 0.175 + rng.float(0.15)) / GRID,
 					zone,
 					found: 0,
 					cleared: 0,
 				};
+				const score = (lairBand(c) >>> 0 > 1 ? 2 : 0) + (lairInside(c) ? 1 : 0);
+				if (score > best) {
+					l = c;
+					best = score;
+				}
+			}
 			l.level = Math.round(2 ** step * (1 + rng.float(LAIR_LEVEL_SPREAD)));
 			l.random = rng.float() < LAIR_RANDOM;
 			lairPick(l, rng);
