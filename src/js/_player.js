@@ -126,7 +126,8 @@ class Player extends Creature {
 		if (dx || dy) this.target = 0; // the keys cancel click-to-move
 
 		// Click/touch, or drag while held. Dragging moves the walk target but keeps the facing, so you can walk
-		// around while hacking away at a group of monsters.
+		// around while hacking away at a group of monsters. Ignored while the camera moves to a new screen.
+		if (tweens.some((t) => t.obj == cam)) engine.click = engine.drag = 0;
 		const click = engine.click;
 		if (click || engine.drag) {
 			const [sx, sy] = islandWorldToScreen(this.x, this.y);

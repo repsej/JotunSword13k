@@ -13,12 +13,18 @@ function hudSay(text) {
 	hudMessage = text;
 }
 
-/** Text with a hard drop shadow, so it reads on light ground like snow. size = the font size in canvas pixels. */
-function hudText(ctx, text, x, y, size, align = "center", colour = "#fff") {
+/**
+ * Text with a hard drop shadow (or a black outline), so it reads on light ground like snow.
+ * size = the font size in canvas pixels.
+ */
+function hudText(ctx, text, x, y, size, align = "center", colour = "#fff", outline = 0) {
 	ctx.font = "bold " + size + "px monospace";
 	ctx.textAlign = align;
-	ctx.fillStyle = "#000";
-	ctx.fillText(text, x + size / 8, y + size / 8);
+	ctx.fillStyle = ctx.strokeStyle = "#000";
+	ctx.lineWidth = size / 5;
+	ctx.lineJoin = "round";
+	if (outline) ctx.strokeText(text, x, y);
+	else ctx.fillText(text, x + size / 8, y + size / 8);
 	ctx.fillStyle = colour;
 	ctx.fillText(text, x, y);
 }
@@ -42,7 +48,7 @@ class FloatText {
 			s = spriteScale() * TILE_SIZE,
 			t = this.time / FLOAT_TIME;
 		ctx.globalAlpha = clamp(2 - 2 * t);
-		hudText(ctx, this.text, sx, sy - s * (0.5 + t / 2), s / 3, "center", this.colour);
+		hudText(ctx, this.text, sx, sy - s * (0.5 + t / 2), s / 3, "center", this.colour, 1);
 		ctx.globalAlpha = 1;
 	}
 }

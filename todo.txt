@@ -1,8 +1,11 @@
 MUSTS:
 
- - Add gold multiplicator variable to tweak game
- - Outline floattexts and info text no dropshadow
- - 
+
+
+
+ - Only flash once per hit both player and monsters ... too much flashing
+
+ - Stop attacking when player dies
 
 
  - Add home in first realm instead of a temple.  Sprite index 7.  See all you stats.  
