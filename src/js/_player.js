@@ -95,7 +95,9 @@ class Player extends Creature {
 			return;
 		}
 
-		const step = creatureStep(playerStat(STAT_AGILITY), dt);
+		// No moving or clicking while the camera moves to a new screen
+		const zooming = tweens.some((t) => t.obj == cam);
+		const step = zooming ? 0 : creatureStep(playerStat(STAT_AGILITY), dt);
 		// In a lair with monsters, not a temple
 		const fighting = this.place == PLACE_LAIR && !this.lair.temple;
 
@@ -134,8 +136,8 @@ class Player extends Creature {
 		if (dx || dy) this.target = 0; // the keys cancel click-to-move
 
 		// Click/touch, or drag while held. Dragging moves the walk target but keeps the facing, so you can walk
-		// around while hacking away at a group of monsters. Ignored while the camera moves to a new screen.
-		if (tweens.some((t) => t.obj == cam)) engine.click = engine.drag = 0;
+		// around while hacking away at a group of monsters.
+		if (zooming) engine.click = engine.drag = 0;
 		const click = engine.click;
 		if (click || engine.drag) {
 			const [sx, sy] = islandWorldToScreen(this.x, this.y);
