@@ -26,6 +26,31 @@ const MONSTER_DEAD = 0.4; // seconds a killed monster stays, shown as hit, befor
 const MONSTER_PAUSE = 0.6;
 const MONSTER_SPAWN_LEFT = 0.05; // monsters spawn right of this (in screen widths from the lair centre), away from the player
 
+// Hurt voices: each monster type gets its own, made once from a seed by changing the player's ouch (OUCH). Bigger
+// monsters sound lower, and hard and extreme versions play it MONSTER_VOICE_DOWN semitones lower per version.
+// The dodo has its own squark.
+const MONSTER_VOICE_DOWN = 4;
+/** @type {Sound[]} by MONSTERS index */
+const monsterVoices = [];
+
+/** The hurt voice of MONSTERS row type */
+function monsterVoice(type) {
+	const i = MONSTERS.indexOf(type);
+	if (type[0] == SPRITE_DODO) return sound_squark;
+	if (!monsterVoices[i]) {
+		const rng = new RandomGenerator(i * 999 + 7),
+			p = OUCH.slice();
+		p[2] = (OUCH[2] / type[1]) * rng.float(0.5, 1.5); // pitch
+		p[4] = rng.float(0.03, 0.15); // length
+		p[6] = rng.int(4); // wave: sine, triangle, saw or tan
+		p[8] = rng.float(-80, 80); // slide
+		p[13] = rng.float(0, 0.5); // noise
+		p[14] = rng.float(0, 40); // modulation
+		monsterVoices[i] = new Sound(p);
+	}
+	return monsterVoices[i];
+}
+
 // All monsters are dancing monsters: they flip from side to side.
 // Some sprites are used for several monsters with other sizes, terrains, palettes and stats (e.g. the demons).
 // Start levels are spread so every terrain has versions near every lair level (1, 2, 4 ... about 330):
@@ -95,6 +120,8 @@ class Monster extends Creature {
 		this.lair = lair;
 		this.speed = speed;
 		this.phase = Math.random() * 2; // so the dancers don't all flip at the same time
+		this.voice = monsterVoice(type);
+		this.pitch = -MONSTER_VOICE_DOWN * version;
 	}
 
 	update(dt) {
@@ -139,8 +166,7 @@ class Monster extends Creature {
 			this.pause = MONSTER_PAUSE / playerStat(STAT_HASTE);
 			this.target = 0; // walk somewhere new after the pause
 
-			if (this.tile == SPRITE_DODO) sound_squark.play();
-
+			this.voice.playNotePure(this.pitch, 0, 1);
 			sound_monster_hit.play();
 		}
 
@@ -149,7 +175,7 @@ class Monster extends Creature {
 			player.hit(this.damage, PLAYER_SAFE);
 			engine.add(new FloatText(player, Math.round(this.damage), player.pal));
 			burstHit(player, this.damage);
-			sound_squark.play();
+			sound_player_hurt.play();
 		}
 
 		// Wander: walk to a random spot in the lair, then pick a new one

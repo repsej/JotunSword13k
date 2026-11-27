@@ -21,6 +21,13 @@ const sound_appear = new Sound([, , 336, 0.03, 0.21, 0.3, , 2.1, , -22, , , 0.1,
 // const sound_walk = new Sound([0.3, 0.1, 50, 0.005, , 0.01, 4, , , , , , , , 10, , , 0.5]);
 
 
+// Ouch: the player's hurt sound, a short saw sliding down with some noise. Also the template the monsters' hurt
+// voices are made from (monsterVoice in monsters.js).
+// prettier-ignore
+const OUCH = [1.5, 0.1, 250, 0.01, 0.05, 0.15, 2, 1.5, -6, , , , , 0.5, , , , 0.7, 0.05];
+const sound_player_hurt = new Sound(OUCH);
+
+// The dodo's own hurt sound
 // prettier-ignore
 const sound_squark = new Sound([1, 0.2, 600, 0.05, 0.13, 0.13, 2, 0.5, 50, , 10, 0.11, 0.02, , 20, 0.12, , , , 0.5, 5e3 ]);
 
