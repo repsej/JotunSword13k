@@ -14,6 +14,7 @@ class Creature {
 		this.target = 0;
 		this.tile = tile;
 		this.pal = palette;
+		this.flipY = this.grow = 1;
 	}
 
 	hit(damage, time = CREATURE_FLASH) {
@@ -67,7 +68,7 @@ class Creature {
 		ctx.scale(s, s);
 
 		ctx.save();
-		ctx.scale(-this.dir, 1); // the sprites face left
+		ctx.scale(-this.dir * this.grow, this.flipY * this.grow); // the sprites face left
 
 		// A killed monster stays white until it goes
 		const white = this.flash > 0 && (this.flash < CREATURE_FLASH || (!this.hp && this instanceof Monster));

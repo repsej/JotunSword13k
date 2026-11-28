@@ -39,8 +39,12 @@ function debugTable(name, heads, makeRows, sortCol, color = () => "#fff", button
 			"background:#335;color:#fff;padding:4px 8px;white-space:nowrap;pointer-events:none}" +
 			// The tooltips and big sprites ignore the mouse, so they can't be hovered
 			".s{position:relative;display:inline-block}img{width:30px;image-rendering:pixelated}" +
-			".big{display:none;position:absolute;left:100%;top:50%;z-index:1;transform:translateY(-50%);width:150px;" +
-			"background:#335;padding:8px;pointer-events:none}.s:hover>.big{display:block}" +
+			".big{display:none;position:absolute;left:100%;top:50%;z-index:1;transform:translateY(-50%);" +
+			"background:#335;padding:8px;pointer-events:none}.big img{width:150px;display:block}.s:hover>.big{display:block}" +
+			// The dances of Monster.update, only while hovered. The big sprite's frame is its own span, so it stays put.
+			".s:not(:hover) img{animation:none!important}" +
+			"@keyframes fx{50%{scale:-1 1}}@keyframes fy{50%{scale:1 -1}}" +
+			"@keyframes fg{0%{scale:1.1}50%{scale:.9}}" +
 			"</style>" +
 			(button ? `<button data-button=1 style=position:fixed;top:8px;right:24px;z-index:3>${button[0]}</button>` : "") +
 			"<table><tr>" +
@@ -101,8 +105,11 @@ function debugSprite(type, version) {
 	const img = ctx.getImageData(0, 0, TILE_SIZE, TILE_SIZE);
 	for (let i = 3; i < img.data.length; i += 4) if (img.data[i] < 255) img.data[i] = 0;
 	ctx.putImageData(img, 0, 0);
-	const src = c.toDataURL();
-	return `<span class=s><img src=${src}><img class=big src=${src}></span>`;
+	const [tile, , , , , speed] = MONSTERS[type],
+		ms = 1000 / (1 + speed * 2),
+		dance = `style="animation:${tile == SPRITE_BAT ? "fy" : tile == SPRITE_MISSILE ? "fg" : "fx"} ${ms}ms steps(1) infinite ${-Math.random() * ms}ms"`,
+		src = c.toDataURL();
+	return `<span class=s><img ${dance} src=${src}><span class=big><img ${dance} src=${src}></span></span>`;
 }
 
 /** The same numbers as the Monster constructor */

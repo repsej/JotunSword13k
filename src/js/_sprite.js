@@ -8,6 +8,7 @@ const SPRITE_GOLD = 2;
 const SPRITE_LAIR = 3;
 const SPRITE_PLAYER = 17;
 const SPRITE_PLAYER_ATTACK = 18;
+const SPRITE_BAT = 13;
 const SPRITE_DODO = 23;
 const SPRITE_TEMPLE = 24;
 const SPRITE_ALTAR = 25;
