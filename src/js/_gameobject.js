@@ -72,10 +72,8 @@ class Creature {
 		// A killed monster stays white until it goes
 		const white = this.flash > 0 && (this.flash < CREATURE_FLASH || (!this.hp && this instanceof Monster));
 
-		ctx.save();
-		this.drawHeld(ctx); // behind the sprite, so the hand holds it
-		ctx.restore();
 		drawTile(ctx, this.tile, white ? PAL_HIT : this.pal, -7.5, -7.5);
+		this.drawHeld(ctx);
 		ctx.restore();
 
 		if (this.barShown()) {
