@@ -20,7 +20,9 @@ const PALETTES = (
 	"fff aab fc4," + // 14 logo
 	"0001 0001 0001," + // 15 logo shadow
 	"000 000 000," + // 16 black
-	"fb0 964 321" // 17 home
+	"fb0 964 321," + // 17 home
+	"fcd e5a 724," + // 18 pink
+	"aef 49c 136" // 19 cyan
 )
 	.split(",")
 	.map((p) => p.split(" ").map((c) => "#" + c));
