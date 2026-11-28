@@ -1,7 +1,9 @@
 /** @format */
 
-// 4 lairs per zone, seeded. Lair levels double per zone. A lair's monsters live in its terrain, and their levels add
-// up to about LAIR_BUDGET times its level. Temples and the home are in the same list.
+// 4 lairs per zone, seeded. A lair's monsters live in its terrain, and their levels add up to about LAIR_BUDGET times
+// its level. Temples and the home are in the same list.
+// Per zone, in reveal order. A lair gets up to LAIR_LEVEL_SPREAD more.
+const LAIR_LEVELS = [1, 2, 4, 7, 20, 40, 68, 300, 1800];
 const LAIR_LEVEL_SPREAD = 0.3;
 const LAIR_BUDGET = 2;
 const LAIR_RANGE = 4; // monster levels down to the lair level / this
@@ -57,7 +59,7 @@ function lairsCreate() {
 			if (!q && step + 1 == HOME_REALM)
 				Object.assign(l, { temple: 1, home: 1, pal: PAL_HOME, monsters: [], found: 1, cleared: 1 });
 			else {
-				l.level = Math.round(2 ** step * (1 + rng.float(LAIR_LEVEL_SPREAD)));
+				l.level = Math.round(LAIR_LEVELS[step] * (1 + rng.float(LAIR_LEVEL_SPREAD)));
 				lairChoices(l, rng);
 				lairPick(l, rng);
 			}
@@ -103,17 +105,22 @@ function lairChoices(l, rng) {
  * @param {RandomGenerator} rng
  */
 function lairPick(l, rng) {
-	let budget = LAIR_BUDGET * (l.level + 1),
-		legendary = 0;
 	const monsters = (l.monsters = []),
 		choice = () => l.choices[rng.int(l.choices.length)],
-		group = rng.float() < LAIR_GROUP && choice(),
 		pal = (type, version) => monsterPal(MONSTERS[type], version);
+	let budget = LAIR_BUDGET * (l.level + 1),
+		legendary = 0;
+	/** @type {number[] | 0} */
+	let group = rng.float() < LAIR_GROUP ? choice() : 0;
 	for (let tries = 0; tries < 30 && monsters.length < LAIR_MAX; tries++) {
 		const [type, low, high] = group || choice(),
 			base = MONSTERS[type][2],
 			top = Math.min(high, budget, legendary ? base * MONSTER_VERSIONS[3] - 1 : high);
-		if (top < low) continue;
+		if (top < low) {
+			// A group's kind may be legendary at every level it can have here, so the rest gets mixed
+			if (legendary) group = 0;
+			continue;
+		}
 		let level = low + rng.int(top - low + 1);
 		if (group && !monsters.length) level = Math.min(2 * level, top);
 		let version = 3;
