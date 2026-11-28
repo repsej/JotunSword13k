@@ -105,7 +105,7 @@ function createMusic(level) {
 
 let vol = 0.3;
 const MUSIC_KEY = "jotun13kMusic";
-let musicOn = +(localStorage[MUSIC_KEY] ?? !DEBUG);
+let musicOn = +(localStorage[MUSIC_KEY] ?? 1);
 
 function musicToggle() {
 	localStorage[MUSIC_KEY] = musicOn = +!musicOn;
