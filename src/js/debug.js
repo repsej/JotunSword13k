@@ -123,9 +123,9 @@ function debugSprite(type, version) {
 }
 
 /** The same numbers as the Monster constructor */
-function debugMonster(type, version) {
-	const [, size, base, hp, damage, speed, terrains, , , , name] = MONSTERS[type];
-	const level = base * MONSTER_VERSIONS[version];
+/** level: the version's start level if not given */
+function debugMonster(type, version, level = MONSTERS[type][2] * MONSTER_VERSIONS[version]) {
+	const [, size, , hp, damage, speed, terrains, , , , name] = MONSTERS[type];
 	return {
 		level,
 		name,
@@ -157,9 +157,7 @@ function debugWin() {
 			if (l.zone == zone && !l.temple) {
 				l.found = 1;
 				l.monsters.forEach(
-					([type, version], i) =>
-						(player.gold +=
-							monsterSacks(i == l.monsters.length - 1) * MONSTERS[type][2] * MONSTER_VERSIONS[version] * GOLD_FACTOR)
+					([, , level], i) => (player.gold += monsterSacks(i == l.monsters.length - 1) * level * GOLD_FACTOR)
 				);
 				lairClear(l);
 			}
@@ -226,7 +224,7 @@ function debugLairsToggle() {
 			"hp",
 			"dmg",
 			["", "Number of monster versions it picks from"],
-			["choices", "The monster versions it picks from on every visit (lairChoices)"],
+			["choices", "The monsters it picks from on every visit, and their levels here (lairChoices)"],
 			"found",
 			"cleared",
 			["", "Number of monsters"],
@@ -236,7 +234,7 @@ function debugLairsToggle() {
 			lairs
 				.filter((l) => !l.temple && (!player.place || l.zone == player.camZone)) // the zone's, all on the map
 				.map((l) => {
-					const monsters = l.monsters.map(([type, version]) => debugMonster(type, version));
+					const monsters = l.monsters.map(([type, version, level]) => debugMonster(type, version, level));
 					const names = l.monsters.map(([type, version]) => MONSTER_VERSION_NAMES[version] + MONSTERS[type][10]);
 					const sum = (key) => monsters.reduce((s, m) => s + m[key], 0);
 					const band = terrainThresholds.findIndex(
@@ -252,7 +250,10 @@ function debugLairsToggle() {
 						sum("hp"),
 						sum("damage"),
 						l.choices.length,
-						{ v: l.choices.length, html: l.choices.map(([type, version]) => debugSprite(type, version)).join("") },
+						{
+							v: l.choices.length,
+							html: l.choices.map(([type, low, high]) => debugSprite(type, 0) + low + "-" + high + " ").join(""),
+						},
 						{ v: l.found, html: l.found ? "yes" : "" },
 						{ v: l.cleared, html: l.cleared ? "yes" : "" },
 						{ v: monsters.length, html: l.monsters.map(([type, version]) => debugSprite(type, version)).join("") },

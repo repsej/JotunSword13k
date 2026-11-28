@@ -72,56 +72,56 @@ function lairsCreate() {
  * @param {RandomGenerator} rng
  */
 /**
- * The lair's own choice of monsters, from the seed: LAIR_KINDS_MIN to LAIR_KINDS_MAX different monsters, in all their versions that
- * fit its terrain and level.
- * Each visit picks its monsters from these.
+ * The lair's own choice of monsters, from the seed: LAIR_KINDS_MIN to LAIR_KINDS_MAX of those that live on its terrain
+ * and can have a level that fits it. Each: [MONSTERS index, lowest level, highest level] in this lair.
  * @param {Lair} l
  * @param {RandomGenerator} rng
  */
 function lairChoices(l, rng) {
-	const terrain = TERRAIN_BITS.at(lairBand(l));
-	const here = [];
-	MONSTERS.forEach((m, type) =>
-		MONSTER_VERSIONS.forEach(
-			(f, version) => m[6] & terrain && m[2] * f <= l.level && here.push([type, version, m[2] * f])
-		)
+	const terrain = TERRAIN_BITS.at(lairBand(l)),
+		low = Math.ceil(l.level / LAIR_RANGE),
+		fit = [];
+	MONSTERS.forEach(
+		([, , base, , , , terrains], type) =>
+			terrains & terrain &&
+			base <= l.level &&
+			base * MONSTER_TOP >= low &&
+			fit.push([type, Math.max(base, low), Math.min(base * MONSTER_TOP, l.level)])
 	);
-	here.sort((a, b) => a[2] - b[2]);
-	const close = here.filter((m) => m[2] * LAIR_RANGE >= l.level);
-	if (!close.length) close.push(here.at(-1));
-	for (let i = close.length; i > 1;) {
+	for (let i = fit.length; i > 1;) {
 		const j = rng.int(i--);
-		[close[i], close[j]] = [close[j], close[i]];
+		[fit[i], fit[j]] = [fit[j], fit[i]];
 	}
-	const kinds = [],
-		most = LAIR_KINDS_MIN + rng.int(LAIR_KINDS_MAX - LAIR_KINDS_MIN + 1);
-	l.choices = close.filter((m) => kinds.includes(m[0]) || (kinds.length < most && kinds.push(m[0])));
+	l.choices = fit.slice(0, LAIR_KINDS_MIN + rng.int(LAIR_KINDS_MAX - LAIR_KINDS_MIN + 1));
 }
 
 /**
+ * Monsters [MONSTERS index, version, level] for a visit: random levels from the choices, adding up to about the budget.
+ * The level decides the version. At most one legendary, and different monsters never share a palette.
+ * A group is one kind of monster, its leader at up to twice the level.
  * @param {Lair} l
  * @param {RandomGenerator} rng
  */
 function lairPick(l, rng) {
-	let close = l.choices;
-	const pick = () => close[rng.int(close.length)];
-	const pal = (m) => monsterPal(MONSTERS[m[0]], m[1]);
-
-	// A group has a leader one version up, if the budget leaves room for a follower
-	let budget = LAIR_BUDGET * (l.level + 1);
-	const group = rng.float() < LAIR_GROUP && pick();
-	const monsters = (l.monsters = []);
-	if (group && group[1] < 3) {
-		const leader = MONSTERS[group[0]][2] * MONSTER_VERSIONS[group[1] + 1];
-		if (leader + group[2] <= budget) {
-			monsters.push([group[0], group[1] + 1]);
-			budget -= leader;
-		}
-	}
-	// Different monsters never share a palette: each pick drops the other versions with its palette from the choices
-	for (let m; monsters.length < LAIR_MAX && (m = group || pick())[2] <= budget; budget -= m[2]) {
-		monsters.push(m.slice(0, 2));
-		close = close.filter((c) => c == m || pal(c) != pal(m));
+	let budget = LAIR_BUDGET * (l.level + 1),
+		legendary = 0;
+	const monsters = (l.monsters = []),
+		choice = () => l.choices[rng.int(l.choices.length)],
+		group = rng.float() < LAIR_GROUP && choice(),
+		pal = (type, version) => monsterPal(MONSTERS[type], version);
+	for (let tries = 0; tries < 30 && monsters.length < LAIR_MAX; tries++) {
+		const [type, low, high] = group || choice(),
+			base = MONSTERS[type][2],
+			top = Math.min(high, budget, legendary ? base * MONSTER_VERSIONS[3] - 1 : high);
+		if (top < low) continue;
+		let level = low + rng.int(top - low + 1);
+		if (group && !monsters.length) level = Math.min(2 * level, top);
+		let version = 3;
+		while (base * MONSTER_VERSIONS[version] > level) version--;
+		if (monsters.some(([t, v]) => t != type && pal(t, v) == pal(type, version))) continue;
+		monsters.push([type, version, level]);
+		budget -= level;
+		legendary ||= +(version > 2);
 	}
 }
 
@@ -204,7 +204,7 @@ function lairEnter(l) {
 	player.hp = player.maxHp = playerStat(STAT_HEALTH);
 	islandSetCam(l.x * widthInPixels, l.y * heightInPixels, LAIR_ZOOM);
 	if (!l.temple) lairPick(l, new RandomGenerator(Math.random() * 1e9));
-	for (const [type, version] of l.monsters) engine.add(new Monster(l, MONSTERS[type], version));
+	for (const [type, version, level] of l.monsters) engine.add(new Monster(l, MONSTERS[type], version, level));
 }
 
 function lairClear(l) {

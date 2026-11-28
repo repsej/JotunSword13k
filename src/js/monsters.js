@@ -15,6 +15,8 @@ const TERRAIN_BITS = [T_WATER, T_WATER, T_GRASS, T_GRASS, T_JUNGLE, T_MOUNTAIN, 
 // Level multipliers of normal, hard and extreme. An extreme war pig (4 x 5) is as strong as a normal demon (20).
 const MONSTER_VERSIONS = [1, 2, 5, 12];
 const MONSTER_VERSION_NAMES = ["", "hard ", "extreme ", "legendary "];
+// Highest level, times the start level: each version reaches up to the next, legendaries to twice their own
+const MONSTER_TOP = 24;
 const MONSTER_HP = 30; // at level 1
 const MONSTER_DAMAGE = 10;
 const MONSTER_GROW = 0.1; // size per version
@@ -112,10 +114,10 @@ class Monster extends Creature {
 	 * @param {Lair} lair
 	 * @param {MonsterType} type
 	 * @param {number} version 0 normal, 1 hard, 2 extreme, 3 legendary
+	 * @param {number} level
 	 */
-	constructor(lair, type, version) {
-		const [tile, size, base, hp, damage, speed, terrains, , , , name] = type;
-		const level = base * MONSTER_VERSIONS[version];
+	constructor(lair, type, version, level) {
+		const [tile, size, , hp, damage, speed, terrains, , , , name] = type;
 		super(
 			...lairSpot(lair, MONSTER_SPAWN_LEFT),
 			tile,
