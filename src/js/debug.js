@@ -4,8 +4,8 @@
 let debugDiv;
 let debugOpen;
 
-const DEBUG_VERSIONS = ["normal", "hard", "extreme"];
-const DEBUG_VERSION_COLORS = ["#fff", "#fa8", "#f66"];
+const DEBUG_VERSIONS = ["normal", "hard", "extreme", "legendary"];
+const DEBUG_VERSION_COLORS = ["#fff", "#fa8", "#f66", "#fd4"];
 const DEBUG_TERRAINS = ["Water", "Grass", "Jungle", "Mountain", "Snow"]; // the T_ bits
 const DEBUG_BANDS = ["deep water", "shallow water", "beach", "grass", "forest", "mountain", "snow"];
 
@@ -100,7 +100,7 @@ function debugSprite(type, version) {
 	const c = document.createElement("canvas");
 	c.width = c.height = TILE_SIZE;
 	const ctx = /** @type {CanvasRenderingContext2D} */ (c.getContext("2d"));
-	drawTile(ctx, MONSTERS[type][0], /** @type {number} */ (MONSTERS[type][7 + version]), 0, 0);
+	drawTile(ctx, MONSTERS[type][0], /** @type {number} */ (monsterPal(MONSTERS[type], version)), 0, 0);
 	// drawTile's overlap against seams leaves faint ghost pixels on the right and bottom edges
 	const img = ctx.getImageData(0, 0, TILE_SIZE, TILE_SIZE);
 	for (let i = 3; i < img.data.length; i += 4) if (img.data[i] < 255) img.data[i] = 0;

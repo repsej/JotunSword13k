@@ -81,13 +81,13 @@ function lairPick(l, rng) {
 	let close = here.filter((m) => m[2] * LAIR_RANGE >= l.level);
 	if (!close.length) close.push(here.at(-1));
 	const pick = () => close[rng.int(close.length)];
-	const pal = (m) => MONSTERS[m[0]][7 + m[1]];
+	const pal = (m) => monsterPal(MONSTERS[m[0]], m[1]);
 
 	// A group has a leader one version up, if the budget leaves room for a follower
 	let budget = LAIR_BUDGET * (l.level + 1);
 	const group = rng.float() < LAIR_GROUP && pick();
 	const monsters = (l.monsters = []);
-	if (group && group[1] < 2) {
+	if (group && group[1] < 3) {
 		const leader = MONSTERS[group[0]][2] * MONSTER_VERSIONS[group[1] + 1];
 		if (leader + group[2] <= budget) {
 			monsters.push([group[0], group[1] + 1]);

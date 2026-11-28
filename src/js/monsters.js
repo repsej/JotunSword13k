@@ -13,8 +13,8 @@ const T_SNOW = 16;
 const TERRAIN_BITS = [T_WATER, T_WATER, T_GRASS, T_GRASS, T_JUNGLE, T_MOUNTAIN, T_SNOW];
 
 // Level multipliers of normal, hard and extreme. An extreme war pig (4 x 5) is as strong as a normal demon (20).
-const MONSTER_VERSIONS = [1, 2, 5];
-const MONSTER_VERSION_NAMES = ["", "hard ", "extreme "];
+const MONSTER_VERSIONS = [1, 2, 5, 12];
+const MONSTER_VERSION_NAMES = ["", "hard ", "extreme ", "legendary "];
 const MONSTER_HP = 30; // at level 1
 const MONSTER_DAMAGE = 10;
 const MONSTER_GROW = 0.1; // size per version
@@ -71,10 +71,10 @@ const MONSTERS = [
 	//t, s, lvl,  hpx, damx, sp,  terrains,                        pn, ph, pe, 
 	[21, 0.8, 1,  0.5, 0.5, 0.3,  T_WATER,                         2, 11, 10, "fish", 5],
 	[4,  1,   1,  1,   1,   0.15, T_GRASS | T_JUNGLE,              0, 1, 10, "orc", 1],
-	[8,  1,   1,  0.8, 1.2, 0.2,  T_MOUNTAIN | T_SNOW,             9, 4, 10, "skeleton", 5],
-	[11, 0.8, 1,  0.8, 0.8, 0.2,  T_WATER,                         1, 12, 10, "crab", 2],
+	[8,  1,   1,  0.8, 1.2, 0.2,  T_MOUNTAIN | T_SNOW,             9, 7, 10, "skeleton", 5],
+	[11, 0.8, 1,  0.8, 0.8, 0.2,  T_WATER,                         1, 6, 10, "crab", 2],
 	[12, 0.8, 1,  1.2, 0.6, 0.1,  T_GRASS | T_JUNGLE,              0, 3, 10, "slime", 6],
-	[23, 1.3, 2,  1,     2, 0.1,  T_GRASS | T_JUNGLE | T_MOUNTAIN | T_SNOW,  3, 4, 10, "dodo", 0],
+	[23, 1.3, 2,  1,     2, 0.1,  T_GRASS | T_JUNGLE | T_MOUNTAIN | T_SNOW,  3, 6, 10, "dodo", 0],
 	[13, 0.8, 2,  0.5, 1,   0.5,  T_JUNGLE | T_MOUNTAIN | T_SNOW,  5, 3, 10, "bat", 4],
 	[14, 0.9, 2,  0.7, 1.2, 0.3,  T_JUNGLE,                        3, 1, 10, "spider", 2],
 	[20, 1,   3,  0.7, 0.8, 0.2,  T_WATER,                        11, 0, 10, "eel", 2],
@@ -95,8 +95,8 @@ const MONSTERS = [
 	[5,  1.8, 17, 3,   2,   0.08, T_SNOW,                          8, 2, 10, "frost giant", 1],
 	[22, 2,   18, 2,   2,   0.12, T_WATER,                        11, 2, 10, "water demon", 5],
 	[22, 2,   20, 2,   2,   0.12, T_JUNGLE,                        0, 7, 10, "wood demon", 4],
-	[22, 2,   22, 2,   2,   0.12, T_GRASS,                         4, 1, 10, "golden demon", 5],
-	[22, 2,   25, 2,   2.5, 0.15, T_MOUNTAIN,                      1, 4, 10, "fire demon", 2],
+	[22, 2,   22, 2,   2,   0.12, T_GRASS,                         9, 1, 10, "golden demon", 5],
+	[22, 2,   25, 2,   2.5, 0.15, T_MOUNTAIN,                      1, 6, 10, "fire demon", 2],
 	[27, 1.8, 36, 1.5, 2,   0.15, T_WATER | T_GRASS | T_JUNGLE | T_MOUNTAIN | T_SNOW, 2, 3, 10, "storm cloud", 3],
 	[8,  1.4, 45, 1.5, 3,   0.2,  T_GRASS | T_MOUNTAIN | T_SNOW,   3, 1, 10, "lich", 3],
 	[6,  2.2, 50, 4,   2,   0.1,  T_WATER,                         3, 2, 10, "kraken", 6],
@@ -111,15 +111,15 @@ class Monster extends Creature {
 	/**
 	 * @param {Lair} lair
 	 * @param {MonsterType} type
-	 * @param {number} version 0 normal, 1 hard, 2 extreme
+	 * @param {number} version 0 normal, 1 hard, 2 extreme, 3 legendary
 	 */
 	constructor(lair, type, version) {
-		const [tile, size, base, hp, damage, speed, terrains, normal, hard, extreme, name] = type;
+		const [tile, size, base, hp, damage, speed, terrains, , , , name] = type;
 		const level = base * MONSTER_VERSIONS[version];
 		super(
 			...lairSpot(lair, MONSTER_SPAWN_LEFT),
 			tile,
-			[normal, hard, extreme][version],
+			monsterPal(type, version),
 			size * (1 + version * MONSTER_GROW),
 			MONSTER_HP * hp * level
 		);
@@ -253,6 +253,11 @@ function monsterHurtsPlayer(c) {
 		sound_player_hurt.playNotePure(0, 0, 1, audioContext.currentTime + OUCH_DELAY);
 		return 1;
 	}
+}
+
+/** Only legendaries are gold */
+function monsterPal(type, version) {
+	return version > 2 ? PAL_GOLD : type[7 + version];
 }
 
 function monsterSacks(last) {
