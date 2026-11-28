@@ -125,13 +125,17 @@ function debugTablesNext() {
 	debugOpen ? debugMonstersToggle() : debugLairsToggle();
 }
 
-/** In a lair its monsters die. In a zone its lairs are found and cleared, with the gold they would drop. */
+/**
+ * In a lair its monsters die. In a zone, or over one on the overview map, its lairs are found and cleared, with the
+ * gold they would drop. On the overview map the gold then buys all the levels it can at that zone's temple.
+ */
 function debugWin() {
+	const zone = player.place ? player.camZone : islandZoneAt(player.x, player.y);
 	if (player.place == PLACE_LAIR)
 		for (const o of engine.objects) if (o instanceof Monster && o.hp) o.hit(o.hp, MONSTER_DEAD);
-	if (player.place == PLACE_ZONE)
+	if (player.place < PLACE_LAIR)
 		for (const l of lairs)
-			if (l.zone == player.camZone && !l.cleared) {
+			if (l.zone == zone && !l.cleared) {
 				l.found = 1;
 				l.monsters.forEach(
 					([type, version], i) =>
@@ -140,6 +144,11 @@ function debugWin() {
 				);
 				lairClear(l);
 			}
+	const t = lairs.find((t) => t.temple && !t.home && t.zone == zone);
+	while (!player.place && t && player.gold >= templePrice(t)) {
+		player.gold -= templePrice(t);
+		player.lvl[t.stat]++;
+	}
 }
 
 function debugMonstersToggle() {

@@ -30,6 +30,7 @@ const MISSILE_EVERY = 2; // seconds, plus up to MISSILE_EVERY_MORE
 const MISSILE_EVERY_MORE = 3;
 const MISSILE_STOP = 0.5; // seconds the monster stands still after shooting
 const MISSILE_SIZE = 0.5;
+const MISSILE_SPEED = 0.5; // screen sides per second
 const MISSILE_WAIT = 0.2; // seconds before it flies, as a warning
 // For size 1
 // prettier-ignore
@@ -202,13 +203,12 @@ class Monster extends Creature {
 	}
 }
 
-/** Flies straight at where the player was, at twice the monster's speed */
+/** Flies straight at where the player was */
 class Missile extends Creature {
 	/** @param {Monster} m */
 	constructor(m) {
 		super(m.x, m.y, SPRITE_MISSILE, PAL_RED, MISSILE_SIZE);
-		this.damage = m.damage;
-		this.speed = m.speed * 2;
+		this.damage = m.damage / 2;
 		this.lair = m.lair;
 		const dx = player.x - m.x,
 			dy = player.y - m.y,
@@ -222,7 +222,7 @@ class Missile extends Creature {
 	update(dt) {
 		this.pal = engine.last % 100 < 50 ? PAL_RED : PAL_YELLOW;
 		if ((this.wait -= dt) > 0) return;
-		const step = creatureStep(this.speed, dt);
+		const step = creatureStep(MISSILE_SPEED, dt);
 		this.x += this.vx * step;
 		this.y += this.vy * step;
 		const hit = monsterHurtsPlayer(this);
