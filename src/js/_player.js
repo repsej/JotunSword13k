@@ -7,10 +7,12 @@ const TOUCH_LIFT = 5; // with touch, the feet walk to this many sprite pixels ab
 const PLAYER_SAFE = 1; // seconds the player blinks and can't be hurt again after a monster hit
 const PLAYER_LAIR_START = 0.3; // entering a lair, the player starts this far left of its centre (0.5 = the screen edge)
 const SWING_TIME = 0.5; // seconds the sword swing shows (shorter if attacks come faster)
-// During an attack the sword points forward from the hand, SWORD_HAND sprite pixels in front of the player's centre.
-// It hits with SWORD_HITS circles along the blade (sprite pixels from the hand, times Reach), each SWORD_RADIUS
+// The hand holding the sword (the top of the grip), in sprite pixels from the sprite's centre: [in front, down].
+// Idle the sword points up from the raised hand. During an attack it points forward from the stretched arm.
+const SWORD_HAND_IDLE = [3.5, -3.5];
+const SWORD_HAND = [7.5, 0.5]; // attack
+// The attack hits with SWORD_HITS circles along the blade (sprite pixels from the hand, times Reach), each SWORD_RADIUS
 // sprite sizes (times Reach) wide, so the hit area grows with the drawn sword.
-const SWORD_HAND = 7;
 const SWORD_HITS = [2, 4, 6, 8];
 const SWORD_RADIUS = 0.15;
 const PLAYER_DEATH = 1.5; // seconds the player is gone after exploding, before waking up in the zone view
@@ -294,9 +296,10 @@ class Player extends Creature {
 
 	// Sword in the raised hand while idle; during an attack it swings from up to straight forward
 	drawHeld(ctx) {
-		const attacking = this.attackTime > 0;
-		ctx.translate(attacking ? -SWORD_HAND : -5, attacking ? -0.5 : -3);
-		ctx.rotate(attacking ? -Math.PI / 2 : 0);
+		const attacking = this.attackTime > 0,
+			[x, y] = attacking ? SWORD_HAND : SWORD_HAND_IDLE;
+		ctx.translate(-x, y); // the sprite faces left
+		if (attacking) ctx.rotate(-Math.PI / 2);
 		const reach = playerStat(STAT_REACH);
 		ctx.scale(reach, reach);
 		for (const [colour, x, y, w, h] of SWORD_SHAPES) {
@@ -308,8 +311,8 @@ class Player extends Creature {
 
 // Sword drawn with primitives, in sprite pixels. Origin is the hand, pointing up.
 const SWORD_SHAPES = [
-	["#dde", -0.5, -9, 1, 8], // blade
-	["#fff", -0.5, -9, 0.5, 8], // blade highlight
+	["#ddf", -0.5, -9, 1, 8], // blade
+	["#bbf", -0.5, -9, 0.5, 8], // blade highlight
 	["#b84", -2, -1, 4, 1], // crossguard
 	["#642", -0.5, 0, 1, 2], // grip
 ];

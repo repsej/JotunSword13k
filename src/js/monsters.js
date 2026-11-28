@@ -161,7 +161,7 @@ class Monster extends Creature {
 			player.swing != this.swing &&
 			SWORD_HITS.some(
 				(p) =>
-					player.distance(this, (SWORD_HAND + p * playerStat(STAT_REACH)) / TILE_SIZE) <
+					player.distance(this, (SWORD_HAND[0] + p * playerStat(STAT_REACH)) / TILE_SIZE) <
 					this.size * CREATURE_RADIUS + SWORD_RADIUS * playerStat(STAT_REACH)
 			)
 		) {
