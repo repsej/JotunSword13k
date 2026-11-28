@@ -18,9 +18,9 @@ const OUCH_DELAY = 0.12; // seconds: the ouch is the response to the damage
 
 const sound_player_hurt = new Sound(OUCH);
 
-// A fifth up, and down
-const sound_enter = new Sound([0.5, 0, 330, 0.02, 0.08, 0.25, 1, 1, , , 165, 0.07]);
-const sound_leave = new Sound([0.5, 0, 495, 0.02, 0.08, 0.25, 1, 1, , , -165, 0.07]);
+// Breathy glides up, and down
+const sound_enter = new Sound([1, 0, 200, 0.15, 0.1, 0.3, 0, 1, 3, , , , , 0.5, , , , 0.8, , , 2e3]);
+const sound_leave = new Sound([1, 0, 950, 0.15, 0.1, 0.3, 0, 1, -3, , , , , 0.5, , , , 0.8, , , 2e3]);
 
 // The dodo's hurt sound, also a kind of monster voice
 // prettier-ignore
