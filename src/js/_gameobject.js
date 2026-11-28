@@ -1,34 +1,28 @@
 /** @format */
 
-const CREATURE_FLASH = 0.2; // seconds a hit lasts (the player can't be hit again, a killed monster stays)
-const CREATURE_RADIUS = 0.3; // hit circle radius in sprite sizes (times size): a bit inside the 15x15 tile
-
-// Shared base for the player and the monsters.
-// x, y is the world (island) position of the centre. Drawn from a tileset sprite at spriteScale() * size,
-// flipped by dir (the sprites face left), with a health bar over the head and a white blink when hit.
+const CREATURE_FLASH = 0.2; // seconds
+const CREATURE_RADIUS = 0.3; // sprite sizes
 class Creature {
 	constructor(x, y, tile, palette, size = 1, hp = 100) {
 		this.x = x;
 		this.y = y;
-		this.size = size; // times the player's size
+		this.size = size;
 		this.hp = this.maxHp = hp;
-		this.dir = 1; // 1 = facing right, -1 = facing left
-		this.flash = 0; // seconds left of the hit (white at its start)
-		/** @type {number[] | 0} world position to walk to, 0 = none */
+		this.dir = 1; // -1 = left
+		this.flash = 0;
+		/** @type {number[] | 0} */
 		this.target = 0;
 		this.tile = tile;
-		this.pal = palette; // index into PALETTES
+		this.pal = palette;
 	}
 
-	/** Takes damage and flashes white (see CREATURE_WHITE). time = seconds the hit lasts */
 	hit(damage, time = CREATURE_FLASH) {
 		this.hp = Math.max(0, this.hp - damage);
 		this.flash = time;
 	}
 
 	/**
-	 * Distance to creature o in sprite sizes on screen.
-	 * reach first moves this point forward (the way it faces) by that many sprite sizes, e.g. to the sword.
+	 * In sprite sizes. reach moves this point forward, e.g. to the sword.
 	 */
 	distance(o, reach = 0) {
 		const [x1, y1] = islandWorldToScreen(this.x, this.y);
@@ -37,19 +31,17 @@ class Creature {
 		return Math.hypot(x2 - x1 - this.dir * reach * s, y2 - y1) / s;
 	}
 
-	/** True if this and creature o overlap */
 	touches(o) {
 		return this.distance(o) < (this.size + o.size) * CREATURE_RADIUS;
 	}
 
 	/**
-	 * Step towards target this frame (step in world pixels). Clears target on arrival.
 	 * @returns {[number, number, boolean]} dx, dy, arrived
 	 */
 	stepToTarget(step) {
 		const tx = this.target[0] - this.x;
 		const ty = this.target[1] - this.y;
-		const f = Math.min(1, step / Math.hypot(tx, ty)); // 1 = arrives this frame
+		const f = Math.min(1, step / Math.hypot(tx, ty));
 		if (f == 1) this.target = 0;
 		return [tx * f, ty * f, f == 1];
 	}
@@ -58,13 +50,10 @@ class Creature {
 		this.flash -= dt;
 	}
 
-	/** Drawn in the flipped sprite pixels after the sprite, e.g. the player's sword */
+	/** In flipped sprite pixels */
 	drawHeld(ctx) {}
 
-	/**
-	 * True if the health bar is drawn
-	 * @returns {number | boolean}
-	 */
+	/** @returns {number | boolean} */
 	barShown() {
 		return 1;
 	}
@@ -75,19 +64,18 @@ class Creature {
 
 		ctx.save();
 		ctx.translate(Math.round(sx), Math.round(sy));
-		ctx.scale(s, s); // 1 unit = 1 sprite pixel
+		ctx.scale(s, s);
 
 		ctx.save();
-		ctx.scale(-this.dir, 1); // the sprites face left, so flip when facing right
+		ctx.scale(-this.dir, 1); // the sprites face left
 
-		// White once at the start of a hit. A killed monster stays white until it goes (MONSTER_DEAD).
+		// A killed monster stays white until it goes
 		const white = this.flash > 0 && (this.flash < CREATURE_FLASH || (!this.hp && this instanceof Monster));
 
 		drawTile(ctx, this.tile, white ? PAL_HIT : this.pal, -7.5, -7.5);
 		this.drawHeld(ctx);
 		ctx.restore();
 
-		// Health bar over the head
 		if (this.barShown()) {
 			ctx.fillStyle = "#000a";
 			ctx.fillRect(-6, -10, 12, 1.5);
@@ -99,7 +87,7 @@ class Creature {
 	}
 }
 
-/** World pixels to move this frame at speed (fractions of the shorter screen side per second), the same on screen at every zoom */
+/** World pixels this frame. speed: screen sides per second, at every zoom. */
 function creatureStep(speed, dt) {
 	return (speed * Math.min(W, H) * dt) / PIXEL_SIZE / cam.zoom;
 }

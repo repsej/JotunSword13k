@@ -14,21 +14,20 @@ class Engine {
 		window.addEventListener("keydown", (e) => (this.keys[e.key] = true));
 
 		window.addEventListener("keyup", (e) => (this.keys[e.key] = false));
-		window.onblur = () => (this.keys = {}); // no keyup comes while another window has focus, so keys would stick
+		window.onblur = () => (this.keys = {}); // no keyup comes while another window has focus
 
-		// Last click/touch position in canvas pixels, and where it was dragged to while held.
-		// Each is kept until something uses it and sets it to 0.
+		// Canvas pixels. Kept until something uses it and sets it to 0.
 		/** @type {number[] | 0} */
 		this.click = 0;
 		/** @type {number[] | 0} */
 		this.drag = 0;
-		this.touch = false; // the last press was a finger, not a mouse or pen
+		this.touch = false;
 		canvas.onpointerdown = (e) => {
 			this.click = [e.x, e.y];
 			this.touch = e.pointerType == "touch";
 		};
 		canvas.onpointermove = (e) => e.buttons && (this.drag = [e.x, e.y]);
-		canvas.oncontextmenu = (e) => e.preventDefault(); // a long press (touch) opens the context menu
+		canvas.oncontextmenu = (e) => e.preventDefault(); // a long press would open it
 
 		this.objects = [];
 
@@ -55,7 +54,7 @@ class Engine {
 	}
 
 	loop(time) {
-		const dt = Math.min(time - this.last, 50); // cap, so slow frames (e.g. building the light map) don't skip tweens
+		const dt = Math.min(time - this.last, 50); // so slow frames don't skip tweens
 		this.last = time;
 
 		tweenUpdate(dt);
@@ -81,14 +80,9 @@ class Engine {
 	render() {
 		if (this.bgFunction) this.bgFunction();
 
-		//this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-
-		// bg(this.ctx, this.canvas.width, this.canvas.height, this.bgSeed, 0);
-
 		for (const obj of this.objects) obj.draw?.(this.ctx);
 		hudDraw(this.ctx);
 
-		// Fade overlay, 0 = clear, 1 = black
 		if (this.fade) {
 			this.ctx.globalAlpha = this.fade;
 			this.ctx.fillStyle = "#000";
@@ -100,8 +94,7 @@ class Engine {
 	}
 }
 
-// Fades to black, calls onBlack to switch screens, then fades back in.
-// Eased, so it slows down into and out of black instead of bouncing off it at full speed.
+// Eased, so it slows into and out of black instead of bouncing off it
 function fadeScreen(onBlack, ms = 500) {
 	tween(engine, "fade", 0, 1, ms, easeInOut, () => {
 		onBlack();

@@ -10,7 +10,7 @@
 
 - **Bytes in the final zip matter most.** Before adding code, ask whether an existing helper can do the job. Prefer small, general functions over special cases.
 - **No libraries or npm runtime deps.** Write everything by hand in plain browser JS (Canvas 2D). Only borrow small pieces (e.g. from LittleJS) and trim them down.
-- **Don't spend bytes on size tricks in the source.** Uglify (`--mangle --toplevel`) and roadroller rename and pack the code, so keep **readable names and comments** in `src/`. Things that do save bytes:
+- **Don't spend bytes on size tricks in the source.** Uglify (`--mangle --toplevel`) and roadroller rename and pack the code, so keep **readable names** in `src/`. Things that do save bytes:
   - Less code and fewer features: remove dead code, merge similar functions, use data tables instead of branching.
   - Repetitive, similar-looking code. Roadroller and zip compress repeated patterns well, so reuse the same idioms everywhere.
   - Avoid long property/method names that are used many times. Mangling can't rename object properties (e.g. `this.camZone`, `obj.update`) the way it renames locals.
@@ -35,7 +35,6 @@
 - [save.js](src/js/save.js): save and load in localStorage. [music.js](src/js/music.js): generated music per zone. [gameeffects.js](src/js/gameeffects.js): ZzFX sound effects. [debug.js](src/js/debug.js): debug-only tables (behind `DEBUG`).
 - [title.js](src/js/title.js): title screen (logo from game tiles 0–1, drifting fog noise, credits). Clicking calls `gameStart()` in game.js.
 - [tween.js](src/js/tween.js): minimal property tweening with easing.
-- [bg.js](src/js/bg.js): background generator, currently unused but kept for possible later use. Don't delete it. Uglify's `--toplevel` drops it from the build while it's unused.
 - `Inspiration/` holds old reference HTML experiments. It isn't part of the build, so don't edit it.
 
 ## Commands
@@ -52,4 +51,4 @@ Prod page is [src/html/index_prod.html](src/html/index_prod.html): one hand-mini
 
 - Prettier config: tabs, double quotes, semicolons, width 120. Files start with `/** @format */` (Prettier runs with `requirePragma`).
 - Plain functions and small classes, globals by design. JSDoc only where it helps the editor's `checkJs`.
-- Keep comments short. They're stripped from the build anyway, so they cost nothing but should stay useful.
+- **Few comments.** Never say what the code does: the code says that, and such comments drift out of date when the code is tweaked. Good names for variables, functions and constants do the explaining. Comment only intent or a non-obvious reason (a why, a gotcha, a unit). When in doubt, leave it out.

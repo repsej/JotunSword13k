@@ -1,29 +1,26 @@
 /** @format */
 
-// A sack of gold dropped by a killed monster. Walking over it picks it up. Gold left in a lair is lost when leaving.
-const GOLD_CHANCE = 0.5; // chance a killed monster drops gold. Luck (STAT_LUCK) multiplies it and the sacks below.
+const GOLD_CHANCE = 0.5; // times Luck, like the sacks below
 
-// The last monster in a lair drops GOLD_LAST to GOLD_LAST + GOLD_LAST_MORE sacks
+// From the last monster in a lair
 const GOLD_LAST = 3;
 const GOLD_LAST_MORE = 4;
-const GOLD_SPREAD = 2; // sacks land up to this far from the monster, in sprite sizes
-const GOLD_SIZE = 0.6; // times the player's size
+const GOLD_SPREAD = 2; // sprite sizes
+const GOLD_SIZE = 0.6;
 
-const GOLD_FACTOR = 5; // easy tweak for how much gold the player gets. The monster's level is multiplied by this to get the amount of gold in a sack.
+const GOLD_FACTOR = 5; // gold per monster level
 
 class Gold extends Creature {
-	/** @param {Monster} m the monster that dropped it. The amount is its level. */
+	/** @param {Monster} m */
 	constructor(m) {
-		// A little scattered, so several sacks don't land on top of each other (world pixels per sprite size)
 		const s = (spriteScale() * TILE_SIZE * GOLD_SPREAD) / PIXEL_SIZE / cam.zoom;
 		super(m.x + (Math.random() - 0.5) * s, m.y + (Math.random() - 0.5) * s, SPRITE_GOLD, PAL_GOLD, GOLD_SIZE);
-		this.dir = -1; // as drawn in the tileset (Creature flips sprites facing right)
-		this.amount = m.level * GOLD_FACTOR; // a coin per level of the monster
-		this.wait = 0.1 + Math.random() * 0.2; // seconds until it shows
+		this.dir = -1; // unflipped
+		this.amount = m.level * GOLD_FACTOR;
+		this.wait = 0.1 + Math.random() * 0.2; // seconds
 	}
 
 	update(dt) {
-		// Hidden while waiting, then shows with a sound
 		if (this.wait > 0) {
 			if ((this.wait -= dt) <= 0) {
 				sound_ping.play();

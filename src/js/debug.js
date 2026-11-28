@@ -1,20 +1,16 @@
 /** @format */
 
-// ---------- debug tables ----------
-
-// Debug only: scrollable HTML tables over the game. "m" shows every monster in every version, "l" every lair.
-// Click a column header to sort by it, again to reverse. Only called behind `if (DEBUG)`, so uglify drops it all.
+// Only called behind `if (DEBUG)`, so uglify drops it all
 let debugDiv;
-let debugOpen; // name of the open table
+let debugOpen;
 
 const DEBUG_VERSIONS = ["normal", "hard", "extreme"];
 const DEBUG_VERSION_COLORS = ["#fff", "#fa8", "#f66"];
-const DEBUG_TERRAINS = ["Water", "Grass", "Jungle", "Mountain", "Snow"]; // the T_ bits, and the letters in "WGJMS"
-const DEBUG_BANDS = ["deep water", "shallow water", "beach", "grass", "forest", "mountain", "snow"]; // terrainThresholds
+const DEBUG_TERRAINS = ["Water", "Grass", "Jungle", "Mountain", "Snow"]; // the T_ bits
+const DEBUG_BANDS = ["deep water", "shallow water", "beach", "grass", "forest", "mountain", "snow"];
 
 /**
- * Toggles table `name`, or switches to it from the other one.
- * A cell is a value, or {v: sort value, html, tip: hover text}. Strings are left aligned.
+ * A cell is a value, or {v: sort value, html, tip: hover text}
  * @param {string} name
  * @param {(string | string[])[]} heads column titles, or [title, hover text]
  * @param {() => any[][]} makeRows
@@ -29,10 +25,9 @@ function debugTable(name, heads, makeRows, sortCol, color = () => "#fff", button
 	debugOpen = name;
 	let rows = makeRows();
 	const value = (c) => (c?.html == null ? c : c.v);
-	let sortDir = 1; // 1 ascending, -1 descending
+	let sortDir = 1;
 
 	const draw = () => {
-		// Stable sort, so equal values keep the previous order
 		rows.sort((a, b) => {
 			const [x, y] = [value(a[sortCol]), value(b[sortCol])];
 			return (x < y ? -1 : x > y ? 1 : 0) * sortDir;
@@ -42,7 +37,7 @@ function debugTable(name, heads, makeRows, sortCol, color = () => "#fff", button
 			"th{position:sticky;top:0;z-index:2;background:#000;color:#ff8;cursor:pointer}" +
 			"[data-tip]:hover:after{content:attr(data-tip);position:absolute;right:0;top:100%;z-index:1;" +
 			"background:#335;color:#fff;padding:4px 8px;white-space:nowrap;pointer-events:none}" +
-			// Hovering a sprite shows a big copy next to it. The tooltips and big sprites ignore the mouse, so they can't be hovered.
+			// The tooltips and big sprites ignore the mouse, so they can't be hovered
 			".s{position:relative;display:inline-block}img{width:30px;image-rendering:pixelated}" +
 			".big{display:none;position:absolute;left:100%;top:50%;z-index:1;transform:translateY(-50%);width:150px;" +
 			"background:#335;padding:8px;pointer-events:none}.s:hover>.big{display:block}" +
@@ -83,7 +78,7 @@ function debugTable(name, heads, makeRows, sortCol, color = () => "#fff", button
 		const target = /** @type {HTMLElement} */ (e.target);
 		const { col, button: pressed } = target.dataset;
 		const tr = /** @type {HTMLTableRowElement} */ (target.closest("tr"));
-		if (rowClick && tr?.rowIndex) return rowClick(rows[tr.rowIndex - 1]); // row 0 is the column titles
+		if (rowClick && tr?.rowIndex) return rowClick(rows[tr.rowIndex - 1]);
 		if (pressed) {
 			button[1]();
 			rows = makeRows();
@@ -97,14 +92,12 @@ function debugTable(name, heads, makeRows, sortCol, color = () => "#fff", button
 	document.body.append(debugDiv);
 }
 
-/** Sprite cell html of a monster version (MONSTERS index, version), with a big copy shown on hover */
 function debugSprite(type, version) {
 	const c = document.createElement("canvas");
 	c.width = c.height = TILE_SIZE;
 	const ctx = /** @type {CanvasRenderingContext2D} */ (c.getContext("2d"));
 	drawTile(ctx, MONSTERS[type][0], /** @type {number} */ (MONSTERS[type][7 + version]), 0, 0);
-	// drawTile fills each pixel 1.15 wide (against seams), which leaves faint half-transparent pixels on the
-	// right/bottom edges. Upscaled they show as ghost pixels, so clear them.
+	// drawTile's overlap against seams leaves faint ghost pixels on the right and bottom edges
 	const img = ctx.getImageData(0, 0, TILE_SIZE, TILE_SIZE);
 	for (let i = 3; i < img.data.length; i += 4) if (img.data[i] < 255) img.data[i] = 0;
 	ctx.putImageData(img, 0, 0);
@@ -112,7 +105,7 @@ function debugSprite(type, version) {
 	return `<span class=s><img src=${src}><img class=big src=${src}></span>`;
 }
 
-/** Stats of a monster version, the same numbers as the Monster constructor */
+/** The same numbers as the Monster constructor */
 function debugMonster(type, version) {
 	const [, size, base, hp, damage, speed, terrains, , , , name] = MONSTERS[type];
 	const level = base * MONSTER_VERSIONS[version];
@@ -155,7 +148,6 @@ function debugMonstersToggle() {
 		1,
 		(row) => DEBUG_VERSION_COLORS[row[3].v],
 		undefined,
-		// Clicking a monster plays its hurt voice, as in the game
 		(row) => monsterVoice(MONSTERS[row[0].type]).playNotePure(-MONSTER_VOICE_DOWN * row[3].v, 0, 1)
 	);
 }
@@ -201,7 +193,6 @@ function debugLairsToggle() {
 						{ v: l.found, html: l.found ? "yes" : "" },
 						{ v: l.cleared, html: l.cleared ? "yes" : "" },
 						{ v: monsters.length, html: l.monsters.map(([type, version]) => debugSprite(type, version)).join("") },
-						// Repeated names counted, e.g. "hard orc, 4× orc"
 						[...new Set(names)]
 							.map((n) => {
 								const count = names.filter((m) => m == n).length;
@@ -211,8 +202,7 @@ function debugLairsToggle() {
 					];
 				}),
 		0,
-		(row) => (row[10].v ? "#888" : "#fff"), // cleared lairs grey
-		// The random lairs pick new monsters, as when they're entered
+		(row) => (row[10].v ? "#888" : "#fff"),
 		[
 			"Reroll random lairs",
 			() => lairs.forEach((l) => l.random && lairPick(l, new RandomGenerator(Math.random() * 1e9))),
@@ -222,11 +212,10 @@ function debugLairsToggle() {
 
 // ---------- fps counter ----------
 
-let debugFrames = 0; // frames since the last update of the shown fps
-let debugFpsTime = 0; // performance.now() at that update
+let debugFrames = 0;
+let debugFpsTime = 0;
 let debugFpsText = "";
 
-/** Draws the frame rate in the top left corner, averaged over half a second. Called after everything else is drawn. */
 function debugFps(ctx) {
 	const now = performance.now();
 	debugFrames++;
@@ -235,7 +224,7 @@ function debugFps(ctx) {
 		debugFrames = 0;
 		debugFpsTime = now;
 	}
-	const h = Math.min(W, H) / 20; // line height, scaled with the screen like the HUD
+	const h = Math.min(W, H) / 20;
 	ctx.font = h * 0.8 + "px monospace";
 	ctx.textAlign = "left";
 	ctx.fillStyle = "#000a";

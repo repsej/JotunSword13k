@@ -1,54 +1,40 @@
 /** @format */
 
-// Monster lairs: 4 per zone (in the home's zone one is the home), seeded. Only seen and found when zoomed in on a zone.
-// Hidden until the player walks close to one, then the skull stays (grey when cleared).
-// The lair the player is close to lights up, and only a lit lair can be entered.
-// Action on a lit lair enters it: the camera zooms in further on it. Walking off the screen leaves it again.
-// Killing all its monsters clears a lair. Clearing all lairs in a zone opens the next zone.
-// Each lair has a level and the terrain it sits on. The level doubles per zone (1, 2, 4 ... 256), with a little variation.
-// Its monsters live in that terrain (lairs on water only have water monsters), and their levels add up to about
-// LAIR_BUDGET times the lair's level: a lot of small monsters, or a single big one.
-// Some lairs are one kind of monster with a leader (the same monster, one version up). The rest are mixed.
-// The group is picked from the seed when the lairs are created, so it's the same every visit,
-// except in random lairs (LAIR_RANDOM), which pick a new group every time they're entered.
-// Temples (temple.js) are in the same list, and share the finding, lighting up, entering, leaving and drawing.
-const LAIR_LEVEL_SPREAD = 0.3; // lair level is the zone's level times 1 to 1 + this
-const LAIR_BUDGET = 2; // monster levels add up to this times the lair level, plus LAIR_BUDGET
-const LAIR_RANGE = 4; // monsters are picked from levels down to the lair level / this
-const LAIR_GROUP = 0.5; // chance a lair is one kind of monster with a leader
-const LAIR_MAX = 8; // most monsters in a lair
-const LAIR_RANDOM = 0.3; // chance a lair gets new random monsters every time it's entered (the rest are always the same)
-const LAIR_TRIES = 30; // spots tried per lair to find one well inside a land terrain
+// 4 lairs per zone, seeded. Lair levels double per zone. A lair's monsters live in its terrain, and their levels add
+// up to about LAIR_BUDGET times its level. Temples and the home are in the same list.
+const LAIR_LEVEL_SPREAD = 0.3;
+const LAIR_BUDGET = 2;
+const LAIR_RANGE = 4; // monster levels down to the lair level / this
+const LAIR_GROUP = 0.5; // chance of one kind of monster with a leader
+const LAIR_MAX = 8;
+const LAIR_RANDOM = 0.3; // chance of new monsters on every visit
+const LAIR_TRIES = 30;
 const LAIR_ZOOM = GRID * 10;
-const LAIR_GROW = 30; // zooming into a lair, its skull grows to this many times its size
-// Distances in sprite sizes on screen
-const LAIR_FIND = 1.2; // walking this close finds a lair
-const LAIR_NEAR = 1.0; // walking this close lights it up, so action enters it
+const LAIR_GROW = 30;
+const LAIR_FIND = 1.2; // sprite sizes
+const LAIR_NEAR = 1.0;
 
 /**
- * A lair or a temple. x, y in fractions of the world (0-1), so they survive resizes. monsters: [MONSTERS index, version].
- * Temples: stat is a STATS index, pal its own palette.
+ * x, y in fractions of the world, so they survive resizes. monsters: [MONSTERS index, version].
  * @typedef {{x: number, y: number, zone: number, level?: number, random?: boolean, monsters?: number[][], found: number, cleared: number, temple?: number, home?: number, stat?: number, pal?: number}} Lair
  */
 /** @type {Lair[]} */
 let lairs = [];
-/** @type {Lair | 0 | undefined} the lair the player is close to (lit up), set by the player */
+/** @type {Lair | 0 | undefined} close enough to enter */
 let lairLit;
-/** @type {Lair | 0} the lair (or temple or home) the player stands on in the zone view, named by the player's hint */
+/** @type {Lair | 0} */
 let lairOver = 0;
-/** @type {Lair | undefined} the lair entered last. Its skull grows to fill the screen while zooming into it. */
+/** @type {Lair | undefined} entered last */
 let lairIn;
 
 function lairsCreate() {
-	islandPrepare(); // the height map, which lairBand reads
+	islandPrepare(); // lairBand needs the height map
 	for (let zone = 0; zone < GRID * GRID; zone++) {
 		const rng = new RandomGenerator(seed + zone * 9999);
-		// One lair in each quarter of the zone, away from the zone edges so the zoomed in view stays inside the zone.
-		// In the home's zone, the top left one is the home.
+		// One per quarter, away from the edges so the zoomed in view stays inside the zone
 		const step = REVEAL_ORDER.indexOf(zone);
 		for (let q = 0; q < 4; q++) {
-			// Prefers land: tries up to LAIR_TRIES spots in the quarter and keeps the best: well inside one land terrain,
-			// else on land, else the sea. The sea is height bands 0 and 1 (snow is -1, so unsigned it's big).
+			// Best: well inside one land terrain, else land, else sea. Sea is bands 0 and 1 (snow is -1, big unsigned).
 			/** @type {Lair} */
 			let l = /** @type {any} */ (0);
 			for (let t = LAIR_TRIES, best = -1; t-- && best < 3;) {
@@ -80,14 +66,10 @@ function lairsCreate() {
 }
 
 /**
- * Picks lair l's monsters with rng: versions [MONSTERS index, version, level] of the lair's terrain, not above its
- * level and close to it. If none is close, the strongest.
  * @param {Lair} l
  * @param {RandomGenerator} rng
  */
 function lairPick(l, rng) {
-	// Terrain bit of the height band at the lair (threshold index -1 = above all = snow). Looked up at every pick, not
-	// stored, so it always matches where the lair is.
 	const terrain = TERRAIN_BITS.at(lairBand(l));
 	const here = [];
 	MONSTERS.forEach((m, type) =>
@@ -101,8 +83,7 @@ function lairPick(l, rng) {
 	const pick = () => close[rng.int(close.length)];
 	const pal = (m) => MONSTERS[m[0]][7 + m[1]];
 
-	// A group: a leader one version up (if the budget leaves room for a follower), then the same monster until the
-	// budget runs out
+	// A group has a leader one version up, if the budget leaves room for a follower
 	let budget = LAIR_BUDGET * (l.level + 1);
 	const group = rng.float() < LAIR_GROUP && pick();
 	const monsters = (l.monsters = []);
@@ -120,21 +101,16 @@ function lairPick(l, rng) {
 	}
 }
 
-/** Lair names by height band (as terrainThresholds, -1 = above all = snow) */
 const LAIR_NAMES = ["Sea", "Sea", "Beach", "Grassland", "Jungle", "Mountain", "Snow"];
 
-/** Height band at lair l (index in terrainThresholds, -1 = above all = snow). Looked up, not stored, so it always matches. */
+/** Index in terrainThresholds, -1 = snow */
 function lairBand(l, dx = 0, dy = 0) {
-	// From the height map, as islandDraw draws it (terrainHeight has fine noise between the map's samples)
+	// The height map, not terrainHeight, so it matches what islandDraw shows
 	const h = sampleMap(heightMap, (l.x + dx) * widthInPixels, (l.y + dy) * heightInPixels);
 	return terrainThresholds.findIndex((t) => h <= t);
 }
 
-/**
- * True when the lair's sprite is (mostly) on one terrain: at least 3 of the 4 points a quarter of a sprite in from its
- * corners are in the same height band as its centre. Sprite size in fractions of the world, the same on every screen
- * (fixed lairs).
- */
+/** Mostly on one terrain: 3 of 4 points near the sprite's corners in the centre's band */
 function lairInside(l) {
 	const d = PLAYER_SIZE / GRID / 4;
 	let same = 0;
@@ -142,7 +118,6 @@ function lairInside(l) {
 	return same > 2;
 }
 
-/** Name of lair l for the feedback message, e.g. "Jungle lair (cleared)" or "Temple of Strength (closed)" */
 function lairName(l) {
 	return l.home
 		? "Home"
@@ -151,10 +126,6 @@ function lairName(l) {
 			: LAIR_NAMES.at(lairBand(l)) + " lair" + (l.cleared ? " (cleared)" : "");
 }
 
-/**
- * Feedback for zone: what to do next there, or "" when its lairs are all found and cleared.
- * Shown when there's no other message.
- */
 function lairsHint(zone) {
 	const here = lairs.filter((l) => l.zone == zone && !l.temple);
 	return here.some((l) => !l.found)
@@ -164,16 +135,13 @@ function lairsHint(zone) {
 			: "";
 }
 
-/**
- * Finds the lairs close to world position (x, y), sets the one we're on (lairOver) and lights it up (lairLit).
- */
 function lairsFind(x, y) {
 	const [px, py] = islandWorldToScreen(x, y);
 	/** @type {Lair | 0} */
 	let over = 0;
 	for (const l of lairs) {
 		const [sx, sy] = islandWorldToScreen(l.x * widthInPixels, l.y * heightInPixels);
-		// Inside a temple, its spot is the altar, lower down
+		// Inside a temple, the spot is its altar
 		const d = Math.hypot(sx - px, sy + (l == player.lair ? templeAltarDown() : 0) - py) / spriteScale() / TILE_SIZE;
 		if (d < LAIR_FIND) {
 			over = l;
@@ -183,7 +151,6 @@ function lairsFind(x, y) {
 			}
 			l.found = 1;
 		}
-		// A temple opens when its zone is cleared. Inside it, its spot is the altar: lit only with enough gold.
 		if (
 			d < LAIR_NEAR &&
 			(!l.temple ||
@@ -195,15 +162,11 @@ function lairsFind(x, y) {
 	lairOver = over;
 }
 
-/** True if world position (x, y) is outside the zoomed in view of lair l */
 function lairOutside(l, x, y) {
 	return Math.max(Math.abs(x / widthInPixels - l.x), Math.abs(y / heightInPixels - l.y)) > 0.5 / LAIR_ZOOM;
 }
 
-/**
- * Random world position inside the zoomed in view of lair l, away from the screen edges.
- * left is the leftmost x, from -0.35 (the whole view) to 0.35, in screen widths from the centre.
- */
+/** left: screen widths from the centre, -0.35 for the whole view */
 function lairSpot(l, left = -0.35) {
 	return [
 		(l.x + (left + Math.random() * (0.35 - left)) / LAIR_ZOOM) * widthInPixels,
@@ -211,26 +174,23 @@ function lairSpot(l, left = -0.35) {
 	];
 }
 
-/** The player enters lair l (a temple or the home too) */
 function lairEnter(l) {
 	lairIn = player.lair = l;
 	player.place = l.home ? PLACE_HOME : l.temple ? PLACE_TEMPLE : PLACE_LAIR;
-	player.hp = player.maxHp = playerStat(STAT_HEALTH); // the max hp may have grown since the last lair
+	player.hp = player.maxHp = playerStat(STAT_HEALTH);
 	islandSetCam(l.x * widthInPixels, l.y * heightInPixels, LAIR_ZOOM);
 	if (l.random) lairPick(l, new RandomGenerator(Math.random() * 1e9));
 	for (const [type, version] of l.monsters) engine.add(new Monster(l, MONSTERS[type], version));
 }
 
-/** The last monster of lair l died. Clearing every lair in a zone opens the next zone and its temple (in dev, leaving the zone also clears it). */
 function lairClear(l) {
 	l.cleared = 1;
 	hudSay("Lair cleared");
 	if (!zones[l.zone].cleared && lairs.every((m) => m.zone != l.zone || m.cleared)) {
-		islandClearZone(l.zone); // its temple opens and the next zone shows when the player sees them
+		islandClearZone(l.zone);
 	}
 }
 
-/** Leaving a lair: its monsters and gold go away (the group spawns again next time) */
 function lairLeave() {
 	engine.objects = [player];
 	player.lair = /** @type {any} */ (0);
@@ -238,13 +198,12 @@ function lairLeave() {
 
 function lairsDraw(ctx) {
 	const s = spriteScale() * TILE_SIZE,
-		fade = clamp(1 - Math.abs(cam.zoom - GRID)); // only in the zone view: fades out when zooming out to the map or into a lair
+		fade = clamp(1 - Math.abs(cam.zoom - GRID)); // only in the zone view
 	for (const l of lairs)
 		if (l.found) {
 			const [sx, sy] = islandWorldToScreen(l.x * widthInPixels, l.y * heightInPixels);
-			// Zooming into this lair: it grows in one movement for the whole zoom (grow goes 0 to 1, evenly in time).
-			// The skull grows LAIR_GROW times, past the screen, and fades out in the second half.
-			// A temple grows to TEMPLE_SIZE of the screen and stays as the background, with its altar on top.
+			// Zooming in, it grows in one movement: grow goes 0 to 1 evenly in time. A skull grows past the screen and
+			// fades out, a temple stays as the background.
 			const into = l == lairIn && cam.zoom > GRID,
 				grow = Math.log(cam.zoom / GRID) / Math.log(LAIR_ZOOM / GRID),
 				z = into ? s * (l.temple ? (TEMPLE_SIZE * Math.min(W, H)) / s : LAIR_GROW) ** grow : s;

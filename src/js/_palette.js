@@ -1,10 +1,9 @@
 /** @format */
 
-// Sprite palettes: [light, mid, dark], matching tileset colour index 1, 2 and 3. A sprite is drawn with an index into
-// PALETTES. Kept as one string of hex colours (3, 4 or 6 digits), "," between palettes, as that's fewer bytes.
+// [light, mid, dark] for tileset colours 1, 2 and 3. One string, as that's fewer bytes.
 // prettier-ignore
 const PALETTES = (
-	"de9 9a4 341," + // 0 green (olive, apart from the grass and forest)
+	"de9 9a4 341," + // 0 green
 	"fbc d34 501," + // 1 red
 	"88f 137 006," + // 2 blue
 	"ebf 73d 203," + // 3 purple
@@ -17,9 +16,9 @@ const PALETTES = (
 	"888 223 000," + // 10 shadow
 	"9ed 398 132," + // 11 sea
 	"fe9 d92 740," + // 12 gold
-	"ddd ddd ddd," + // 13 hit blink, logo flash
-	"fff aab fc4," + // 14 logo: sword white, letters gold
-	"0001 0001 0001," + // 15 logo shadow: semi-transparent black
+	"ddd ddd ddd," + // 13 hit
+	"fff aab fc4," + // 14 logo
+	"0001 0001 0001," + // 15 logo shadow
 	"000 000 000," + // 16 black
 	"fb0 964 321" // 17 home
 )

@@ -1,12 +1,6 @@
-// Turns the exported tileset PNG into JS data: node tools/tiles.cjs src/gfx/rpg-tileset.png > src/js/_tiles_GEN.js
-//
-// Only the tiles in USED are kept, one after another in that order (each tile row by row), so in the game a tile's
-// number is its position in USED, not its place in the xcf. Each pixel is one character, its colour index "0"-"3"
-// (0 = transparent): compression handles that better than a PNG, and the zip has no second file.
-// One tile after another compresses better than the tiles side by side.
-// Tile 0 of the xcf is the palette swatch: its first 4 pixels give the colours for index 0, 1, 2 and 3.
-//
-// The PNG must be 8 bit indexed (as GIMP exports the xcf), not interlaced. No libraries: zlib is built into Node.
+// node tools/tiles.cjs src/gfx/rpg-tileset.png > src/js/_tiles_GEN.js
+// One character per pixel compresses better than a PNG, and tiles one after another better than side by side.
+// Tile 0 of the xcf is the palette swatch. The PNG must be 8 bit indexed and not interlaced.
 
 // xcf tile numbers (17 tiles per row), in game tile order
 const USED = [

@@ -14,7 +14,7 @@ Comments can give clues of the intention of code ...
 
 Great variable and function names are much more important.
 
-Please make a new rule about it ... and go thru all code and reduce the ammount of comments.
+Please make a new rule about it ... and go thru all code and reduce the ammount of comments ... err on the side of too little when in doubt.
 
 
 ---

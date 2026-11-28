@@ -1,31 +1,22 @@
 /** @format */
 
-// Drawn over everything during the game (not on the title screen): the gold counter in the top right corner,
-// the feedback message in the bottom centre, and the texts in a temple (temple.js).
-// The feedback message helps the player along. The last one stays, until the next or a screen change clears it.
-// Damage shows as numbers floating up from the creature (FloatText), in its palette's colour.
-// Seconds a floating number lives. It shows white for FLOAT_WHITE seconds, then stays still in
-// its colour, and fades out and shrinks to half its size in the second half.
-const FLOAT_TIME = 0.6;
+// Floating numbers fade out and shrink in the second half of their time
+const FLOAT_TIME = 0.6; // seconds
 const FLOAT_WHITE = 0.15;
-const FLOAT_SIZE = 0.5; // font size at the start, in sprite sizes
-const FLOAT_GOLD_SIZE = 0.3; // gold pickups: smaller,
-const FLOAT_GOLD_TIME = 1.2; // and longer
-const FLOAT_SPREAD = 0.3; // random offset from the creature, up to this many sprite sizes across
+const FLOAT_SIZE = 0.5; // sprite sizes
+const FLOAT_GOLD_SIZE = 0.3;
+const FLOAT_GOLD_TIME = 1.2;
+const FLOAT_SPREAD = 0.3; // so numbers from quick hits don't land on top of each other
 
-const HUD_TEXT = 1.3; // all texts are this much bigger than their given size
+const HUD_TEXT = 1.3;
 
 let hudMessage = "";
 
-/** Shows the feedback message (until the next one, or a screen change) */
 function hudSay(text) {
 	hudMessage = text;
 }
 
-/**
- * Text with a black outline, so it reads on light ground like snow. Unless outline is set, the outline is thinner and
- * the text has a hard drop shadow. size = the font size in canvas pixels, before HUD_TEXT.
- */
+/** outline: a thicker outline and no drop shadow */
 function hudText(ctx, text, x, y, size, align = "center", colour = "#fff", outline = 0) {
 	size *= HUD_TEXT;
 	ctx.font = "bold " + size + "px Courier New,monospace";
@@ -33,7 +24,7 @@ function hudText(ctx, text, x, y, size, align = "center", colour = "#fff", outli
 	ctx.strokeStyle = "#000";
 	ctx.lineJoin = "round";
 	ctx.lineWidth = size / (outline ? 5 : 10);
-	// The shadow first (black, outlined too so it's as big as the text), then the text
+	// The shadow is outlined too, so it's as big as the text
 	for (const d of outline ? [0] : [size / 8, 0]) {
 		ctx.fillStyle = d ? "#000" : colour;
 		ctx.strokeText(text, x + d, y + d);
@@ -41,7 +32,6 @@ function hudText(ctx, text, x, y, size, align = "center", colour = "#fff", outli
 	}
 }
 
-/** A short effect at the spot of creature o (world position). It goes away after life seconds. */
 class Effect {
 	constructor(o, life) {
 		this.x = o.x;
@@ -55,15 +45,12 @@ class Effect {
 	}
 }
 
-/** A number at creature o (e.g. damage), in the light colour of palette pal */
 class FloatText extends Effect {
-	/** size = font size at the start, in sprite sizes. life = seconds it shows. */
 	constructor(o, text, pal, size = FLOAT_SIZE, life = FLOAT_TIME) {
 		super(o, life);
 		this.text = text;
 		this.colour = PALETTES[pal][0];
 		this.size = size;
-		// Random offset in sprite sizes, so numbers from quick hits don't land on top of each other
 		this.ox = (Math.random() - 0.5) * FLOAT_SPREAD;
 		this.oy = (Math.random() - 0.5) * FLOAT_SPREAD;
 	}
@@ -71,7 +58,7 @@ class FloatText extends Effect {
 	draw(ctx) {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y),
 			s = spriteScale() * TILE_SIZE,
-			f = clamp((2 * this.time) / this.life - 1); // 0 in the first half, then 0 -> 1 while it fades and shrinks
+			f = clamp((2 * this.time) / this.life - 1);
 		ctx.globalAlpha = 1 - f;
 		hudText(
 			ctx,
@@ -91,8 +78,8 @@ class FloatText extends Effect {
 function hudDraw(ctx) {
 	if (!player) return;
 
-	const s = Math.min(W, H) / 15; // icon size, and the text height
-	const dropShadow = s / 10; // for the gold counter
+	const s = Math.min(W, H) / 15; // icon size
+	const dropShadow = s / 10;
 
 	drawTile(ctx, SPRITE_GOLD, PAL_BLACK, W - s * 1.5 + dropShadow, s / 2 + dropShadow, s / TILE_SIZE);
 	drawTile(ctx, SPRITE_GOLD, PAL_GOLD, W - s * 1.5, s / 2, s / TILE_SIZE);
