@@ -7,7 +7,9 @@ const LAIR_BUDGET = 2;
 const LAIR_RANGE = 4; // monster levels down to the lair level / this
 const LAIR_GROUP = 0.5; // chance of one kind of monster with a leader
 const LAIR_MAX = 8;
-const LAIR_KINDS = 3; // most different monsters a lair picks from, so it has a personality
+// Different monsters a lair picks from: few, so it has a personality
+const LAIR_KINDS_MIN = 2;
+const LAIR_KINDS_MAX = 4;
 const LAIR_TRIES = 30;
 const LAIR_ZOOM = GRID * 10;
 const LAIR_GROW = 30;
@@ -70,7 +72,7 @@ function lairsCreate() {
  * @param {RandomGenerator} rng
  */
 /**
- * The lair's own choice of monsters, from the seed: 1 to LAIR_KINDS different monsters, in all their versions that
+ * The lair's own choice of monsters, from the seed: LAIR_KINDS_MIN to LAIR_KINDS_MAX different monsters, in all their versions that
  * fit its terrain and level.
  * Each visit picks its monsters from these.
  * @param {Lair} l
@@ -92,7 +94,7 @@ function lairChoices(l, rng) {
 		[close[i], close[j]] = [close[j], close[i]];
 	}
 	const kinds = [],
-		most = 1 + rng.int(LAIR_KINDS);
+		most = LAIR_KINDS_MIN + rng.int(LAIR_KINDS_MAX - LAIR_KINDS_MIN + 1);
 	l.choices = close.filter((m) => kinds.includes(m[0]) || (kinds.length < most && kinds.push(m[0])));
 }
 
