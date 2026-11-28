@@ -13,6 +13,8 @@ const FLOAT_GOLD_SIZE = 0.3; // gold pickups: smaller,
 const FLOAT_GOLD_TIME = 1.2; // and longer
 const FLOAT_SPREAD = 0.3; // random offset from the creature, up to this many sprite sizes across
 
+const HUD_TEXT = 1.3; // all texts are this much bigger than their given size
+
 let hudMessage = "";
 
 /** Shows the feedback message (until the next one, or a screen change) */
@@ -21,19 +23,22 @@ function hudSay(text) {
 }
 
 /**
- * Text with a hard drop shadow (or a black outline), so it reads on light ground like snow.
- * size = the font size in canvas pixels.
+ * Text with a black outline, so it reads on light ground like snow. Unless outline is set, the outline is thinner and
+ * the text has a hard drop shadow. size = the font size in canvas pixels, before HUD_TEXT.
  */
 function hudText(ctx, text, x, y, size, align = "center", colour = "#fff", outline = 0) {
+	size *= HUD_TEXT;
 	ctx.font = "bold " + size + "px Courier New,monospace";
 	ctx.textAlign = align;
-	ctx.fillStyle = ctx.strokeStyle = "#000";
-	ctx.lineWidth = size / 5;
+	ctx.strokeStyle = "#000";
 	ctx.lineJoin = "round";
-	if (outline) ctx.strokeText(text, x, y);
-	else ctx.fillText(text, x + size / 8, y + size / 8);
-	ctx.fillStyle = colour;
-	ctx.fillText(text, x, y);
+	ctx.lineWidth = size / (outline ? 5 : 10);
+	// The shadow first (black, outlined too so it's as big as the text), then the text
+	for (const d of outline ? [0] : [size / 8, 0]) {
+		ctx.fillStyle = d ? "#000" : colour;
+		ctx.strokeText(text, x + d, y + d);
+		ctx.fillText(text, x + d, y + d);
+	}
 }
 
 /** A short effect at the spot of creature o (world position). It goes away after life seconds. */

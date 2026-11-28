@@ -88,19 +88,13 @@ function titleDraw() {
 	drawTile(ctx, SPRITE_LOGO, PAL_HIT, x, y, ls, 2);
 	ctx.globalAlpha = 1;
 
-	ctx.textAlign = "center";
-	ctx.fillStyle = "#aab";
-	ctx.font = s * 1.2 + "px Courier New,monospace";
-	ctx.fillText("A 2027 Js13kGames entry by Jesper Rasmussen", w / 2, h * 0.75);
+	// hudText makes them HUD_TEXT bigger
+	hudText(ctx, "A 2027 Js13kGames entry by Jesper Rasmussen", w / 2, h * 0.75, s * 0.9, "center", "#aab");
 
 	if (DEBUG) {
-		ctx.fillText(titleDebugClear, w / 2, h * 0.95);
-		ctx.fillText(titleDebugOpenAll, w / 2, h * 0.97);
+		hudText(ctx, titleDebugClear, w / 2, h * 0.95, s * 0.9, "center", "#aab");
+		hudText(ctx, titleDebugOpenAll, w / 2, h * 0.97, s * 0.9, "center", "#aab");
 	}
 
-	if (t % 1 < 0.7) {
-		ctx.fillStyle = "#fff";
-		ctx.font = "bold " + s * 1.6 + "px Courier New,monospace";
-		ctx.fillText(titleText, w / 2, h * 0.88);
-	}
+	if (t % 1 < 0.7) hudText(ctx, titleText, w / 2, h * 0.88, s * 1.2);
 }
