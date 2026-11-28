@@ -1,6 +1,8 @@
 MUSTS:
 
- - 
+ - The player needs his own palette that no monsters use.  Eg the fire ... but it should be more clear in the colours
+
+ - Scale fireballs to their damage ... so you can guess at if you can survive it ... 
 
 
 

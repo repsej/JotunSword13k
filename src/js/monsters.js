@@ -27,7 +27,8 @@ const MONSTER_SPAWN_LEFT = 0.05; // screen widths from the lair centre, away fro
 
 // Hurt voices: bigger monsters sound lower and longer, harder versions lower
 const MONSTER_VOICE_DOWN = 4; // semitones per version
-const MISSILE_TILES = [10, 20, 22, 23, 27]; // imp, eel, demons, dodo, mists
+// imp, eel, demons, dodo, mists. Also all legendaries.
+const MISSILE_TILES = [10, 20, 22, 23, 27];
 const MISSILE_EVERY = 2; // seconds, plus up to MISSILE_EVERY_MORE
 const MISSILE_EVERY_MORE = 3;
 const MISSILE_STOP = 0.5; // seconds the monster stands still after shooting
@@ -136,7 +137,7 @@ class Monster extends Creature {
 		this.voice = monsterVoice(type);
 		this.pitch = -MONSTER_VOICE_DOWN * version;
 		this.legendary = version > 2;
-		this.shoot = MISSILE_TILES.includes(tile) && this.nextShot();
+		this.shoot = (MISSILE_TILES.includes(tile) || version > 2) && this.nextShot();
 	}
 
 	nextShot() {
