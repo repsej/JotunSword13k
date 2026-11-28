@@ -18,6 +18,10 @@ let instrumentList = [];
 
 const MUSIC_INTRO = 4; // bars at the start of the song with no tune, only the drone and drums
 
+// Seconds of silence after each play-through, picked at random, so the music comes and goes
+const MUSIC_PAUSE_MIN = 20;
+const MUSIC_PAUSE_MAX = 90;
+
 // Dorian mode, semitones from the tonic
 const MUSIC_SCALE = [0, 2, 3, 5, 7, 9, 10];
 
@@ -109,8 +113,8 @@ function createMusic(level) {
 	musicSongLength = melody.length - 2;
 }
 
-let vol = 0.4;
-let musicOn = true;
+let vol = 0.3;
+let musicOn = !DEBUG; // off in dev builds, the zip build always plays
 
 // Music runs on the audio clock (audioContext.currentTime, seconds), not the frame rate.
 // Each frame, beats starting within MUSIC_LOOKAHEAD are scheduled at their exact time.
@@ -131,12 +135,18 @@ function musicUpdate() {
 
 	if (timeSinceStart < 0) return;
 
-	let beatCount = Math.floor(timeSinceStart * musicTempo); // beats since the start
-	if (beatCount == musicLastPlayedBeat) return;
-	musicLastPlayedBeat = beatCount;
+	let beat = Math.floor(timeSinceStart * musicTempo); // beats since the start
+	if (beat == musicLastPlayedBeat) return;
+	musicLastPlayedBeat = beat;
 
-	let when = musicStartTime + beatCount / musicTempo; // exact start time of this beat
-	let beat = beatCount % musicSongLength;
+	// Song over: start it again after a random pause. Until then timeSinceStart is negative.
+	if (beat >= musicSongLength) {
+		musicStartTime += musicSongLength / musicTempo + rand(MUSIC_PAUSE_MIN, MUSIC_PAUSE_MAX);
+		musicLastPlayedBeat = -1;
+		return;
+	}
+
+	let when = musicStartTime + beat / musicTempo; // exact start time of this beat
 
 	//player?.onNewBeat(beat);
 
