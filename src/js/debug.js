@@ -274,15 +274,20 @@ function debugLairsToggle() {
 // ---------- balance ----------
 
 const DEBUG_VISITS = 200; // per lair
-// How the simulated player wants its stat levels: Strength, Health, Movement, Sword Size, Fury, Luck. It buys the open
-// stat with the lowest level / weight, and saves up for it when it can't pay.
-const DEBUG_BUY = [1, 0.3, 0.3, 0.3, 1, 0.3];
-const DEBUG_BUY_MAX = [99, 99, 3, 99, 99, 99];
+// Wanted stat levels relative to each other: Strength, Health, Movement, Sword Size, Fury, Luck. The simulated player
+// buys the open stat furthest below its share, and saves up for it when it can't pay.
+const DEBUG_BUY = [30, 20, 20, 10, 30, 30];
+// Ready for a realm when clearing one of its lairs takes at most this long on average, retries included
+const DEBUG_READY_SECONDS = 60;
+// Touches a good player takes per minute of fighting. A clear fails if the player dies; it then retries.
+const DEBUG_TOUCHES_PER_MIN = 1;
+const DEBUG_WALK = 15; // seconds per visit at Movement level 1, for walking in, collecting gold and leaving
+const DEBUG_GRIND_MAX = 5000; // visits, then it shows ∞
 
 /**
- * Plays through the realms without fighting: each lair is cleared once, with the gold of an average visit, and after
- * each realm the gold buys levels at the open temples. The player's levels in a realm are those bought before it.
- * Seconds ignore walking and hitting several monsters in one swing.
+ * Plays through the realms without fighting. Before a realm, the player revisits the lairs of the last one until it is
+ * ready for it (the grind). Each clear pays the gold of an average visit, which buys levels at the open temples. Gold
+ * picked up before dying is ignored, and seconds ignore hitting several monsters in one swing.
  */
 function debugBalanceToggle() {
 	const avg = (list) => list.reduce((s, v) => s + v, 0) / list.length,
@@ -291,7 +296,8 @@ function debugBalanceToggle() {
 			v: avg(list),
 			html: `${round(avg(list))} <small style=color:#888>${round(Math.min(...list))}-${round(Math.max(...list))}</small>`,
 			tip: "Average, lowest-highest over " + DEBUG_VISITS + " visits",
-		});
+		}),
+		minutes = (s) => round(s / 60);
 	debugTable(
 		"balance",
 		[
@@ -302,63 +308,122 @@ function debugBalanceToggle() {
 			"health",
 			["monsters", "Monsters per visit"],
 			["level sum", "Sum of the monster levels per visit"],
-			["seconds", "Total monster hp / dps"],
-			["hits", "Health / average monster damage: hits the player can take"],
-			["gold", "Gold per visit"],
+			["fight", "Seconds: total monster hp / dps"],
+			["hits", "Health / average monster damage: touches the player can take"],
+			["tries", "Visits per clear, at " + DEBUG_TOUCHES_PER_MIN + " touches per minute of fighting"],
+			["clear", "Seconds per clear: walking, fighting and retries"],
+			["gold", "Gold per clear"],
+			["grind", "Visits to the last realm's lairs before the player is ready for this one"],
+			"grind min",
+			["played min", "Minutes played before the grind"],
+			["grind / played", "Above 1, players may give up"],
 		],
 		() => {
 			const saved = player.lvl,
 				lvl = (player.lvl = saved.map(() => 0)),
-				rows = [];
-			let gold = 0;
-			for (let step = 0; step < GRID * GRID; step++) {
-				const zone = REVEAL_ORDER[step],
-					dps = playerStat(STAT_STRENGTH) * playerStat(STAT_HASTE),
-					health = playerStat(STAT_HEALTH);
-				for (const l of lairs)
-					if (l.zone == zone && !l.temple) {
-						const kept = l.monsters,
-							visits = [];
-						for (let i = DEBUG_VISITS; i--;) {
-							lairPick(l, new RandomGenerator(Math.random() * 1e9));
-							const monsters = l.monsters.map(
-								([type, version, level]) => new Monster(l, MONSTERS[type], version, level)
-							);
-							visits.push({
-								count: monsters.length,
-								levels: avg(monsters.map((m) => m.level)) * monsters.length,
-								seconds: (avg(monsters.map((m) => m.maxHp)) * monsters.length) / dps,
-								hits: health / avg(monsters.map((m) => m.damage)),
-								gold:
-									avg(monsters.map((m, i) => monsterSacks(i == monsters.length - 1) * m.level * GOLD_FACTOR)) *
-									monsters.length,
-							});
-						}
-						l.monsters = kept;
-						const column = (key) => spread(visits.map((v) => v[key]));
-						gold += avg(visits.map((v) => v.gold));
-						rows.push([
-							step + 1,
-							l.level,
-							{ v: step, html: lvl.map((n) => n + 1).join(" ") },
-							round(dps),
-							health,
-							column("count"),
-							column("levels"),
-							column("seconds"),
-							column("hits"),
-							column("gold"),
-						]);
-					}
-				// Its temple opens once the realm is cleared
+				rows = [],
+				dps = () => playerStat(STAT_STRENGTH) * playerStat(STAT_HASTE),
+				// Sacks per monster at the current Luck: [not last, last]
+				sacks = () => [0, 1].map((last) => avg([...Array(DEBUG_VISITS)].map(() => monsterSacks(last)))),
+				// Per visit, at the current stats
+				fight = (v) => v.hp / dps(),
+				walk = () => (DEBUG_WALK * STATS[STAT_AGILITY][1]) / playerStat(STAT_AGILITY),
+				hits = (v) => playerStat(STAT_HEALTH) / v.damage,
+				// 1 / the chance of fewer touches than kill, with touches Poisson distributed
+				tries = (v) => {
+					const touches = (fight(v) * DEBUG_TOUCHES_PER_MIN) / 60;
+					let chance = 0;
+					for (let k = 0, term = Math.exp(-touches); k < hits(v); term *= touches / ++k) chance += term;
+					return Math.min(1e3, 1 / chance);
+				},
+				// A failed try dies halfway through the fight
+				clear = (v) => walk() + fight(v) + (tries(v) - 1) * (walk() + fight(v) / 2),
+				gold = (v, s) => (v.rest * s[0] + v.last * s[1]) * GOLD_FACTOR,
+				lairAvg = (l, f) => avg(l.visits.map(f)),
+				realmLairs = [];
+			let money = 0,
+				played = 0;
+
+			// The monsters don't depend on the player, so each lair's visits are picked once
+			for (let step = 0; step < GRID * GRID; step++)
+				realmLairs.push(
+					lairs
+						.filter((l) => l.zone == REVEAL_ORDER[step] && !l.temple)
+						.map((l) => {
+							const kept = l.monsters,
+								visits = [];
+							for (let i = DEBUG_VISITS; i--;) {
+								lairPick(l, new RandomGenerator(Math.random() * 1e9));
+								const monsters = l.monsters.map(
+									([type, version, level]) => new Monster(l, MONSTERS[type], version, level)
+								);
+								const sum = (f) => monsters.reduce((s, m) => s + f(m), 0);
+								visits.push({
+									count: monsters.length,
+									levels: sum((m) => m.level),
+									hp: sum((m) => m.maxHp),
+									damage: sum((m) => m.damage) / monsters.length,
+									last: monsters.at(-1).level,
+									rest: sum((m) => m.level) - monsters.at(-1).level,
+								});
+							}
+							l.monsters = kept;
+							return { l, visits };
+						})
+				);
+
+			const buy = (step) => {
 				for (;;) {
-					const open = STATS.map((s, i) => i).filter((i) => STATS[i][3] <= step + 1 && lvl[i] < DEBUG_BUY_MAX[i]),
-						stat = open.sort((a, b) => (lvl[a] + 1) / DEBUG_BUY[a] - (lvl[b] + 1) / DEBUG_BUY[b])[0],
-						price = (lvl[stat] + 1) * STATS[stat][4];
-					if (stat == null || gold < price) break;
-					gold -= price;
+					const stat = STATS.map((s, i) => i)
+						.filter((i) => STATS[i][3] <= step)
+						.sort((a, b) => (lvl[a] + 1) / DEBUG_BUY[a] - (lvl[b] + 1) / DEBUG_BUY[b])[0];
+					if (stat == null || money < (lvl[stat] + 1) * STATS[stat][4]) return;
+					money -= (lvl[stat] + 1) * STATS[stat][4];
 					lvl[stat]++;
 				}
+			};
+
+			for (let step = 0; step < GRID * GRID; step++) {
+				const here = realmLairs[step],
+					playedBefore = played;
+				let grind = 0,
+					grindTime = 0;
+				// Revisit the last realm's lairs in turn
+				while (step && avg(here.map((r) => lairAvg(r, clear))) > DEBUG_READY_SECONDS && grind < DEBUG_GRIND_MAX) {
+					const r = realmLairs[step - 1][grind++ % realmLairs[step - 1].length],
+						s = sacks();
+					grindTime += lairAvg(r, clear);
+					money += lairAvg(r, (v) => gold(v, s));
+					buy(step);
+				}
+				played += grindTime;
+				const s = sacks(),
+					ratio = grindTime / playedBefore;
+				for (const r of here) {
+					const column = (f) => spread(r.visits.map(f));
+					rows.push([
+						step + 1,
+						r.l.level,
+						{ v: step, html: lvl.map((n) => n + 1).join(" ") },
+						round(dps()),
+						playerStat(STAT_HEALTH),
+						column((v) => v.count),
+						column((v) => v.levels),
+						column(fight),
+						column(hits),
+						column(tries),
+						column(clear),
+						column((v) => gold(v, s)),
+						grind < DEBUG_GRIND_MAX ? grind : "∞",
+						minutes(grindTime),
+						minutes(playedBefore),
+						{ v: ratio || 0, html: `<span style=color:${ratio > 1 ? "#f66" : "#8f8"}>${round(ratio || 0)}</span>` },
+					]);
+					played += lairAvg(r, clear);
+					money += lairAvg(r, (v) => gold(v, s));
+				}
+				// Its temple opens once the realm is cleared
+				buy(step + 1);
 			}
 			player.lvl = saved;
 			return rows;
