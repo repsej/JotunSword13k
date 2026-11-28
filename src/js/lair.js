@@ -7,7 +7,7 @@ const LAIR_BUDGET = 2;
 const LAIR_RANGE = 4; // monster levels down to the lair level / this
 const LAIR_GROUP = 0.5; // chance of one kind of monster with a leader
 const LAIR_MAX = 8;
-const LAIR_RANDOM = 0.3; // chance of new monsters on every visit
+const LAIR_KINDS = 3; // most different monsters a lair picks from, so it has a personality
 const LAIR_TRIES = 30;
 const LAIR_ZOOM = GRID * 10;
 const LAIR_GROW = 30;
@@ -16,7 +16,7 @@ const LAIR_NEAR = 1.0;
 
 /**
  * x, y in fractions of the world, so they survive resizes. monsters: [MONSTERS index, version].
- * @typedef {{x: number, y: number, zone: number, level?: number, random?: boolean, monsters?: number[][], found: number, cleared: number, temple?: number, home?: number, stat?: number, pal?: number}} Lair
+ * @typedef {{x: number, y: number, zone: number, level?: number, choices?: number[][], monsters?: number[][], found: number, cleared: number, temple?: number, home?: number, stat?: number, pal?: number}} Lair
  */
 /** @type {Lair[]} */
 let lairs = [];
@@ -56,7 +56,7 @@ function lairsCreate() {
 				Object.assign(l, { temple: 1, home: 1, pal: PAL_HOME, monsters: [], found: 1, cleared: 1 });
 			else {
 				l.level = Math.round(2 ** step * (1 + rng.float(LAIR_LEVEL_SPREAD)));
-				l.random = rng.float() < LAIR_RANDOM;
+				lairChoices(l, rng);
 				lairPick(l, rng);
 			}
 			lairs.push(l);
@@ -69,7 +69,14 @@ function lairsCreate() {
  * @param {Lair} l
  * @param {RandomGenerator} rng
  */
-function lairPick(l, rng) {
+/**
+ * The lair's own choice of monsters, from the seed: 1 to LAIR_KINDS different monsters, in all their versions that
+ * fit its terrain and level.
+ * Each visit picks its monsters from these.
+ * @param {Lair} l
+ * @param {RandomGenerator} rng
+ */
+function lairChoices(l, rng) {
 	const terrain = TERRAIN_BITS.at(lairBand(l));
 	const here = [];
 	MONSTERS.forEach((m, type) =>
@@ -78,8 +85,23 @@ function lairPick(l, rng) {
 		)
 	);
 	here.sort((a, b) => a[2] - b[2]);
-	let close = here.filter((m) => m[2] * LAIR_RANGE >= l.level);
+	const close = here.filter((m) => m[2] * LAIR_RANGE >= l.level);
 	if (!close.length) close.push(here.at(-1));
+	for (let i = close.length; i > 1;) {
+		const j = rng.int(i--);
+		[close[i], close[j]] = [close[j], close[i]];
+	}
+	const kinds = [],
+		most = 1 + rng.int(LAIR_KINDS);
+	l.choices = close.filter((m) => kinds.includes(m[0]) || (kinds.length < most && kinds.push(m[0])));
+}
+
+/**
+ * @param {Lair} l
+ * @param {RandomGenerator} rng
+ */
+function lairPick(l, rng) {
+	let close = l.choices;
 	const pick = () => close[rng.int(close.length)];
 	const pal = (m) => monsterPal(MONSTERS[m[0]], m[1]);
 
@@ -179,7 +201,7 @@ function lairEnter(l) {
 	player.place = l.home ? PLACE_HOME : l.temple ? PLACE_TEMPLE : PLACE_LAIR;
 	player.hp = player.maxHp = playerStat(STAT_HEALTH);
 	islandSetCam(l.x * widthInPixels, l.y * heightInPixels, LAIR_ZOOM);
-	if (l.random) lairPick(l, new RandomGenerator(Math.random() * 1e9));
+	lairPick(l, new RandomGenerator(Math.random() * 1e9));
 	for (const [type, version] of l.monsters) engine.add(new Monster(l, MONSTERS[type], version));
 }
 

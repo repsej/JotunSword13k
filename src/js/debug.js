@@ -215,7 +215,8 @@ function debugLairsToggle() {
 			["used", "Sum of the monster levels"],
 			"hp",
 			"dmg",
-			["random", "New random monsters every time it's entered (LAIR_RANDOM)"],
+			["", "Number of monster versions it picks from"],
+			["choices", "The monster versions it picks from on every visit (lairChoices)"],
 			"found",
 			"cleared",
 			["", "Number of monsters"],
@@ -240,7 +241,8 @@ function debugLairsToggle() {
 						sum("level"),
 						sum("hp"),
 						sum("damage"),
-						{ v: +l.random, html: l.random ? "yes" : "" },
+						l.choices.length,
+						{ v: l.choices.length, html: l.choices.map(([type, version]) => debugSprite(type, version)).join("") },
 						{ v: l.found, html: l.found ? "yes" : "" },
 						{ v: l.cleared, html: l.cleared ? "yes" : "" },
 						{ v: monsters.length, html: l.monsters.map(([type, version]) => debugSprite(type, version)).join("") },
@@ -253,11 +255,8 @@ function debugLairsToggle() {
 					];
 				}),
 		0,
-		(row) => (row[10].v ? "#888" : "#fff"),
-		[
-			"Reroll random lairs",
-			() => lairs.forEach((l) => l.random && lairPick(l, new RandomGenerator(Math.random() * 1e9))),
-		]
+		(row) => (row[11].v ? "#888" : "#fff"),
+		["Pick again", () => lairs.forEach((l) => !l.temple && lairPick(l, new RandomGenerator(Math.random() * 1e9)))]
 	);
 }
 
