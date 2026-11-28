@@ -64,7 +64,7 @@ function templeDonate(t) {
 	engine.add(new Burst(player, t.pal, 24, 2));
 }
 
-/** Inside a temple once zoomed in: its altar, lit or not. Drawn with the HUD, so it's in front of the player. */
+/** Inside a temple once zoomed in: its altar (grey, blinking or lit). Drawn with the HUD, so it's in front of the player. */
 function templeAltarDraw(ctx) {
 	const t = player.lair;
 	if (camZoomedToLair() && player.place == PLACE_TEMPLE) {
@@ -73,7 +73,8 @@ function templeAltarDraw(ctx) {
 		drawTile(
 			ctx,
 			SPRITE_ALTAR,
-			t == lairLit ? PAL_YELLOW : t.pal,
+			// Grey when the player can't pay, lit at the altar, else blinking to draw the player there
+			player.gold < templePrice(t) ? PAL_GREY : t == lairLit || engine.last % 600 < 300 ? PAL_YELLOW : t.pal,
 			sx - s / 2,
 			sy + templeAltarDown() - s / 2,
 			s / TILE_SIZE
