@@ -176,7 +176,6 @@ class Player extends Creature {
 		} else if (this.place == PLACE_ZONE && (leave || islandZoneAt(this.x + dx, this.y + dy) != this.camZone)) {
 			this.place = PLACE_OVERWORLD;
 			islandZoomOut();
-			if (DEBUG) islandClearZone(this.camZone);
 		}
 
 		const oldX = this.x;
@@ -227,7 +226,6 @@ class Player extends Creature {
 	}
 
 	leaveLair() {
-		if (DEBUG && this.place == PLACE_LAIR && !this.lair.cleared) lairClear(this.lair);
 		this.hp = this.maxHp;
 		this.place = PLACE_ZONE;
 		lairLeave();

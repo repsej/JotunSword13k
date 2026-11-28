@@ -131,11 +131,13 @@ function debugTablesNext() {
  */
 function debugWin() {
 	const zone = player.place ? player.camZone : islandZoneAt(player.x, player.y);
+	let gold = player.gold,
+		levels = 0;
 	if (player.place == PLACE_LAIR)
 		for (const o of engine.objects) if (o instanceof Monster && o.hp) o.hit(o.hp, MONSTER_DEAD);
 	if (player.place < PLACE_LAIR)
 		for (const l of lairs)
-			if (l.zone == zone && !l.cleared) {
+			if (l.zone == zone && !l.temple) {
 				l.found = 1;
 				l.monsters.forEach(
 					([type, version], i) =>
@@ -144,10 +146,21 @@ function debugWin() {
 				);
 				lairClear(l);
 			}
+	gold = player.gold - gold;
 	const t = lairs.find((t) => t.temple && !t.home && t.zone == zone);
 	while (!player.place && t && player.gold >= templePrice(t)) {
 		player.gold -= templePrice(t);
 		player.lvl[t.stat]++;
+		levels++;
+	}
+	if (!player.place) {
+		const say = (text, pal, up) => {
+			const f = new FloatText(player, text, pal, FLOAT_SIZE, 2);
+			f.oy = up;
+			engine.add(f);
+		};
+		say("+" + gold + " gold", PAL_GOLD, 1);
+		if (t) say("+" + levels + " " + STATS[t.stat][0], t.pal, 1.6);
 	}
 }
 
