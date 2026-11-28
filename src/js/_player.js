@@ -35,7 +35,7 @@ const STATS = [
 	["Movement", 0.25, 0.05, 3, 100], // screen sides per second
 	["Sword Size", 1, 0.5, 4, 100],
 	["Fury", 1.5, 0.1, 5, 100], // attacks per second
-	["Luck", 1, 0.1, 6, 100], // times the gold drop chance and sacks
+	["Luck", 1, 0.05, 6, 100], // see GOLD_CHANCE
 ];
 const STAT_STRENGTH = 0;
 const STAT_HEALTH = 1;

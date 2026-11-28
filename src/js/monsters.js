@@ -145,7 +145,7 @@ class Monster extends Creature {
 			if (this.flash <= 0) {
 				engine.objects = engine.objects.filter((o) => o != this);
 				const last = !engine.objects.some((o) => o instanceof Monster);
-				for (let i = monsterSacks(last); i--;) engine.add(new Gold(this));
+				for (let i = monsterSacks(last); i--;) engine.add(new Gold(this, i));
 
 				if (last) lairClear(this.lair);
 			}
@@ -249,8 +249,8 @@ function monsterHurtsPlayer(c) {
 function monsterSacks(last) {
 	const luck = playerStat(STAT_LUCK);
 	return last
-		? Math.floor((GOLD_LAST + Math.random() * (GOLD_LAST_MORE + 1)) * luck)
-		: +(Math.random() < GOLD_CHANCE * luck);
+		? Math.floor(GOLD_LAST + Math.random() * (GOLD_LAST_MORE + 1 + luck))
+		: +(Math.random() < 1 - (1 - GOLD_CHANCE) ** luck);
 }
 
 function camZoomedToLair() {
