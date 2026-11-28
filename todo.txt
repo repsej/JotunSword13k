@@ -1,5 +1,8 @@
 MUSTS:
 
+
+ - A new way of choosing monsters.  Each lair has a set palette of monsters that it chooses from.  This palette can be 2 to as many as there are possible.  Do we have that many monsters for all terrains and all levels?  
+
  - Hint on map ?
 
 

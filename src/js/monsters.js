@@ -25,13 +25,13 @@ const MONSTER_SPAWN_LEFT = 0.05; // screen widths from the lair centre, away fro
 
 // Hurt voices: bigger monsters sound lower and longer, harder versions lower
 const MONSTER_VOICE_DOWN = 4; // semitones per version
-const MISSILE_TILES = [10, 13, 20, 22, 23, 27]; // imp, bat, eel, demons, dodo, mists
+const MISSILE_TILES = [10, 20, 22, 23, 27]; // imp, eel, demons, dodo, mists
 const MISSILE_EVERY = 2; // seconds, plus up to MISSILE_EVERY_MORE
 const MISSILE_EVERY_MORE = 3;
 const MISSILE_STOP = 0.5; // seconds the monster stands still after shooting
 const MISSILE_SIZE = 0.5;
-const MISSILE_SPEED = 0.5; // screen sides per second
-const MISSILE_WAIT = 0.2; // seconds before it flies, as a warning
+const MISSILE_SPEED = 1; // screen sides per second
+const MISSILE_WAIT = 0.3; // seconds before it flies, as a warning
 // For size 1
 // prettier-ignore
 const MONSTER_VOICES = [
@@ -75,7 +75,7 @@ const MONSTERS = [
 	[11, 0.8, 1,  0.8, 0.8, 0.2,  T_WATER,                         1, 12, 10, "crab", 2],
 	[12, 0.8, 1,  1.2, 0.6, 0.1,  T_GRASS | T_JUNGLE,              0, 3, 10, "slime", 6],
 	[23, 1.3, 2,  1,     2, 0.1,  T_GRASS | T_JUNGLE | T_MOUNTAIN | T_SNOW,  3, 4, 10, "dodo", 0],
-	[13, 0.8, 2,  0.5, 1,   0.35, T_MOUNTAIN | T_SNOW,             5, 3, 10, "bat", 4],
+	[13, 0.8, 2,  0.5, 1,   0.5,  T_JUNGLE | T_MOUNTAIN | T_SNOW,  5, 3, 10, "bat", 4],
 	[14, 0.9, 2,  0.7, 1.2, 0.3,  T_JUNGLE,                        3, 1, 10, "spider", 2],
 	[20, 1,   3,  0.7, 0.8, 0.2,  T_WATER,                        11, 0, 10, "eel", 2],
 	[19, 1,   4,  0.8, 0.8, 0.25, T_GRASS | T_JUNGLE,              7, 1, 10, "war pig", 4],
@@ -85,6 +85,7 @@ const MONSTERS = [
 	[16, 1.1, 7,  1.2, 1.5, 0.35, T_MOUNTAIN | T_SNOW,             5, 7, 10, "wolf", 1],
 	[15, 1.4, 8,  1.5, 2,   0.3,  T_WATER,                         2, 5, 10, "shark", 3],
 	[7,  1.3, 9,  2,   1.5, 0.15, T_SNOW,                          8, 2, 10, "ice bear", 1],
+	[13, 1.3, 9,  0.6, 1.5, 0.35, T_JUNGLE | T_MOUNTAIN | T_SNOW,  1, 7, 10, "vampire bat", 4],
 	[9,  1.6, 10, 3,   1,   0.08, T_JUNGLE,                        0, 7, 10, "treant", 3],
 	[5,  1.4, 11, 2.5, 1.5, 0.1,  T_MOUNTAIN | T_SNOW,             5, 7, 10, "troll", 1],
 	[5,  1.5, 12, 2.5, 1.5, 0.1,  T_GRASS,                         0, 1, 10, "ogre", 1],
@@ -216,7 +217,7 @@ class Missile extends Creature {
 	/** @param {Monster} m */
 	constructor(m) {
 		super(m.x, m.y, SPRITE_MISSILE, PAL_RED, MISSILE_SIZE);
-		this.damage = m.damage / 2;
+		this.damage = m.damage / 10;
 		this.lair = m.lair;
 		const dx = player.x - m.x,
 			dy = player.y - m.y,
@@ -228,7 +229,7 @@ class Missile extends Creature {
 	}
 
 	update(dt) {
-		this.pal = engine.last % 100 < 50 ? PAL_RED : PAL_YELLOW;
+		this.pal = engine.last % 100 < 50 ? PAL_YELLOW : PAL_FIRE;
 		if ((this.wait -= dt) > 0) return;
 		const step = creatureStep(MISSILE_SPEED, dt);
 		this.x += this.vx * step;
