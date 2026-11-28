@@ -133,6 +133,7 @@ class Monster extends Creature {
 		this.phase = Math.random() * 2; // so they don't all flip at the same time
 		this.voice = monsterVoice(type);
 		this.pitch = -MONSTER_VOICE_DOWN * version;
+		this.legendary = version > 2;
 		this.shoot = MISSILE_TILES.includes(tile) && this.nextShot();
 	}
 
@@ -142,6 +143,7 @@ class Monster extends Creature {
 
 	update(dt) {
 		super.update(dt);
+		if (this.legendary) this.pal = engine.last % 500 < 250 ? PAL_GOLD : PAL_GOLD_BRIGHT;
 		if (!camZoomedToLair()) return;
 
 		// The last one drops several sacks, so kill the strongest last

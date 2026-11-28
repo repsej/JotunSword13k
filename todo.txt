@@ -2,7 +2,13 @@ MUSTS:
 
 
 
- - Not too many legendary monsters.
+ - Monster are allowed to grow in level (for easier fulfilling level needs).  But not grow level over the next difficulty.  
+
+ 
+
+
+ - Only ever one legendary monster can be chosed at a time.
+
 
 
  - Hint on map ?

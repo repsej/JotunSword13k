@@ -5,6 +5,7 @@ let debugDiv;
 let debugOpen;
 
 const DEBUG_VERSIONS = ["normal", "hard", "extreme", "legendary"];
+const DEBUG_BLINK = "lg 500ms steps(1) infinite";
 const DEBUG_VERSION_COLORS = ["#fff", "#fa8", "#f66", "#fd4"];
 const DEBUG_TERRAINS = ["Water", "Grass", "Jungle", "Mountain", "Snow"]; // the T_ bits
 const DEBUG_BANDS = ["deep water", "shallow water", "beach", "grass", "forest", "mountain", "snow"];
@@ -42,7 +43,8 @@ function debugTable(name, heads, makeRows, sortCol, color = () => "#fff", button
 			".big{display:none;position:absolute;left:100%;top:50%;z-index:1;transform:translateY(-50%);" +
 			"background:#335;padding:8px;pointer-events:none}.big img{width:150px;display:block}.s:hover>.big{display:block}" +
 			// The dances of Monster.update, only while hovered. The big sprite's frame is its own span, so it stays put.
-			".s:not(:hover) img{animation:none!important}" +
+			".s:not(:hover) img{animation:none!important}.s:not(:hover) .g{display:none}" +
+			"@keyframes lg{50%{opacity:0}}.g{position:absolute;left:0;top:0}.big .g{left:8px;top:8px}" +
 			"@keyframes fx{50%{scale:-1 1}}@keyframes fy{50%{scale:1 -1}}" +
 			"@keyframes fg{0%{scale:1.1}50%{scale:.9}}" +
 			"</style>" +
@@ -97,19 +99,27 @@ function debugTable(name, heads, makeRows, sortCol, color = () => "#fff", button
 }
 
 function debugSprite(type, version) {
-	const c = document.createElement("canvas");
-	c.width = c.height = TILE_SIZE;
-	const ctx = /** @type {CanvasRenderingContext2D} */ (c.getContext("2d"));
-	drawTile(ctx, MONSTERS[type][0], /** @type {number} */ (monsterPal(MONSTERS[type], version)), 0, 0);
-	// drawTile's overlap against seams leaves faint ghost pixels on the right and bottom edges
-	const img = ctx.getImageData(0, 0, TILE_SIZE, TILE_SIZE);
-	for (let i = 3; i < img.data.length; i += 4) if (img.data[i] < 255) img.data[i] = 0;
-	ctx.putImageData(img, 0, 0);
+	const draw = (pal) => {
+		const c = document.createElement("canvas");
+		c.width = c.height = TILE_SIZE;
+		const ctx = /** @type {CanvasRenderingContext2D} */ (c.getContext("2d"));
+		drawTile(ctx, MONSTERS[type][0], pal, 0, 0);
+		// drawTile's overlap against seams leaves faint ghost pixels on the right and bottom edges
+		const img = ctx.getImageData(0, 0, TILE_SIZE, TILE_SIZE);
+		for (let i = 3; i < img.data.length; i += 4) if (img.data[i] < 255) img.data[i] = 0;
+		ctx.putImageData(img, 0, 0);
+		return c.toDataURL();
+	};
 	const [tile, , , , , speed] = MONSTERS[type],
 		ms = 1000 / (1 + speed * 2),
-		dance = `style="animation:${tile == SPRITE_BAT ? "fy" : tile == SPRITE_MISSILE ? "fg" : "fx"} ${ms}ms steps(1) infinite ${-Math.random() * ms}ms"`,
-		src = c.toDataURL();
-	return `<span class=s><img ${dance} src=${src}><span class=big><img ${dance} src=${src}></span></span>`;
+		dance = `${tile == SPRITE_BAT ? "fy" : tile == SPRITE_MISSILE ? "fg" : "fx"} ${ms}ms steps(1) infinite ${-Math.random() * ms}ms`,
+		img = (src, blink) =>
+			`<img ${blink ? "class=g " : ""}style="animation:${dance}${blink ? "," + DEBUG_BLINK : ""}" src=${src}>`,
+		// Legendaries: a bright copy on top blinks, as their palette does in the game
+		sprite =
+			img(draw(/** @type {number} */ (monsterPal(MONSTERS[type], version)))) +
+			(version > 2 ? img(draw(PAL_GOLD_BRIGHT), 1) : "");
+	return `<span class=s>${sprite}<span class=big>${sprite}</span></span>`;
 }
 
 /** The same numbers as the Monster constructor */
@@ -224,7 +234,7 @@ function debugLairsToggle() {
 		],
 		() =>
 			lairs
-				.filter((l) => !l.temple)
+				.filter((l) => !l.temple && (!player.place || l.zone == player.camZone)) // the zone's, all on the map
 				.map((l) => {
 					const monsters = l.monsters.map(([type, version]) => debugMonster(type, version));
 					const names = l.monsters.map(([type, version]) => MONSTER_VERSION_NAMES[version] + MONSTERS[type][10]);
