@@ -25,6 +25,10 @@ const MONSTER_SPAWN_LEFT = 0.05; // screen widths from the lair centre, away fro
 
 // Hurt voices: bigger monsters sound lower and longer, harder versions lower
 const MONSTER_VOICE_DOWN = 4; // semitones per version
+const MISSILE_TILES = [10, 13, 20, 22, 23]; // imp, bat, eel, demons, dodo
+const MISSILE_CHANCE = 0.3; // each time the monster reaches its walk target
+const MISSILE_SIZE = 0.5;
+const MISSILE_WAIT = 0.2; // seconds before it flies, as a warning
 // For size 1
 // prettier-ignore
 const MONSTER_VOICES = [
@@ -171,25 +175,65 @@ class Monster extends Creature {
 			sound_monster_hit.play();
 		}
 
-		if (player.flash <= 0 && this.touches(player)) {
-			player.hit(this.damage, PLAYER_SAFE);
-			engine.add(new FloatText(player, Math.round(this.damage), player.pal));
-			burstHit(player, this.damage);
-			sound_player_hurt.playNotePure(0, 0, 1, audioContext.currentTime + OUCH_DELAY);
-		}
+		monsterHurtsPlayer(this);
 
 		this.pause -= dt;
 		if (this.pause > 0) return;
 		if (!this.target) this.target = lairSpot(this.lair);
-		const [dx, dy] = this.stepToTarget(creatureStep(this.speed, dt));
+		const [dx, dy, arrived] = this.stepToTarget(creatureStep(this.speed, dt));
 		this.x += dx;
 		this.y += dy;
+		if (arrived && MISSILE_TILES.includes(this.tile) && Math.random() < MISSILE_CHANCE) engine.add(new Missile(this));
 
 		this.dir = ((engine.last * (1 + this.speed * 2)) / 500 + this.phase) % 2 < 1 ? 1 : -1;
 	}
 
 	draw(ctx) {
 		if (camZoomedToLair()) super.draw(ctx);
+	}
+}
+
+/** Flies straight at where the player was, at twice the monster's speed */
+class Missile extends Creature {
+	/** @param {Monster} m */
+	constructor(m) {
+		super(m.x, m.y, SPRITE_MISSILE, PAL_RED, MISSILE_SIZE);
+		this.damage = m.damage;
+		this.speed = m.speed * 2;
+		this.lair = m.lair;
+		const dx = player.x - m.x,
+			dy = player.y - m.y,
+			d = Math.hypot(dx, dy);
+		this.vx = dx / d;
+		this.vy = dy / d;
+		this.wait = MISSILE_WAIT;
+		sound_explode.playNotePure(12, 0, 0.3);
+	}
+
+	update(dt) {
+		this.pal = engine.last % 100 < 50 ? PAL_RED : PAL_YELLOW;
+		if ((this.wait -= dt) > 0) return;
+		const step = creatureStep(this.speed, dt);
+		this.x += this.vx * step;
+		this.y += this.vy * step;
+		const hit = monsterHurtsPlayer(this);
+		if (hit) sound_explode.play();
+		if (hit || lairOutside(this.lair, this.x, this.y)) engine.objects = engine.objects.filter((o) => o != this);
+	}
+
+	barShown() {
+		return 0;
+	}
+}
+
+/** @param {Monster | Missile} c */
+function monsterHurtsPlayer(c) {
+	if (player.flash <= 0 && c.touches(player)) {
+		player.hit(c.damage, PLAYER_SAFE);
+		engine.add(new FloatText(player, Math.round(c.damage), player.pal));
+		burstHit(player, c.damage);
+		sound_player_hurt.playNotePure(0, 0, 1, audioContext.currentTime + OUCH_DELAY);
+		return 1;
 	}
 }
 

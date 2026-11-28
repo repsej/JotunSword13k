@@ -1,33 +1,7 @@
 MUSTS:
 
-
- - Nicer temples.  
-
-
-You write way way too many comments.  
-
-It makes it really hard to tweak the code without causing discrepencies between code and comments.  It is very bad coding style imho.  
-
-Comments should never say what the code does ... the code does that ... 
-
-Comments can give clues of the intention of code ...
-
-Great variable and function names are much more important.
-
-Please make a new rule about it ... and go thru all code and reduce the ammount of comments ... err on the side of too little when in doubt.
-
-
----
-
-
-
  - Temple of winning in last realm ... enter for congratulations and time on how long it took you
 
- - Home shall only write those levels that are over 1
-
- - Generic monster hurt sound.
-
- 
  - Home: Toggle music on/off.  Reset game somehow ... kill static thing when dead your game resets.
 
  - And a library where you can see all monsters in the game that you have killed.  
@@ -37,6 +11,7 @@ Please make a new rule about it ... and go thru all code and reduce the ammount 
 
 
 MAYBES:
+ - Generic monster hurt sound.
  - Feedback text: Have a queue for showing many messages one after the other.  The feedback shall show each message at least 1 second before showing the next ... queuing up messages if neccesary
 
  - Add monster and player ouch sound and randomize it based on the sprite.
@@ -51,6 +26,9 @@ MAYBES:
 ---
 
 DONE:
+ - Magic missiles from monsters
+ - Home shall only write those levels where you've seen the temple
+ - Nicer temples.  
  - All texts bigger and with outline
  - Add home in center realm realm instead of a temple.  Sprite index 7.  See all you stats.  
  - Particle effects.

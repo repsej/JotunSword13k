@@ -12,6 +12,7 @@ const SPRITE_DODO = 23;
 const SPRITE_TEMPLE = 24;
 const SPRITE_ALTAR = 25;
 const SPRITE_HOME = 26;
+const SPRITE_MISSILE = 27;
 
 /** @type {Record<string, HTMLCanvasElement>} by tile and palette */
 const tileCanvases = {};
