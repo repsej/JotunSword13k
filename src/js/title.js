@@ -82,10 +82,11 @@ function titleDraw() {
 	ctx.globalAlpha = 1;
 
 	hudText(ctx, "A 2027 Js13kGames entry by Jesper Rasmussen", w / 2, h * 0.75, s * 0.9, "center", "#aab");
+	if (localStorage[BEST_KEY]) hudText(ctx, "Best time " + templeTime(localStorage[BEST_KEY]), w / 2, h * 0.8, s);
 
 	if (DEBUG) {
-		hudText(ctx, titleDebugClear, w / 2, h * 0.95, s * 0.9, "center", "#aab");
-		hudText(ctx, titleDebugOpenAll, w / 2, h * 0.97, s * 0.9, "center", "#aab");
+		hudText(ctx, titleDebugClear, w / 2, h - s * 2.6, s * 0.9, "center", "#aab");
+		hudText(ctx, titleDebugOpenAll, w / 2, h - s * 1.2, s * 0.9, "center", "#aab");
 	}
 
 	if (t % 1 < 0.7) hudText(ctx, titleText, w / 2, h * 0.88, s * 1.2);

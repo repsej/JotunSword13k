@@ -68,11 +68,14 @@ class Player extends Creature {
 		this.attackWait = 0;
 		this.dying = 0;
 		this.gold = 0;
+		this.time = 0; // seconds played
+		this.won = 0; // time of the first visit to the Temple of Victory
 		engine.click = 0; // the title screen click
 	}
 
 	update(dt, engine) {
 		super.update(dt);
+		this.time += dt;
 
 		// The flash also keeps the monsters from hurting it while dying
 		if (!this.hp && !this.dying) {
@@ -214,7 +217,19 @@ class Player extends Creature {
 				if (!engine.objects.some((o) => o instanceof Monster || o instanceof Gold)) hudSay(leave);
 				break;
 			case PLACE_TEMPLE:
-				hudSay(this.gold < price ? leave : lairLit ? "Donate to level up" : "Move to altar to donate");
+				hudSay(
+					this.lair.win
+						? lairLit
+							? templeReset
+								? "Offer again to start over"
+								: "Offer to start over"
+							: "Move to altar to start over"
+						: this.gold < price
+							? leave
+							: lairLit
+								? "Donate to level up"
+								: "Move to altar to donate"
+				);
 				break;
 			case PLACE_HOME:
 				hudSay(leave);

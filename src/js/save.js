@@ -7,8 +7,10 @@ const SAVE_KEY = "jotun13k";
 function saveLoad(p) {
 	const s = localStorage[SAVE_KEY];
 	if (s) {
-		const [z, l, place, x, y, camZone, lair, gold, lvl] = JSON.parse(s);
+		const [z, l, place, x, y, camZone, lair, gold, lvl, time, won] = JSON.parse(s);
 		p.gold = gold || 0; // older saves have no gold
+		p.time = time || 0;
+		p.won = won || 0;
 		Object.assign(p.lvl, lvl); // or fewer stats
 		z.map((v, i) => Object.assign(zones[i], { revealed: v & 1, cleared: v >> 1, fade: v & 1, open: v >> 1 }));
 		l.map((v, i) => Object.assign(lairs[i], { found: v & 1, cleared: v >> 1 }));
@@ -36,5 +38,7 @@ function saveLoad(p) {
 			lairs.indexOf(p.lair),
 			p.gold,
 			p.lvl,
+			p.time,
+			p.won,
 		]));
 }

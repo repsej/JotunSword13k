@@ -5,23 +5,27 @@
 const HOME_REALM = 1;
 const TEMPLE_SIZE = 0.8; // of the screen's shorter side
 const ALTAR_SIZE = 0.6; // sprite sizes
+const BEST_KEY = "jotun13kBest"; // not in the save, so it survives starting over
+let templeReset = 0; // the first offering at the Temple of Victory only asks
 
 /** Screen pixels from the temple's centre, so the altar stands on its bottom edge */
 function templeAltarDown() {
 	return (TEMPLE_SIZE * Math.min(W, H) - ALTAR_SIZE * spriteScale() * TILE_SIZE) / 2;
 }
 
-/** step: the zone's place in REVEAL_ORDER */
+/** step: the zone's place in REVEAL_ORDER. The last zone has the Temple of Victory. */
 function templeCreate(zone, step) {
-	const stat = STATS.findIndex((s) => s[3] == step + 1);
-	if (stat >= 0)
+	const stat = STATS.findIndex((s) => s[3] == step + 1),
+		win = +(step == GRID * GRID - 1);
+	if (stat >= 0 || win)
 		lairs.push({
 			x: ((zone % GRID) + 0.5) / GRID,
 			y: (Math.floor(zone / GRID) + 0.4) / GRID, // where the player starts in the first zone
 			zone,
 			temple: 1,
 			stat,
-			pal: PALETTES.push([80, 55, 25].map((l) => `hsl(${stat * 60} 60% ${l}%)`)) - 1,
+			win,
+			pal: win ? PAL_GOLD : PALETTES.push([80, 55, 25].map((l) => `hsl(${stat * 60} 60% ${l}%)`)) - 1,
 			monsters: [],
 			found: 1,
 			cleared: 1,
@@ -43,10 +47,26 @@ function templeShow(zone) {
 }
 
 function templePrice(t) {
-	return (player.lvl[t.stat] + 1) * STATS[t.stat][4];
+	return t.win ? 0 : (player.lvl[t.stat] + 1) * STATS[t.stat][4];
+}
+
+/** The first visit to the Temple of Victory stops the clock */
+function templeEnter(t) {
+	if (t.win && !player.won)
+		localStorage[BEST_KEY] = Math.min(localStorage[BEST_KEY] || 1e9, (player.won = player.time));
+	templeReset = 0;
 }
 
 function templeDonate(t) {
+	if (t.win) {
+		if (templeReset) {
+			document.onvisibilitychange = null; // or it saves again while reloading
+			delete localStorage[SAVE_KEY];
+			location.reload();
+		}
+		templeReset = 1;
+		return sound_appear.play();
+	}
 	player.gold -= templePrice(t);
 	player.lvl[t.stat]++;
 	sound_pickup.play();
@@ -81,10 +101,19 @@ function templeTextDraw(ctx, s) {
 			if (zones[REVEAL_ORDER[realm - 1]].revealed)
 				hudText(ctx, name + " level " + (player.lvl[i] + 1), W / 2, s * (3.8 + i * 0.7), s / 2);
 		});
+	} else if (player.place == PLACE_TEMPLE && camZoomedToLair() && t.win) {
+		hudText(ctx, "Temple of Victory", W / 2, s * 3, s * 0.8);
+		hudText(ctx, "You won in " + templeTime(player.won), W / 2, s * 4, s / 2);
+		hudText(ctx, "Best time " + templeTime(localStorage[BEST_KEY]), W / 2, s * 5, s / 2);
 	} else if (player.place == PLACE_TEMPLE && camZoomedToLair()) {
 		const [name] = STATS[t.stat];
 		hudText(ctx, "Temple of " + name, W / 2, s * 3, s * 0.8);
 		hudText(ctx, "Current level is " + (player.lvl[t.stat] + 1), W / 2, s * 4, s / 2);
 		hudText(ctx, "Donate " + templePrice(t) + " gold to level up.", W / 2, s * 5, s / 2);
 	}
+}
+
+/** Seconds as h:mm:ss */
+function templeTime(seconds) {
+	return new Date(seconds * 1000).toISOString().slice(12, 19);
 }

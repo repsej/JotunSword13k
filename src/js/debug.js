@@ -165,7 +165,7 @@ function debugWin() {
 				lairClear(l);
 			}
 	gold = player.gold - gold;
-	const t = lairs.find((t) => t.temple && !t.home && t.zone == zone);
+	const t = lairs.find((t) => t.temple && !t.home && !t.win && t.zone == zone);
 	while (!player.place && t && player.gold >= templePrice(t)) {
 		player.gold -= templePrice(t);
 		player.lvl[t.stat]++;
