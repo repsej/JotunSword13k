@@ -101,7 +101,7 @@ class Player extends Creature {
 		}
 
 		// No moving or clicking while the camera moves to a new screen
-		const zooming = tweens.some((t) => t.obj == cam);
+		const zooming = islandZooming();
 		const step = zooming ? 0 : creatureStep(playerStat(STAT_AGILITY), dt);
 		const fighting = this.place == PLACE_LAIR;
 
@@ -238,6 +238,7 @@ class Player extends Creature {
 
 	/** Feedback hints for each place, once the camera is done zooming */
 	hint() {
+		if (islandZooming()) return;
 		const leave = "Move to screen edge to leave",
 			price = this.place == PLACE_TEMPLE && templePrice(this.lair);
 		switch (this.place) {
@@ -246,15 +247,14 @@ class Player extends Creature {
 				hudSay(lairOver ? lairName(lairOver) : lairsHint(this.camZone));
 				break;
 			case PLACE_LAIR:
-				if (camZoomedToLair() && !engine.objects.some((o) => o instanceof Monster || o instanceof Gold)) hudSay(leave);
+				if (!engine.objects.some((o) => o instanceof Monster || o instanceof Gold)) hudSay(leave);
 				break;
 			case PLACE_TEMPLE:
 				// Can afford it (the price is shown above): to the altar, then at the lit altar, donate
-				if (camZoomedToLair())
-					hudSay(this.gold < price ? leave : lairLit ? "Donate to level up" : "Move to altar to donate");
+				hudSay(this.gold < price ? leave : lairLit ? "Donate to level up" : "Move to altar to donate");
 				break;
 			case PLACE_HOME:
-				if (camZoomedToLair()) hudSay(leave);
+				hudSay(leave);
 		}
 	}
 

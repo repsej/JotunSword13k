@@ -154,6 +154,11 @@ function islandScreenToWorld(sx, sy) {
 	];
 }
 
+/** True while the camera moves to a new screen */
+function islandZooming() {
+	return tweens.some((t) => t.obj == cam);
+}
+
 /** Moves the camera so world position (x, y) is in the centre of the screen, and zooms to `zoom` */
 function islandSetCam(x, y, zoom) {
 	// A new screen: clear the feedback message, and the lair the player stands on until it's found again
