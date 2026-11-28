@@ -63,6 +63,7 @@ class Player extends Creature {
 
 		this.attackTime = 0;
 		this.swing = 0; // so a swing hits each monster only once
+		this.hits = 0; // monsters hit by this swing
 		this.lvl = [0, 0, 0, 0, 0, 0];
 		this.attackWait = 0;
 		this.dying = 0;
@@ -222,6 +223,7 @@ class Player extends Creature {
 	attack() {
 		this.attackTime = Math.min(SWING_TIME, 0.5 / playerStat(STAT_HASTE));
 		this.swing++;
+		this.hits = 0;
 		sound_swing.play();
 	}
 
