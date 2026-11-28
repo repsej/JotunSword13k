@@ -18,6 +18,10 @@ const OUCH_DELAY = 0.12; // seconds: the ouch is the response to the damage
 
 const sound_player_hurt = new Sound(OUCH);
 
+// A fifth up, and down
+const sound_enter = new Sound([0.5, 0, 330, 0.02, 0.08, 0.25, 1, 1, , , 165, 0.07]);
+const sound_leave = new Sound([0.5, 0, 495, 0.02, 0.08, 0.25, 1, 1, , , -165, 0.07]);
+
 // The dodo's hurt sound, also a kind of monster voice
 // prettier-ignore
 const SQUARK = [1, 0.2, 600, 0.05, 0.13, 0.13, 2, 0.5, 50, , 10, 0.11, 0.02, , 20, 0.12, , , , 0.5, 5e3 ];

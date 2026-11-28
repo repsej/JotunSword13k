@@ -146,10 +146,12 @@ class Player extends Creature {
 				this.place = PLACE_ZONE;
 				this.camZone = islandZoneAt(this.x, this.y);
 				islandZoomToZone(this.camZone);
+				sound_enter.play();
 			} else if (lairLit && this.place == PLACE_TEMPLE) {
 				templeDonate(lairLit);
 			} else if (lairLit) {
 				lairEnter(lairLit);
+				sound_enter.play();
 				this.x = (lairLit.x - PLAYER_LAIR_START / LAIR_ZOOM) * widthInPixels;
 				this.y = lairLit.y * heightInPixels;
 				this.dir = 1;
@@ -170,12 +172,14 @@ class Player extends Creature {
 			[dx, dy, arrived] = this.stepToTarget(step);
 			leave = arrived && this.leave;
 		}
+		if (!zooming && engine.keyWasPressed("Escape")) leave = true;
 
 		if (this.place >= PLACE_LAIR) {
 			if (leave || lairOutside(this.lair, this.x + dx, this.y + dy)) this.leaveLair();
 		} else if (this.place == PLACE_ZONE && (leave || islandZoneAt(this.x + dx, this.y + dy) != this.camZone)) {
 			this.place = PLACE_OVERWORLD;
 			islandZoomOut();
+			sound_leave.play();
 		}
 
 		const oldX = this.x;
@@ -226,6 +230,7 @@ class Player extends Creature {
 	}
 
 	leaveLair() {
+		sound_leave.play();
 		this.hp = this.maxHp;
 		this.place = PLACE_ZONE;
 		lairLeave();
