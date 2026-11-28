@@ -89,7 +89,7 @@ function templeAltarDraw(ctx) {
 function templeTextDraw(ctx, s) {
 	const t = player.lair;
 	if (player.place == PLACE_HOME && camZoomedToLair()) {
-		hudText(ctx, "Home", W / 2, s * 3, s * 0.8);
+		hudText(ctx, "Home", W / 2, s * 2.5, s * 0.8);
 		// Only stats whose temple's realm is revealed. Realms are revealed in order, so there are no gaps.
 		STATS.forEach(([name, , , realm], i) => {
 			if (zones[REVEAL_ORDER[realm - 1]].revealed)

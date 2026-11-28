@@ -4,6 +4,21 @@ MUSTS:
  - Nicer temples.  
 
 
+You write way way too many comments.  
+
+It makes it really hard to tweak the code without causing discrepencies between code and comments.  It is very bad coding style imho.  
+
+Comments should never say what the code does ... the code does that ... 
+
+Comments can give clues of the intention of code ...
+
+Great variable and function names are much more important.
+
+Please make a new rule about it ... and go thru all code and reduce the ammount of comments.
+
+
+---
+
 
 
  - Temple of winning in last realm ... enter for congratulations and time on how long it took you
