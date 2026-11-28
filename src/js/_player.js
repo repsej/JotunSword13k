@@ -262,18 +262,20 @@ class Player extends Creature {
 		ctx.translate(-x, y); // the sprite faces left
 		if (attacking) ctx.rotate(-Math.PI / 2);
 		const reach = playerStat(STAT_REACH);
-		ctx.scale(reach, reach);
-		for (const [colour, x, y, w, h] of SWORD_SHAPES) {
+		for (const [colour, x, y, w, h, grows] of SWORD_SHAPES) {
+			const wide = grows & 2 ? reach : 1,
+				long = grows & 1 ? reach : 1;
 			ctx.fillStyle = colour;
-			ctx.fillRect(x, y, w, h);
+			ctx.fillRect(x * wide, (y + 1) * long - 1, w * wide, h * long); // the blade grows up from the crossguard
 		}
 	}
 }
 
-// In sprite pixels from the hand, pointing up
+// In sprite pixels from the hand, pointing up. With Reach, bit 1 grows longer, bit 2 wider.
+/** @type {[string, number, number, number, number, number][]} */
 const SWORD_SHAPES = [
-	["#ddf", -0.5, -9, 1, 8], // blade
-	["#bbf", -0.5, -9, 0.5, 8], // blade highlight
-	["#b84", -2, -1, 4, 1], // crossguard
-	["#642", -0.5, 0, 1, 2], // grip
+	["#ddf", -0.5, -9, 1, 8, 3], // blade
+	["#bbf", -0.5, -9, 0.5, 8, 3], // blade highlight
+	["#b84", -2, -1, 4, 1, 2], // crossguard
+	["#642", -0.5, 0, 1, 2, 0], // grip
 ];
