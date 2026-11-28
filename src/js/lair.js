@@ -12,6 +12,7 @@ const LAIR_MAX = 8;
 // Different monsters a lair picks from: few, so it has a personality
 const LAIR_KINDS_MIN = 2;
 const LAIR_KINDS_MAX = 4;
+const LAIR_SHOOTERS = 3; // most shooting monsters a lair wants on each visit
 const LAIR_TRIES = 30;
 const LAIR_ZOOM = GRID * 10;
 const LAIR_GROW = 30;
@@ -20,7 +21,7 @@ const LAIR_NEAR = 1.0;
 
 /**
  * x, y in fractions of the world, so they survive resizes. monsters: [MONSTERS index, version].
- * @typedef {{x: number, y: number, zone: number, level?: number, choices?: number[][], monsters?: number[][], found: number, cleared: number, temple?: number, home?: number, stat?: number, win?: number, pal?: number}} Lair
+ * @typedef {{x: number, y: number, zone: number, level?: number, choices?: number[][], monsters?: number[][], found: number, cleared: number, temple?: number, home?: number, stat?: number, win?: number, shooters?: number, pal?: number}} Lair
  */
 /** @type {Lair[]} */
 let lairs = [];
@@ -95,6 +96,8 @@ function lairChoices(l, rng) {
 		[fit[i], fit[j]] = [fit[j], fit[i]];
 	}
 	l.choices = fit.slice(0, LAIR_KINDS_MIN + rng.int(LAIR_KINDS_MAX - LAIR_KINDS_MIN + 1));
+	// From its place, not rng, so the lairs after it stay where they were
+	l.shooters = Math.round(l.x * 1e4) % (LAIR_SHOOTERS + 1);
 }
 
 /**
@@ -106,14 +109,18 @@ function lairChoices(l, rng) {
  */
 function lairPick(l, rng) {
 	const monsters = (l.monsters = []),
-		choice = () => l.choices[rng.int(l.choices.length)],
+		pick = (list) => list[rng.int(list.length)],
+		choice = () => pick(l.choices),
+		shooting = l.choices.filter(([type]) => monsterShoots(MONSTERS[type], 0)),
 		pal = (type, version) => monsterPal(MONSTERS[type], version);
 	let budget = LAIR_BUDGET * (l.level + 1),
-		legendary = 0;
+		legendary = 0,
+		shooters = 0;
 	/** @type {number[] | 0} */
-	let group = rng.float() < LAIR_GROUP ? choice() : 0;
+	let group = rng.float() < LAIR_GROUP ? (l.shooters && shooting.length ? pick(shooting) : choice()) : 0;
 	for (let tries = 0; tries < 30 && monsters.length < LAIR_MAX; tries++) {
-		const [type, low, high] = group || choice(),
+		// Shooters first, until there are as many as the lair wants
+		const [type, low, high] = group || (shooters < l.shooters && shooting.length ? pick(shooting) : choice()),
 			base = MONSTERS[type][2],
 			top = Math.min(high, budget, legendary ? base * MONSTER_VERSIONS[3] - 1 : high);
 		if (top < low) {
@@ -126,9 +133,15 @@ function lairPick(l, rng) {
 		let version = 3;
 		while (base * MONSTER_VERSIONS[version] > level) version--;
 		if (monsters.some(([t, v]) => t != type && pal(t, v) == pal(type, version))) continue;
+		const shoots = monsterShoots(MONSTERS[type], version);
+		if (shoots && shooters >= l.shooters) {
+			group = 0;
+			continue;
+		}
 		monsters.push([type, version, level]);
 		budget -= level;
 		legendary ||= +(version > 2);
+		shooters += shoots;
 	}
 }
 

@@ -139,7 +139,7 @@ class Monster extends Creature {
 		this.voice = monsterVoice(type);
 		this.pitch = -MONSTER_VOICE_DOWN * version;
 		this.legendary = version > 2;
-		this.shoot = (MISSILE_TILES.includes(tile) || version > 2) && this.nextShot();
+		this.shoot = monsterShoots(type, version) && this.nextShot();
 	}
 
 	nextShot() {
@@ -264,6 +264,11 @@ function monsterHurtsPlayer(c) {
 }
 
 /** Only legendaries are gold */
+/** @returns {number} */
+function monsterShoots(type, version) {
+	return +(version > 2 || MISSILE_TILES.includes(type[0]));
+}
+
 function monsterPal(type, version) {
 	return version > 2 ? PAL_GOLD : type[7 + version];
 }
