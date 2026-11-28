@@ -228,19 +228,23 @@ class Player extends Creature {
 		if (this.place == PLACE_LAIR ? !fighting && monstersShown() : this.place && cam.zoom == GRID)
 			lairsFind(this.x, this.y);
 
-		// Feedback hints when there's nothing else to say: what to do in the zone; in a lair once its monsters and gold
-		// are gone (in a temple right away), the way out, or the price at an altar the player can afford
-		if (this.place == PLACE_ZONE && cam.zoom == GRID && !hudMessage) hudSay(lairsHint(this.camZone));
-		if (
-			this.place == PLACE_LAIR &&
-			monstersShown() &&
-			!engine.objects.some((o) => o instanceof Monster || o instanceof Gold)
-		)
-			hudSay(
-				this.lair.temple && !this.lair.home && this.gold >= templePrice(this.lair)
-					? "Donate " + templePrice(this.lair) + " gold to improve"
-					: "Move to screen edge to leave"
-			);
+		// Feedback hints. The message is cleared on every new screen (islandSetCam).
+		this.hint();
+	}
+
+	/** Feedback hints for each place, once the camera is done zooming */
+	hint() {
+		const l = this.lair,
+			price = l.temple && !l.home && templePrice(l);
+		if (this.place == PLACE_ZONE) {
+			// What to do in the zone, only when there's no other message
+			if (cam.zoom == GRID && !hudMessage) hudSay(lairsHint(this.camZone));
+		} else if (this.place == PLACE_LAIR) {
+			// Once its monsters and gold are gone (a temple right away): the price at an altar the player can afford,
+			// else the way out. Said every frame, so the price follows the gold.
+			if (monstersShown() && !engine.objects.some((o) => o instanceof Monster || o instanceof Gold))
+				hudSay(price && this.gold >= price ? "Donate " + price + " gold to improve" : "Move to screen edge to leave");
+		}
 	}
 
 	attack() {
