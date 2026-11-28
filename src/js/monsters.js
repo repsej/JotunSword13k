@@ -25,7 +25,7 @@ const MONSTER_SPAWN_LEFT = 0.05; // screen widths from the lair centre, away fro
 
 // Hurt voices: bigger monsters sound lower and longer, harder versions lower
 const MONSTER_VOICE_DOWN = 4; // semitones per version
-const MISSILE_TILES = [10, 13, 20, 22, 23]; // imp, bat, eel, demons, dodo
+const MISSILE_TILES = [10, 13, 20, 22, 23, 27]; // imp, bat, eel, demons, dodo, mists
 const MISSILE_EVERY = 2; // seconds, plus up to MISSILE_EVERY_MORE
 const MISSILE_EVERY_MORE = 3;
 const MISSILE_STOP = 0.5; // seconds the monster stands still after shooting
@@ -89,12 +89,14 @@ const MONSTERS = [
 	[5,  1.4, 11, 2.5, 1.5, 0.1,  T_MOUNTAIN | T_SNOW,             5, 7, 10, "troll", 1],
 	[5,  1.5, 12, 2.5, 1.5, 0.1,  T_GRASS,                         0, 1, 10, "ogre", 1],
 	[20, 1.8, 13, 1.2, 1.5, 0.25, T_WATER,                        11, 2, 10, "sea serpent", 2],
+	[27, 1.2, 14, 0.8, 1,   0.1,  T_JUNGLE,                        8, 5, 10, "mist", 2],
 	[10, 1,   16, 0.7, 2.5, 0.3,  T_GRASS | T_MOUNTAIN | T_SNOW,   3, 1, 10, "warlock", 3],
 	[5,  1.8, 17, 3,   2,   0.08, T_SNOW,                          8, 2, 10, "frost giant", 1],
 	[22, 2,   18, 2,   2,   0.12, T_WATER,                        11, 2, 10, "water demon", 5],
 	[22, 2,   20, 2,   2,   0.12, T_JUNGLE,                        0, 7, 10, "wood demon", 4],
 	[22, 2,   22, 2,   2,   0.12, T_GRASS,                         4, 1, 10, "golden demon", 5],
 	[22, 2,   25, 2,   2.5, 0.15, T_MOUNTAIN,                      1, 4, 10, "fire demon", 2],
+	[27, 1.8, 36, 1.5, 2,   0.15, T_WATER | T_GRASS | T_JUNGLE | T_MOUNTAIN | T_SNOW, 2, 3, 10, "storm cloud", 3],
 	[8,  1.4, 45, 1.5, 3,   0.2,  T_GRASS | T_MOUNTAIN | T_SNOW,   3, 1, 10, "lich", 3],
 	[6,  2.2, 50, 4,   2,   0.1,  T_WATER,                         3, 2, 10, "kraken", 6],
 	[9,  2.2, 55, 4,   1.5, 0.06, T_JUNGLE,                        7, 0, 10, "elder treant", 3],
