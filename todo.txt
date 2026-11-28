@@ -1,5 +1,8 @@
 MUSTS:
 
+ - Hint on map ?
+
+
  - Temple of winning in last realm ... enter for congratulations and time on how long it took you
 
  - Home: Toggle music on/off.  Reset game somehow ... kill static thing when dead your game resets.
