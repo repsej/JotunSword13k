@@ -135,7 +135,7 @@ class Monster extends Creature {
 
 	update(dt) {
 		super.update(dt);
-		if (!monstersShown()) return; // wait while the camera zooms in
+		if (!camZoomedToLair()) return; // wait while the camera zooms in
 
 		// Dead: blinks until the hit blink ends, then goes away and maybe drops gold.
 		// The last one drops several sacks (so kill the strongest last) and clears the lair.
@@ -203,12 +203,11 @@ class Monster extends Creature {
 	}
 
 	draw(ctx) {
-		if (monstersShown()) super.draw(ctx);
+		if (camZoomedToLair()) super.draw(ctx);
 	}
 }
 
-/** Monsters show (and act) once the camera has (almost) zoomed into the lair, not around the growing skull */
-function monstersShown() {
+function camZoomedToLair() {
 	return cam.zoom > LAIR_ZOOM * 0.9;
 }
 

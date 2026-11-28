@@ -26,8 +26,8 @@ function saveLoad(p) {
 		}
 		// Zoom from the overview map back to where the player was
 		if (place) islandZoomToZone((p.camZone = camZone));
-		if (place == PLACE_LAIR) lairEnter((p.lair = lairs[lair]));
 		p.place = place;
+		if (place >= PLACE_LAIR) lairEnter(lairs[lair]); // sets the place from the lair, also for older saves
 	}
 	document.onvisibilitychange = () =>
 		(localStorage[SAVE_KEY] = JSON.stringify([

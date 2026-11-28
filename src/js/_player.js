@@ -21,10 +21,14 @@ const PLAYER_BURST = 60;
 const PLAYER_BURST_REACH = 1.5;
 const PLAYER_BURST_HIGH = 3;
 
-// Where the player is (player.place). Later also home, smithy and magic shop.
-const PLACE_OVERWORLD = 0; // the overview map. 0, so `if (this.place)` means zoomed in somewhere.
+// Where the player is (player.place). Later also smithy and magic shop.
+// 0 for the overview map, so `if (this.place)` means zoomed in somewhere. PLACE_LAIR and up are inside a lair of the
+// lairs list (player.lair), entered with lairEnter.
+const PLACE_OVERWORLD = 0; // the overview map
 const PLACE_ZONE = 1; // zoomed in on a zone
-const PLACE_LAIR = 2; // inside a lair (or a temple)
+const PLACE_LAIR = 2; // inside a lair with monsters
+const PLACE_TEMPLE = 3; // inside a temple
+const PLACE_HOME = 4; // inside the home
 
 // The stats raised at the temples. The player's levels (player.lvl) start at 0 (shown to the player as 1), and a stat
 // is its start value plus its gain per level. Each stat has one temple, in the realm given here (1-9 in reveal order,
@@ -62,7 +66,7 @@ class Player extends Creature {
 		super(...islandZoneCentre(START_ZONE), SPRITE_PLAYER, PAL_FIRE);
 		this.place = PLACE_OVERWORLD;
 		this.camZone = -1; // the zone the camera is zoomed in on
-		/** @type {Lair} the lair (or temple) we're in when place is PLACE_LAIR, else 0. Typed without the 0, so its properties can be read. */
+		/** @type {Lair} the lair (or temple or home) we're in when place is PLACE_LAIR or up, else 0. Typed without the 0, so its properties can be read. */
 		this.lair = /** @type {any} */ (0);
 
 		this.attackTime = 0; // seconds left of the current attack
@@ -99,8 +103,7 @@ class Player extends Creature {
 		// No moving or clicking while the camera moves to a new screen
 		const zooming = tweens.some((t) => t.obj == cam);
 		const step = zooming ? 0 : creatureStep(playerStat(STAT_AGILITY), dt);
-		// In a lair with monsters, not a temple
-		const fighting = this.place == PLACE_LAIR && !this.lair.temple;
+		const fighting = this.place == PLACE_LAIR;
 
 		// Action (Space, or click/touch the player outside a lair): attack, and zoom in when on the overview map
 		let action = engine.keyWasPressed(" ");
@@ -172,11 +175,10 @@ class Player extends Creature {
 				this.place = PLACE_ZONE;
 				this.camZone = islandZoneAt(this.x, this.y);
 				islandZoomToZone(this.camZone);
-			} else if (lairLit && this.place == PLACE_LAIR) {
-				templeDonate(lairLit); // at the lit altar of a temple
+			} else if (lairLit && this.place == PLACE_TEMPLE) {
+				templeDonate(lairLit); // at the lit altar
 			} else if (lairLit) {
-				this.place = PLACE_LAIR;
-				lairEnter((this.lair = lairLit));
+				lairEnter(lairLit);
 				// Start on the left side of the lair (the monsters spawn on the right), so we don't get hit right away
 				this.x = (lairLit.x - PLAYER_LAIR_START / LAIR_ZOOM) * widthInPixels;
 				this.y = lairLit.y * heightInPixels;
@@ -186,7 +188,7 @@ class Player extends Creature {
 		}
 		// Automatic attacks in a lair, once the monsters show and while any is alive
 		this.attackWait -= dt;
-		if (this.place == PLACE_LAIR && monstersShown() && monstersAlive() && this.attackWait <= 0) {
+		if (this.place == PLACE_LAIR && camZoomedToLair() && monstersAlive() && this.attackWait <= 0) {
 			this.attack();
 			this.attackWait = 1 / playerStat(STAT_HASTE);
 		}
@@ -200,8 +202,8 @@ class Player extends Creature {
 			leave = arrived && this.leave;
 		}
 
-		// In a lair and walking off the screen: back to the zone view
-		if (this.place == PLACE_LAIR) {
+		// In a lair, temple or home and walking off the screen: back to the zone view
+		if (this.place >= PLACE_LAIR) {
 			if (leave || lairOutside(this.lair, this.x + dx, this.y + dy)) this.leaveLair();
 		}
 		// Zoomed in and walking off the edge of the zone: zoom out
@@ -227,7 +229,7 @@ class Player extends Creature {
 		// Once the player can see them: the temple of a newly cleared zone opens, newly revealed zones show
 		if (this.place == PLACE_ZONE && cam.zoom == GRID) templeShow(this.camZone);
 		if (!this.place && cam.zoom == 1) islandZonesShow();
-		if (this.place == PLACE_LAIR ? !fighting && monstersShown() : this.place && cam.zoom == GRID)
+		if (this.place == PLACE_TEMPLE ? camZoomedToLair() : this.place == PLACE_ZONE && cam.zoom == GRID)
 			lairsFind(this.x, this.y);
 
 		// Feedback hints. The message is cleared on every new screen (islandSetCam).
@@ -236,16 +238,22 @@ class Player extends Creature {
 
 	/** Feedback hints for each place, once the camera is done zooming */
 	hint() {
-		const l = this.lair,
-			price = l.temple && !l.home && templePrice(l);
-		if (this.place == PLACE_ZONE) {
-			// What to do in the zone, only when there's no other message
-			if (cam.zoom == GRID && !hudMessage) hudSay(lairsHint(this.camZone));
-		} else if (this.place == PLACE_LAIR) {
-			// Once its monsters and gold are gone (a temple right away): the price at an altar the player can afford,
-			// else the way out. Said every frame, so the price follows the gold.
-			if (monstersShown() && !engine.objects.some((o) => o instanceof Monster || o instanceof Gold))
-				hudSay(price && this.gold >= price ? "Donate " + price + " gold to improve" : "Move to screen edge to leave");
+		const leave = "Move to screen edge to leave",
+			price = this.place == PLACE_TEMPLE && templePrice(this.lair);
+		switch (this.place) {
+			case PLACE_ZONE:
+				hudSay(lairsHint(this.camZone));
+				break;
+			case PLACE_LAIR:
+				if (camZoomedToLair() && !engine.objects.some((o) => o instanceof Monster || o instanceof Gold)) hudSay(leave);
+				break;
+			case PLACE_TEMPLE:
+				// Can afford it (the price is shown above): to the altar, then at the lit altar, donate
+				if (camZoomedToLair())
+					hudSay(this.gold < price ? leave : lairLit ? "Donate to level up" : "Move to altar to donate");
+				break;
+			case PLACE_HOME:
+				if (camZoomedToLair()) hudSay(leave);
 		}
 	}
 
@@ -263,7 +271,7 @@ class Player extends Creature {
 	/** Back to the zone view, with full health (after winning, leaving or dying). Its monsters go away. */
 	leaveLair() {
 		// Dev: leaving a lair clears it, so you don't have to fight it (as leaving a zone clears the zone)
-		if (DEBUG && !this.lair.temple && !this.lair.cleared) lairClear(this.lair);
+		if (DEBUG && this.place == PLACE_LAIR && !this.lair.cleared) lairClear(this.lair);
 		this.hp = this.maxHp;
 		this.place = PLACE_ZONE;
 		lairLeave();

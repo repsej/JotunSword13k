@@ -67,7 +67,7 @@ function templeDonate(t) {
 /** Inside a temple once zoomed in: its altar, lit or not. Drawn with the HUD, so it's in front of the player. */
 function templeAltarDraw(ctx) {
 	const t = player.lair;
-	if (monstersShown() && t.temple && !t.home) {
+	if (camZoomedToLair() && player.place == PLACE_TEMPLE) {
 		const [sx, sy] = islandWorldToScreen(t.x * widthInPixels, t.y * heightInPixels),
 			s = ALTAR_SIZE * spriteScale() * TILE_SIZE;
 		drawTile(
@@ -87,14 +87,14 @@ function templeAltarDraw(ctx) {
  */
 function templeTextDraw(ctx, s) {
 	const t = player.lair;
-	if (t.home && monstersShown()) {
+	if (player.place == PLACE_HOME && camZoomedToLair()) {
 		hudText(ctx, "Home", W / 2, s * 3, s * 0.8);
 		// Only stats whose temple's realm is revealed. Realms are revealed in order, so there are no gaps.
 		STATS.forEach(([name, , , realm], i) => {
 			if (zones[REVEAL_ORDER[realm - 1]].revealed)
 				hudText(ctx, name + " level " + (player.lvl[i] + 1), W / 2, s * (3.8 + i * 0.7), s / 2);
 		});
-	} else if (t.temple && monstersShown()) {
+	} else if (player.place == PLACE_TEMPLE && camZoomedToLair()) {
 		const [name] = STATS[t.stat];
 		hudText(ctx, "Temple of " + name, W / 2, s * 3, s * 0.8);
 		hudText(ctx, "Current level is " + (player.lvl[t.stat] + 1), W / 2, s * 4, s / 2);

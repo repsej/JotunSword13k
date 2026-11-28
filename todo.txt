@@ -36,6 +36,7 @@ MAYBES:
 ---
 
 DONE:
+ - All texts bigger and with outline
  - Add home in center realm realm instead of a temple.  Sprite index 7.  See all you stats.  
  - Particle effects.
  - Nicer floattexts

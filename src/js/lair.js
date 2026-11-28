@@ -187,10 +187,15 @@ function lairsFind(x, y) {
 			l.found = 1;
 		}
 		// A temple opens when its zone is cleared. Inside it, its spot is the altar: lit only with enough gold.
-		if (d < LAIR_NEAR && (!l.temple || (templeOpen(l) && (!player.lair || (!l.home && player.gold >= templePrice(l))))))
+		if (
+			d < LAIR_NEAR &&
+			(!l.temple ||
+				(templeOpen(l) &&
+					(player.place == PLACE_ZONE || (player.place == PLACE_TEMPLE && player.gold >= templePrice(l)))))
+		)
 			lairLit = l;
 	}
-	if (over != lairOver && (lairOver = over) && !player.lair) hudSay(lairName(over));
+	if (over != lairOver && (lairOver = over) && player.place == PLACE_ZONE) hudSay(lairName(over));
 }
 
 /** True if world position (x, y) is outside the zoomed in view of lair l */
@@ -209,8 +214,10 @@ function lairSpot(l, left = -0.35) {
 	];
 }
 
+/** The player enters lair l (a temple or the home too) */
 function lairEnter(l) {
-	lairIn = l;
+	lairIn = player.lair = l;
+	player.place = l.home ? PLACE_HOME : l.temple ? PLACE_TEMPLE : PLACE_LAIR;
 	player.hp = player.maxHp = playerStat(STAT_HEALTH); // the max hp may have grown since the last lair
 	islandSetCam(l.x * widthInPixels, l.y * heightInPixels, LAIR_ZOOM);
 	if (l.random) lairPick(l, new RandomGenerator(Math.random() * 1e9));
