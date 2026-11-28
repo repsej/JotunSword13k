@@ -3,7 +3,7 @@
 const GOLD_CHANCE = 0.5; // times Luck, like the sacks below
 
 // From the last monster in a lair
-const GOLD_LAST = 3;
+const GOLD_LAST = 5;
 const GOLD_LAST_MORE = 4;
 const GOLD_SPREAD = 2; // sprite sizes
 const GOLD_SIZE = 0.6;

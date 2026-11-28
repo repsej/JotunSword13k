@@ -120,6 +120,28 @@ function debugMonster(type, version) {
 	};
 }
 
+/** Lairs, then monsters, then off */
+function debugTablesNext() {
+	debugOpen ? debugMonstersToggle() : debugLairsToggle();
+}
+
+/** In a lair its monsters die. In a zone its lairs are found and cleared, with the gold they would drop. */
+function debugWin() {
+	if (player.place == PLACE_LAIR)
+		for (const o of engine.objects) if (o instanceof Monster && o.hp) o.hit(o.hp, MONSTER_DEAD);
+	if (player.place == PLACE_ZONE)
+		for (const l of lairs)
+			if (l.zone == player.camZone && !l.cleared) {
+				l.found = 1;
+				l.monsters.forEach(
+					([type, version], i) =>
+						(player.gold +=
+							monsterSacks(i == l.monsters.length - 1) * MONSTERS[type][2] * MONSTER_VERSIONS[version] * GOLD_FACTOR)
+				);
+				lairClear(l);
+			}
+}
+
 function debugMonstersToggle() {
 	debugTable(
 		"monsters",

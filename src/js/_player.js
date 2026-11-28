@@ -32,7 +32,7 @@ const STATS = [
 	// name, start value, gain per level, temple realm, gold per level
 	["Strength", 10, 5, 1, 100],
 	["Health", 50, 25, 2, 100],
-	["Movement", 0.35, 0.05, 3, 100], // screen sides per second
+	["Movement", 0.25, 0.05, 3, 100], // screen sides per second
 	["Sword Size", 1, 0.5, 4, 100],
 	["Fury", 1.5, 0.1, 5, 100], // attacks per second
 	["Luck", 1, 0.1, 6, 100], // times the gold drop chance and sacks
@@ -99,8 +99,9 @@ class Player extends Creature {
 
 		if (DEBUG && engine.keyWasPressed("g")) this.gold += 500;
 		if (DEBUG && engine.keyWasPressed("h")) this.hit(10);
-		if (DEBUG && engine.keyWasPressed("m")) debugMonstersToggle();
-		if (DEBUG && engine.keyWasPressed("l")) debugLairsToggle();
+		if (DEBUG && engine.keyWasPressed("l")) debugTablesNext();
+		if (DEBUG && engine.keyWasPressed("w")) debugWin();
+		if (engine.keyWasPressed("m")) musicToggle();
 
 		let dx = 0;
 		let dy = 0;

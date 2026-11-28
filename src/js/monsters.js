@@ -26,7 +26,9 @@ const MONSTER_SPAWN_LEFT = 0.05; // screen widths from the lair centre, away fro
 // Hurt voices: bigger monsters sound lower and longer, harder versions lower
 const MONSTER_VOICE_DOWN = 4; // semitones per version
 const MISSILE_TILES = [10, 13, 20, 22, 23]; // imp, bat, eel, demons, dodo
-const MISSILE_CHANCE = 0.3; // each time the monster reaches its walk target
+const MISSILE_EVERY = 2; // seconds, plus up to MISSILE_EVERY_MORE
+const MISSILE_EVERY_MORE = 3;
+const MISSILE_STOP = 0.5; // seconds the monster stands still after shooting
 const MISSILE_SIZE = 0.5;
 const MISSILE_WAIT = 0.2; // seconds before it flies, as a warning
 // For size 1
@@ -127,6 +129,11 @@ class Monster extends Creature {
 		this.phase = Math.random() * 2; // so they don't all flip at the same time
 		this.voice = monsterVoice(type);
 		this.pitch = -MONSTER_VOICE_DOWN * version;
+		this.shoot = MISSILE_TILES.includes(tile) && this.nextShot();
+	}
+
+	nextShot() {
+		return MISSILE_EVERY + Math.random() * MISSILE_EVERY_MORE;
 	}
 
 	update(dt) {
@@ -138,11 +145,7 @@ class Monster extends Creature {
 			if (this.flash <= 0) {
 				engine.objects = engine.objects.filter((o) => o != this);
 				const last = !engine.objects.some((o) => o instanceof Monster);
-				const luck = playerStat(STAT_LUCK);
-				const sacks = last
-					? Math.floor((GOLD_LAST + Math.random() * (GOLD_LAST_MORE + 1)) * luck)
-					: +(Math.random() < GOLD_CHANCE * luck);
-				for (let i = 0; i < sacks; i++) engine.add(new Gold(this));
+				for (let i = monsterSacks(last); i--;) engine.add(new Gold(this));
 
 				if (last) lairClear(this.lair);
 			}
@@ -177,13 +180,19 @@ class Monster extends Creature {
 
 		monsterHurtsPlayer(this);
 
+		if (this.shoot && (this.shoot -= dt) <= 0) {
+			engine.add(new Missile(this));
+			this.shoot = this.nextShot();
+			this.pause = MISSILE_STOP;
+			this.target = 0;
+		}
+
 		this.pause -= dt;
 		if (this.pause > 0) return;
 		if (!this.target) this.target = lairSpot(this.lair);
-		const [dx, dy, arrived] = this.stepToTarget(creatureStep(this.speed, dt));
+		const [dx, dy] = this.stepToTarget(creatureStep(this.speed, dt));
 		this.x += dx;
 		this.y += dy;
-		if (arrived && MISSILE_TILES.includes(this.tile) && Math.random() < MISSILE_CHANCE) engine.add(new Missile(this));
 
 		this.dir = ((engine.last * (1 + this.speed * 2)) / 500 + this.phase) % 2 < 1 ? 1 : -1;
 	}
@@ -235,6 +244,13 @@ function monsterHurtsPlayer(c) {
 		sound_player_hurt.playNotePure(0, 0, 1, audioContext.currentTime + OUCH_DELAY);
 		return 1;
 	}
+}
+
+function monsterSacks(last) {
+	const luck = playerStat(STAT_LUCK);
+	return last
+		? Math.floor((GOLD_LAST + Math.random() * (GOLD_LAST_MORE + 1)) * luck)
+		: +(Math.random() < GOLD_CHANCE * luck);
 }
 
 function camZoomedToLair() {

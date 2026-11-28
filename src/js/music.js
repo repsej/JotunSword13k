@@ -104,7 +104,12 @@ function createMusic(level) {
 }
 
 let vol = 0.3;
-let musicOn = !DEBUG;
+const MUSIC_KEY = "jotun13kMusic";
+let musicOn = +(localStorage[MUSIC_KEY] ?? !DEBUG);
+
+function musicToggle() {
+	localStorage[MUSIC_KEY] = musicOn = +!musicOn;
+}
 
 // On the audio clock, not the frame rate: each frame schedules the beats starting within MUSIC_LOOKAHEAD
 const MUSIC_LOOKAHEAD = 0.1;
