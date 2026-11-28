@@ -156,7 +156,7 @@ function islandScreenToWorld(sx, sy) {
 
 /** Moves the camera so world position (x, y) is in the centre of the screen, and zooms to `zoom` */
 function islandSetCam(x, y, zoom) {
-	// A new screen: clear the feedback message, and announce the lair the player stands on again
+	// A new screen: clear the feedback message, and the lair the player stands on until it's found again
 	hudSay("");
 	lairOver = 0;
 	const ms = CAM_ZOOM_TIME,

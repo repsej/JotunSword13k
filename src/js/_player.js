@@ -242,7 +242,8 @@ class Player extends Creature {
 			price = this.place == PLACE_TEMPLE && templePrice(this.lair);
 		switch (this.place) {
 			case PLACE_ZONE:
-				hudSay(lairsHint(this.camZone));
+				// The name of the lair, temple or home the player stands on, else what to do in the zone
+				hudSay(lairOver ? lairName(lairOver) : lairsHint(this.camZone));
 				break;
 			case PLACE_LAIR:
 				if (camZoomedToLair() && !engine.objects.some((o) => o instanceof Monster || o instanceof Gold)) hudSay(leave);

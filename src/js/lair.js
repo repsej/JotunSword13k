@@ -34,7 +34,7 @@ const LAIR_NEAR = 1.0; // walking this close lights it up, so action enters it
 let lairs = [];
 /** @type {Lair | 0 | undefined} the lair the player is close to (lit up), set by the player */
 let lairLit;
-/** @type {Lair | 0} the lair the player stands on, as last announced in the feedback message */
+/** @type {Lair | 0} the lair (or temple or home) the player stands on in the zone view, named by the player's hint */
 let lairOver = 0;
 /** @type {Lair | undefined} the lair entered last. Its skull grows to fill the screen while zooming into it. */
 let lairIn;
@@ -165,8 +165,7 @@ function lairsHint(zone) {
 }
 
 /**
- * Finds the lairs close to world position (x, y) and lights up the one we're on (lairLit).
- * In the zone view, it names the lair the player walks onto (or finds) in the feedback message.
+ * Finds the lairs close to world position (x, y), sets the one we're on (lairOver) and lights it up (lairLit).
  */
 function lairsFind(x, y) {
 	const [px, py] = islandWorldToScreen(x, y);
@@ -181,8 +180,6 @@ function lairsFind(x, y) {
 			if (!l.found) {
 				sound_appear.play();
 				sparkleLair(l);
-				hudSay("Found " + lairName(l).toLowerCase());
-				lairOver = l; // already announced
 			}
 			l.found = 1;
 		}
@@ -195,7 +192,7 @@ function lairsFind(x, y) {
 		)
 			lairLit = l;
 	}
-	if (over != lairOver && (lairOver = over) && player.place == PLACE_ZONE) hudSay(lairName(over));
+	lairOver = over;
 }
 
 /** True if world position (x, y) is outside the zoomed in view of lair l */
