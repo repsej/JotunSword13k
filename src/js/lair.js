@@ -201,7 +201,7 @@ function lairEnter(l) {
 	player.place = l.home ? PLACE_HOME : l.temple ? PLACE_TEMPLE : PLACE_LAIR;
 	player.hp = player.maxHp = playerStat(STAT_HEALTH);
 	islandSetCam(l.x * widthInPixels, l.y * heightInPixels, LAIR_ZOOM);
-	lairPick(l, new RandomGenerator(Math.random() * 1e9));
+	if (!l.temple) lairPick(l, new RandomGenerator(Math.random() * 1e9));
 	for (const [type, version] of l.monsters) engine.add(new Monster(l, MONSTERS[type], version));
 }
 
