@@ -20,6 +20,7 @@ const LAIR_MAX = 8; // most monsters in a lair
 const LAIR_RANDOM = 0.3; // chance a lair gets new random monsters every time it's entered (the rest are always the same)
 const LAIR_TRIES = 30; // spots tried per lair to find one well inside a land terrain
 const LAIR_ZOOM = GRID * 10;
+const LAIR_GROW = 30; // zooming into a lair, its skull grows to this many times its size
 // Distances in sprite sizes on screen
 const LAIR_FIND = 1.2; // walking this close finds a lair
 const LAIR_NEAR = 1.0; // walking this close lights it up, so action enters it
@@ -174,7 +175,7 @@ function lairsFind(x, y) {
 	for (const l of lairs) {
 		const [sx, sy] = islandWorldToScreen(l.x * widthInPixels, l.y * heightInPixels);
 		// Inside a temple, its spot is the altar, lower down
-		const d = Math.hypot(sx - px, sy + (l == player.lair ? H * ALTAR_DOWN : 0) - py) / spriteScale() / TILE_SIZE;
+		const d = Math.hypot(sx - px, sy + (l == player.lair ? templeAltarDown() : 0) - py) / spriteScale() / TILE_SIZE;
 		if (d < LAIR_FIND) {
 			over = l;
 			if (!l.found) {
@@ -237,13 +238,13 @@ function lairsDraw(ctx) {
 	for (const l of lairs)
 		if (l.found) {
 			const [sx, sy] = islandWorldToScreen(l.x * widthInPixels, l.y * heightInPixels);
-			// Zooming into this lair: the skull grows faster than the zoom, fills the screen and fades out in the second half.
-			// A temple grows to the screen size and stays, faint, as the background, with its altar on top.
+			// Zooming into this lair: it grows in one movement for the whole zoom (grow goes 0 to 1, evenly in time).
+			// The skull grows LAIR_GROW times, past the screen, and fades out in the second half.
+			// A temple grows to TEMPLE_SIZE of the screen and stays as the background, with its altar on top.
 			const into = l == lairIn && cam.zoom > GRID,
-				z = into ? Math.min(s * (cam.zoom / GRID) ** 1.5, l.temple ? Math.min(W, H) : 1e9) : s;
-			ctx.globalAlpha = into
-				? Math.max(l.temple ? 0.4 : 0, clamp((2 * (LAIR_ZOOM - cam.zoom)) / (LAIR_ZOOM - GRID)))
-				: fade;
+				grow = Math.log(cam.zoom / GRID) / Math.log(LAIR_ZOOM / GRID),
+				z = into ? s * (l.temple ? (TEMPLE_SIZE * Math.min(W, H)) / s : LAIR_GROW) ** grow : s;
+			ctx.globalAlpha = into ? (l.temple ? 1 : clamp(2 - 2 * grow)) : fade;
 			drawTile(
 				ctx,
 				l.home ? SPRITE_HOME : l.temple ? SPRITE_TEMPLE : SPRITE_LAIR,
@@ -261,6 +262,5 @@ function lairsDraw(ctx) {
 				z / TILE_SIZE
 			);
 			ctx.globalAlpha = 1;
-			if (into && l.temple && !l.home) templeAltarDraw(ctx, l, sx, sy, s);
 		}
 }

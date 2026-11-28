@@ -1,5 +1,7 @@
 /** @format */
 
+const CAM_ZOOM_TIME = 1000; // ms to zoom in/out to a zone
+
 let W, H;
 let widthInPixels, heightInPixels, aspectRatio;
 
@@ -157,7 +159,7 @@ function islandSetCam(x, y, zoom) {
 	// A new screen: clear the feedback message, and announce the lair the player stands on again
 	hudSay("");
 	lairOver = 0;
-	const ms = 600,
+	const ms = CAM_ZOOM_TIME,
 		r = zoom / cam.zoom;
 	// Constant zoom rate, and the pan keeps one screen point fixed, so it reads as a single smooth zoom
 	const ez = r == 1 ? easeLinear : (p) => (r ** p - 1) / (r - 1);

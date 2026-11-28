@@ -8,7 +8,13 @@
 // The home is a temple too (home: 1), in the HOME_REALM in place of its top left lair (lairsCreate): always open,
 // no altar, and inside it lists all the stats.
 const HOME_REALM = 1; // 1-9 in reveal order, like the temples' realms in STATS
-const ALTAR_DOWN = 0.25; // in a temple, the altar is this far below the temple's spot (the screen centre), in screen heights
+const TEMPLE_SIZE = 0.8; // inside a temple, its picture is this share of the screen (of its shorter side)
+const ALTAR_SIZE = 0.6; // the altar's size, in sprite sizes (a monster of size 1)
+
+/** Inside a temple: screen distance from its spot (the screen centre) down to the altar's centre, so the altar stands on the temple's bottom edge */
+function templeAltarDown() {
+	return (TEMPLE_SIZE * Math.min(W, H) - ALTAR_SIZE * spriteScale() * TILE_SIZE) / 2;
+}
 
 /**
  * Adds the temple of zone to lairs, if a stat has its temple in that realm. step is the zone's place in REVEAL_ORDER.
@@ -58,17 +64,21 @@ function templeDonate(t) {
 	engine.add(new Burst(player, t.pal, 24, 2));
 }
 
-/** Inside temple t once zoomed in: its altar, lit or not. sx, sy = the temple's spot on screen, s = the sprite size. */
-function templeAltarDraw(ctx, t, sx, sy, s) {
-	if (monstersShown())
+/** Inside a temple once zoomed in: its altar, lit or not. Drawn with the HUD, so it's in front of the player. */
+function templeAltarDraw(ctx) {
+	const t = player.lair;
+	if (monstersShown() && t.temple && !t.home) {
+		const [sx, sy] = islandWorldToScreen(t.x * widthInPixels, t.y * heightInPixels),
+			s = ALTAR_SIZE * spriteScale() * TILE_SIZE;
 		drawTile(
 			ctx,
 			SPRITE_ALTAR,
 			t == lairLit ? PAL_YELLOW : t.pal,
 			sx - s / 2,
-			sy + H * ALTAR_DOWN - s / 2,
+			sy + templeAltarDown() - s / 2,
 			s / TILE_SIZE
 		);
+	}
 }
 
 /**
