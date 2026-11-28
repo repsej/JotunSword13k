@@ -88,6 +88,11 @@ class Creature {
 	}
 }
 
+/** Grows from size at value first towards max, as a ball's radius grows with its volume */
+function creatureGrow(size, max, first, value) {
+	return max - (max - size) * Math.cbrt(first / value);
+}
+
 /** World pixels this frame. speed: screen sides per second, at every zoom. */
 function creatureStep(speed, dt) {
 	return (speed * Math.min(W, H) * dt) / PIXEL_SIZE / cam.zoom;

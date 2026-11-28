@@ -19,7 +19,7 @@ const MONSTER_VERSION_NAMES = ["", "hard ", "extreme ", "legendary "];
 const MONSTER_TOP = 24;
 const MONSTER_HP = 30; // at level 1
 const MONSTER_DAMAGE = 10;
-const MONSTER_GROW = 0.1; // size per version
+const MONSTER_GROW = 0.09; // size grows with (level / start level) ** this
 const MONSTER_DEAD = 0.4; // seconds
 // Share of the time between attacks a hit monster stands still, so faster attacks can't hold it in place
 const MONSTER_PAUSE = 0.6;
@@ -125,7 +125,7 @@ class Monster extends Creature {
 			...lairSpot(lair, MONSTER_SPAWN_LEFT),
 			tile,
 			monsterPal(type, version),
-			size * (1 + version * MONSTER_GROW),
+			size * (level / type[2]) ** MONSTER_GROW,
 			MONSTER_HP * hp * level
 		);
 		this.level = level;
@@ -225,8 +225,7 @@ class Missile extends Creature {
 	constructor(m) {
 		super(m.x, m.y, SPRITE_MISSILE, PAL_RED);
 		this.damage = m.damage / 10;
-		// Its volume grows with the damage, towards MISSILE_SIZE_MAX
-		this.size = MISSILE_SIZE_MAX - (MISSILE_SIZE_MAX - MISSILE_SIZE) * Math.cbrt(MISSILE_DAMAGE_FIRST / this.damage);
+		this.size = creatureGrow(MISSILE_SIZE, MISSILE_SIZE_MAX, MISSILE_DAMAGE_FIRST, this.damage);
 		this.lair = m.lair;
 		const dx = player.x - m.x,
 			dy = player.y - m.y,

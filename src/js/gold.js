@@ -6,7 +6,8 @@ const GOLD_CHANCE = 0.5; // at Luck 1. More Luck nears 1 but never reaches it.
 const GOLD_LAST = 5;
 const GOLD_LAST_MORE = 4;
 const GOLD_SPREAD = 1; // sprite sizes, times the square root of the sack number
-const GOLD_SIZE = 0.6;
+const GOLD_SIZE = 0.4; // at the least gold, GOLD_FACTOR
+const GOLD_SIZE_MAX = 1;
 
 const GOLD_FACTOR = 5; // gold per monster level
 
@@ -17,9 +18,10 @@ class Gold extends Creature {
 	 */
 	constructor(m, i) {
 		const s = (spriteScale() * TILE_SIZE * GOLD_SPREAD * Math.sqrt(i)) / PIXEL_SIZE / cam.zoom;
-		super(m.x + (Math.random() - 0.5) * s, m.y + (Math.random() - 0.5) * s, SPRITE_GOLD, PAL_GOLD, GOLD_SIZE);
+		super(m.x + (Math.random() - 0.5) * s, m.y + (Math.random() - 0.5) * s, SPRITE_GOLD, PAL_GOLD);
 		this.dir = -1; // unflipped
 		this.amount = m.level * GOLD_FACTOR;
+		this.size = creatureGrow(GOLD_SIZE, GOLD_SIZE_MAX, GOLD_FACTOR, this.amount);
 		this.wait = 0.1 + Math.random() * 0.2; // seconds
 	}
 

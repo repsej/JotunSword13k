@@ -135,7 +135,7 @@ function debugMonster(type, version, level = MONSTERS[type][2] * MONSTER_VERSION
 		hp: Math.round(MONSTER_HP * hp * level),
 		damage: Math.round(MONSTER_DAMAGE * damage * level),
 		speed,
-		size: Math.round(size * (1 + version * MONSTER_GROW) * 100) / 100,
+		size: Math.round(size * (level / MONSTERS[type][2]) ** MONSTER_GROW * 100) / 100,
 		terrains,
 	};
 }
