@@ -1,10 +1,14 @@
 MUSTS:
 
- - Home shall only write those levels that are over 1
-
-
 
  - Nicer temples.  
+
+
+ - Temple of winning in last realm ... enter for congratulations and time on how long it took you
+
+ - Home shall only write those levels that are over 1
+
+ - Generic monster hurt sound.
 
  
  - Home: Toggle music on/off.  Reset game somehow ... kill static thing when dead your game resets.

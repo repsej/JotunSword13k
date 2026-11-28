@@ -34,11 +34,12 @@ const MONSTER_VOICE_DOWN = 4;
 // prettier-ignore
 const MONSTER_VOICES = [
 	SQUARK, // 0 squawk: beaky, like a bird
-	[1, 0.1, 150, 0.04, 0.2, 0.2, 2, 2, -5, , , , 0.04, 0.6, 5, 0.2, , 0.8, , 0.4, 1500], // 1 growl: low, rough pulses
-	[0.6, 0.1, 800, 0.03, 0.2, 0.2, 4, , , , , , , , , , , 0.7, , , 2e3], // 2 hiss: noise, like a snake or a cat
-	[1, 0.1, 350, 0.12, 0.25, 0.3, 0, 1, -12, , , , , , , , , 0.9, , 0.6], // 3 moan: a slow wail sliding down
-	[0.8, 0.1, 1100, 0.01, 0.08, 0.15, 1, 1, 80, , 200, 0.05, 0.03, , 40, , , 0.7, , 0.3], // 4 screech: high, rising, jumping
-	[1.2, 0.1, 220, 0.01, 0.08, 0.1, 2, 0.5, , , , , 0.025, 0.3, 30, 0.3, , 0.6, , 0.7], // 5 croak: a short rattle, like a frog
+	[0.6, 0.1, 150, 0.02, 0.08, 0.1, 2, 2, -5, , , , 0.04, 0.6, 5, 0.2, , 0.8, , 0.4, 1500], // 1 growl: low, rough pulses
+	[0.4, 0.1, 800, 0.02, 0.08, 0.1, 4, , , , , , , , , , , 0.7, , , 2e3], // 2 hiss: noise, like a snake or a cat
+	[0.6, 0.1, 160, 0.03, 0.08, 0.12, 2, 1, -0.5, , , , , 0.2, , , , 0.8, , , 900], // 3 groan: a muffled, breathy "uh"
+	[0.5, 0.1, 1100, 0.01, 0.05, 0.1, 1, 1, 80, , 200, 0.05, 0.03, , 40, , , 0.7, , 0.3], // 4 screech: high, rising, jumping
+	[0.7, 0.1, 220, 0.01, 0.06, 0.1, 2, 0.5, , , , , 0.025, 0.3, 30, 0.3, , 0.6, , 0.7], // 5 croak: a short rattle, like a frog
+	[0.7, 0.1, 250, 0.01, 0.12, 0.1, 0, 1, 15, , , , 0.06, , , , , 0.8, , 0.5], // 6 gurgle: wet bubbles, each rising
 ];
 /** @type {Sound[]} by MONSTERS index */
 const monsterVoices = [];
@@ -54,7 +55,6 @@ function monsterVoice(type) {
 		p[2] *= rng.float(0.7, 1.4) / size ** 1.2; // pitch: lower when big
 		p[4] *= rng.float(0.7, 1.4) * size ** 0.5; // length: longer when big
 		p[8] = (p[8] || 0) * rng.float(0.5, 1.5); // slide
-		p[14] = (p[14] || 0) + rng.float(0, 20); // modulation: nasal, beaky or clean
 		monsterVoices[i] = new Sound(p);
 	}
 	return monsterVoices[i];
@@ -74,7 +74,7 @@ const MONSTERS = [
 	[4,  1,   1,  1,   1,   0.15, T_GRASS | T_JUNGLE,              0, 1, 10, "orc", 1],
 	[8,  1,   1,  0.8, 1.2, 0.2,  T_MOUNTAIN | T_SNOW,             9, 4, 10, "skeleton", 5],
 	[11, 0.8, 1,  0.8, 0.8, 0.2,  T_WATER,                         1, 12, 10, "crab", 2],
-	[12, 0.8, 1,  1.2, 0.6, 0.1,  T_GRASS | T_JUNGLE,              0, 3, 10, "slime", 3],
+	[12, 0.8, 1,  1.2, 0.6, 0.1,  T_GRASS | T_JUNGLE,              0, 3, 10, "slime", 6],
 	[23, 1.3, 2,  1.5,   2, 0.15, T_GRASS | T_JUNGLE | T_MOUNTAIN | T_SNOW,  3, 4, 10, "dodo", 0],
 	[13, 0.8, 2,  0.5, 1,   0.35, T_MOUNTAIN | T_SNOW,             5, 3, 10, "bat", 4],
 	[14, 0.9, 2,  0.7, 1.2, 0.3,  T_JUNGLE,                        3, 1, 10, "spider", 2],
@@ -82,10 +82,10 @@ const MONSTERS = [
 	[19, 1,   4,  0.8, 0.8, 0.25, T_GRASS | T_JUNGLE,              7, 1, 10, "war pig", 4],
 	[10, 0.8, 4,  0.6, 1.2, 0.25, T_MOUNTAIN | T_SNOW,             1, 3, 10, "imp", 4],
 	[7,  1.3, 6,  2,   1.5,  0.1, T_GRASS | T_JUNGLE,              7, 1, 10, "bear", 1],
-	[6,  1.2, 6,  1.5, 1,   0.12, T_WATER,                         3, 1, 10, "octopus", 3],
+	[6,  1.2, 6,  1.5, 1,   0.12, T_WATER,                         3, 1, 10, "octopus", 6],
 	[7,  1.3, 8,  2,   1.5, 0.15, T_SNOW,                          8, 2, 10, "ice bear", 1],
 	[15, 1.4, 8,  1.5, 2,   0.3,  T_WATER,                         2, 5, 10, "shark", 3],
-	[16, 1.1, 8,  1.2, 1.5, 0.35, T_MOUNTAIN | T_SNOW,             5, 7, 10, "wolf", 0],
+	[16, 1.1, 8,  1.2, 1.5, 0.35, T_MOUNTAIN | T_SNOW,             5, 7, 10, "wolf", 1],
 	[9,  1.6, 10, 3,   1,   0.08, T_JUNGLE,                        0, 7, 10, "treant", 3],
 	[5,  1.4, 12, 2.5, 1.5, 0.1,  T_MOUNTAIN | T_SNOW,             5, 7, 10, "troll", 1],
 	[5,  1.5, 12, 2.5, 1.5, 0.1,  T_GRASS,                         0, 1, 10, "ogre", 1],
@@ -97,7 +97,7 @@ const MONSTERS = [
 	[22, 2,   22, 3,   2,   0.12, T_GRASS,                         4, 1, 10, "golden demon", 5],
 	[22, 2,   25, 3,   2.5, 0.12, T_MOUNTAIN,                      1, 4, 10, "fire demon", 2],
 	[8,  1.4, 45, 1.5, 3,   0.2,  T_GRASS | T_MOUNTAIN | T_SNOW,   3, 1, 10, "lich", 3],
-	[6,  2.2, 50, 4,   2,   0.1,  T_WATER,                         3, 2, 10, "kraken", 5],
+	[6,  2.2, 50, 4,   2,   0.1,  T_WATER,                         3, 2, 10, "kraken", 6],
 	[9,  2.2, 50, 4,   1.5, 0.06, T_JUNGLE,                        7, 0, 10, "elder treant", 3],
 	[5,  2.2, 60, 4,   2.5, 0.08, T_MOUNTAIN | T_SNOW,             5, 8, 10, "titan", 1],
 	[22, 2.4, 70, 4,   3,   0.12, T_GRASS | T_JUNGLE | T_MOUNTAIN | T_SNOW, 1, 3, 10, "elder demon", 4],
