@@ -32,7 +32,9 @@ const MISSILE_TILES = [10, 20, 22, 23, 27];
 const MISSILE_EVERY = 2; // seconds, plus up to MISSILE_EVERY_MORE
 const MISSILE_EVERY_MORE = 3;
 const MISSILE_STOP = 0.5; // seconds the monster stands still after shooting
-const MISSILE_SIZE = 0.5;
+const MISSILE_SIZE = 0.3; // the first ones
+const MISSILE_SIZE_MAX = 2;
+const MISSILE_DAMAGE_FIRST = 2.5; // about the first ones' damage
 const MISSILE_SPEED = 1; // screen sides per second
 const MISSILE_WAIT = 0.3; // seconds before it flies, as a warning
 // For size 1
@@ -221,8 +223,10 @@ class Monster extends Creature {
 class Missile extends Creature {
 	/** @param {Monster} m */
 	constructor(m) {
-		super(m.x, m.y, SPRITE_MISSILE, PAL_RED, MISSILE_SIZE);
+		super(m.x, m.y, SPRITE_MISSILE, PAL_RED);
 		this.damage = m.damage / 10;
+		// Its volume grows with the damage, towards MISSILE_SIZE_MAX
+		this.size = MISSILE_SIZE_MAX - (MISSILE_SIZE_MAX - MISSILE_SIZE) * Math.cbrt(MISSILE_DAMAGE_FIRST / this.damage);
 		this.lair = m.lair;
 		const dx = player.x - m.x,
 			dy = player.y - m.y,
