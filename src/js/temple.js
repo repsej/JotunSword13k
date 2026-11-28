@@ -89,12 +89,15 @@ function templeTextDraw(ctx, s) {
 	const t = player.lair;
 	if (t.home && monstersShown()) {
 		hudText(ctx, "Home", W / 2, s * 3, s * 0.8);
-		STATS.forEach(([name], i) =>
-			hudText(ctx, name + " level " + (player.lvl[i] + 1), W / 2, s * (3.8 + i * 0.7), s / 2)
-		);
+		// Only stats whose temple's realm is revealed. Realms are revealed in order, so there are no gaps.
+		STATS.forEach(([name, , , realm], i) => {
+			if (zones[REVEAL_ORDER[realm - 1]].revealed)
+				hudText(ctx, name + " level " + (player.lvl[i] + 1), W / 2, s * (3.8 + i * 0.7), s / 2);
+		});
 	} else if (t.temple && monstersShown()) {
 		const [name] = STATS[t.stat];
 		hudText(ctx, "Temple of " + name, W / 2, s * 3, s * 0.8);
-		hudText(ctx, "Current level is " + (player.lvl[t.stat] + 1), W / 2, s * 3.8, s / 2);
+		hudText(ctx, "Current level is " + (player.lvl[t.stat] + 1), W / 2, s * 4, s / 2);
+		hudText(ctx, "Donate " + templePrice(t) + " gold to level up.", W / 2, s * 5, s / 2);
 	}
 }

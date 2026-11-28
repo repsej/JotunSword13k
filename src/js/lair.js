@@ -67,7 +67,7 @@ function lairsCreate() {
 				}
 			}
 			if (!q && step + 1 == HOME_REALM)
-				Object.assign(l, { temple: 1, home: 1, pal: PAL_FIRE, monsters: [], found: 1, cleared: 1 }); // in the player's colours
+				Object.assign(l, { temple: 1, home: 1, pal: PAL_BROWN, monsters: [], found: 1, cleared: 1 }); // wooden
 			else {
 				l.level = Math.round(2 ** step * (1 + rng.float(LAIR_LEVEL_SPREAD)));
 				l.random = rng.float() < LAIR_RANDOM;

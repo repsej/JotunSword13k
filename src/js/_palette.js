@@ -29,6 +29,7 @@ const PAL_RED = 1;
 const PAL_YELLOW = 4;
 const PAL_GREY = 5;
 const PAL_FIRE = 6;
+const PAL_BROWN = 7;
 const PAL_GOLD = 12;
 const PAL_HIT = 13;
 const PAL_LOGO = 14;
