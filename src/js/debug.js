@@ -137,9 +137,9 @@ function debugMonster(type, version, level = MONSTERS[type][2] * MONSTER_VERSION
 	};
 }
 
-/** Lairs, then monsters, then off */
+/** Lairs, then monsters, then balance, then off */
 function debugTablesNext() {
-	debugOpen ? debugMonstersToggle() : debugLairsToggle();
+	(debugOpen == "lairs" ? debugMonstersToggle : debugOpen ? debugBalanceToggle : debugLairsToggle)();
 }
 
 /**
@@ -268,6 +268,104 @@ function debugLairsToggle() {
 		0,
 		(row) => (row[11].v ? "#888" : "#fff"),
 		["Pick again", () => lairs.forEach((l) => !l.temple && lairPick(l, new RandomGenerator(Math.random() * 1e9)))]
+	);
+}
+
+// ---------- balance ----------
+
+const DEBUG_VISITS = 200; // per lair
+// How the simulated player wants its stat levels: Strength, Health, Movement, Sword Size, Fury, Luck. It buys the open
+// stat with the lowest level / weight, and saves up for it when it can't pay.
+const DEBUG_BUY = [1, 0.3, 0.3, 0.3, 1, 0.3];
+const DEBUG_BUY_MAX = [99, 99, 3, 99, 99, 99];
+
+/**
+ * Plays through the realms without fighting: each lair is cleared once, with the gold of an average visit, and after
+ * each realm the gold buys levels at the open temples. The player's levels in a realm are those bought before it.
+ * Seconds ignore walking and hitting several monsters in one swing.
+ */
+function debugBalanceToggle() {
+	const avg = (list) => list.reduce((s, v) => s + v, 0) / list.length,
+		round = (v) => (v < 10 ? Math.round(v * 10) / 10 : Math.round(v)),
+		spread = (list) => ({
+			v: avg(list),
+			html: `${round(avg(list))} <small style=color:#888>${round(Math.min(...list))}-${round(Math.max(...list))}</small>`,
+			tip: "Average, lowest-highest over " + DEBUG_VISITS + " visits",
+		});
+	debugTable(
+		"balance",
+		[
+			["realm", "Reveal order"],
+			"lvl",
+			["levels", "Player stat levels (shown as in the game) while in this realm: " + STATS.map((s) => s[0]).join(", ")],
+			["dps", "Strength x Fury"],
+			"health",
+			["monsters", "Monsters per visit"],
+			["level sum", "Sum of the monster levels per visit"],
+			["seconds", "Total monster hp / dps"],
+			["hits", "Health / average monster damage: hits the player can take"],
+			["gold", "Gold per visit"],
+		],
+		() => {
+			const saved = player.lvl,
+				lvl = (player.lvl = saved.map(() => 0)),
+				rows = [];
+			let gold = 0;
+			for (let step = 0; step < GRID * GRID; step++) {
+				const zone = REVEAL_ORDER[step],
+					dps = playerStat(STAT_STRENGTH) * playerStat(STAT_HASTE),
+					health = playerStat(STAT_HEALTH);
+				for (const l of lairs)
+					if (l.zone == zone && !l.temple) {
+						const kept = l.monsters,
+							visits = [];
+						for (let i = DEBUG_VISITS; i--;) {
+							lairPick(l, new RandomGenerator(Math.random() * 1e9));
+							const monsters = l.monsters.map(
+								([type, version, level]) => new Monster(l, MONSTERS[type], version, level)
+							);
+							visits.push({
+								count: monsters.length,
+								levels: avg(monsters.map((m) => m.level)) * monsters.length,
+								seconds: (avg(monsters.map((m) => m.maxHp)) * monsters.length) / dps,
+								hits: health / avg(monsters.map((m) => m.damage)),
+								gold:
+									avg(monsters.map((m, i) => monsterSacks(i == monsters.length - 1) * m.level * GOLD_FACTOR)) *
+									monsters.length,
+							});
+						}
+						l.monsters = kept;
+						const column = (key) => spread(visits.map((v) => v[key]));
+						gold += avg(visits.map((v) => v.gold));
+						rows.push([
+							step + 1,
+							l.level,
+							{ v: step, html: lvl.map((n) => n + 1).join(" ") },
+							round(dps),
+							health,
+							column("count"),
+							column("levels"),
+							column("seconds"),
+							column("hits"),
+							column("gold"),
+						]);
+					}
+				// Its temple opens once the realm is cleared
+				for (;;) {
+					const open = STATS.map((s, i) => i).filter((i) => STATS[i][3] <= step + 1 && lvl[i] < DEBUG_BUY_MAX[i]),
+						stat = open.sort((a, b) => (lvl[a] + 1) / DEBUG_BUY[a] - (lvl[b] + 1) / DEBUG_BUY[b])[0],
+						price = (lvl[stat] + 1) * STATS[stat][4];
+					if (stat == null || gold < price) break;
+					gold -= price;
+					lvl[stat]++;
+				}
+			}
+			player.lvl = saved;
+			return rows;
+		},
+		0,
+		(row) => (row[0] % 2 ? "#fff" : "#adf"),
+		["Simulate again", () => {}]
 	);
 }
 
