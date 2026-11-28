@@ -18,7 +18,8 @@ const DEBUG_BANDS = ["deep water", "shallow water", "beach", "grass", "forest", 
  * @param {number} sortCol column sorted by at first
  * @param {(row: any[]) => string} color text colour of a row
  * @param {[string, () => void]} [button] a button in the top right corner: [label, action]. The rows are made again after it.
- * @param {(row: any[]) => void} [rowClick] called with the row clicked (not on the column titles)
+ * @param {(row: any[], target: HTMLElement) => any} [rowClick] called with the row and element clicked (not on the column
+ * titles). The rows are made again if it returns true.
  */
 function debugTable(name, heads, makeRows, sortCol, color = () => "#fff", button, rowClick) {
 	debugDiv?.remove();
@@ -84,8 +85,10 @@ function debugTable(name, heads, makeRows, sortCol, color = () => "#fff", button
 		const target = /** @type {HTMLElement} */ (e.target);
 		const { col, button: pressed } = target.dataset;
 		const tr = /** @type {HTMLTableRowElement} */ (target.closest("tr"));
-		if (rowClick && tr?.rowIndex) return rowClick(rows[tr.rowIndex - 1]);
-		if (pressed) {
+		if (rowClick && tr?.rowIndex) {
+			if (!rowClick(rows[tr.rowIndex - 1], target)) return;
+			rows = makeRows();
+		} else if (pressed) {
 			button[1]();
 			rows = makeRows();
 		} else if (col) {
@@ -207,7 +210,9 @@ function debugMonstersToggle() {
 		1,
 		(row) => DEBUG_VERSION_COLORS[row[3].v],
 		undefined,
-		(row) => monsterVoice(MONSTERS[row[0].type]).playNotePure(-MONSTER_VOICE_DOWN * row[3].v, 0, 1)
+		(row) => {
+			monsterVoice(MONSTERS[row[0].type]).playNotePure(-MONSTER_VOICE_DOWN * row[3].v, 0, 1);
+		}
 	);
 }
 
@@ -432,6 +437,44 @@ function debugBalanceToggle() {
 		(row) => (row[0] % 2 ? "#fff" : "#adf"),
 		["Simulate again", () => {}]
 	);
+}
+
+// ---------- stats ----------
+
+/** The player's stat levels, with − and + buttons, and the gold they cost in all */
+function debugStatsToggle() {
+	const cost = (i, level = player.lvl[i]) => (STATS[i][4] * level * (level + 1)) / 2,
+		button = (step, label) => `<button data-step=${step}>${label}</button>`;
+	debugTable(
+		"stats",
+		["stat", "level", "", "value", ["next", "Price of the next level"], ["gold", "Gold for this many levels"]],
+		() => [
+			...STATS.map(([name], i) => [
+				{ v: i, html: name },
+				player.lvl[i] + 1,
+				{ v: 0, html: button(-10, "−10") + button(-1, "−") + button(1, "+") + button(10, "+10") },
+				round2(playerStat(i)),
+				(player.lvl[i] + 1) * STATS[i][4],
+				cost(i),
+			]),
+			[{ v: 9, html: "All" }, "", "", "", "", STATS.reduce((s, _, i) => s + cost(i), 0)],
+		],
+		0,
+		(row) => (row[0].v > 8 ? "#ff8" : "#fff"),
+		["All to 1", () => player.lvl.fill(0)],
+		(row, target) => {
+			const step = +(target.dataset.step || 0),
+				i = row[0].v;
+			if (!step || i > 8) return;
+			player.lvl[i] = Math.max(0, player.lvl[i] + step);
+			player.hp = player.maxHp = playerStat(STAT_HEALTH);
+			return true;
+		}
+	);
+}
+
+function round2(v) {
+	return Math.round(v * 100) / 100;
 }
 
 // ---------- fps counter ----------

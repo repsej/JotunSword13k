@@ -101,6 +101,7 @@ class Player extends Creature {
 		if (DEBUG && engine.keyWasPressed("g")) this.gold += 500;
 		if (DEBUG && engine.keyWasPressed("h")) this.hit(10);
 		if (DEBUG && engine.keyWasPressed("l")) debugTablesNext();
+		if (DEBUG && engine.keyWasPressed("s")) debugStatsToggle();
 		if (DEBUG && engine.keyWasPressed("w")) debugWin();
 		if (engine.keyWasPressed("m")) musicToggle();
 
