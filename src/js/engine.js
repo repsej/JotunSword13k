@@ -57,15 +57,17 @@ class Engine {
 	}
 
 	loop(time) {
-		const dt = Math.min(time - this.last, 50); // so slow frames don't skip tweens
-		this.last = time;
-
-		tweenUpdate(dt);
-
-		this.update(dt / 1000);
+		const dt = Math.min(time - this.last, 50), // so slow frames don't skip tweens
+			paused = DEBUG && debugPause(this);
+		// Paused, the clock stands still too, so blinking stops
+		if (!paused) {
+			this.last = time;
+			tweenUpdate(dt);
+			this.update(dt / 1000);
+		}
 		this.render();
 
-		musicUpdate();
+		if (!paused) musicUpdate();
 
 		requestAnimationFrame(this.loop.bind(this));
 	}
@@ -90,6 +92,7 @@ class Engine {
 		}
 
 		if (DEBUG) debugFps(this.ctx);
+		if (DEBUG && debugPaused) hudText(this.ctx, "PAUSE", W / 2, H / 2, Math.min(W, H) / 10);
 	}
 }
 

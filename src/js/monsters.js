@@ -152,7 +152,7 @@ class Monster extends Creature {
 	nextShot() {
 		return (
 			(MISSILE_EVERY + Math.random() * MISSILE_EVERY_MORE) /
-			creatureGrow(1, MISSILE_RATE_MAX, MISSILE_DAMAGE_FIRST, this.damage / 5)
+			creatureGrow(1, MISSILE_RATE_MAX, MISSILE_DAMAGE_FIRST, this.damage / 10)
 		);
 	}
 

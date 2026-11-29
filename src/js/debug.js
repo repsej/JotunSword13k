@@ -506,6 +506,15 @@ function round2(v) {
 
 // ---------- fps counter ----------
 
+let debugPaused = 0;
+
+/** "p" stops everything but drawing, also the play time and the stats */
+function debugPause(engine) {
+	if (engine.keyWasPressed("p")) debugPaused ^= 1;
+	if (debugPaused) engine.keysLast = { ...engine.keys }; // update does this, but doesn't run
+	return debugPaused;
+}
+
 let debugFrames = 0;
 let debugFpsTime = 0;
 let debugFpsText = "";
