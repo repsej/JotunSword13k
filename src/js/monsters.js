@@ -31,6 +31,7 @@ const MONSTER_VOICE_DOWN = 2; // semitones per version
 const MISSILE_TILES = [10, 20, 22, 23, 27];
 const MISSILE_EVERY = 2; // seconds, plus up to MISSILE_EVERY_MORE
 const MISSILE_EVERY_MORE = 3;
+const MISSILE_RATE_MAX = 3; // times more often, growing with the damage like the speed
 const MISSILE_STOP = 0.5; // seconds the monster stands still after shooting
 const MISSILE_SIZE = 0.3; // the first ones
 const MISSILE_SIZE_MAX = 1;
@@ -112,6 +113,7 @@ const MONSTERS = [
 	[9,  2.2, 55, 1.6, 0.6, 0.06, T_JUNGLE,                        7, 0, 10, "elder treant", 3],
 	[5,  2.2, 60, 1.3, 0.8, 0.08, T_MOUNTAIN | T_SNOW,              5, 8, 10, "titan", 1],
 	[22, 2.4, 70, 0.9, 1.1, 0.2,  T_GRASS | T_JUNGLE | T_MOUNTAIN | T_SNOW,  9, 3, 10, "elder demon", 4],
+	[22, 2.6, 150, 1.2, 0.9, 0.12, T_WATER | T_GRASS | T_JUNGLE | T_MOUNTAIN | T_SNOW,  8, 19, 10, "jotun", 1],
 ];
 
 // ---------- monster ----------
@@ -147,7 +149,10 @@ class Monster extends Creature {
 	}
 
 	nextShot() {
-		return MISSILE_EVERY + Math.random() * MISSILE_EVERY_MORE;
+		return (
+			(MISSILE_EVERY + Math.random() * MISSILE_EVERY_MORE) /
+			creatureGrow(1, MISSILE_RATE_MAX, MISSILE_DAMAGE_FIRST, this.damage / 5)
+		);
 	}
 
 	update(dt) {

@@ -161,7 +161,7 @@ function debugWin() {
 			if (l.zone == zone && !l.temple) {
 				l.found = 1;
 				l.monsters.forEach(
-					([, , level], i) => (player.gold += monsterSacks(i == l.monsters.length - 1) * level * GOLD_FACTOR)
+					([, , level], i) => (player.gold += monsterSacks(i == l.monsters.length - 1) * goldAmount(level))
 				);
 				lairClear(l);
 			}
@@ -344,7 +344,7 @@ function debugBalanceToggle() {
 				},
 				// A failed try dies halfway through the fight
 				clear = (v) => walk() + fight(v) + (tries(v) - 1) * (walk() + fight(v) / 2),
-				gold = (v, s) => (v.rest * s[0] + v.last * s[1]) * GOLD_FACTOR,
+				gold = (v, s) => v.rest * s[0] + v.last * s[1],
 				lairAvg = (l, f) => avg(l.visits.map(f)),
 				realmLairs = [];
 			let money = 0,
@@ -369,8 +369,9 @@ function debugBalanceToggle() {
 									levels: sum((m) => m.level),
 									hp: sum((m) => m.maxHp),
 									damage: sum((m) => m.damage) / monsters.length,
-									last: monsters.at(-1).level,
-									rest: sum((m) => m.level) - monsters.at(-1).level,
+									// Gold, before the sacks
+									last: goldAmount(monsters.at(-1).level),
+									rest: sum((m) => goldAmount(m.level)) - goldAmount(monsters.at(-1).level),
 								});
 							}
 							l.monsters = kept;

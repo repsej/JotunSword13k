@@ -9,10 +9,15 @@ MUSTS:
  
 
 
-Also, by the end I had so much gold it was stupid ... I think thats why my fury was so high I just put all gold from one w9 lair into fury ... it was not needed.
-As soon as I could break one of the end lairs the ohters fell very fast.
-Can we make the end gold less?
 
+
+As soon as the player can break one of the end lairs the ohters fell too fast.
+
+What could we do about this?  
+
+Maybe give gold modified by the square root of the monster level?
+
+Gold vs effort seems good until the last two worlds ... 
 
 
 
@@ -48,6 +53,8 @@ MAYBES:
 
 DONE:
 
+ - Faster shooting to make buying health important by the late game
+ - By the last two zones the player gets too much gold ... it makes the last zone too easy ... 
  - Scale fireballs to their damage ... so you can guess at if you can survive it ... 
  - Only ever one legendary monster can be chosed at a time.
  - Monster shall be allowed to grow in level (for easier fulfilling level needs).  
