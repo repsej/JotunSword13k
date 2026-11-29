@@ -111,6 +111,7 @@ class Player extends Creature {
 		if (DEBUG && engine.keyWasPressed("l")) debugTablesNext();
 		if (DEBUG && engine.keyWasPressed("s")) debugStatsToggle();
 		if (DEBUG && engine.keyWasPressed("w")) debugWin();
+		if (DEBUG && engine.keyWasPressed("d")) debugStatsLog();
 		if (engine.keyWasPressed("m")) musicToggle();
 
 		let dx = 0;

@@ -67,6 +67,7 @@ function templeEnter() {
 /** The first visit to the Temple of Victory stops the clock, once the camera is there */
 function templeWin() {
 	localStorage[BEST_KEY] = Math.min(localStorage[BEST_KEY] || 1e9, (player.won = player.time));
+	if (DEBUG) debugStatsLog();
 	WIN_NOTES.map((n, i) => sound_appear.playNotePure(n, 0, 1, audioContext.currentTime + i * WIN_NOTE_TIME));
 	const [x, y] = islandScreenToWorld(0, 0);
 	engine.add(new Sparkle(x, y, widthInPixels / cam.zoom, heightInPixels / cam.zoom, WIN_SPARKLE, WIN_SPARKLE_DENSITY));
@@ -126,7 +127,13 @@ function templeTextDraw(ctx, s) {
 				e &&
 				hudText(
 					ctx,
-					"Realm " + (i + 1) + " " + templeTime(e[0]) + (e[1] + "").padStart(7) + " gold",
+					"Realm " +
+						(i + 1) +
+						" " +
+						templeTime(e[0]) +
+						(e[1] + "").padStart(7) +
+						" gold" +
+						(DEBUG ? " " + debugRealmTarget(i) : ""),
 					W / 2,
 					s * (6 + i * 0.6),
 					s * 0.4

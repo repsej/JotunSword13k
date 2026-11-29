@@ -2,29 +2,14 @@ MUSTS:
 
  - The zoom time shall also be affected by movement stat ... it is the player moving ... also pitch up / shorten the move swoosh sounds ...
 
+ - More temples and stats? Temple of healing ... causing player to heal over time ... 
+ - Temple of knowledge: See what monsters you've fought in a grid.  
 
  - The player needs his own palette that no monsters use.  Eg the fire ... but it should be more clear in the colours
 
  - Enforce landscape?  Or just say on title it is best played in landsape?
- 
-
-
-
-
-As soon as the player can break one of the end lairs the ohters fell too fast.
-
-What could we do about this?  
-
-Maybe give gold modified by the square root of the monster level?
-
-Gold vs effort seems good until the last two worlds ... 
-
-
-
-
 
  - Hint on map ?
-
 
  - Temple of winning in last realm ... enter for congratulations and time on how long it took you
 

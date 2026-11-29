@@ -441,6 +441,31 @@ function debugBalanceToggle() {
 	);
 }
 
+// ---------- tuning ----------
+
+// Minutes from first entering each realm to first entering the next, the last to the Temple of Victory: 30 for an expert
+const DEBUG_TARGET = [1.4, 1.7, 2.1, 2.5, 3, 3.6, 4.3, 5.2, 6.2];
+
+/** Minutes in realm i against its target, from the realm log */
+function debugRealmTarget(i) {
+	const next = templeLog[i + 1]?.[0] ?? (player.won || player.time),
+		minutes = (next - templeLog[i][0]) / 60;
+	return minutes.toFixed(1) + "/" + DEBUG_TARGET[i] + " min";
+}
+
+/** For copying to Claude: also on winning, and with "d" */
+function debugStatsLog() {
+	const text = [
+		"realm, entered (s), gold collected, minutes / target",
+		...templeLog.map((e, i) => e && [i + 1, Math.round(e[0]), e[1], debugRealmTarget(i)].join(", ")),
+		"won (s): " + Math.round(player.won) + ", played (s): " + Math.round(player.time) + ", gold: " + player.gold,
+		"levels: " + STATS.map(([name], i) => name + " " + (player.lvl[i] + 1)).join(", "),
+		"LAIR_LEVELS: " + LAIR_LEVELS.join(", ") + ", GOLD_SOFT: " + GOLD_SOFT,
+	].join("\n");
+	console.log(text);
+	navigator.clipboard?.writeText(text).catch(() => {});
+}
+
 // ---------- stats ----------
 
 /** The player's stat levels, with − and + buttons, and the gold they cost in all */

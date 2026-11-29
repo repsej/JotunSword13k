@@ -13,6 +13,7 @@ const LAIR_MAX = 8;
 const LAIR_KINDS_MIN = 2;
 const LAIR_KINDS_MAX = 4;
 const LAIR_SHOOTERS = 3; // most shooting monsters a lair wants on each visit
+const LAIR_SHOOTERS_TRIES = 20; // then the first monster may shoot anyway
 const LAIR_TRIES = 30;
 const LAIR_ZOOM = GRID * 10;
 const LAIR_GROW = 30;
@@ -134,7 +135,8 @@ function lairPick(l, rng) {
 		while (base * MONSTER_VERSIONS[version] > level) version--;
 		if (monsters.some(([t, v]) => t != type && pal(t, v) == pal(type, version))) continue;
 		const shoots = monsterShoots(MONSTERS[type], version);
-		if (shoots && shooters >= l.shooters) {
+		// Unless all its choices shoot here, as legendaries do, or the lair stays empty
+		if (shoots && shooters >= l.shooters && (monsters.length || tries < LAIR_SHOOTERS_TRIES)) {
 			group = 0;
 			continue;
 		}
