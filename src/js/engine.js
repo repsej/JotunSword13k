@@ -1,5 +1,8 @@
 /** @format */
 
+// WASD walk too. By position, not letter, so French keyboards get ZQSD.
+const ENGINE_KEYS = { KeyW: "ArrowUp", KeyA: "ArrowLeft", KeyS: "ArrowDown", KeyD: "ArrowRight" };
+
 function engineRemove(obj) {
 	engine.objects = engine.objects.filter((o) => o != obj);
 }
@@ -15,9 +18,9 @@ class Engine {
 		this.keys = {};
 		this.keysLast = {};
 
-		window.addEventListener("keydown", (e) => (this.keys[e.key] = true));
+		window.addEventListener("keydown", (e) => (this.keys[ENGINE_KEYS[e.code] || e.key] = true));
 
-		window.addEventListener("keyup", (e) => (this.keys[e.key] = false));
+		window.addEventListener("keyup", (e) => (this.keys[ENGINE_KEYS[e.code] || e.key] = false));
 		window.onblur = () => (this.keys = {}); // no keyup comes while another window has focus
 
 		// Canvas pixels. Kept until something uses it and sets it to 0.

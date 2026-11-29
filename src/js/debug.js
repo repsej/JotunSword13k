@@ -455,7 +455,7 @@ function debugRealmTarget(i) {
 	return minutes.toFixed(1).padStart(4) + "/" + DEBUG_TARGET[i].toFixed(1) + " min";
 }
 
-/** For copying to Claude: also on winning, and with "d" */
+/** For copying to Claude: also on winning, and with "3" */
 function debugStatsLog() {
 	const text = [
 		"realm, entered (s), gold collected, minutes / target",
