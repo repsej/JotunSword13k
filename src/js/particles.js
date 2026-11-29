@@ -1,9 +1,11 @@
 /** @format */
 
-// Falling bursts (hits, deaths) land around the creature's feet and lie there a while
-const BURST_TIME = 0.5; // seconds
-const BURST_PIXEL = 1.5; // sprite pixels
+// Bursts are pixels of the creature's sprite, in its colours. Falling ones (hits, deaths) land around its feet and lie
+// there a while. Each pixel has its own life and fades out at the end of it.
+const BURST_TIME = 0.5; // seconds, the longest a pixel lives
 const BURST_FALL_TIME = 1.5;
+const BURST_LIFE_MIN = 0.5; // share of the longest
+const BURST_FADE = 0.3; // last share of a pixel's life
 const BURST_GRAVITY = 12; // sprite sizes per second squared
 const BURST_HIT = 8; // for a hit taking all the health
 const BURST_DEATH = 12;
@@ -13,32 +15,37 @@ const BURST_DEATH_HIGH = 1.5;
 
 const SPARKLE_DENSITY = 4; // per 100 x 100 screen pixels
 const SPARKLE_LIFE = 0.2; // seconds
+const SPARKLE_PIXEL = 1.5; // sprite pixels
 const SPARKLE_RISE = 2; // sprite pixels
 const SPARKLE_LAIR = 2; // sprite sizes
 
 class Burst extends Effect {
 	/**
 	 * reach: sprite sizes out. fall: jump about fall / 3 sprite sizes high, 0 = don't fall.
-	 * @param {{x: number, y: number}} o
+	 * @param {Creature} o
 	 */
 	constructor(o, pal, n = 8, reach = 1, fall = 0) {
 		super(o, fall ? BURST_FALL_TIME : BURST_TIME);
-		this.pal = pal;
-		// Each: speed (falling) or end point, in sprite sizes, its shade, and when it lands
+		this.size = o.size;
+		/** @type {any[][]} each: start (sprite sizes from the centre), speed (falling) or end point, colour, when it lands, its life */
 		this.parts = [...Array(n)].map(() => {
+			let i;
+			// A random pixel of the sprite (column by column), flipped as Creature.draw flips it
+			while (!+TILESET[o.tile * TILE_SIZE * TILE_SIZE + (i = Math.floor(Math.random() * TILE_SIZE * TILE_SIZE))]);
 			const a = Math.random() * 7,
-				r = reach * (0.3 + Math.random() * 0.7);
-			if (!fall) return [Math.cos(a) * r, Math.sin(a) * r, Math.floor(Math.random() * 3), 0];
+				r = reach * (0.3 + Math.random() * 0.7),
+				start = [
+					((7 - Math.floor(i / TILE_SIZE)) * o.dir * o.size) / TILE_SIZE,
+					(((i % TILE_SIZE) - 7) * o.size) / TILE_SIZE,
+				],
+				colour = PALETTES[pal][+TILESET[o.tile * TILE_SIZE * TILE_SIZE + i] - 1],
+				life = this.life * (BURST_LIFE_MIN + Math.random() * (1 - BURST_LIFE_MIN));
+			if (!fall) return [...start, Math.cos(a) * r, Math.sin(a) * r, colour, 0, life];
 			const vx = Math.cos(a) * r * 2,
 				vy = -Math.sqrt(fall) * (2 + Math.random() * 2),
 				ground = (0.2 + Math.random() * 0.3) * fall;
 			// Lands when vy t + g t² / 2 = ground
-			return [
-				vx,
-				vy,
-				Math.floor(Math.random() * 3),
-				(-vy + Math.sqrt(vy * vy + 2 * BURST_GRAVITY * ground)) / BURST_GRAVITY,
-			];
+			return [...start, vx, vy, colour, (-vy + Math.sqrt(vy * vy + 2 * BURST_GRAVITY * ground)) / BURST_GRAVITY, life];
 		});
 	}
 
@@ -46,14 +53,16 @@ class Burst extends Effect {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y),
 			p = spriteScale(),
 			s = p * TILE_SIZE,
-			t = this.time / this.life,
-			w = p * BURST_PIXEL * clamp((this.life - this.time) / BURST_TIME);
-		for (const [x, y, c, land] of this.parts) {
-			ctx.fillStyle = PALETTES[this.pal][c];
-			const f = Math.min(this.time, land),
+			w = p * this.size; // as big as the sprite's pixels
+		for (const [x0, y0, x, y, colour, land, life] of this.parts) {
+			const t = Math.min(1, this.time / life),
+				f = Math.min(this.time, land),
 				[dx, dy] = land ? [x * f, y * f + (BURST_GRAVITY * f * f) / 2] : [x * t * (2 - t), y * t * (2 - t)];
-			ctx.fillRect(sx + dx * s - w / 2, sy + dy * s - w / 2, w, w);
+			ctx.globalAlpha = clamp((1 - this.time / life) / BURST_FADE);
+			ctx.fillStyle = colour;
+			ctx.fillRect(sx + (x0 + dx) * s - w / 2, sy + (y0 + dy) * s - w / 2, w, w);
 		}
+		ctx.globalAlpha = 1;
 	}
 }
 
@@ -88,7 +97,7 @@ class Sparkle extends Effect {
 			const t = (this.time - start) / SPARKLE_LIFE;
 			if (t > 0 && t < 1) {
 				const [sx, sy] = islandWorldToScreen(x, y),
-					w = p * BURST_PIXEL * Math.sin(t * Math.PI);
+					w = p * SPARKLE_PIXEL * Math.sin(t * Math.PI);
 				ctx.fillRect(sx - w / 2, sy - t * p * SPARKLE_RISE - w / 2, w, w);
 			}
 		}
