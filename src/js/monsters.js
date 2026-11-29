@@ -39,7 +39,7 @@ const MISSILE_SIZE_MAX = 1;
 const MISSILE_DAMAGE_FIRST = 2.5; // about the first ones' damage
 
 // Screen sides per second, growing with the damage like the size: early on the player is close to the monsters
-const MISSILE_SPEED = 0.4;
+const MISSILE_SPEED = 0.1;
 const MISSILE_SPEED_MAX = 1.5;
 const MISSILE_WAIT = 0.3; // seconds before it flies, as a warning
 
