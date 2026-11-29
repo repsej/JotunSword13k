@@ -8,8 +8,8 @@ const PLAYER_SAFE = 1; // seconds
 const PLAYER_LAIR_START = 0.3; // left of the lair's centre, away from the monsters. 0.5 = the screen edge.
 const SWING_TIME = 0.5; // seconds
 // Top of the grip, in sprite pixels from the sprite's centre: [in front, down]
-const SWORD_HAND_IDLE = [3.5, -4.5];
-const SWORD_HAND = [7.5, 0.5]; // attack
+const SWORD_HAND_IDLE = [2.5, -5];
+const SWORD_HAND = [8, 0.5]; // attack
 // Hit circles along the blade, in sprite pixels from the hand. Both scale with Reach, so the hit area follows the drawn sword.
 const SWORD_HITS = [2, 4, 6, 8];
 const SWORD_RADIUS = 0.15; // sprite sizes
