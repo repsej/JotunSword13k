@@ -18,7 +18,12 @@ class Engine {
 		this.keys = {};
 		this.keysLast = {};
 
-		window.addEventListener("keydown", (e) => (this.keys[ENGINE_KEYS[e.code] || e.key] = true));
+		window.addEventListener("keydown", (e) => {
+			const key = ENGINE_KEYS[e.code] || e.key;
+			// A thumb slipping from Space to Cmd makes Cmd + arrow, which goes back or forward in the browser
+			if (key.startsWith("Arrow")) e.preventDefault();
+			this.keys[key] = true;
+		});
 
 		window.addEventListener("keyup", (e) => (this.keys[ENGINE_KEYS[e.code] || e.key] = false));
 		window.onblur = () => (this.keys = {}); // no keyup comes while another window has focus

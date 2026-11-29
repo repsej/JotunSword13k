@@ -167,11 +167,21 @@ class Player extends Creature {
 			} else if (this.place >= PLACE_TEMPLE) {
 				templePress();
 			} else if (lairLit) {
-				lairEnter(lairLit);
+				const l = lairLit,
+					x = l.x * widthInPixels,
+					y = l.y * heightInPixels,
+					// Temples and home: stays where it was next to it, on the screen, as the camera zooms in
+					near = GRID / LAIR_ZOOM;
+				lairEnter(l);
 				camSwoosh(sound_enter);
-				this.x = (lairLit.x - PLAYER_LAIR_START / LAIR_ZOOM) * widthInPixels;
-				this.y = lairLit.y * heightInPixels;
-				this.dir = 1;
+				if (l.temple) {
+					this.x = x + (this.x - x) * near;
+					this.y = y + (this.y - y) * near;
+				} else {
+					this.x = x - (PLAYER_LAIR_START / LAIR_ZOOM) * widthInPixels;
+					this.y = y;
+					this.dir = 1;
+				}
 				this.target = 0;
 			}
 		}
