@@ -6,7 +6,7 @@
 const MISSILE_TILES = [10, 20, 22, 23, 27];
 const MISSILE_EVERY = 4; // seconds, plus up to MISSILE_EVERY_MORE
 const MISSILE_EVERY_MORE = 4;
-const MISSILE_RATE_MAX = 8; // times more often, growing with the damage like the speed
+const MISSILE_RATE_MAX = 9; // times more often, growing with the damage like the speed
 
 const MISSILE_STOP = 0.5; // seconds the monster stands still after shooting
 const MISSILE_SIZE = 0.3; // the first ones
@@ -15,7 +15,7 @@ const MISSILE_DAMAGE_FIRST = 6; // about the first ones' damage (a level 2 dodo)
 
 // Screen sides per second, growing with the damage like the size: early on the player is close to the monsters
 const MISSILE_SPEED = 0.5;
-const MISSILE_SPEED_MAX = 0.8;
+const MISSILE_SPEED_MAX = 0.9;
 const MISSILE_WAIT = 0.3; // seconds before it flies, as a warning
 const MISSILE_HIT = 0.8; // of the distance a creature touches at, so they are easier to dodge
 
