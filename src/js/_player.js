@@ -32,7 +32,7 @@ const STATS = [
 	// name, start value, gain per level, temple realm, gold per level
 	["Strength", 10, 5, 1, 100],
 	["Health", 50, 50, 2, 100],
-	["Movement", 0.25, 0.05, 3, 100], // screen sides per second
+	["Movement", 0.3, 0.025, 3, 100], // screen sides per second
 	["Sword Size", 1, 0.5, 4, 100],
 	["Fury", 1.5, 0.1, 5, 100], // attacks per second
 	["Luck", 1, 0.05, 6, 100], // see GOLD_CHANCE

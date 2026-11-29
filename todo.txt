@@ -1,25 +1,14 @@
 MUSTS:
 
-
-
-
-
-
- - Monsters starts firing too fast too quickly ... 
-
- - Early fast monsters move too fast ... eg fish ... maybe also bats
+ - Temple of knowledge: See what monsters you've fought in a grid.  
+ - navigate with asdw
 
  - Home: Show stats in columns ... 
-
- - missile speed gets too fast too quickly ... should scale with monster level?  ... like the dam?
- - Also missile freq ... dunno what it does now ... 
-
 
  - Maybe generate palettes?  
 
 
-
- - Temple of knowledge: See what monsters you've fought in a grid.  
+ - Both temples and home should write what the levels mean.
 
  - The player needs his own palette that no monsters use.  Eg the fire ... but it should be more clear in the colours
 
