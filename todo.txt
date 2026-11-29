@@ -1,26 +1,14 @@
 MUSTS:
 
-
- - Overland, write the name of the realm in the hint:  Realm of Strength, Knowledge, etc.
-
- - Particle effects on hitting and killing.  Make pixels match those of the monset/player.  
-   Do not shrink their size, just fade out when they are about done.  Random life per particle.
+ - Navigate player with ASDW
 
 
- - Temple of Sword Size, should just be Temple of Size.
-
-
-
- - When distibuting monster to lairs try make themes in lairs ... eg if two water lairs have the 4 water monster split between them ... maybe.
-
-
+ - Home: Toggle music on/off.  Reset game somehow ... kill static thing when dead your game resets.
 
 
  - Entering temples.  Dont put player to the side.
 
  - Entering lairs ... move player to side hes in
-
- - navigate with asdw
 
  - Home: Show stats in columns ... 
 
@@ -33,19 +21,16 @@ MUSTS:
 
  - Enforce landscape?  Or just say on title it is best played in landsape?
 
- - Hint on map ?
-
  - Temple of winning in last realm ... enter for congratulations and time on how long it took you
 
- - Home: Toggle music on/off.  Reset game somehow ... kill static thing when dead your game resets.
 
  - And a library where you can see all monsters in the game that you have killed.  
 
 ---
 
-
-
 MAYBES:
+
+ - When distibuting monster to lairs try make themes in lairs ... eg if two water lairs have the 4 water monster split between them ... maybe.
  - Generic monster hurt sound.
  - Feedback text: Have a queue for showing many messages one after the other.  The feedback shall show each message at least 1 second before showing the next ... queuing up messages if neccesary
 
@@ -61,7 +46,9 @@ MAYBES:
 ---
 
 DONE:
-
+ - When in the overland map, write the name of the realm in the hint:  Realm of Strength, Knowledge, etc.
+ - Particle effects on hitting and killing.  Make pixels match those of the monset/player.  
+   Do not shrink their size, just fade out when they are about done.  Random life per particle.
  - Temple of knowledge: See what monsters you've fought in a grid.  
  - The zoom time shall also be affected by movement stat ... it is the player moving ... also pitch up / shorten the move swoosh sounds ...
  - More temples and stats? Temple of healing ... causing player to heal over time ... 

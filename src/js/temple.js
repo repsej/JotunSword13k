@@ -60,10 +60,15 @@ function templeOpen(t) {
 	return t.home || zones[t.zone].open;
 }
 
+/** Every realm has one, and it names the realm */
+function templeOf(zone) {
+	return lairs.find((t) => t.temple && !t.home && t.zone == zone);
+}
+
 /** Opens it once the player sees the cleared zone */
 function templeShow(zone) {
 	const z = zones[zone],
-		t = lairs.find((t) => t.temple && !t.home && t.zone == zone);
+		t = templeOf(zone);
 	if (z.cleared && !z.open && (z.open = 1) && t) {
 		sound_appear.play();
 		sparkleLair(t);

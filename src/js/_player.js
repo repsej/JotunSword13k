@@ -33,7 +33,7 @@ const STATS = [
 	["Strength", 10, 5, 1, 100],
 	["Health", 50, 50, 2, 100],
 	["Movement", 0.3, 0.025, 3, 100], // screen sides per second
-	["Sword Size", 1, 0.5, 4, 100],
+	["Length", 1, 0.5, 4, 100], // of the sword
 	["Fury", 1.5, 0.1, 5, 100], // attacks per second
 	["Luck", 1, 0.05, 6, 100], // see GOLD_CHANCE
 	["Healing", 0, 0.5, 7, 100], // max health per second, in percent
@@ -223,6 +223,9 @@ class Player extends Creature {
 		const leave = "Move to screen edge to leave",
 			price = this.place == PLACE_TEMPLE && templePrice(this.lair);
 		switch (this.place) {
+			case PLACE_OVERWORLD:
+				hudSay("Realm of " + templeOf(islandZoneAt(this.x, this.y)).name);
+				break;
 			case PLACE_ZONE:
 				hudSay(lairOver ? lairName(lairOver) : lairsHint(this.camZone));
 				break;

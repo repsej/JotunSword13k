@@ -282,7 +282,7 @@ function debugLairsToggle() {
 // ---------- balance ----------
 
 const DEBUG_VISITS = 200; // per lair
-// Wanted stat levels relative to each other: Strength, Health, Movement, Sword Size, Fury, Luck, Healing. The simulated player
+// Wanted stat levels relative to each other: Strength, Health, Movement, Length, Fury, Luck, Healing. The simulated player
 // buys the open stat furthest below its share, and saves up for it when it can't pay.
 const DEBUG_BUY = [30, 20, 20, 10, 30, 30, 20];
 // Ready for a realm when clearing one of its lairs takes at most this long on average, retries included

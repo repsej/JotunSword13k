@@ -13,7 +13,7 @@ Stats, raised by donating gold at the temples (one temple per stat):
 Strength (sword damage)
 Health (max hp)
 Movement (move speed)
-Sword Size
+Length (sword length)
 Fury (attack speed)
 Luck (gold drops)
 
