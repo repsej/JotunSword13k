@@ -3,6 +3,9 @@
 // Temples and the home are lairs too (temple: 1), so finding, entering, leaving and saving work the same.
 // A temple stays closed until its zone is cleared.
 const HOME_REALM = 1;
+// By realm: Strength red, Health pink, Movement cyan, Length blue, Fury fire, Luck green, Healing sea, Knowledge ice,
+// Victory gold. Not grey (closed), yellow (lit) or brown (Home).
+const TEMPLE_PALETTES = [1, 15, 16, 2, 6, 0, 11, 8, 12];
 const KNOWLEDGE_REALM = 8;
 const KNOWLEDGE_COLUMNS = 4;
 const KNOWLEDGE_PAGE = 12; // monsters
@@ -49,7 +52,7 @@ function templeCreate(zone, step) {
 			win,
 			know,
 			name: win ? "Victory" : know ? "Knowledge" : STATS[stat][0],
-			pal: win ? PAL_GOLD : know ? PAL_ICE : PALETTES.push([80, 55, 25].map((l) => `hsl(${stat * 50} 60% ${l}%)`)) - 1,
+			pal: TEMPLE_PALETTES[step],
 			monsters: [],
 			found: 1,
 			cleared: 1,

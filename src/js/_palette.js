@@ -18,7 +18,7 @@ const PALETTES = (
 	"fe9 d92 740," + // 12 gold
 	"ddd ddd ddd," + // 13 hit
 	"000 000 000," + // 14 black
-	"fcd e5a 724," + // 15 pink
+	"fcd c5a 724," + // 15 pink
 	"aef 49c 136," + // 16 cyan
 	"fff ff8 db4,"  + // 17 bright gold, legendaries blink to it
 	"a75 dd2 a40" // 18 player only
@@ -35,6 +35,5 @@ const PAL_GOLD = 12;
 const PAL_GOLD_BRIGHT = 17;
 const PAL_HIT = 13;
 const PAL_BLACK = 14;
-const PAL_ICE = 8;
 const PAL_SHADOW = 10; // extreme monsters
 const PAL_PLAYER = 18;
