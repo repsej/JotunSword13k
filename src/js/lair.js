@@ -22,7 +22,7 @@ const LAIR_NEAR = 1.0;
 
 /**
  * x, y in fractions of the world, so they survive resizes. monsters: [MONSTERS index, version].
- * @typedef {{x: number, y: number, zone: number, level?: number, choices?: number[][], monsters?: number[][], found: number, cleared: number, temple?: number, home?: number, stat?: number, win?: number, shooters?: number, pal?: number}} Lair
+ * @typedef {{x: number, y: number, zone: number, level?: number, choices?: number[][], monsters?: number[][], found: number, cleared: number, temple?: number, home?: number, stat?: number, win?: number, know?: number, name?: string, shooters?: number, pal?: number}} Lair
  */
 /** @type {Lair[]} */
 let lairs = [];
@@ -168,7 +168,7 @@ function lairName(l) {
 	return l.home
 		? "Home"
 		: l.temple
-			? "Temple of " + (l.win ? "Victory" : STATS[l.stat][0]) + (templeOpen(l) ? "" : " (closed)")
+			? "Temple of " + l.name + (templeOpen(l) ? "" : " (closed)")
 			: LAIR_NAMES.at(lairBand(l)) + " lair" + (l.cleared ? " (cleared)" : "");
 }
 
@@ -227,7 +227,10 @@ function lairEnter(l) {
 	templeEnter();
 	islandSetCam(l.x * widthInPixels, l.y * heightInPixels, LAIR_ZOOM);
 	if (!l.temple) lairPick(l, new RandomGenerator(Math.random() * 1e9));
-	for (const [type, version, level] of l.monsters) engine.add(new Monster(l, MONSTERS[type], version, level));
+	for (const [type, version, level] of l.monsters) {
+		engine.add(new Monster(l, MONSTERS[type], version, level));
+		player.seen[type] = Math.max(player.seen[type] || 0, version + 1);
+	}
 }
 
 function lairClear(l) {

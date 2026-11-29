@@ -1,6 +1,8 @@
 MUSTS:
 
 
+ - When distibuting monster to lairs try make themes in lairs ... eg if two water lairs have the 4 water monster split between them ... maybe.
+
  - Overland: Realm of Strenth, etc.
 
  - Particle effects.  With pixels the size of teh monster.  Do not shrink their size, just fade out when they are about done.  Random life per particle.

@@ -3,6 +3,8 @@
 // Temples and the home are lairs too (temple: 1), so finding, entering, leaving and saving work the same.
 // A temple stays closed until its zone is cleared.
 const HOME_REALM = 1;
+const KNOWLEDGE_REALM = 8;
+const KNOWLEDGE_COLUMNS = 7; // of monsters
 const TEMPLE_SIZE = 0.8; // of the screen's shorter side
 const ALTAR_SIZE = 0.6; // sprite sizes
 const BEST_KEY = "jotun13kBest"; // not in the save, so it survives starting over
@@ -22,8 +24,9 @@ function templeAltarDown() {
 /** step: the zone's place in REVEAL_ORDER. The last zone has the Temple of Victory. */
 function templeCreate(zone, step) {
 	const stat = STATS.findIndex((s) => s[3] == step + 1),
-		win = +(step == GRID * GRID - 1);
-	if (stat >= 0 || win)
+		win = +(step == GRID * GRID - 1),
+		know = +(step == KNOWLEDGE_REALM - 1);
+	if (stat >= 0 || win || know)
 		lairs.push({
 			x: ((zone % GRID) + 0.5) / GRID,
 			y: (Math.floor(zone / GRID) + 0.4) / GRID, // where the player starts in the first zone
@@ -31,7 +34,9 @@ function templeCreate(zone, step) {
 			temple: 1,
 			stat,
 			win,
-			pal: win ? PAL_GOLD : PALETTES.push([80, 55, 25].map((l) => `hsl(${stat * 50} 60% ${l}%)`)) - 1,
+			know,
+			name: win ? "Victory" : know ? "Knowledge" : STATS[stat][0],
+			pal: win ? PAL_GOLD : know ? PAL_ICE : PALETTES.push([80, 55, 25].map((l) => `hsl(${stat * 50} 60% ${l}%)`)) - 1,
 			monsters: [],
 			found: 1,
 			cleared: 1,
@@ -53,7 +58,8 @@ function templeShow(zone) {
 }
 
 function templePrice(t) {
-	return t.win ? 0 : (player.lvl[t.stat] + 1) * STATS[t.stat][4];
+	// Knowledge is free but has no altar: never affordable, so its altar is never lit
+	return t.win ? 0 : t.know ? 1 / 0 : (player.lvl[t.stat] + 1) * STATS[t.stat][4];
 }
 
 function templeLogZone(zone) {
@@ -92,7 +98,7 @@ function templeDonate(t) {
 /** Drawn with the HUD, so it's in front of the player */
 function templeAltarDraw(ctx) {
 	const t = player.lair;
-	if (camZoomedToLair() && player.place == PLACE_TEMPLE) {
+	if (camZoomedToLair() && player.place == PLACE_TEMPLE && !t.know) {
 		const [sx, sy] = islandWorldToScreen(t.x * widthInPixels, t.y * heightInPixels),
 			s = ALTAR_SIZE * spriteScale() * TILE_SIZE;
 		drawTile(
@@ -133,9 +139,21 @@ function templeTextDraw(ctx, s) {
 					s * 0.4
 				)
 		);
+	} else if (player.place == PLACE_TEMPLE && camZoomedToLair() && t.know) {
+		hudText(ctx, "Temple of Knowledge", W / 2, s * 3, s * 0.8);
+		// The monsters met, in their strongest version yet, and shadows of the rest
+		MONSTERS.forEach(([tile], i) =>
+			drawTile(
+				ctx,
+				tile,
+				player.seen[i] ? monsterPal(MONSTERS[i], player.seen[i] - 1) : PAL_BLACK,
+				W / 2 + s * 1.2 * ((i % KNOWLEDGE_COLUMNS) - KNOWLEDGE_COLUMNS / 2) + s * 0.1,
+				s * (3.8 + 1.2 * Math.floor(i / KNOWLEDGE_COLUMNS)),
+				s / TILE_SIZE
+			)
+		);
 	} else if (player.place == PLACE_TEMPLE && camZoomedToLair()) {
-		const [name] = STATS[t.stat];
-		hudText(ctx, "Temple of " + name, W / 2, s * 3, s * 0.8);
+		hudText(ctx, "Temple of " + t.name, W / 2, s * 3, s * 0.8);
 		hudText(ctx, "Current level is " + (player.lvl[t.stat] + 1), W / 2, s * 4, s / 2);
 		hudText(ctx, "Donate " + templePrice(t) + " gold to level up.", W / 2, s * 5, s / 2);
 	}
