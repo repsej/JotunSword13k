@@ -10,6 +10,7 @@ const KNOWLEDGE_TOP = 4.6; // HUD icon sizes: the first row's centre
 const KNOWLEDGE_GAP = 2.8;
 const KNOWLEDGE_SIZE = 1.5;
 const KNOWLEDGE_BOX = 1.8; // grey square for each monster
+const KNOWLEDGE_MARGIN = 0.4; // above the first boxes, in the dark area behind them all
 const TEMPLE_ARROW = 0.25; // of the screen's shorter side from the centre
 const TEMPLE_SIZE = 0.8; // of the screen's shorter side
 const ALTAR_SIZE = 0.6; // sprite sizes
@@ -188,6 +189,14 @@ function templeTextDraw(ctx, s) {
 		hudText(ctx, "Temple of Knowledge", W / 2, s * 3, s * 0.8);
 		const [px, py] = templeButtonSpot(t, 0);
 		hudText(ctx, templePage + 1 + " / " + Math.ceil(KNOWLEDGE.length / KNOWLEDGE_PAGE), px, py + s / 4, s / 2);
+		// One cell per monster, KNOWLEDGE_GAP square, its box near the top and its name below
+		ctx.fillStyle = "#333";
+		ctx.fillRect(
+			W / 2 - (s * KNOWLEDGE_GAP * KNOWLEDGE_COLUMNS) / 2,
+			s * (KNOWLEDGE_TOP - KNOWLEDGE_BOX / 2 - KNOWLEDGE_MARGIN),
+			s * KNOWLEDGE_GAP * KNOWLEDGE_COLUMNS,
+			(s * KNOWLEDGE_GAP * KNOWLEDGE_PAGE) / KNOWLEDGE_COLUMNS
+		);
 		// The monsters met dance as in the lairs, the others' boxes stay empty
 		KNOWLEDGE.slice(templePage * KNOWLEDGE_PAGE, (templePage + 1) * KNOWLEDGE_PAGE).forEach(([, type, version], i) => {
 			const [tile, , , , speed, , , , name] = MONSTERS[type],
