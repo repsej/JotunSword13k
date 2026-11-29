@@ -4,12 +4,12 @@
 // prettier-ignore
 const PALETTES = (
 	"de9 9a4 341," + // 0 green
-	"fbc d34 501," + // 1 red
-	"88f 137 006," + // 2 blue
-	"ebf 73d 203," + // 3 purple
+	"fcc c45 411," + // 1 red
+	"abf 25a 006," + // 2 blue
+	"ece 75b 212," + // 3 purple, soft: the player is the strong one
 	"ff8 ed3 880," + // 4 yellow
 	"bbb 777 333," + // 5 grey
-	"fb8 e62 930," + // 6 fire
+	"fb8 d63 831," + // 6 fire
 	"db8 853 321," + // 7 brown
 	"fff 9ce 479," + // 8 ice
 	"ffd dc9 764," + // 9 bone
@@ -18,10 +18,10 @@ const PALETTES = (
 	"fe9 d92 740," + // 12 gold
 	"ddd ddd ddd," + // 13 hit
 	"000 000 000," + // 14 black
-	"fcd c5a 724," + // 15 pink
+	"fcd b6a 634," + // 15 pink, soft: the player is the strong one
 	"aef 49c 136," + // 16 cyan
 	"fff ff8 db4,"  + // 17 bright gold, legendaries blink to it
-	"a75 dd2 a40" // 18 player only
+	"fca e3c 516" // 18 player only: strong magenta, unlike any monster
 )
 	.split(",")
 	.map((p) => p.split(" ").map((c) => "#" + c));

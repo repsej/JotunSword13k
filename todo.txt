@@ -4,7 +4,6 @@ MUSTS:
 
 
 
- - Entering temples.  Dont put player to the side.
 
  - Entering lairs ... move player to side hes in
 
@@ -36,6 +35,7 @@ MAYBES:
 ---
 
 DONE:
+ - Entering temples.  Dont put player to the side.
  - Temple of winning in last realm ... enter for congratulations and time on how long it took you
  - Navigate player with WASD
  - And a library where you can see all monsters in the game that you have killed.  
