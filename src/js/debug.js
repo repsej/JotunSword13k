@@ -153,6 +153,7 @@ function debugWin() {
 	const zone = player.place ? player.camZone : islandZoneAt(player.x, player.y);
 	let gold = player.gold,
 		levels = 0;
+	templeLogZone(zone);
 	if (player.place == PLACE_LAIR)
 		for (const o of engine.objects) if (o instanceof Monster && o.hp) o.hit(o.hp, MONSTER_DEAD);
 	if (player.place < PLACE_LAIR)

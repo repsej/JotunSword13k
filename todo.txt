@@ -1,5 +1,8 @@
 MUSTS:
 
+ - The zoom time shall also be affected by movement stat ... it is the player moving ... also pitch up / shorten the move swoosh sounds ...
+
+
  - The player needs his own palette that no monsters use.  Eg the fire ... but it should be more clear in the colours
 
  - Enforce landscape?  Or just say on title it is best played in landsape?

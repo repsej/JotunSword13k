@@ -6,7 +6,13 @@ const HOME_REALM = 1;
 const TEMPLE_SIZE = 0.8; // of the screen's shorter side
 const ALTAR_SIZE = 0.6; // sprite sizes
 const BEST_KEY = "jotun13kBest"; // not in the save, so it survives starting over
+const WIN_SPARKLE = 3; // seconds
+const WIN_SPARKLE_DENSITY = 30;
+const WIN_NOTES = [0, 4, 7, 12, 16, 19, 24]; // semitones
+const WIN_NOTE_TIME = 0.1; // seconds
 let templeReset = 0; // the first offering at the Temple of Victory only asks
+/** [time, all gold collected] on first entering each realm, in REVEAL_ORDER, for tuning */
+let templeLog = [];
 
 /** Screen pixels from the temple's centre, so the altar stands on its bottom edge */
 function templeAltarDown() {
@@ -50,11 +56,20 @@ function templePrice(t) {
 	return t.win ? 0 : (player.lvl[t.stat] + 1) * STATS[t.stat][4];
 }
 
-/** The first visit to the Temple of Victory stops the clock */
-function templeEnter(t) {
-	if (t.win && !player.won)
-		localStorage[BEST_KEY] = Math.min(localStorage[BEST_KEY] || 1e9, (player.won = player.time));
+function templeLogZone(zone) {
+	templeLog[REVEAL_ORDER.indexOf(zone)] ||= [player.time, playerGoldTotal()];
+}
+
+function templeEnter() {
 	templeReset = 0;
+}
+
+/** The first visit to the Temple of Victory stops the clock, once the camera is there */
+function templeWin() {
+	localStorage[BEST_KEY] = Math.min(localStorage[BEST_KEY] || 1e9, (player.won = player.time));
+	WIN_NOTES.map((n, i) => sound_appear.playNotePure(n, 0, 1, audioContext.currentTime + i * WIN_NOTE_TIME));
+	const [x, y] = islandScreenToWorld(0, 0);
+	engine.add(new Sparkle(x, y, widthInPixels / cam.zoom, heightInPixels / cam.zoom, WIN_SPARKLE, WIN_SPARKLE_DENSITY));
 }
 
 function templeDonate(t) {
@@ -105,6 +120,18 @@ function templeTextDraw(ctx, s) {
 		hudText(ctx, "Temple of Victory", W / 2, s * 3, s * 0.8);
 		hudText(ctx, "You won in " + templeTime(player.won), W / 2, s * 4, s / 2);
 		hudText(ctx, "Best time " + templeTime(localStorage[BEST_KEY]), W / 2, s * 5, s / 2);
+		// Saves from before the log have nulls for the realms entered then
+		templeLog.forEach(
+			(e, i) =>
+				e &&
+				hudText(
+					ctx,
+					"Realm " + (i + 1) + " " + templeTime(e[0]) + (e[1] + "").padStart(7) + " gold",
+					W / 2,
+					s * (6 + i * 0.6),
+					s * 0.4
+				)
+		);
 	} else if (player.place == PLACE_TEMPLE && camZoomedToLair()) {
 		const [name] = STATS[t.stat];
 		hudText(ctx, "Temple of " + name, W / 2, s * 3, s * 0.8);

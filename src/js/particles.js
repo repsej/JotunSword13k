@@ -71,10 +71,10 @@ function burstDeath(m) {
 
 class Sparkle extends Effect {
 	/** Over a world rectangle */
-	constructor(x, y, w, h, life) {
+	constructor(x, y, w, h, life, density = SPARKLE_DENSITY) {
 		super({ x, y }, life);
 		const z = (PIXEL_SIZE * cam.zoom) / 100; // hundreds of screen pixels per world pixel
-		this.parts = [...Array(Math.ceil(SPARKLE_DENSITY * w * h * z * z))].map(() => [
+		this.parts = [...Array(Math.ceil(density * w * h * z * z))].map(() => [
 			x + Math.random() * w,
 			y + Math.random() * h,
 			Math.random() * (life - SPARKLE_LIFE),

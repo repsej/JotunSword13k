@@ -53,6 +53,11 @@ function spriteScale() {
 	return (PLAYER_SIZE * Math.min(W, H) * (Math.min(cam.zoom, GRID) + GRID)) / (2 * GRID) / TILE_SIZE;
 }
 
+/** What's left and what the temples got, worked out from the levels so it survives a reload */
+function playerGoldTotal() {
+	return STATS.reduce((sum, stat, i) => sum + (stat[4] * player.lvl[i] * (player.lvl[i] + 1)) / 2, player.gold);
+}
+
 class Player extends Creature {
 	constructor() {
 		super(...islandZoneCentre(START_ZONE), SPRITE_PLAYER, PAL_FIRE);
@@ -151,6 +156,7 @@ class Player extends Creature {
 				this.place = PLACE_ZONE;
 				this.camZone = islandZoneAt(this.x, this.y);
 				islandZoomToZone(this.camZone);
+				templeLogZone(this.camZone);
 				sound_enter.play();
 			} else if (lairLit && this.place == PLACE_TEMPLE) {
 				templeDonate(lairLit);
@@ -198,6 +204,7 @@ class Player extends Creature {
 		// Waits for the camera, so the player sees it. The zoom tween ends exactly on GRID.
 		lairLit = 0;
 		if (this.place == PLACE_ZONE && cam.zoom == GRID) templeShow(this.camZone);
+		if (this.lair.win && !this.won && !islandZooming()) templeWin();
 		if (!this.place && cam.zoom == 1) islandZonesShow();
 		if (this.place == PLACE_TEMPLE ? camZoomedToLair() : this.place == PLACE_ZONE && cam.zoom == GRID)
 			lairsFind(this.x, this.y);
