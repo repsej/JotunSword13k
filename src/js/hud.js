@@ -85,6 +85,7 @@ function hudDraw(ctx) {
 	drawTile(ctx, SPRITE_GOLD, PAL_GOLD, W - s * 1.5, s / 2, s / TILE_SIZE);
 
 	hudText(ctx, player.gold, W - s * 1.7, s * 1.4, s * 0.8, "right");
+	if (player.won) hudText(ctx, "WILD", s / 2, s * 1.4, s * 0.8, "left");
 
 	templeButtonsDraw(ctx);
 	templeTextDraw(ctx, s);

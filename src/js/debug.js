@@ -160,6 +160,7 @@ function debugWin() {
 		for (const l of lairs)
 			if (l.zone == zone && !l.temple) {
 				l.found = 1;
+				lairSeen(l);
 				l.monsters.forEach(
 					([, , level], i) => (player.gold += monsterSacks(i == l.monsters.length - 1) * goldAmount(level))
 				);
@@ -178,8 +179,9 @@ function debugWin() {
 			f.oy = up;
 			engine.add(f);
 		};
-		say("+" + gold + " gold", PAL_GOLD, 1);
-		if (t) say("+" + levels + " " + STATS[t.stat][0], t.pal, 1.6);
+		// Read top down: the gold, then what it bought
+		say("gold +" + gold, PAL_GOLD, 1.6);
+		if (t) say(STATS[t.stat][0] + " " + (player.lvl[t.stat] + 1) + " (+" + levels + ")", t.pal, 1);
 	}
 }
 

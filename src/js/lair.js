@@ -72,25 +72,24 @@ function lairsCreate() {
 }
 
 /**
- * @param {Lair} l
- * @param {RandomGenerator} rng
- */
-/**
  * The lair's own choice of monsters, from the seed: LAIR_KINDS_MIN to LAIR_KINDS_MAX of those that live on its terrain
  * and can have a level that fits it. Each: [MONSTERS index, lowest level, highest level] in this lair.
+ * Wild: any of its terrain at any of their levels, and shooters allowed.
  * @param {Lair} l
  * @param {RandomGenerator} rng
+ * @param {number} [wild]
  */
-function lairChoices(l, rng) {
+function lairChoices(l, rng, wild) {
 	const terrain = TERRAIN_BITS.at(lairBand(l)),
-		low = Math.ceil(l.level / LAIR_RANGE),
+		low = wild ? 0 : Math.ceil(l.level / LAIR_RANGE),
+		high = wild ? 1e9 : l.level,
 		fit = [];
 	MONSTERS.forEach(
 		([, , base, , , terrains], type) =>
 			terrains & terrain &&
-			base <= l.level &&
+			base <= high &&
 			base * MONSTER_TOP >= low &&
-			fit.push([type, Math.max(base, low), Math.min(base * MONSTER_TOP, l.level)])
+			fit.push([type, Math.max(base, low), Math.min(base * MONSTER_TOP, high)])
 	);
 	for (let i = fit.length; i > 1;) {
 		const j = rng.int(i--);
@@ -98,7 +97,7 @@ function lairChoices(l, rng) {
 	}
 	l.choices = fit.slice(0, LAIR_KINDS_MIN + rng.int(LAIR_KINDS_MAX - LAIR_KINDS_MIN + 1));
 	// From its place, not rng, so the lairs after it stay where they were
-	l.shooters = Math.round(l.x * 1e4) % (LAIR_SHOOTERS + 1);
+	l.shooters = wild ? LAIR_SHOOTERS : Math.round(l.x * 1e4) % (LAIR_SHOOTERS + 1);
 }
 
 /**
@@ -107,14 +106,15 @@ function lairChoices(l, rng) {
  * A group is one kind of monster, its leader at up to twice the level.
  * @param {Lair} l
  * @param {RandomGenerator} rng
+ * @param {number} [level] sets the budget
  */
-function lairPick(l, rng) {
+function lairPick(l, rng, level = l.level) {
 	const monsters = (l.monsters = []),
 		pick = (list) => list[rng.int(list.length)],
 		choice = () => pick(l.choices),
 		shooting = l.choices.filter(([type]) => monsterShoots(MONSTERS[type], 0)),
 		pal = (type, version) => monsterPal(MONSTERS[type], version);
-	let budget = LAIR_BUDGET * (l.level + 1),
+	let budget = LAIR_BUDGET * (level + 1),
 		legendary = 0,
 		shooters = 0;
 	/** @type {number[] | 0} */
@@ -219,11 +219,19 @@ function lairEnter(l) {
 	player.hp = player.maxHp = playerStat(STAT_HEALTH);
 	templeEnter();
 	islandSetCam(l.x * widthInPixels, l.y * heightInPixels, LAIR_ZOOM);
-	if (!l.temple) lairPick(l, new RandomGenerator(Math.random() * 1e9));
-	for (const [type, version, level] of l.monsters) {
-		engine.add(new Monster(l, MONSTERS[type], version, level));
-		player.seen[type] |= 1 << version;
+	if (!l.temple) {
+		const rng = new RandomGenerator(Math.random() * 1e9);
+		// Wild mode, after winning: new kinds each visit, and lairs grow with the player's levels
+		if (player.won) lairChoices(l, rng, 1);
+		lairPick(l, rng, l.level + (player.won && player.lvl.reduce((sum, n) => sum + n)));
 	}
+	for (const [type, version, level] of l.monsters) engine.add(new Monster(l, MONSTERS[type], version, level));
+	lairSeen(l);
+}
+
+/** For the Temple of Knowledge */
+function lairSeen(l) {
+	for (const [type, version] of l.monsters) player.seen[type] |= 1 << version;
 }
 
 function lairClear(l) {

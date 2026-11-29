@@ -186,7 +186,17 @@ function templeTextDraw(ctx, s) {
 				)
 		);
 	} else if (player.place == PLACE_TEMPLE && camZoomedToLair() && t.know) {
-		hudText(ctx, "Temple of Knowledge", W / 2, s * 3, s * 0.8);
+		hudText(ctx, "Temple of Knowledge", W / 2, s * 2.3, s * 0.8);
+		hudText(
+			ctx,
+			"Monsters met " +
+				KNOWLEDGE.filter(([, type, version]) => (player.seen[type] >> version) & 1).length +
+				" / " +
+				KNOWLEDGE.length,
+			W / 2,
+			s * 3.1,
+			s * 0.4
+		);
 		const [px, py] = templeButtonSpot(t, 0);
 		hudText(ctx, templePage + 1 + " / " + Math.ceil(KNOWLEDGE.length / KNOWLEDGE_PAGE), px, py + s / 4, s / 2);
 		// One cell per monster, KNOWLEDGE_GAP square, its box near the top and its name below
