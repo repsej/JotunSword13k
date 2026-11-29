@@ -7,7 +7,7 @@ let titleDebugOpenAll = "o - open all zones";
 let titleOpenAll;
 
 function titleStart() {
-	engine.setBgFunction(titleDraw);
+	engine.bgFunction = titleDraw;
 	// The light map takes about a second. Delayed so the title shows first, not a blank page (a requestAnimationFrame
 	// would still run before the first frame).
 	setTimeout(islandPrepare, 99);

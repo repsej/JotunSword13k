@@ -1,5 +1,9 @@
 /** @format */
 
+function engineRemove(obj) {
+	engine.objects = engine.objects.filter((o) => o != obj);
+}
+
 class Engine {
 	constructor(canvas) {
 		this.canvas = canvas;
@@ -32,7 +36,6 @@ class Engine {
 		this.objects = [];
 
 		this.last = 0;
-		this.bgFunction = undefined;
 		this.fade = undefined;
 	}
 
@@ -73,12 +76,8 @@ class Engine {
 		this.keysLast = { ...this.keys };
 	}
 
-	setBgFunction(bg) {
-		this.bgFunction = bg;
-	}
-
 	render() {
-		if (this.bgFunction) this.bgFunction();
+		this.bgFunction?.();
 
 		for (const obj of this.objects) obj.draw?.(this.ctx);
 		hudDraw(this.ctx);

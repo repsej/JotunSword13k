@@ -18,7 +18,7 @@ function gameStart() {
 	if (DEBUG && titleOpenAll) for (const z of zones) z.revealed = z.fade = 1;
 
 	engine.add(player);
-	engine.setBgFunction(islandDraw);
+	engine.bgFunction = islandDraw;
 }
 
 function gameSaveLoad() {

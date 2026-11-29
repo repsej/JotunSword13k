@@ -1,8 +1,9 @@
 MUSTS:
 
- - The zoom time shall also be affected by movement stat ... it is the player moving ... also pitch up / shorten the move swoosh sounds ...
+ - Maybe generate palettes?  
 
- - More temples and stats? Temple of healing ... causing player to heal over time ... 
+
+
  - Temple of knowledge: See what monsters you've fought in a grid.  
 
  - The player needs his own palette that no monsters use.  Eg the fire ... but it should be more clear in the colours
@@ -38,6 +39,14 @@ MAYBES:
 
 DONE:
 
+
+Before: 	zip: 12934 bytes, 378 left of 13312
+
+
+After:   	zip: 12846 bytes, 466 left of 13312
+
+ - The zoom time shall also be affected by movement stat ... it is the player moving ... also pitch up / shorten the move swoosh sounds ...
+ - More temples and stats? Temple of healing ... causing player to heal over time ... 
  - Faster shooting to make buying health important by the late game
  - By the last two zones the player gets too much gold ... it makes the last zone too easy ... 
  - Scale fireballs to their damage ... so you can guess at if you can survive it ... 

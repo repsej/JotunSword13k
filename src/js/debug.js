@@ -128,12 +128,12 @@ function debugSprite(type, version) {
 /** The same numbers as the Monster constructor */
 /** level: the version's start level if not given */
 function debugMonster(type, version, level = MONSTERS[type][2] * MONSTER_VERSIONS[version]) {
-	const [, size, , hp, damage, speed, terrains, , , , name] = MONSTERS[type];
+	const [, size, , hp, speed, terrains, , , name] = MONSTERS[type];
 	return {
 		level,
 		name,
 		hp: Math.round(MONSTER_HP * hp * level),
-		damage: Math.round(MONSTER_DAMAGE * damage * level),
+		damage: Math.round((MONSTER_DAMAGE * level) / hp),
 		speed,
 		size: Math.round(size * (level / MONSTERS[type][2]) ** MONSTER_GROW * 100) / 100,
 		terrains,
@@ -241,7 +241,7 @@ function debugLairsToggle() {
 				.filter((l) => !l.temple && (!player.place || l.zone == player.camZone)) // the zone's, all on the map
 				.map((l) => {
 					const monsters = l.monsters.map(([type, version, level]) => debugMonster(type, version, level));
-					const names = l.monsters.map(([type, version]) => MONSTER_VERSION_NAMES[version] + MONSTERS[type][10]);
+					const names = l.monsters.map(([type, version]) => MONSTER_VERSION_NAMES[version] + MONSTERS[type][8]);
 					const sum = (key) => monsters.reduce((s, m) => s + m[key], 0);
 					const band = terrainThresholds.findIndex(
 						(t) => terrainHeight(l.x * widthInPixels, l.y * heightInPixels) <= t

@@ -86,7 +86,7 @@ function lairChoices(l, rng) {
 		low = Math.ceil(l.level / LAIR_RANGE),
 		fit = [];
 	MONSTERS.forEach(
-		([, , base, , , , terrains], type) =>
+		([, , base, , , terrains], type) =>
 			terrains & terrain &&
 			base <= l.level &&
 			base * MONSTER_TOP >= low &&

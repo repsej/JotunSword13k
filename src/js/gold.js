@@ -41,7 +41,7 @@ class Gold extends Creature {
 		super.update(dt);
 		if (this.touches(player)) {
 			player.gold += this.amount;
-			engine.objects = engine.objects.filter((o) => o != this);
+			engineRemove(this);
 			sound_ping.play();
 			sound_pickup.play();
 

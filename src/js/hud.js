@@ -41,7 +41,7 @@ class Effect {
 	}
 
 	update(dt) {
-		if ((this.time += dt) > this.life) engine.objects = engine.objects.filter((o) => o != this);
+		if ((this.time += dt) > this.life) engineRemove(this);
 	}
 }
 

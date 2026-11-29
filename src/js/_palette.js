@@ -39,3 +39,4 @@ const PAL_HIT = 13;
 const PAL_LOGO = 14;
 const PAL_LOGO_SHADOW = 15;
 const PAL_BLACK = 16;
+const PAL_SHADOW = 10; // extreme monsters

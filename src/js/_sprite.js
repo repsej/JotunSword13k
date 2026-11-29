@@ -36,8 +36,8 @@ function drawTile(ctx, tile, pal, x, y, s = 1, tilesWide = 1) {
 		const cx = /** @type {CanvasRenderingContext2D} */ (c.getContext("2d"));
 		for (let py = 0; py < TILE_SIZE; py++)
 			for (let px = 0; px < w; px++) {
-				const i =
-					+TILESET[(tile + Math.floor(px / TILE_SIZE)) * TILE_SIZE * TILE_SIZE + py * TILE_SIZE + (px % TILE_SIZE)];
+				// Column by column, so the next tile of a wide one follows on
+				const i = +TILESET[(tile * TILE_SIZE + px) * TILE_SIZE + py];
 				if (i) {
 					cx.fillStyle = PALETTES[pal][i - 1];
 					cx.fillRect(px, py, 1, 1);
