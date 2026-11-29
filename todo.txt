@@ -1,27 +1,26 @@
 MUSTS:
 
- - Navigate player with ASDW
+ - The player needs his own palette that no monsters use.  Eg the fire ... but it should be more clear in the colours
+
+
 
  - Entering temples.  Dont put player to the side.
 
  - Entering lairs ... move player to side hes in
 
 
- - Both temples and home should write what the levels mean.
 
- - The player needs his own palette that no monsters use.  Eg the fire ... but it should be more clear in the colours
-
- - Enforce landscape?  Or just say on title it is best played in landsape?
-
- - Temple of winning in last realm ... enter for congratulations and time on how long it took you
+ - Enforce landscape mode.  "Turn screen".
 
 
- - And a library where you can see all monsters in the game that you have killed.  
+ - Rework monster sounds ... some of them are very bad ... 
+
 
 ---
 
 MAYBES:
 
+ - Both temples and home should write what the levels mean.
  - When distibuting monster to lairs try make themes in lairs ... eg if two water lairs have the 4 water monster split between them ... maybe.
  - Generic monster hurt sound.
  - Feedback text: Have a queue for showing many messages one after the other.  The feedback shall show each message at least 1 second before showing the next ... queuing up messages if neccesary
@@ -30,7 +29,6 @@ MAYBES:
  - First zone shall have all lairs found from the start.
  - Only fade in the new zone when returning to the over map.  Play the reveal sound.
  - Particle effect on gold appear, pick up, monster hit, player hit, monster die and player hit.  The gold shall have white sparks.  Blood particles using the palette of the entity.
- - Extreme monsters shall blink one of their colors.  The bright color.  Just flash between two colors.
  - Monster and player die animation by making their pixels into a particle effect :) 
  -  or increasing the pixel gaps ... while fading the sprite out ... 
  - If cache problems persists: Load the tileset as "t.png?" + Date.now() in dev builds only. That's a few bytes of dev-only code.
@@ -38,6 +36,10 @@ MAYBES:
 ---
 
 DONE:
+ - Temple of winning in last realm ... enter for congratulations and time on how long it took you
+ - Navigate player with WASD
+ - And a library where you can see all monsters in the game that you have killed.  
+ - Extreme monsters shall blink one of their colors.  The bright color.  Just flash between two colors.
  - Maybe generate palettes?  Nah ... not worth it!
  - Home: Add a toggle music on off button ... will draw it ... use alter for now ... start music from beginning when toggling it on ... write a text with music ON/OFF. 
  - Home: Show stats in columns ... 
