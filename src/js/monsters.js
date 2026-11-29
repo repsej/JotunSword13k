@@ -26,7 +26,7 @@ const MONSTER_PAUSE = 0.6;
 const MONSTER_SPAWN_LEFT = 0.05; // screen widths from the lair centre, away from the player
 
 // Hurt voices: bigger monsters sound lower and longer, harder versions lower
-const MONSTER_VOICE_DOWN = 4; // semitones per version
+const MONSTER_VOICE_DOWN = 2; // semitones per version
 // imp, eel, demons, dodo, mists. Also all legendaries.
 const MISSILE_TILES = [10, 20, 22, 23, 27];
 const MISSILE_EVERY = 2; // seconds, plus up to MISSILE_EVERY_MORE
@@ -35,10 +35,12 @@ const MISSILE_STOP = 0.5; // seconds the monster stands still after shooting
 const MISSILE_SIZE = 0.3; // the first ones
 const MISSILE_SIZE_MAX = 1;
 const MISSILE_DAMAGE_FIRST = 2.5; // about the first ones' damage
+
 // Screen sides per second, growing with the damage like the size: early on the player is close to the monsters
 const MISSILE_SPEED = 0.4;
-const MISSILE_SPEED_MAX = 1;
+const MISSILE_SPEED_MAX = 1.5;
 const MISSILE_WAIT = 0.3; // seconds before it flies, as a warning
+
 // For size 1
 // prettier-ignore
 const MONSTER_VOICES = [
@@ -226,7 +228,7 @@ class Missile extends Creature {
 	/** @param {Monster} m */
 	constructor(m) {
 		super(m.x, m.y, SPRITE_MISSILE, PAL_RED);
-		this.damage = m.damage / 10;
+		this.damage = m.damage / 5;
 		this.size = creatureGrow(MISSILE_SIZE, MISSILE_SIZE_MAX, MISSILE_DAMAGE_FIRST, this.damage);
 		this.speed = creatureGrow(MISSILE_SPEED, MISSILE_SPEED_MAX, MISSILE_DAMAGE_FIRST, this.damage);
 		this.lair = m.lair;
