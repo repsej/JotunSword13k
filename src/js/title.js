@@ -74,7 +74,7 @@ function titleDraw() {
 	const x = w / 2 - TILE_SIZE * ls; // 2 tiles wide
 	const y = h * 0.4 - (TILE_SIZE * ls) / 2;
 
-	drawTile(ctx, SPRITE_LOGO, PAL_LOGO_SHADOW, x + ls / 2, y + ls / 2, ls, 2);
+	drawTile(ctx, SPRITE_LOGO, PAL_BLACK, x + ls / 2, y + ls / 2, ls, 2);
 	drawTile(ctx, SPRITE_LOGO, PAL_LOGO, x, y, ls, 2);
 
 	ctx.globalAlpha = titleAnim.boom && 1 - titleAnim.boom;

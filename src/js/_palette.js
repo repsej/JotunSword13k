@@ -18,12 +18,11 @@ const PALETTES = (
 	"fe9 d92 740," + // 12 gold
 	"ddd ddd ddd," + // 13 hit
 	"fff aab fc4," + // 14 logo
-	"0001 0001 0001," + // 15 logo shadow
-	"000 000 000," + // 16 black
-	"fb0 964 321," + // 17 home
-	"fcd e5a 724," + // 18 pink
-	"aef 49c 136," + // 19 cyan
-	"fff ff8 db4" // 20 bright gold, legendaries blink to it
+	"000 000 000," + // 15 black
+	"fb0 964 321," + // 16 home
+	"fcd e5a 724," + // 17 pink
+	"aef 49c 136," + // 18 cyan
+	"fff ff8 db4" // 19 bright gold, legendaries blink to it
 )
 	.split(",")
 	.map((p) => p.split(" ").map((c) => "#" + c));
@@ -32,12 +31,11 @@ const PAL_RED = 1;
 const PAL_YELLOW = 4;
 const PAL_GREY = 5;
 const PAL_FIRE = 6;
-const PAL_HOME = 17;
+const PAL_HOME = 16;
 const PAL_GOLD = 12;
-const PAL_GOLD_BRIGHT = 20;
+const PAL_GOLD_BRIGHT = 19;
 const PAL_HIT = 13;
 const PAL_LOGO = 14;
-const PAL_LOGO_SHADOW = 15;
-const PAL_BLACK = 16;
+const PAL_BLACK = 15;
 const PAL_ICE = 8;
 const PAL_SHADOW = 10; // extreme monsters
