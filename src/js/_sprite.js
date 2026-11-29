@@ -14,6 +14,7 @@ const SPRITE_TEMPLE = 24;
 const SPRITE_ALTAR = 25;
 const SPRITE_HOME = 26;
 const SPRITE_MISSILE = 27;
+const SPRITE_ARROW = 28; // points right
 
 /** @type {Record<string, HTMLCanvasElement>} by tile and palette */
 const tileCanvases = {};
@@ -46,4 +47,13 @@ function drawTile(ctx, tile, pal, x, y, s = 1, tilesWide = 1) {
 	}
 	ctx.imageSmoothingEnabled = false; // reset by every canvas resize
 	ctx.drawImage(c, x, y, w * s, TILE_SIZE * s);
+}
+
+/** Centred on (x, y), size canvas pixels wide. A negative fx or fy flips it. */
+function drawTileCentred(ctx, tile, pal, x, y, size, fx = 1, fy = 1) {
+	ctx.save();
+	ctx.translate(x, y);
+	ctx.scale((fx * size) / TILE_SIZE, (fy * size) / TILE_SIZE);
+	drawTile(ctx, tile, pal, -TILE_SIZE / 2, -TILE_SIZE / 2);
+	ctx.restore();
 }

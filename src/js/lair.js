@@ -187,8 +187,7 @@ function lairsFind(x, y) {
 	let over = 0;
 	for (const l of lairs) {
 		const [sx, sy] = islandWorldToScreen(l.x * widthInPixels, l.y * heightInPixels);
-		// Inside a temple, the spot is its altar
-		const d = Math.hypot(sx - px, sy + (l == player.lair ? templeAltarDown() : 0) - py) / spriteScale() / TILE_SIZE;
+		const d = Math.hypot(sx - px, sy - py) / spriteScale() / TILE_SIZE;
 		if (d < LAIR_FIND) {
 			over = l;
 			if (!l.found) {
@@ -197,13 +196,7 @@ function lairsFind(x, y) {
 			}
 			l.found = 1;
 		}
-		if (
-			d < LAIR_NEAR &&
-			(!l.temple ||
-				(templeOpen(l) &&
-					(player.place == PLACE_ZONE || (player.place == PLACE_TEMPLE && player.gold >= templePrice(l)))))
-		)
-			lairLit = l;
+		if (d < LAIR_NEAR && (!l.temple || templeOpen(l))) lairLit = l;
 	}
 	lairOver = over;
 }
@@ -229,7 +222,7 @@ function lairEnter(l) {
 	if (!l.temple) lairPick(l, new RandomGenerator(Math.random() * 1e9));
 	for (const [type, version, level] of l.monsters) {
 		engine.add(new Monster(l, MONSTERS[type], version, level));
-		player.seen[type] = Math.max(player.seen[type] || 0, version + 1);
+		player.seen[type] |= 1 << version;
 	}
 }
 

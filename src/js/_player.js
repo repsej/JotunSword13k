@@ -77,7 +77,7 @@ class Player extends Creature {
 		this.gold = 0;
 		this.time = 0; // seconds played
 		this.won = 0; // time of the first visit to the Temple of Victory
-		/** @type {number[]} per monster type: its strongest version met, plus 1 (Temple of Knowledge) */
+		/** @type {number[]} per monster type: a bit for each version met (Temple of Knowledge) */
 		this.seen = [];
 		engine.click = 0; // the title screen click
 	}
@@ -164,8 +164,8 @@ class Player extends Creature {
 				islandZoomToZone(this.camZone);
 				templeLogZone(this.camZone);
 				camSwoosh(sound_enter);
-			} else if (lairLit && this.place == PLACE_TEMPLE) {
-				templeDonate(lairLit);
+			} else if (this.place == PLACE_TEMPLE) {
+				templePress();
 			} else if (lairLit) {
 				lairEnter(lairLit);
 				camSwoosh(sound_enter);
@@ -212,8 +212,8 @@ class Player extends Creature {
 		if (this.place == PLACE_ZONE && cam.zoom == GRID) templeShow(this.camZone);
 		if (this.lair.win && !this.won && !islandZooming()) templeWin();
 		if (!this.place && cam.zoom == 1) islandZonesShow();
-		if (this.place == PLACE_TEMPLE ? camZoomedToLair() : this.place == PLACE_ZONE && cam.zoom == GRID)
-			lairsFind(this.x, this.y);
+		if (this.place == PLACE_TEMPLE && camZoomedToLair()) templeButtonsFind();
+		if (this.place == PLACE_ZONE && cam.zoom == GRID) lairsFind(this.x, this.y);
 
 		this.hint();
 	}
@@ -232,16 +232,18 @@ class Player extends Creature {
 			case PLACE_TEMPLE:
 				hudSay(
 					this.lair.win
-						? lairLit
+						? templeLit
 							? templeReset
 								? "Offer again to start over"
 								: "Offer to start over"
 							: "Move to altar to start over"
-						: this.gold < price
-							? leave
-							: lairLit
-								? "Donate to level up"
-								: "Move to altar to donate"
+						: this.lair.know
+							? "Move to an arrow to turn the page"
+							: this.gold < price
+								? leave
+								: templeLit
+									? "Donate to level up"
+									: "Move to altar to donate"
 				);
 				break;
 			case PLACE_HOME:

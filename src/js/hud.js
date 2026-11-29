@@ -86,7 +86,7 @@ function hudDraw(ctx) {
 
 	hudText(ctx, player.gold, W - s * 1.7, s * 1.4, s * 0.8, "right");
 
-	templeAltarDraw(ctx);
+	templeButtonsDraw(ctx);
 	templeTextDraw(ctx, s);
 
 	hudText(ctx, hudMessage, W / 2, H - s * 0.8, s / 2);

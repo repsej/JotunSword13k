@@ -4,7 +4,13 @@
 // A temple stays closed until its zone is cleared.
 const HOME_REALM = 1;
 const KNOWLEDGE_REALM = 8;
-const KNOWLEDGE_COLUMNS = 7; // of monsters
+const KNOWLEDGE_COLUMNS = 4;
+const KNOWLEDGE_PAGE = 12; // monsters
+const KNOWLEDGE_TOP = 4.6; // HUD icon sizes: the first row's centre
+const KNOWLEDGE_GAP = 2.8;
+const KNOWLEDGE_SIZE = 1.5;
+const KNOWLEDGE_BOX = 1.8; // grey square for each monster
+const TEMPLE_ARROW = 0.25; // of the screen's shorter side from the centre
 const TEMPLE_SIZE = 0.8; // of the screen's shorter side
 const ALTAR_SIZE = 0.6; // sprite sizes
 const BEST_KEY = "jotun13kBest"; // not in the save, so it survives starting over
@@ -13,6 +19,12 @@ const WIN_SPARKLE_DENSITY = 30;
 const WIN_NOTES = [0, 4, 7, 12, 16, 19, 24]; // semitones
 const WIN_NOTE_TIME = 0.1; // seconds
 let templeReset = 0; // the first offering at the Temple of Victory only asks
+let templeLit = 0; // the button the player is at, plus 1
+let templePage = 0; // Temple of Knowledge
+/** [start level, MONSTERS index, version] of every monster, weakest first */
+const KNOWLEDGE = MONSTERS.flatMap(([, , level], type) =>
+	MONSTER_VERSIONS.map((times, version) => [level * times, type, version])
+).sort((a, b) => a[0] - b[0]);
 /** [time, all gold collected] on first entering each realm, in REVEAL_ORDER, for tuning */
 let templeLog = [];
 
@@ -58,8 +70,7 @@ function templeShow(zone) {
 }
 
 function templePrice(t) {
-	// Knowledge is free but has no altar: never affordable, so its altar is never lit
-	return t.win ? 0 : t.know ? 1 / 0 : (player.lvl[t.stat] + 1) * STATS[t.stat][4];
+	return t.stat < 0 ? 0 : (player.lvl[t.stat] + 1) * STATS[t.stat][4];
 }
 
 function templeLogZone(zone) {
@@ -67,7 +78,43 @@ function templeLogZone(zone) {
 }
 
 function templeEnter() {
-	templeReset = 0;
+	templeReset = templeLit = 0;
+}
+
+/**
+ * Each: [tile, place (-1 left, 0 middle, 1 right), usable, action]
+ * @returns {[number, number, boolean, () => any][]}
+ */
+function templeButtons(t) {
+	const turn = (step) => {
+		templePage += step;
+		sound_ping.play();
+	};
+	return t.know
+		? [
+				[SPRITE_ARROW, -1, templePage > 0, () => turn(-1)],
+				[SPRITE_ARROW, 1, templePage < KNOWLEDGE.length / KNOWLEDGE_PAGE - 1, () => turn(1)],
+			]
+		: [[SPRITE_ALTAR, 0, player.gold >= templePrice(t), () => templeDonate(t)]];
+}
+
+/** Screen position: on the temple's bottom edge */
+function templeButtonSpot(t, place) {
+	const [sx, sy] = islandWorldToScreen(t.x * widthInPixels, t.y * heightInPixels);
+	return [sx + place * TEMPLE_ARROW * Math.min(W, H), sy + templeAltarDown()];
+}
+
+function templeButtonsFind() {
+	const [px, py] = islandWorldToScreen(player.x, player.y);
+	templeLit =
+		templeButtons(player.lair).findIndex(([, place, usable]) => {
+			const [x, y] = templeButtonSpot(player.lair, place);
+			return usable && Math.hypot(x - px, y - py) / spriteScale() / TILE_SIZE < LAIR_NEAR;
+		}) + 1;
+}
+
+function templePress() {
+	if (templeLit) templeButtons(player.lair)[templeLit - 1][3]();
 }
 
 /** The first visit to the Temple of Victory stops the clock, once the camera is there */
@@ -95,22 +142,20 @@ function templeDonate(t) {
 	engine.add(new Burst(player, t.pal, 24, 2));
 }
 
-/** Drawn with the HUD, so it's in front of the player */
-function templeAltarDraw(ctx) {
+/** Drawn with the HUD, so they're in front of the player. They blink to draw the player there. */
+function templeButtonsDraw(ctx) {
 	const t = player.lair;
-	if (camZoomedToLair() && player.place == PLACE_TEMPLE && !t.know) {
-		const [sx, sy] = islandWorldToScreen(t.x * widthInPixels, t.y * heightInPixels),
-			s = ALTAR_SIZE * spriteScale() * TILE_SIZE;
-		drawTile(
-			ctx,
-			SPRITE_ALTAR,
-			// Blinks to draw the player there
-			player.gold < templePrice(t) ? PAL_GREY : t == lairLit || engine.last % 600 < 300 ? PAL_YELLOW : t.pal,
-			sx - s / 2,
-			sy + templeAltarDown() - s / 2,
-			s / TILE_SIZE
+	if (camZoomedToLair() && player.place == PLACE_TEMPLE)
+		templeButtons(t).forEach(([tile, place, usable], i) =>
+			drawTileCentred(
+				ctx,
+				tile,
+				!usable ? PAL_GREY : i + 1 == templeLit || engine.last % 600 < 300 ? PAL_YELLOW : t.pal,
+				...templeButtonSpot(t, place),
+				ALTAR_SIZE * spriteScale() * TILE_SIZE,
+				place || 1
+			)
 		);
-	}
 }
 
 /** s: the HUD's icon size */
@@ -141,17 +186,32 @@ function templeTextDraw(ctx, s) {
 		);
 	} else if (player.place == PLACE_TEMPLE && camZoomedToLair() && t.know) {
 		hudText(ctx, "Temple of Knowledge", W / 2, s * 3, s * 0.8);
-		// The monsters met, in their strongest version yet, and shadows of the rest
-		MONSTERS.forEach(([tile], i) =>
-			drawTile(
-				ctx,
-				tile,
-				player.seen[i] ? monsterPal(MONSTERS[i], player.seen[i] - 1) : PAL_BLACK,
-				W / 2 + s * 1.2 * ((i % KNOWLEDGE_COLUMNS) - KNOWLEDGE_COLUMNS / 2) + s * 0.1,
-				s * (3.8 + 1.2 * Math.floor(i / KNOWLEDGE_COLUMNS)),
-				s / TILE_SIZE
-			)
-		);
+		const [px, py] = templeButtonSpot(t, 0);
+		hudText(ctx, templePage + 1 + " / " + Math.ceil(KNOWLEDGE.length / KNOWLEDGE_PAGE), px, py + s / 4, s / 2);
+		// The monsters met dance as in the lairs, the others' boxes stay empty
+		KNOWLEDGE.slice(templePage * KNOWLEDGE_PAGE, (templePage + 1) * KNOWLEDGE_PAGE).forEach(([, type, version], i) => {
+			const [tile, , , , speed, , , , name] = MONSTERS[type],
+				[dir, flipY, grow] = monsterDance(tile, speed, i),
+				x = W / 2 + s * KNOWLEDGE_GAP * ((i % KNOWLEDGE_COLUMNS) - (KNOWLEDGE_COLUMNS - 1) / 2),
+				y = s * (KNOWLEDGE_TOP + KNOWLEDGE_GAP * Math.floor(i / KNOWLEDGE_COLUMNS)),
+				box = s * KNOWLEDGE_BOX;
+			ctx.fillStyle = "#666";
+			ctx.fillRect(x - box / 2, y - box / 2, box, box);
+			if ((player.seen[type] >> version) & 1) {
+				drawTileCentred(
+					ctx,
+					tile,
+					version > 2 && engine.last % 500 < 250 ? PAL_GOLD_BRIGHT : monsterPal(MONSTERS[type], version),
+					x,
+					y,
+					s * KNOWLEDGE_SIZE * grow,
+					-dir,
+					flipY
+				);
+				hudText(ctx, name, x, y + s, s * 0.3);
+				hudText(ctx, MONSTER_VERSION_NAMES[version], x, y + s * 1.35, s * 0.3);
+			}
+		});
 	} else if (player.place == PLACE_TEMPLE && camZoomedToLair()) {
 		hudText(ctx, "Temple of " + t.name, W / 2, s * 3, s * 0.8);
 		hudText(ctx, "Current level is " + (player.lvl[t.stat] + 1), W / 2, s * 4, s / 2);

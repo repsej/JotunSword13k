@@ -193,13 +193,7 @@ class Monster extends Creature {
 		this.x += dx;
 		this.y += dy;
 
-		// Dancing: most flip left and right, bats flap upside down, mists pulse
-		const t = (engine.last * (1 + this.speed * 2)) / 500 + this.phase,
-			flip = t % 2 < 1 ? 1 : -1;
-		if (this.tile == SPRITE_BAT)
-			this.flipY = t % 1 < 0.5 ? 1 : -1; // twice as fast
-		else if (this.tile == SPRITE_MISSILE) this.grow = 1 + flip / 10;
-		else this.dir = flip;
+		[this.dir, this.flipY, this.grow] = monsterDance(this.tile, this.speed, this.phase);
 	}
 
 	draw(ctx) {
@@ -233,6 +227,17 @@ function monsterSacks(last) {
 	return last
 		? Math.floor(GOLD_LAST + Math.random() * (GOLD_LAST_MORE + 1 + luck))
 		: +(Math.random() < 1 - (1 - GOLD_CHANCE) ** luck);
+}
+
+/** Most flip left and right, bats flap upside down, mists pulse. Returns [dir, flipY, grow]. */
+function monsterDance(tile, speed, phase) {
+	const t = (engine.last * (1 + speed * 2)) / 500 + phase,
+		flip = t % 2 < 1 ? 1 : -1;
+	return tile == SPRITE_BAT
+		? [1, t % 1 < 0.5 ? 1 : -1, 1] // twice as fast
+		: tile == SPRITE_MISSILE
+			? [1, 1, 1 + flip / 10]
+			: [flip, 1, 1];
 }
 
 function camZoomedToLair() {

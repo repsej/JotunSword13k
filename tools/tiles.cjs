@@ -14,6 +14,7 @@ const USED = [
 	8, 9, // 24-25 temple, altar
 	7, // 26 home
 	3, // 27 magic missile
+	10, // 28 arrow (temple button)
 ];
 
 const fs = require("fs");
