@@ -6,6 +6,7 @@ const BURST_TIME = 0.5; // seconds, the longest a pixel lives
 const BURST_FALL_TIME = 1.5;
 const BURST_LIFE_MIN = 0.5; // share of the longest
 const BURST_FADE = 0.3; // last share of a pixel's life
+const BURST_TRIES = 500; // to find a pixel of the sprite
 const BURST_GRAVITY = 12; // sprite sizes per second squared
 const BURST_HIT = 8; // for a hit taking all the health
 const BURST_DEATH = 12;
@@ -30,8 +31,12 @@ class Burst extends Effect {
 		/** @type {any[][]} each: start (sprite sizes from the centre), speed (falling) or end point, colour, when it lands, its life */
 		this.parts = [...Array(n)].map(() => {
 			let i;
-			// A random pixel of the sprite (column by column), flipped as Creature.draw flips it
-			while (!+TILESET[o.tile * TILE_SIZE * TILE_SIZE + (i = Math.floor(Math.random() * TILE_SIZE * TILE_SIZE))]);
+			// A random pixel of the sprite (column by column), flipped as Creature.draw flips it. Not forever: a tile
+			// can be empty while the tileset is being edited.
+			for (
+				let tries = BURST_TRIES;
+				tries-- && !+TILESET[o.tile * TILE_SIZE * TILE_SIZE + (i = Math.floor(Math.random() * TILE_SIZE * TILE_SIZE))];
+			);
 			const a = Math.random() * 7,
 				r = reach * (0.3 + Math.random() * 0.7),
 				start = [

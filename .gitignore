@@ -7,6 +7,7 @@
 dist/*
 !/dist/lib
 src/js/*_GEN.js
+src/js/*_GEN.js.tmp
 package-lock.json
 
 # Node artifact files

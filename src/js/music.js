@@ -103,7 +103,7 @@ function createMusic(level) {
 	musicSongLength = melody.length - 2;
 }
 
-let vol = 0.3;
+let vol = 0.4;
 const MUSIC_KEY = "jotun13kMusic";
 let musicOn = +(localStorage[MUSIC_KEY] ?? 1);
 

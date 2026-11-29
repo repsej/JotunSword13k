@@ -33,8 +33,9 @@ dist/index.html: src/html/index_dev.html
 	cp $< $@
 
 # The used tiles of the tileset as a JS string (see tools/tiles.cjs). Shipped inside the js, so the zip has one file.
+# Through a temporary file, so a failed run (e.g. a PNG still being written) can't leave a broken one that looks new.
 $(TILES): src/gfx/rpg-tileset.png tools/tiles.cjs
-	node tools/tiles.cjs $< > $@
+	node tools/tiles.cjs $< > $@.tmp && mv $@.tmp $@
 
 # Export the tileset xcf with GIMP 3. Edit the xcf, not the png.
 src/gfx/rpg-tileset.png: src/gfx/rpg-tileset.xcf
