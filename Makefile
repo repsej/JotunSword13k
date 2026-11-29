@@ -56,11 +56,12 @@ dev: all
 	echo "http://localhost:3216"; while sleep 1; do $(MAKE) -s --no-print-directory all; done
 
 # Debug code (if (DEBUG) ...) is stripped: the dev page sets DEBUG, uglify defines it as false.
-# Always rebuilds everything: uglify -> roadroller -> js inlined in index.html -> zip + advzip.
+# Always rebuilds everything: numeric constants inlined (tools/inline.cjs) -> uglify -> roadroller -> js inlined in index.html -> zip + advzip.
 # index_prod.html ends with an open <script>, so the roadrolled js goes right after it.
 zip: dist/index.js
 	rm -rf $(P) dist/a.zip && mkdir -p $(P)
-	$(BIN)/uglifyjs dist/index.js --compress unsafe,passes=3 --define DEBUG=false --mangle --toplevel > $(P)/i.ugly.js
+	node tools/inline.cjs dist/index.js > $(P)/i.inline.js
+	$(BIN)/uglifyjs $(P)/i.inline.js --compress unsafe,passes=3 --define DEBUG=false --mangle --toplevel > $(P)/i.ugly.js
 	if [ -n "$(RRSECS)" ]; then \
 		$(BIN)/roadroller -D -OO $(P)/i.ugly.js -o $(P)/i.js & pid=$$!; sleep $(RRSECS); kill -INT $$pid; wait $$pid; \
 	else $(BIN)/roadroller -D -O2 $(P)/i.ugly.js -o $(P)/i.js; fi

@@ -1,5 +1,11 @@
 MUSTS:
 
+
+ - Pressing esc from a cleared lair does
+
+ - Monsters starts firing too fast too quickly ... 
+
+
  - Maybe generate palettes?  
 
 
@@ -42,8 +48,9 @@ DONE:
 
 Before: 	zip: 12934 bytes, 378 left of 13312
 
-
 After:   	zip: 12846 bytes, 466 left of 13312
+
+After2: 	zip: 12457 bytes, 855 left of 13312		(inlining const numbers!)
 
  - The zoom time shall also be affected by movement stat ... it is the player moving ... also pitch up / shorten the move swoosh sounds ...
  - More temples and stats? Temple of healing ... causing player to heal over time ... 

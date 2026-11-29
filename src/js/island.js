@@ -6,29 +6,29 @@ const CAM_ZOOM_MIN = 200;
 let W, H;
 let widthInPixels, heightInPixels, aspectRatio;
 
-let PIXEL_SIZE = 10;
-let WARP_FACTOR = 2;
-let SCALE = 300; // lower = smaller features
+const PIXEL_SIZE = 10;
+const WARP_FACTOR = 2;
+const SCALE = 300; // lower = smaller features
 
 // ---------- shading (sun from top left) ----------
-let SHADE_STRENGTH = 1.1;
-let SHADE_MAX = 0.5; // soft limit
-let SUN_HEIGHT = 1.2; // lower = longer shading
-let HEIGHT_EXAGGERATION = 5;
-let SHADE_BLUR_FINE = 1; // world pixels
-let SHADE_BLUR_COARSE = 3;
-let VALLEY_DARKEN = 1.5;
-let WATER_SHADE = 0.3;
-let SHADE_MAP_RES = 2; // samples per world pixel: sharper when zoomed in, slower start
+const SHADE_STRENGTH = 1.1;
+const SHADE_MAX = 0.5; // soft limit
+const SUN_HEIGHT = 1.2; // lower = longer shading
+const HEIGHT_EXAGGERATION = 5;
+const SHADE_BLUR_FINE = 1; // world pixels
+const SHADE_BLUR_COARSE = 3;
+const VALLEY_DARKEN = 1.5;
+const WATER_SHADE = 0.3;
+const SHADE_MAP_RES = 2; // samples per world pixel: sharper when zoomed in, slower start
 
 // ---------- island shape ----------
-let ISLAND_SQUARENESS = 50; // 2 = round
-let ISLAND_FALLOFF = 35; // higher = smaller island
-let SEA_SLOPE = 10; // higher = wider shallow water
-let TERRAIN_GENTLE = 0.1; // height scale in the south
-let TERRAIN_WILD = 1.0; // and in the north
-let CLIFFS = 0.8; // 0 = smooth slopes, 1 = terraces with sheer cliffs
-let CLIFF_STEP = 0.3;
+const ISLAND_SQUARENESS = 50; // 2 = round
+const ISLAND_FALLOFF = 35; // higher = smaller island
+const SEA_SLOPE = 10; // higher = wider shallow water
+const TERRAIN_GENTLE = 0.1; // height scale in the south
+const TERRAIN_WILD = 1.0; // and in the north
+const CLIFFS = 0.8; // 0 = smooth slopes, 1 = terraces with sheer cliffs
+const CLIFF_STEP = 0.3;
 
 // ---------- deterministic noise ----------
 

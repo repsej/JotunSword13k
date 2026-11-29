@@ -29,9 +29,10 @@ const MONSTER_SPAWN_LEFT = 0.05; // screen widths from the lair centre, away fro
 const MONSTER_VOICE_DOWN = 2; // semitones per version
 // imp, eel, demons, dodo, mists. Also all legendaries.
 const MISSILE_TILES = [10, 20, 22, 23, 27];
-const MISSILE_EVERY = 2; // seconds, plus up to MISSILE_EVERY_MORE
-const MISSILE_EVERY_MORE = 3;
+const MISSILE_EVERY = 4; // seconds, plus up to MISSILE_EVERY_MORE
+const MISSILE_EVERY_MORE = 2;
 const MISSILE_RATE_MAX = 3; // times more often, growing with the damage like the speed
+
 const MISSILE_STOP = 0.5; // seconds the monster stands still after shooting
 const MISSILE_SIZE = 0.3; // the first ones
 const MISSILE_SIZE_MAX = 1;
