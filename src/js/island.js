@@ -1,6 +1,7 @@
 /** @format */
 
-const CAM_ZOOM_TIME = 1000; // ms
+const CAM_ZOOM_TIME = 1000; // ms at Movement level 1, shorter with more: it's the player moving
+const CAM_ZOOM_MIN = 200;
 
 let W, H;
 let widthInPixels, heightInPixels, aspectRatio;
@@ -138,11 +139,20 @@ function islandZooming() {
 	return tweens.some((t) => t.obj == cam);
 }
 
+function camZoomTime() {
+	return Math.max(CAM_ZOOM_MIN, (CAM_ZOOM_TIME * STATS[STAT_AGILITY][1]) / playerStat(STAT_AGILITY));
+}
+
+/** Played faster with a faster zoom, so it's higher and shorter */
+function camSwoosh(sound) {
+	sound.playNotePure(12 * Math.log2(CAM_ZOOM_TIME / camZoomTime()), 0, 1);
+}
+
 /** Centres world position (x, y) on the screen */
 function islandSetCam(x, y, zoom) {
 	hudSay("");
 	lairOver = 0;
-	const ms = CAM_ZOOM_TIME,
+	const ms = camZoomTime(),
 		r = zoom / cam.zoom;
 	// Constant zoom rate, and the pan keeps one screen point fixed, so it reads as a single smooth zoom
 	const ez = r == 1 ? easeLinear : (p) => (r ** p - 1) / (r - 1);
