@@ -36,6 +36,7 @@ const STATS = [
 	["Sword Size", 1, 0.5, 4, 100],
 	["Fury", 1.5, 0.1, 5, 100], // attacks per second
 	["Luck", 1, 0.05, 6, 100], // see GOLD_CHANCE
+	["Healing", 0, 0.5, 7, 100], // max health per second, in percent
 ];
 const STAT_STRENGTH = 0;
 const STAT_HEALTH = 1;
@@ -43,6 +44,7 @@ const STAT_AGILITY = 2;
 const STAT_REACH = 3;
 const STAT_HASTE = 4;
 const STAT_LUCK = 5;
+const STAT_HEALING = 6;
 
 function playerStat(i) {
 	return STATS[i][1] + STATS[i][2] * player.lvl[i];
@@ -69,7 +71,7 @@ class Player extends Creature {
 		this.attackTime = 0;
 		this.swing = 0; // so a swing hits each monster only once
 		this.hits = 0; // monsters hit by this swing
-		this.lvl = [0, 0, 0, 0, 0, 0];
+		this.lvl = [0, 0, 0, 0, 0, 0, 0];
 		this.attackWait = 0;
 		this.dying = 0;
 		this.gold = 0;
@@ -99,6 +101,7 @@ class Player extends Creature {
 			}
 			return;
 		}
+		this.hp = Math.min(this.maxHp, this.hp + (this.maxHp * playerStat(STAT_HEALING) * dt) / 100);
 
 		const zooming = islandZooming();
 		const step = zooming ? 0 : creatureStep(playerStat(STAT_AGILITY), dt);

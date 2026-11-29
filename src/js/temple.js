@@ -31,7 +31,7 @@ function templeCreate(zone, step) {
 			temple: 1,
 			stat,
 			win,
-			pal: win ? PAL_GOLD : PALETTES.push([80, 55, 25].map((l) => `hsl(${stat * 60} 60% ${l}%)`)) - 1,
+			pal: win ? PAL_GOLD : PALETTES.push([80, 55, 25].map((l) => `hsl(${stat * 50} 60% ${l}%)`)) - 1,
 			monsters: [],
 			found: 1,
 			cleared: 1,
