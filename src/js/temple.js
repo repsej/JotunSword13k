@@ -127,13 +127,7 @@ function templeTextDraw(ctx, s) {
 				e &&
 				hudText(
 					ctx,
-					"Realm " +
-						(i + 1) +
-						" " +
-						templeTime(e[0]) +
-						(e[1] + "").padStart(7) +
-						" gold" +
-						(DEBUG ? " " + debugRealmTarget(i) : ""),
+					"Realm " + (i + 1) + " " + templeTime(e[0]) + (e[1] + "").padStart(7) + " gold",
 					W / 2,
 					s * (6 + i * 0.6),
 					s * 0.4
