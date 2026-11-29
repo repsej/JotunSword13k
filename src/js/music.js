@@ -107,8 +107,12 @@ let vol = 0.3;
 const MUSIC_KEY = "jotun13kMusic";
 let musicOn = +(localStorage[MUSIC_KEY] ?? 1);
 
+/** Turned on, the song starts from the beginning */
 function musicToggle() {
-	localStorage[MUSIC_KEY] = musicOn = +!musicOn;
+	if ((localStorage[MUSIC_KEY] = musicOn = +!musicOn)) {
+		musicStartTime = audioContext.currentTime;
+		musicLastPlayedBeat = -1;
+	}
 }
 
 // On the audio clock, not the frame rate: each frame schedules the beats starting within MUSIC_LOOKAHEAD

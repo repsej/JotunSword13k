@@ -96,12 +96,14 @@ function templeButtons(t) {
 		templePage += step;
 		sound_ping.play();
 	};
-	return t.know
-		? [
-				[SPRITE_ARROW, -1, templePage > 0, () => turn(-1)],
-				[SPRITE_ARROW, 1, templePage < KNOWLEDGE.length / KNOWLEDGE_PAGE - 1, () => turn(1)],
-			]
-		: [[SPRITE_ALTAR, 0, player.gold >= templePrice(t), () => templeDonate(t)]];
+	return t.home
+		? [[SPRITE_MUSIC, 0, true, musicToggle]]
+		: t.know
+			? [
+					[SPRITE_ARROW, -1, templePage > 0, () => turn(-1)],
+					[SPRITE_ARROW, 1, templePage < KNOWLEDGE.length / KNOWLEDGE_PAGE - 1, () => turn(1)],
+				]
+			: [[SPRITE_ALTAR, 0, player.gold >= templePrice(t), () => templeDonate(t)]];
 }
 
 /** Screen position: on the temple's bottom edge */
@@ -148,15 +150,19 @@ function templeDonate(t) {
 	engine.add(new Burst(player, t.pal, 24, 2));
 }
 
-/** Drawn with the HUD, so they're in front of the player. They blink to draw the player there. */
+/** Drawn with the HUD, so they're in front of the player. Altars blink to draw the player there. */
 function templeButtonsDraw(ctx) {
 	const t = player.lair;
-	if (camZoomedToLair() && player.place == PLACE_TEMPLE)
+	if (camZoomedToLair() && player.place >= PLACE_TEMPLE)
 		templeButtons(t).forEach(([tile, place, usable], i) =>
 			drawTileCentred(
 				ctx,
 				tile,
-				!usable ? PAL_GREY : i + 1 == templeLit || engine.last % 600 < 300 ? PAL_YELLOW : t.pal,
+				!usable
+					? PAL_GREY
+					: i + 1 == templeLit || (tile == SPRITE_ALTAR && engine.last % 600 < 300)
+						? PAL_YELLOW
+						: t.pal,
 				...templeButtonSpot(t, place),
 				ALTAR_SIZE * spriteScale() * TILE_SIZE,
 				place || 1
@@ -170,10 +176,13 @@ function templeTextDraw(ctx, s) {
 	if (player.place == PLACE_HOME && camZoomedToLair()) {
 		hudText(ctx, "Home", W / 2, s * 2.5, s * 0.8);
 		// Realms are revealed in order, so there are no gaps
+		// The font is monospaced, so padded lines make columns
 		STATS.forEach(([name, , , realm], i) => {
 			if (zones[REVEAL_ORDER[realm - 1]].revealed)
-				hudText(ctx, name + " level " + (player.lvl[i] + 1), W / 2, s * (3.8 + i * 0.7), s / 2);
+				hudText(ctx, name.padEnd(9) + (player.lvl[i] + 1 + "").padStart(4), W / 2, s * (3.8 + i * 0.7), s / 2);
 		});
+		const [x, y] = templeButtonSpot(t, 0);
+		hudText(ctx, "Music " + (musicOn ? "ON" : "OFF"), x, y - s * 1.2, s / 2);
 	} else if (player.place == PLACE_TEMPLE && camZoomedToLair() && t.win) {
 		hudText(ctx, "Temple of Victory", W / 2, s * 3, s * 0.8);
 		hudText(ctx, "You won in " + templeTime(player.won), W / 2, s * 4, s / 2);

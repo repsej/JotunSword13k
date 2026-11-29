@@ -15,6 +15,7 @@ const USED = [
 	7, // 26 home
 	3, // 27 magic missile
 	10, // 28 arrow (temple button)
+	11, // 29 ghettoblaster (Home's music button)
 ];
 
 const fs = require("fs");

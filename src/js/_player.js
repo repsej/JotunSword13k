@@ -164,7 +164,7 @@ class Player extends Creature {
 				islandZoomToZone(this.camZone);
 				templeLogZone(this.camZone);
 				camSwoosh(sound_enter);
-			} else if (this.place == PLACE_TEMPLE) {
+			} else if (this.place >= PLACE_TEMPLE) {
 				templePress();
 			} else if (lairLit) {
 				lairEnter(lairLit);
@@ -212,7 +212,7 @@ class Player extends Creature {
 		if (this.place == PLACE_ZONE && cam.zoom == GRID) templeShow(this.camZone);
 		if (this.lair.win && !this.won && !islandZooming()) templeWin();
 		if (!this.place && cam.zoom == 1) islandZonesShow();
-		if (this.place == PLACE_TEMPLE && camZoomedToLair()) templeButtonsFind();
+		if (this.place >= PLACE_TEMPLE && camZoomedToLair()) templeButtonsFind();
 		if (this.place == PLACE_ZONE && cam.zoom == GRID) lairsFind(this.x, this.y);
 
 		this.hint();
@@ -250,7 +250,7 @@ class Player extends Creature {
 				);
 				break;
 			case PLACE_HOME:
-				hudSay(leave);
+				hudSay(templeLit ? "Turn music " + (musicOn ? "off" : "on") : leave);
 		}
 	}
 

@@ -15,6 +15,7 @@ const SPRITE_ALTAR = 25;
 const SPRITE_HOME = 26;
 const SPRITE_MISSILE = 27;
 const SPRITE_ARROW = 28; // points right
+const SPRITE_MUSIC = 29;
 
 /** @type {Record<string, HTMLCanvasElement>} by tile and palette */
 const tileCanvases = {};

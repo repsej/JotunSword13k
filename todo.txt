@@ -2,15 +2,9 @@ MUSTS:
 
  - Navigate player with ASDW
 
-
- - Home: Toggle music on/off.  Reset game somehow ... kill static thing when dead your game resets.
-
-
  - Entering temples.  Dont put player to the side.
 
  - Entering lairs ... move player to side hes in
-
- - Home: Show stats in columns ... 
 
  - Maybe generate palettes?  
 
@@ -46,6 +40,11 @@ MAYBES:
 ---
 
 DONE:
+ - Home: Add a toggle music on off button ... will draw it ... use alter for now ... start music from beginning when toggling it on ... write a text with music ON/OFF. 
+ - Home: Show stats in columns ... 
+   Strength     level  7
+   Luck         level 16
+
  - When in the overland map, write the name of the realm in the hint:  Realm of Strength, Knowledge, etc.
  - Particle effects on hitting and killing.  Make pixels match those of the monset/player.  
    Do not shrink their size, just fade out when they are about done.  Random life per particle.
