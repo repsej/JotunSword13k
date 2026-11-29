@@ -2,9 +2,12 @@ MUSTS:
 
  - The player needs his own palette that no monsters use.  Eg the fire ... but it should be more clear in the colours
 
+ - Enforce landscape?  Or just say on title it is best played in landsape?
+ 
 
 
 Also, by the end I had so much gold it was stupid ... I think thats why my fury was so high I just put all gold from one w9 lair into fury ... it was not needed.
+As soon as I could break one of the end lairs the ohters fell very fast.
 Can we make the end gold less?
 
 
