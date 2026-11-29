@@ -113,8 +113,8 @@ function debugSprite(type, version) {
 		ctx.putImageData(img, 0, 0);
 		return c.toDataURL();
 	};
-	const [tile, , , , , speed] = MONSTERS[type],
-		ms = 1000 / (1 + speed * 2),
+	const [tile, , , , speed] = MONSTERS[type],
+		ms = 1000 / (1 + speed * 2) / (tile == SPRITE_BAT ? 2 : 1),
 		dance = `${tile == SPRITE_BAT ? "fy" : tile == SPRITE_MISSILE ? "fg" : "fx"} ${ms}ms steps(1) infinite ${-Math.random() * ms}ms`,
 		img = (src, blink) =>
 			`<img ${blink ? "class=g " : ""}style="animation:${dance}${blink ? "," + DEBUG_BLINK : ""}" src=${src}>`,

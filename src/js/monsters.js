@@ -219,7 +219,8 @@ class Monster extends Creature {
 		// Dancing: most flip left and right, bats flap upside down, mists pulse
 		const t = (engine.last * (1 + this.speed * 2)) / 500 + this.phase,
 			flip = t % 2 < 1 ? 1 : -1;
-		if (this.tile == SPRITE_BAT) this.flipY = flip;
+		if (this.tile == SPRITE_BAT)
+			this.flipY = t % 1 < 0.5 ? 1 : -1; // twice as fast
 		else if (this.tile == SPRITE_MISSILE) this.grow = 1 + flip / 10;
 		else this.dir = flip;
 	}
