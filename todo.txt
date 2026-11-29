@@ -1,19 +1,6 @@
 MUSTS:
 
 
-realm, entered (s), gold collected, minutes / target
-1, 1, 0,  0.1/1.4 min
-2, 7, 145,  2.5/1.7 min
-3, 159, 470,  3.2/2.1 min
-4, 352, 1170,  2.1/2.5 min
-5, 478, 2081, 11.2/3.0 min
-6, 1153, 4827,  5.9/3.6 min
-7, 1509, 13738,  5.6/4.3 min
-8, 1847, 25038,  5.3/5.2 min
-9, 2168, 46744, 15.0/6.2 min
-won (s): 3066, played (s): 3066, gold: 29249
-levels: Strength 36, Health 25, Movement 12, Sword Size 21, Fury 34, Luck 8, Healing 11
-LAIR_LEVELS: 1, 2, 4, 7, 20, 40, 68, 300, 1800, GOLD_SOFT: 200
 
 
 
@@ -66,6 +53,24 @@ MAYBES:
 ---
 
 DONE:
+
+
+realm, entered (s), gold collected, minutes / target
+1, 1, 0,  0.1/1.4 min
+2, 7, 145,  2.5/1.7 min
+3, 159, 470,  3.2/2.1 min
+4, 352, 1170,  2.1/2.5 min
+5, 478, 2081, 11.2/3.0 min
+6, 1153, 4827,  5.9/3.6 min
+7, 1509, 13738,  5.6/4.3 min
+8, 1847, 25038,  5.3/5.2 min
+9, 2168, 46744, 15.0/6.2 min
+won (s): 3066, played (s): 3066, gold: 29249
+levels: Strength 36, Health 25, Movement 12, Sword Size 21, Fury 34, Luck 8, Healing 11
+LAIR_LEVELS: 1, 2, 4, 7, 20, 40, 68, 300, 1800, GOLD_SOFT: 200
+
+
+
 
 
 Before: 	zip: 12934 bytes, 378 left of 13312

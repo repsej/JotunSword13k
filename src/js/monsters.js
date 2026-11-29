@@ -39,8 +39,8 @@ const MISSILE_SIZE_MAX = 1;
 const MISSILE_DAMAGE_FIRST = 6; // about the first ones' damage (a level 2 dodo), so they start at the lowest size, speed and rate
 
 // Screen sides per second, growing with the damage like the size: early on the player is close to the monsters
-const MISSILE_SPEED = 0.2;
-const MISSILE_SPEED_MAX = 1;
+const MISSILE_SPEED = 0.5;
+const MISSILE_SPEED_MAX = 1.5;
 const MISSILE_WAIT = 0.3; // seconds before it flies, as a warning
 
 // For size 1
