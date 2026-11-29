@@ -112,8 +112,8 @@ class Player extends Creature {
 		let dy = 0;
 		// Holding Space keeps the facing, so you can back away while still hitting what's in front
 		if (!engine.keys[" "]) {
-			if (engine.keyWasPressed("ArrowLeft")) this.dir = -1;
-			if (engine.keyWasPressed("ArrowRight")) this.dir = 1;
+			if (engine.keys["ArrowLeft"]) this.dir = -1;
+			if (engine.keys["ArrowRight"]) this.dir = 1;
 		}
 		if (engine.keys["ArrowLeft"]) dx -= step;
 		if (engine.keys["ArrowRight"]) dx += step;
