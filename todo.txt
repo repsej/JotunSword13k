@@ -3,9 +3,12 @@ MUSTS:
 
  - Overland: Realm of Strenth, etc.
 
+ - Particle effects.  With pixels the size of teh monster.  Do not shrink their size, just fade out when they are about done.  Random life per particle.
+
+
  - Entering temples.  Dont put player to the side.
 
-- Entering lairs ... move player to side hes in
+ - Entering lairs ... move player to side hes in
 
  - Temple of knowledge: See what monsters you've fought in a grid.  
  - navigate with asdw

@@ -5,8 +5,8 @@
 // imp, eel, demons, dodo, mists. Also all legendaries.
 const MISSILE_TILES = [10, 20, 22, 23, 27];
 const MISSILE_EVERY = 4; // seconds, plus up to MISSILE_EVERY_MORE
-const MISSILE_EVERY_MORE = 2;
-const MISSILE_RATE_MAX = 6; // times more often, growing with the damage like the speed
+const MISSILE_EVERY_MORE = 4;
+const MISSILE_RATE_MAX = 8; // times more often, growing with the damage like the speed
 
 const MISSILE_STOP = 0.5; // seconds the monster stands still after shooting
 const MISSILE_SIZE = 0.3; // the first ones
@@ -15,9 +15,9 @@ const MISSILE_DAMAGE_FIRST = 6; // about the first ones' damage (a level 2 dodo)
 
 // Screen sides per second, growing with the damage like the size: early on the player is close to the monsters
 const MISSILE_SPEED = 0.5;
-const MISSILE_SPEED_MAX = 1;
+const MISSILE_SPEED_MAX = 0.8;
 const MISSILE_WAIT = 0.3; // seconds before it flies, as a warning
-const MISSILE_HIT = 0.6; // of the distance a creature touches at, so they are easier to dodge
+const MISSILE_HIT = 0.8; // of the distance a creature touches at, so they are easier to dodge
 
 /** Seconds to the monster's next shot */
 function missileWait(m) {
@@ -32,7 +32,7 @@ class Missile extends Creature {
 	/** @param {Monster} m */
 	constructor(m) {
 		super(m.x, m.y, SPRITE_MISSILE, PAL_RED);
-		this.damage = m.damage / 5;
+		this.damage = m.damage / 7;
 		this.size = creatureGrow(MISSILE_SIZE, MISSILE_SIZE_MAX, MISSILE_DAMAGE_FIRST, this.damage);
 		this.speed = creatureGrow(MISSILE_SPEED, MISSILE_SPEED_MAX, MISSILE_DAMAGE_FIRST, this.damage);
 		this.lair = m.lair;
