@@ -22,7 +22,8 @@ const PALETTES = (
 	"fb0 964 321," + // 16 home
 	"fcd e5a 724," + // 17 pink
 	"aef 49c 136," + // 18 cyan
-	"fff ff8 db4" // 19 bright gold, legendaries blink to it
+	"fff ff8 db4,"  + // 19 bright gold, legendaries blink to it
+	"a75 dd2 a40" // 20 player only
 )
 	.split(",")
 	.map((p) => p.split(" ").map((c) => "#" + c));
@@ -39,3 +40,4 @@ const PAL_LOGO = 14;
 const PAL_BLACK = 15;
 const PAL_ICE = 8;
 const PAL_SHADOW = 10; // extreme monsters
+const PAL_PLAYER = 20;

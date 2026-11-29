@@ -62,7 +62,7 @@ function playerGoldTotal() {
 
 class Player extends Creature {
 	constructor() {
-		super(...islandZoneCentre(START_ZONE), SPRITE_PLAYER, PAL_FIRE);
+		super(...islandZoneCentre(START_ZONE), SPRITE_PLAYER, PAL_PLAYER);
 		this.place = PLACE_OVERWORLD;
 		this.camZone = -1;
 		/** @type {Lair} 0 outside. Typed without the 0, so its properties can be read. */
