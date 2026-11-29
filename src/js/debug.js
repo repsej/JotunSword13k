@@ -160,7 +160,7 @@ function debugWin() {
 		for (const l of lairs)
 			if (l.zone == zone && !l.temple) {
 				l.found = 1;
-				lairSeen(l);
+				for (const [type, version] of l.monsters) player.killed[type] |= 1 << version;
 				l.monsters.forEach(
 					([, , level], i) => (player.gold += monsterSacks(i == l.monsters.length - 1) * goldAmount(level))
 				);

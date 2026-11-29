@@ -77,8 +77,8 @@ class Player extends Creature {
 		this.gold = 0;
 		this.time = 0; // seconds played
 		this.won = 0; // time of the first visit to the Temple of Victory
-		/** @type {number[]} per monster type: a bit for each version met (Temple of Knowledge) */
-		this.seen = [];
+		/** @type {number[]} per monster type: a bit for each version killed (Temple of Knowledge) */
+		this.killed = [];
 		engine.click = 0; // the title screen click
 	}
 

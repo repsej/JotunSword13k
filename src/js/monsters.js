@@ -130,6 +130,8 @@ class Monster extends Creature {
 		this.voice = monsterVoice(type);
 		this.pitch = -MONSTER_VOICE_DOWN * version;
 		this.legendary = version > 2;
+		this.type = MONSTERS.indexOf(type); // for the Temple of Knowledge
+		this.version = version;
 		this.shoot = monsterShoots(type, version) && missileWait(this);
 	}
 
@@ -142,6 +144,7 @@ class Monster extends Creature {
 		if (!this.hp) {
 			if (this.flash <= 0) {
 				engineRemove(this);
+				player.killed[this.type] |= 1 << this.version;
 				const last = !engine.objects.some((o) => o instanceof Monster);
 				for (let i = monsterSacks(last); i--;) engine.add(new Gold(this, i));
 

@@ -189,8 +189,8 @@ function templeTextDraw(ctx, s) {
 		hudText(ctx, "Temple of Knowledge", W / 2, s * 2.3, s * 0.8);
 		hudText(
 			ctx,
-			"Monsters met " +
-				KNOWLEDGE.filter(([, type, version]) => (player.seen[type] >> version) & 1).length +
+			"Monsters killed " +
+				KNOWLEDGE.filter(([, type, version]) => (player.killed[type] >> version) & 1).length +
 				" / " +
 				KNOWLEDGE.length,
 			W / 2,
@@ -207,7 +207,7 @@ function templeTextDraw(ctx, s) {
 			s * KNOWLEDGE_GAP * KNOWLEDGE_COLUMNS,
 			(s * KNOWLEDGE_GAP * KNOWLEDGE_PAGE) / KNOWLEDGE_COLUMNS
 		);
-		// The monsters met dance as in the lairs, the others' boxes stay empty
+		// The monsters killed dance as in the lairs, the others' boxes stay empty
 		KNOWLEDGE.slice(templePage * KNOWLEDGE_PAGE, (templePage + 1) * KNOWLEDGE_PAGE).forEach(([, type, version], i) => {
 			const [tile, , , , speed, , , , name] = MONSTERS[type],
 				[dir, flipY, grow] = monsterDance(tile, speed, i),
@@ -216,7 +216,7 @@ function templeTextDraw(ctx, s) {
 				box = s * KNOWLEDGE_BOX;
 			ctx.fillStyle = "#666";
 			ctx.fillRect(x - box / 2, y - box / 2, box, box);
-			if ((player.seen[type] >> version) & 1) {
+			if ((player.killed[type] >> version) & 1) {
 				drawTileCentred(
 					ctx,
 					tile,

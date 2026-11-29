@@ -226,12 +226,6 @@ function lairEnter(l) {
 		lairPick(l, rng, l.level + (player.won && player.lvl.reduce((sum, n) => sum + n)));
 	}
 	for (const [type, version, level] of l.monsters) engine.add(new Monster(l, MONSTERS[type], version, level));
-	lairSeen(l);
-}
-
-/** For the Temple of Knowledge */
-function lairSeen(l) {
-	for (const [type, version] of l.monsters) player.seen[type] |= 1 << version;
 }
 
 function lairClear(l) {
