@@ -9,7 +9,7 @@ const GOLD_SPREAD = 1; // sprite sizes, times the square root of the sack number
 const GOLD_SIZE = 0.4; // at the least gold, GOLD_FACTOR
 const GOLD_SIZE_MAX = 1;
 
-const GOLD_FACTOR = 5; // gold per monster level, until levels near GOLD_SOFT
+const GOLD_FACTOR = 7; // gold per monster level, until levels near GOLD_SOFT
 const GOLD_SOFT = 200; // a monster level. Above it gold grows with the square root of the level, so late realms pay less.
 
 function goldAmount(level) {

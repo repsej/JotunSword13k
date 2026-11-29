@@ -36,11 +36,11 @@ const MISSILE_RATE_MAX = 3; // times more often, growing with the damage like th
 const MISSILE_STOP = 0.5; // seconds the monster stands still after shooting
 const MISSILE_SIZE = 0.3; // the first ones
 const MISSILE_SIZE_MAX = 1;
-const MISSILE_DAMAGE_FIRST = 2.5; // about the first ones' damage
+const MISSILE_DAMAGE_FIRST = 6; // about the first ones' damage (a level 2 dodo), so they start at the lowest size, speed and rate
 
 // Screen sides per second, growing with the damage like the size: early on the player is close to the monsters
-const MISSILE_SPEED = 0.1;
-const MISSILE_SPEED_MAX = 1.5;
+const MISSILE_SPEED = 0.2;
+const MISSILE_SPEED_MAX = 1;
 const MISSILE_WAIT = 0.3; // seconds before it flies, as a warning
 
 // For size 1
@@ -80,14 +80,14 @@ function monsterVoice(type) {
 const MONSTERS = [
 	// tile, size, start level, hp × (damage is ÷ it), speed, terrains, palettes: normal, hard, name, voice
 	//t, s, lvl,  hpx, sp,  terrains,                        pn, ph,
-	[21, 0.8, 1,  1,   0.3,  T_WATER,                         2, 11, "fish", 5],
+	[21, 0.8, 1,  1,   0.2,  T_WATER,                         2, 11, "fish", 5],
 	[4,  1,   1,  1,   0.15, T_GRASS | T_JUNGLE,              0, 1, "orc", 1],
 	[8,  1,   1,  0.8, 0.2,  T_MOUNTAIN | T_SNOW,             9, 7, "skeleton", 5],
 	[11, 0.8, 1,  1,   0.2,  T_WATER,                         1, 6, "crab", 2],
 	[12, 0.8, 1,  1.4, 0.1,  T_GRASS | T_JUNGLE,             19, 11, "slime", 6],
 	[23, 1.3, 2,  0.7, 0.1,  T_GRASS | T_JUNGLE | T_MOUNTAIN | T_SNOW,  3, 6, "dodo", 0],
-	[13, 0.8, 2,  0.7, 0.5,  T_JUNGLE | T_MOUNTAIN | T_SNOW,   5, 2, "bat", 4],
-	[14, 0.9, 2,  0.8, 0.3,  T_JUNGLE,                         9, 19, "spider", 2],
+	[13, 0.8, 2,  0.7, 0.35, T_JUNGLE | T_MOUNTAIN | T_SNOW,   5, 2, "bat", 4],
+	[14, 0.9, 2,  0.8, 0.22, T_JUNGLE,                         9, 19, "spider", 2],
 	[20, 1,   3,  0.9, 0.2,  T_WATER,                        19, 0, "eel", 2],
 	[19, 1,   4,  1,   0.25, T_GRASS | T_JUNGLE,             18, 1, "war pig", 4],
 	[10, 0.8, 4,  0.7, 0.3,  T_MOUNTAIN | T_SNOW,             1, 18, "imp", 4],
