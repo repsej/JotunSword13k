@@ -88,9 +88,9 @@ class Creature {
 	}
 }
 
-/** Grows from size at value first towards max, as a ball's radius grows with its volume */
+/** Grows from size at value first towards max, as a ball's radius grows with its volume. Below first it stays size. */
 function creatureGrow(size, max, first, value) {
-	return max - (max - size) * Math.cbrt(first / value);
+	return max - (max - size) * Math.min(1, Math.cbrt(first / value));
 }
 
 /** World pixels this frame. speed: screen sides per second, at every zoom. */
