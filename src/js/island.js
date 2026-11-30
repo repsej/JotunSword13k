@@ -458,6 +458,8 @@ function islandDraw() {
 
 	let waterLevel = terrainThresholds[1];
 	const lineLight = 1 - ZONE_LINE_DARK * clamp((GRID - cam.zoom) / (GRID - 1));
+	// Clamped into the world: the screen's last part pixel can have its centre just outside it
+	const zoneAt = (x, y) => islandZoneAt(clamp(x, 0, widthInPixels - 0.01), clamp(y, 0, heightInPixels - 0.01));
 
 	for (let py = 0; py < rows; py++) {
 		for (let px = 0; px < cols; px++) {
@@ -465,8 +467,8 @@ function islandDraw() {
 			let x = (px + 0.5 - widthInPixels / 2) / cam.zoom + cam.x + widthInPixels / 2;
 			let y = (py + 0.5 - heightInPixels / 2) / cam.zoom + cam.y + heightInPixels / 2;
 
-			let zone = islandZoneAt(x, y);
-			let fade = zone < 0 ? 1 : zones[zone].fade;
+			let zone = zoneAt(x, y);
+			let fade = zones[zone].fade;
 			let rgb = [0, 0, 0];
 
 			if (fade > 0) {
@@ -502,8 +504,7 @@ function islandDraw() {
 			}
 
 			// One screen pixel on, so the line stays as thin while zooming
-			const next = islandZoneAt(x + 1 / cam.zoom, y - 1 / cam.zoom);
-			if (next >= 0 && next != zone) rgb = rgb.map((c) => c * lineLight);
+			if (zoneAt(x + 1 / cam.zoom, y - 1 / cam.zoom) != zone) rgb = rgb.map((c) => c * lineLight);
 
 			const i = (py * cols + px) * 4;
 			img.data.set(rgb, i);

@@ -11,6 +11,9 @@ MUST TODO:
  - Shorter hint texts
  - No "hit" when hitting a monster: hard fish (42)
 
+
+ - Island pixel size needs be calculated to look nicely pixelated in all resolutions?
+
 ----------------------------------------------------------------------------------------
 
 
