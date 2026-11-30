@@ -1,12 +1,17 @@
 /** @format */
 
-// Hard and extreme monsters have their palette darkened, still recognisable: by version, how bright
-const PALETTE_DARK = [1, 0.7, 0.45];
+// Hard and extreme monsters have their palette darkened, with more contrast so it stays recognisable.
+// By version: [brightness, contrast around mid grey].
+const PALETTE_DARK = [
+	[1, 1],
+	[0.7, 1.3],
+	[0.45, 1.6],
+];
 const PAL_COUNT = 19; // in the string. Darkened copies follow, PAL_COUNT apart.
 
 // [light, mid, dark] for tileset colours 1, 2 and 3. One string, as that's fewer bytes.
 // prettier-ignore
-const PALETTES = PALETTE_DARK.flatMap((f) => (
+const PALETTES = PALETTE_DARK.flatMap(([f, k]) => (
 	"de9 9a4 341," + // 0 green
 	"fcc c45 411," + // 1 red
 	"abf 25a 006," + // 2 blue
@@ -28,7 +33,7 @@ const PALETTES = PALETTE_DARK.flatMap((f) => (
 	"fca e3c 516" // 18 player only: strong magenta, unlike any monster
 )
 	.split(",")
-	.map((p) => p.split(" ").map((c) => "#" + c.replace(/\w/g, (d) => ((parseInt(d, 16) * f) | 0).toString(16)))));
+	.map((p) => p.split(" ").map((c) => "#" + c.replace(/\w/g, (d) => (clamp(((parseInt(d, 16) - 7.5) * k + 7.5) * f, 0, 15) | 0).toString(16)))));
 
 const PAL_RED = 1;
 const PAL_YELLOW = 4;
