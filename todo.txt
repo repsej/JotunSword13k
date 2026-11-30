@@ -1,40 +1,38 @@
-MUSTS:
-
- - The player needs his own palette that no monsters use.  Eg the fire ... but it should be more clear in the colours
-
-
-
-
- - Entering lairs ... move player to side hes in
-
-
+MUST TODO:
 
  - Enforce landscape mode.  "Turn screen".
+ - Rework monster sounds ... some of them are very bad ... and/or gets annoying whith the hardest monsters
+ - Remove all mentions of zone ... its a realm ! :)  (and zones as word could return for climate zones)
 
+----------------------------------------------------------------------------------------
 
- - Rework monster sounds ... some of them are very bad ... 
+MAYBE:
 
-
----
-
-MAYBES:
-
+ - Better monster variaty (climates) (see below)
  - Both temples and home should write what the levels mean.
+
  - When distibuting monster to lairs try make themes in lairs ... eg if two water lairs have the 4 water monster split between them ... maybe.
  - Generic monster hurt sound.
  - Feedback text: Have a queue for showing many messages one after the other.  The feedback shall show each message at least 1 second before showing the next ... queuing up messages if neccesary
 
- - Add monster and player ouch sound and randomize it based on the sprite.
  - First zone shall have all lairs found from the start.
- - Only fade in the new zone when returning to the over map.  Play the reveal sound.
- - Particle effect on gold appear, pick up, monster hit, player hit, monster die and player hit.  The gold shall have white sparks.  Blood particles using the palette of the entity.
- - Monster and player die animation by making their pixels into a particle effect :) 
- -  or increasing the pixel gaps ... while fading the sprite out ... 
- - If cache problems persists: Load the tileset as "t.png?" + Date.now() in dev builds only. That's a few bytes of dev-only code.
 
----
+----------------------------------------------------------------------------------------
+
+Better monster variaty (climates)
+
+ - Climate/temperature: warm, temperate and cold.  Bottom to top.  For more variaty in monster placements ... and more fun hunting for mosnters in WILD mode.
+ - Terrain: water (deep & shallow), flat (beach & grass), hilly (grass & forest), mountains (bare & snow)
+ - Temperature also goes down when you go up in terrain ?  Maybe? 
+ - Rework island gfx ... 
+
+----------------------------------------------------------------------------------------
 
 DONE:
+ - Particle effect on gold appear, pick up, monster hit, player hit, monster die and player hit.  The gold shall have white sparks.  Blood particles using the palette of the entity.
+ - Monster and player die animation by making their pixels into a particle effect :) 
+ - Only fade in the new zone when returning to the over map.  Play the reveal sound.
+ - The player needs his own palette that no monsters use.  Eg the fire ... but it should be more clear in the colours
  - Entering temples.  Dont put player to the side.
  - Temple of winning in last realm ... enter for congratulations and time on how long it took you
  - Navigate player with WASD
@@ -115,7 +113,7 @@ DONE:
  - Copy over build files
  - Copy over rpg stuff
 
----
+----------------------------------------------------------------------------------------
 
 realm, entered (s), gold collected, minutes / target
 1, 1, 0,  0.1/1.4 min
