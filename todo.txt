@@ -2,21 +2,32 @@ MUST TODO:
 
  - music on off dont need its own save key .. roll it into the normal save file ...
 
-
  - Enforce landscape mode.  "Turn screen".
  - Rework monster sounds ... some of them are very bad ... and/or gets annoying whith the hardest monsters
  - Remove all mentions of zone in code ... its a realm ! :)  (and zones as word could return for climate zones)
 
 
----
-
- - Release build needs to keep the clear savegame on title? 
-
----
-
  - redraw spider!
 
 ----------------------------------------------------------------------------------------
+
+
+
+
+
+Re-analyze the code for size.
+
+ultrathink
+
+Check the size for each feature in the game ... I think some of them has gotton unnessearly complex/long.
+
+Eg, the island drawing, sound effects, particles, burst, temple of knowledge, palettes, graphics, monsters in lairs, music ? ... 
+
+Other features ?
+
+Try estimate what each contributes to the final size.
+
+
 
 MAYBE:
 
@@ -31,10 +42,9 @@ MAYBE:
 
 ----------------------------------------------------------------------------------------
 
-
-----------------------------------------------------------------------------------------
-
 DONE:
+ - Release build needs to keep the clear savegame on title? 
+ - Each hit on a monster shall make it flip/dance.
  - reenable f12 and reload ... to annoying they are gone ... 
  - Particle effect on gold appear, pick up, monster hit, player hit, monster die and player hit.  The gold shall have white sparks.  Blood particles using the palette of the entity.
  - Monster and player die animation by making their pixels into a particle effect :) 

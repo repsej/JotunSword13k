@@ -23,6 +23,7 @@ const MONSTER_GROW = 0.09; // size grows with (level / start level) ** this
 const MONSTER_DEAD = 0.4; // seconds
 // Share of the time between attacks a hit monster stands still, so faster attacks can't hold it in place
 const MONSTER_PAUSE = 0.6;
+const MONSTER_DANCE_STEP = 0.5; // seconds at speed 0, faster for faster monsters. A hit takes a step too.
 const MONSTER_SPAWN_LEFT = 0.05; // screen widths from the lair centre, away from the player
 
 // Hurt voices: bigger monsters sound lower and longer, harder versions lower
@@ -126,7 +127,8 @@ class Monster extends Creature {
 		this.pause = 0;
 		this.lair = lair;
 		this.speed = speed;
-		this.phase = Math.random() * 2; // so they don't all flip at the same time
+		this.danceStep = 1;
+		this.danceTime = Math.random(); // so they don't all step together
 		this.voice = monsterVoice(type);
 		this.pitch = -MONSTER_VOICE_DOWN * version;
 		this.legendary = version > 2;
@@ -175,6 +177,7 @@ class Monster extends Creature {
 			burstHit(this, damage);
 			this.pause = MONSTER_PAUSE / playerStat(STAT_HASTE);
 			this.target = 0;
+			this.danceNext();
 
 			this.voice.playNotePure(this.pitch, 0, 1, audioContext.currentTime + OUCH_DELAY);
 			sound_monster_hit.play();
@@ -189,14 +192,20 @@ class Monster extends Creature {
 			this.target = 0;
 		}
 
+		[this.dir, this.flipY, this.grow] = monsterDance(this.tile, this.danceStep);
+
 		this.pause -= dt;
 		if (this.pause > 0) return;
+		if ((this.danceTime += dt * monsterDanceRate(this.tile, this.speed)) > 1) this.danceNext();
 		if (!this.target) this.target = lairSpot(this.lair);
 		const [dx, dy] = this.stepToTarget(creatureStep(this.speed, dt));
 		this.x += dx;
 		this.y += dy;
+	}
 
-		[this.dir, this.flipY, this.grow] = monsterDance(this.tile, this.speed, this.phase);
+	danceNext() {
+		this.danceStep = -this.danceStep;
+		this.danceTime = 0;
 	}
 
 	draw(ctx) {
@@ -232,15 +241,14 @@ function monsterSacks(last) {
 		: +(Math.random() < 1 - (1 - GOLD_CHANCE) ** luck);
 }
 
-/** Most flip left and right, bats flap upside down, mists pulse. Returns [dir, flipY, grow]. */
-function monsterDance(tile, speed, phase) {
-	const t = (engine.last * (1 + speed * 2)) / 500 + phase,
-		flip = t % 2 < 1 ? 1 : -1;
-	return tile == SPRITE_BAT
-		? [1, t % 1 < 0.5 ? 1 : -1, 1] // twice as fast
-		: tile == SPRITE_MISSILE
-			? [1, 1, 1 + flip / 10]
-			: [flip, 1, 1];
+/** Dance steps per second: faster monsters dance faster, bats twice as fast */
+function monsterDanceRate(tile, speed) {
+	return ((1 + speed * 2) * (tile == SPRITE_BAT ? 2 : 1)) / MONSTER_DANCE_STEP;
+}
+
+/** What a dance step (1 or -1) looks like: most turn left and right, bats flap upside down, mists pulse. Returns [dir, flipY, grow]. */
+function monsterDance(tile, step) {
+	return tile == SPRITE_BAT ? [1, step, 1] : tile == SPRITE_MISSILE ? [1, 1, 1 + step / 10] : [step, 1, 1];
 }
 
 function camZoomedToLair() {
