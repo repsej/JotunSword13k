@@ -3,7 +3,6 @@
 // Only what the player changed. Everything from the seed is made again.
 // Each zone and lair is one number: bit 0 = revealed/found, bit 1 = cleared.
 const SAVE_KEY = "jotun13k";
-const BOOK_KEY = "jotun13kBook"; // the monsters killed, kept when starting over at the Temple of Victory
 
 function saveLoad(p) {
 	const s = localStorage[SAVE_KEY];

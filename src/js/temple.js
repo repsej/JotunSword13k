@@ -142,7 +142,6 @@ function templeDonate(t) {
 		if (templeReset) {
 			document.onvisibilitychange = null; // or it saves again while reloading
 			delete localStorage[SAVE_KEY];
-			localStorage[BOOK_KEY] = JSON.stringify(player.killed);
 			location.reload();
 		}
 		templeReset = 1;
