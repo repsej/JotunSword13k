@@ -6,7 +6,7 @@ let debugOpen;
 
 const DEBUG_VERSIONS = ["normal", "hard", "extreme", "legendary"];
 const DEBUG_BLINK = "lg 500ms steps(1) infinite";
-const DEBUG_VERSION_COLORS = ["#fff", "#fa8", "#f66", "#fd4"];
+const DEBUG_VERSION_COLORS = ["#000", "#a50", "#c00", "#860"]; // on light grey
 const DEBUG_TERRAINS = ["Water", "Grass", "Jungle", "Mountain", "Snow"]; // the T_ bits
 const DEBUG_BANDS = ["deep water", "shallow water", "beach", "grass", "forest", "mountain", "snow"];
 
@@ -21,7 +21,7 @@ const DEBUG_BANDS = ["deep water", "shallow water", "beach", "grass", "forest", 
  * @param {(row: any[], target: HTMLElement) => any} [rowClick] called with the row and element clicked (not on the column
  * titles). The rows are made again if it returns true.
  */
-function debugTable(name, heads, makeRows, sortCol, color = () => "#fff", button, rowClick) {
+function debugTable(name, heads, makeRows, sortCol, color = () => "#000", button, rowClick) {
 	debugDiv?.remove();
 	if (debugOpen == name) return (debugOpen = debugDiv = null);
 	debugOpen = name;
@@ -38,11 +38,11 @@ function debugTable(name, heads, makeRows, sortCol, color = () => "#fff", button
 			"<style>table{margin:1em}td,th{padding:2px 12px;text-align:right}td{position:relative}" +
 			"th{position:sticky;top:0;z-index:2;background:#000;color:#ff8;cursor:pointer}" +
 			"[data-tip]:hover:after{content:attr(data-tip);position:absolute;right:0;top:100%;z-index:1;" +
-			"background:#335;color:#fff;padding:4px 8px;white-space:nowrap;pointer-events:none}" +
+			"background:#bbb;color:#000;border:1px solid #000;padding:4px 8px;white-space:nowrap;pointer-events:none}" +
 			// The tooltips and big sprites ignore the mouse, so they can't be hovered
 			".s{position:relative;display:inline-block}img{width:30px;image-rendering:pixelated}" +
 			".big{display:none;position:absolute;left:100%;top:50%;z-index:1;transform:translateY(-50%);" +
-			"background:#335;padding:8px;pointer-events:none}.big img{width:150px;display:block}.s:hover>.big{display:block}" +
+			"background:#bbb;border:1px solid #000;padding:8px;pointer-events:none}.big img{width:150px;display:block}.s:hover>.big{display:block}" +
 			// The dances of Monster.update, only while hovered. The big sprite's frame is its own span, so it stays put.
 			".s:not(:hover) img{animation:none!important}.s:not(:hover) .g{display:none}" +
 			"@keyframes lg{50%{opacity:0}}.g{position:absolute;left:0;top:0}.big .g{left:8px;top:8px}" +
@@ -80,7 +80,8 @@ function debugTable(name, heads, makeRows, sortCol, color = () => "#fff", button
 	};
 
 	debugDiv = document.createElement("div");
-	debugDiv.style.cssText = "position:fixed;inset:0;overflow:auto;background:#000e;color:#fff;font:16px monospace";
+	// Opaque light grey, so the dark palettes show
+	debugDiv.style.cssText = "position:fixed;inset:0;overflow:auto;background:#bbb;color:#000;font:16px monospace";
 	debugDiv.onclick = (e) => {
 		const target = /** @type {HTMLElement} */ (e.target);
 		const { col, button: pressed } = target.dataset;
@@ -143,15 +144,11 @@ function debugMonster(type, version, level = MONSTERS[type][2] * MONSTER_VERSION
 	};
 }
 
-/** Variants, then lairs, monsters, balance, then off */
+/** Variants, then lairs, monsters, then off */
 function debugTablesNext() {
 	(
-		({
-			variants: debugLairsToggle,
-			lairs: debugMonstersToggle,
-			monsters: debugBalanceToggle,
-			balance: debugBalanceToggle,
-		})[debugOpen] || debugVariantsToggle
+		({ variants: debugLairsToggle, lairs: debugMonstersToggle, monsters: debugMonstersToggle })[debugOpen] ||
+		debugVariantsToggle
 	)();
 }
 
@@ -305,172 +302,8 @@ function debugLairsToggle() {
 					];
 				}),
 		0,
-		(row) => (row[11].v ? "#888" : "#fff"),
+		(row) => (row[11].v ? "#666" : "#000"),
 		["Pick again", () => lairs.forEach((l) => !l.temple && lairPick(l, new RandomGenerator(Math.random() * 1e9)))]
-	);
-}
-
-// ---------- balance ----------
-
-const DEBUG_VISITS = 200; // per lair
-// Wanted stat levels relative to each other: Strength, Health, Movement, Length, Fury, Luck, Healing. The simulated player
-// buys the open stat furthest below its share, and saves up for it when it can't pay.
-const DEBUG_BUY = [30, 20, 20, 10, 30, 30, 20];
-// Ready for a realm when clearing one of its lairs takes at most this long on average, retries included
-const DEBUG_READY_SECONDS = 60;
-// Touches a good player takes per minute of fighting. A clear fails if the player dies; it then retries.
-const DEBUG_TOUCHES_PER_MIN = 1;
-const DEBUG_WALK = 15; // seconds per visit at Movement level 1, for walking in, collecting gold and leaving
-const DEBUG_GRIND_MAX = 5000; // visits, then it shows ∞
-
-/**
- * Plays through the realms without fighting. Before a realm, the player revisits the lairs of the last one until it is
- * ready for it (the grind). Each clear pays the gold of an average visit, which buys levels at the open temples. Gold
- * picked up before dying is ignored, and seconds ignore hitting several monsters in one swing.
- */
-function debugBalanceToggle() {
-	const avg = (list) => list.reduce((s, v) => s + v, 0) / list.length,
-		round = (v) => (v < 10 ? Math.round(v * 10) / 10 : Math.round(v)),
-		spread = (list) => ({
-			v: avg(list),
-			html: `${round(avg(list))} <small style=color:#888>${round(Math.min(...list))}-${round(Math.max(...list))}</small>`,
-			tip: "Average, lowest-highest over " + DEBUG_VISITS + " visits",
-		}),
-		minutes = (s) => round(s / 60);
-	debugTable(
-		"balance",
-		[
-			["realm", "Reveal order"],
-			"lvl",
-			["levels", "Player stat levels (shown as in the game) while in this realm: " + STATS.map((s) => s[0]).join(", ")],
-			["dps", "Strength x Fury"],
-			"health",
-			["monsters", "Monsters per visit"],
-			["level sum", "Sum of the monster levels per visit"],
-			["fight", "Seconds: total monster hp / dps"],
-			["hits", "Health / average monster damage: touches the player can take"],
-			["tries", "Visits per clear, at " + DEBUG_TOUCHES_PER_MIN + " touches per minute of fighting"],
-			["clear", "Seconds per clear: walking, fighting and retries"],
-			["gold", "Gold per clear"],
-			["grind", "Visits to the last realm's lairs before the player is ready for this one"],
-			"grind min",
-			["played min", "Minutes played before the grind"],
-			["grind / played", "Above 1, players may give up"],
-		],
-		() => {
-			const saved = player.lvl,
-				lvl = (player.lvl = saved.map(() => 0)),
-				rows = [],
-				dps = () => playerStat(STAT_STRENGTH) * playerStat(STAT_HASTE),
-				// Sacks per monster at the current Luck: [not last, last]
-				sacks = () => [0, 1].map((last) => avg([...Array(DEBUG_VISITS)].map(() => monsterSacks(last)))),
-				// Per visit, at the current stats
-				fight = (v) => v.hp / dps(),
-				walk = () => (DEBUG_WALK * STATS[STAT_AGILITY][1]) / playerStat(STAT_AGILITY),
-				hits = (v) => playerStat(STAT_HEALTH) / v.damage,
-				// 1 / the chance of fewer touches than kill, with touches Poisson distributed
-				tries = (v) => {
-					const touches = (fight(v) * DEBUG_TOUCHES_PER_MIN) / 60;
-					let chance = 0;
-					for (let k = 0, term = Math.exp(-touches); k < hits(v); term *= touches / ++k) chance += term;
-					return Math.min(1e3, 1 / chance);
-				},
-				// A failed try dies halfway through the fight
-				clear = (v) => walk() + fight(v) + (tries(v) - 1) * (walk() + fight(v) / 2),
-				gold = (v, s) => v.rest * s[0] + v.last * s[1],
-				lairAvg = (l, f) => avg(l.visits.map(f)),
-				realmLairs = [];
-			let money = 0,
-				played = 0;
-
-			// The monsters don't depend on the player, so each lair's visits are picked once
-			for (let step = 0; step < GRID * GRID; step++)
-				realmLairs.push(
-					lairs
-						.filter((l) => l.zone == REVEAL_ORDER[step] && !l.temple)
-						.map((l) => {
-							const kept = l.monsters,
-								visits = [];
-							for (let i = DEBUG_VISITS; i--;) {
-								lairPick(l, new RandomGenerator(Math.random() * 1e9));
-								const monsters = l.monsters.map(
-									([type, version, level]) => new Monster(l, MONSTERS[type], version, level)
-								);
-								const sum = (f) => monsters.reduce((s, m) => s + f(m), 0);
-								visits.push({
-									count: monsters.length,
-									levels: sum((m) => m.level),
-									hp: sum((m) => m.maxHp),
-									damage: sum((m) => m.damage) / monsters.length,
-									// Gold, before the sacks
-									last: goldAmount(monsters.at(-1).level),
-									rest: sum((m) => goldAmount(m.level)) - goldAmount(monsters.at(-1).level),
-								});
-							}
-							l.monsters = kept;
-							return { l, visits };
-						})
-				);
-
-			const buy = (step) => {
-				for (;;) {
-					const stat = STATS.map((s, i) => i)
-						.filter((i) => STATS[i][3] <= step)
-						.sort((a, b) => (lvl[a] + 1) / DEBUG_BUY[a] - (lvl[b] + 1) / DEBUG_BUY[b])[0];
-					if (stat == null || money < (lvl[stat] + 1) * STATS[stat][4]) return;
-					money -= (lvl[stat] + 1) * STATS[stat][4];
-					lvl[stat]++;
-				}
-			};
-
-			for (let step = 0; step < GRID * GRID; step++) {
-				const here = realmLairs[step],
-					playedBefore = played;
-				let grind = 0,
-					grindTime = 0;
-				// Revisit the last realm's lairs in turn
-				while (step && avg(here.map((r) => lairAvg(r, clear))) > DEBUG_READY_SECONDS && grind < DEBUG_GRIND_MAX) {
-					const r = realmLairs[step - 1][grind++ % realmLairs[step - 1].length],
-						s = sacks();
-					grindTime += lairAvg(r, clear);
-					money += lairAvg(r, (v) => gold(v, s));
-					buy(step);
-				}
-				played += grindTime;
-				const s = sacks(),
-					ratio = grindTime / playedBefore;
-				for (const r of here) {
-					const column = (f) => spread(r.visits.map(f));
-					rows.push([
-						step + 1,
-						r.l.level,
-						{ v: step, html: lvl.map((n) => n + 1).join(" ") },
-						round(dps()),
-						playerStat(STAT_HEALTH),
-						column((v) => v.count),
-						column((v) => v.levels),
-						column(fight),
-						column(hits),
-						column(tries),
-						column(clear),
-						column((v) => gold(v, s)),
-						grind < DEBUG_GRIND_MAX ? grind : "∞",
-						minutes(grindTime),
-						minutes(playedBefore),
-						{ v: ratio || 0, html: `<span style=color:${ratio > 1 ? "#f66" : "#8f8"}>${round(ratio || 0)}</span>` },
-					]);
-					played += lairAvg(r, clear);
-					money += lairAvg(r, (v) => gold(v, s));
-				}
-				// Its temple opens once the realm is cleared
-				buy(step + 1);
-			}
-			player.lvl = saved;
-			return rows;
-		},
-		0,
-		(row) => (row[0] % 2 ? "#fff" : "#adf"),
-		["Simulate again", () => {}]
 	);
 }
 
@@ -520,7 +353,7 @@ function debugStatsToggle() {
 			[{ v: 9, html: "All" }, "", "", "", "", STATS.reduce((s, _, i) => s + cost(i), 0)],
 		],
 		0,
-		(row) => (row[0].v > 8 ? "#ff8" : "#fff"),
+		(row) => (row[0].v > 8 ? "#00a" : "#000"),
 		["All to 1", () => player.lvl.fill(0)],
 		(row, target) => {
 			const step = +(target.dataset.step || 0),
