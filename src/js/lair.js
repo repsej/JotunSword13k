@@ -105,7 +105,7 @@ function lairChoices(l, rng, wild) {
 
 /**
  * Monsters [MONSTERS index, version, level] for a visit: random levels from the choices, adding up to about the budget.
- * The level decides the version. At most one legendary, and different monsters never share a palette.
+ * The level decides the version. At most one legendary.
  * A group is one kind of monster, its leader at up to twice the level.
  * @param {Lair} l
  * @param {RandomGenerator} rng
@@ -115,8 +115,7 @@ function lairPick(l, rng, level = l.level) {
 	const monsters = (l.monsters = []),
 		pick = (list) => list[rng.int(list.length)],
 		choice = () => pick(l.choices),
-		shooting = l.choices.filter(([type]) => monsterShoots(MONSTERS[type], 0)),
-		pal = (type, version) => monsterPal(MONSTERS[type], version);
+		shooting = l.choices.filter(([type]) => monsterShoots(MONSTERS[type], 0));
 	let budget = LAIR_BUDGET * (level + 1),
 		legendary = 0,
 		shooters = 0;
@@ -136,7 +135,6 @@ function lairPick(l, rng, level = l.level) {
 		if (group && !monsters.length) level = Math.min(2 * level, top);
 		let version = 3;
 		while (base * MONSTER_VERSIONS[version] > level) version--;
-		if (monsters.some(([t, v]) => t != type && pal(t, v) == pal(type, version))) continue;
 		const shoots = monsterShoots(MONSTERS[type], version);
 		// Unless all its choices shoot here, as legendaries do, or the lair stays empty
 		if (shoots && shooters >= l.shooters && (monsters.length || tries < LAIR_SHOOTERS_TRIES)) {
