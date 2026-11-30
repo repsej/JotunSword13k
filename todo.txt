@@ -1,8 +1,7 @@
 MUST TODO:
 
- - music on off dont need its own save key
+ - music on off dont need its own save key .. roll it into the normal save file ...
 
- - reenable f12 and reload ... to annoying they are gone ... 
 
  - Enforce landscape mode.  "Turn screen".
  - Rework monster sounds ... some of them are very bad ... and/or gets annoying whith the hardest monsters
@@ -11,24 +10,17 @@ MUST TODO:
 
 ---
 
-
  - Release build needs to keep the clear savegame on title? 
- 
- (c - clear save game ... c - REALLY clear save game ... savegame done) ... 
- 
- Play sound on each c
-
 
 ---
 
- - hero gfx problems
  - redraw spider!
 
 ----------------------------------------------------------------------------------------
 
 MAYBE:
 
- - Better monster variaty (climates) (see below)
+ - Better monster variaty (climates) (see bottom)
  - Both temples and home should write what the levels mean.
 
  - When distibuting monster to lairs try make themes in lairs ... eg if two water lairs have the 4 water monster split between them ... maybe.
@@ -39,16 +31,11 @@ MAYBE:
 
 ----------------------------------------------------------------------------------------
 
-Better monster variaty (climates)
-
- - Climate/temperature: warm, temperate and cold.  Bottom to top.  For more variaty in monster placements ... and more fun hunting for mosnters in WILD mode.
- - Terrain: water (deep & shallow), flat (beach & grass), hilly (grass & forest), mountains (bare & snow)
- - Temperature also goes down when you go up in terrain ?  Maybe? 
- - Rework island gfx ... 
 
 ----------------------------------------------------------------------------------------
 
 DONE:
+ - reenable f12 and reload ... to annoying they are gone ... 
  - Particle effect on gold appear, pick up, monster hit, player hit, monster die and player hit.  The gold shall have white sparks.  Blood particles using the palette of the entity.
  - Monster and player die animation by making their pixels into a particle effect :) 
  - Only fade in the new zone when returning to the over map.  Play the reveal sound.
@@ -134,29 +121,9 @@ DONE:
  - Copy over rpg stuff
 
 ----------------------------------------------------------------------------------------
+Better monster variaty (climates)
 
-realm, entered (s), gold collected, minutes / target
-1, 1, 0,  0.1/1.4 min
-2, 7, 145,  2.5/1.7 min
-3, 159, 470,  3.2/2.1 min
-4, 352, 1170,  2.1/2.5 min
-5, 478, 2081, 11.2/3.0 min
-6, 1153, 4827,  5.9/3.6 min
-7, 1509, 13738,  5.6/4.3 min
-8, 1847, 25038,  5.3/5.2 min
-9, 2168, 46744, 15.0/6.2 min
-won (s): 3066, played (s): 3066, gold: 29249
-levels: Strength 36, Health 25, Movement 12, Sword Size 21, Fury 34, Luck 8, Healing 11
-LAIR_LEVELS: 1, 2, 4, 7, 20, 40, 68, 300, 1800, GOLD_SOFT: 200
-
-
-
-
-
-Before: 	zip: 12934 bytes, 378 left of 13312
-
-After:   	zip: 12846 bytes, 466 left of 13312
-
-After2: 	zip: 12457 bytes, 855 left of 13312		(inlining const numbers!)
-
-
+ - Climate/temperature: warm, temperate and cold.  Bottom to top.  For more variaty in monster placements ... and more fun hunting for mosnters in WILD mode.
+ - Terrain: water (deep & shallow), flat (beach & grass), hilly (grass & forest), mountains (bare & snow)
+ - Temperature also goes down when you go up in terrain ?  Maybe? 
+ - Rework island gfx ... 

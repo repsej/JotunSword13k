@@ -4,7 +4,7 @@
 #   make dev             dev build + http://localhost:3216 + rebuild and browser reload on changes (Ctrl-C stops)
 #   make zip             production dist/a.zip, checked against the 13,312 byte limit
 #   make zip RRSECS=600  same, but lets roadroller search for 600 s (-OO) instead of -O2. For the final build.
-#   make zip-cheat       the last make zip with an all-open save (tools/cheat.html), served on http://localhost:3217/cheat.html
+#   make zip-cheat       the zip build (rebuilt if the source changed) with an all-open save (tools/cheat.html), served on http://localhost:3217/cheat.html
 #   make check           type-check src/js (tsconfig.json) with tsc
 #   make format          format the sources with Prettier (.prettierrc.json: only files starting with /** @format */)
 #   make clean
@@ -58,9 +58,10 @@ dev: all
 	echo "http://localhost:3216"; while sleep 1; do $(MAKE) -s --no-print-directory all; done
 
 # Debug code (if (DEBUG) ...) is stripped: the dev page sets DEBUG, uglify defines it as false.
-# Always rebuilds everything: numeric constants inlined (tools/inline.cjs) -> uglify -> roadroller -> js inlined in index.html -> zip + advzip.
+# Numeric constants inlined (tools/inline.cjs) -> uglify -> roadroller -> js inlined in index.html -> zip + advzip.
 # index_prod.html ends with an open <script>, so the roadrolled js goes right after it.
-zip: dist/index.js
+# Only rebuilt when the source changed. make zip always rebuilds it (roadroller sizes vary from run to run).
+dist/a.zip: dist/index.js src/html/index_prod.html Makefile
 	rm -rf $(P) dist/a.zip && mkdir -p $(P)
 	node tools/inline.cjs dist/index.js > $(P)/i.inline.js
 	$(BIN)/uglifyjs $(P)/i.inline.js --compress unsafe,passes=3 --define DEBUG=false --mangle --toplevel > $(P)/i.ugly.js
@@ -69,13 +70,15 @@ zip: dist/index.js
 	else $(BIN)/roadroller -D -O2 $(P)/i.ugly.js -o $(P)/i.js; fi
 	{ tr -d '\n' < src/html/index_prod.html; cat $(P)/i.js; printf '</script>'; } > $(P)/index.html
 	cd $(P) && zip -qX9 ../a.zip index.html && ../../$(BIN)/advzip --recompress -4 -i 1000 ../a.zip
+
+zip:
+	rm -f dist/a.zip && $(MAKE) --no-print-directory dist/a.zip
 	@z=$$(wc -c < dist/a.zip); echo; echo "zip: $$((z)) bytes, $$(($(LIMIT) - z)) left of $(LIMIT)"; test $$z -le $(LIMIT)
 
-# For testing locally only. Uses the last make zip as it is, so run that first after changes. So it can't be uploaded
-# by mistake, the page is cheat.html, not index.html, and random padding puts its zip far over the limit.
-# Its own port, so its saves don't mix with ./ziptest.sh's.
-zip-cheat:
-	test -f $(P)/index.html || $(MAKE) zip
+# For testing locally only: the zip build, rebuilt first if the source changed, with a save from tools/cheat.html. So
+# it can't be uploaded by mistake, the page is cheat.html, not index.html, and random padding puts its zip far over
+# the limit. Its own port, so its saves don't mix with ./ziptest.sh's.
+zip-cheat: dist/a.zip
 	rm -rf dist/cheat dist/cheat-NOT-FOR-UPLOAD.zip && mkdir -p dist/cheat
 	{ cat tools/cheat.html $(P)/index.html; printf '<!--'; head -c 14000 /dev/urandom | base64; printf '%s' '-->'; } > dist/cheat/cheat.html
 	cd dist/cheat && zip -qX9 ../cheat-NOT-FOR-UPLOAD.zip cheat.html
