@@ -20,8 +20,7 @@ class Engine {
 
 		window.addEventListener("keydown", (e) => {
 			const key = ENGINE_KEYS[e.code] || e.key;
-			// A thumb slipping from Space to Cmd makes Cmd + arrow, which goes back or forward in the browser
-			if (key.startsWith("Arrow")) e.preventDefault();
+			e.preventDefault(); // so the page doesn't scroll when pressing arrows or space and no page navigate back
 			this.keys[key] = true;
 		});
 

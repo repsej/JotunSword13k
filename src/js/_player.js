@@ -36,7 +36,7 @@ const STATS = [
 	["Length", 1, 0.5, 4, 100], // of the sword
 	["Fury", 1.5, 0.1, 5, 100], // attacks per second
 	["Luck", 1, 0.05, 6, 100], // see GOLD_CHANCE
-	["Healing", 0, 0.5, 7, 100], // max health per second, in percent
+	["Heal", 0, 0.5, 7, 100], // max health per second, in percent
 ];
 const STAT_STRENGTH = 0;
 const STAT_HEALTH = 1;
@@ -166,21 +166,11 @@ class Player extends Creature {
 			} else if (this.place >= PLACE_TEMPLE) {
 				templePress();
 			} else if (lairLit) {
-				const l = lairLit,
-					x = l.x * widthInPixels,
-					y = l.y * heightInPixels,
-					// Temples and home: stays where it was next to it, on the screen, as the camera zooms in
-					near = GRID / LAIR_ZOOM;
-				lairEnter(l);
+				lairEnter(lairLit);
 				camSwoosh(sound_enter);
-				if (l.temple) {
-					this.x = x + (this.x - x) * near;
-					this.y = y + (this.y - y) * near;
-				} else {
-					this.x = x - (PLAYER_LAIR_START / LAIR_ZOOM) * widthInPixels;
-					this.y = y;
-					this.dir = 1;
-				}
+				this.x = (lairLit.x - PLAYER_LAIR_START / LAIR_ZOOM) * widthInPixels;
+				this.y = lairLit.y * heightInPixels;
+				this.dir = 1;
 				this.target = 0;
 			}
 		}
