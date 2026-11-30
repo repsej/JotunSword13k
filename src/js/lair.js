@@ -3,7 +3,7 @@
 // 4 lairs per zone, seeded. A lair's monsters live in its terrain, and their levels add up to about LAIR_BUDGET times
 // its level. Temples and the home are in the same list.
 // Per zone, in reveal order. A lair gets up to LAIR_LEVEL_SPREAD more.
-const LAIR_LEVELS = [1, 2, 4, 7, 20, 40, 85, 400, 1600];
+const LAIR_LEVELS = [1, 2, 4, 7, 20, 40, 85, 400, 1400];
 
 const LAIR_LEVEL_SPREAD = 0.3;
 const LAIR_BUDGET = 2;
@@ -64,6 +64,8 @@ function lairsCreate() {
 			else {
 				l.level = Math.round(LAIR_LEVELS[step] * (1 + rng.float(LAIR_LEVEL_SPREAD)));
 				lairChoices(l, rng);
+				// One lair per realm without shooters, in a different quarter in each realm. Home is in quarter 0 of zone 6.
+				if (q == zone % 4) l.shooters = 0;
 				lairPick(l, rng);
 			}
 			lairs.push(l);

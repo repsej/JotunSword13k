@@ -2,7 +2,6 @@ MUST TODO:
 
  - music on off dont need its own save key .. roll it into the normal save file ...
 
- - Enforce landscape mode.  "Turn screen".
  - Rework monster sounds ... some of them are very bad ... and/or gets annoying whith the hardest monsters
  - Remove all mentions of zone in code ... its a realm ! :)  (and zones as word could return for climate zones)
 
@@ -10,6 +9,9 @@ MUST TODO:
 
  - Shorter hint texts
  - No "hit" when hitting a monster: hard fish (42)
+
+
+
 
 
  - Island pixel size needs be calculated to look nicely pixelated in all resolutions?
@@ -37,6 +39,7 @@ MAYBE:
 ----------------------------------------------------------------------------------------
 
 DONE:
+ - Enforce landscape mode.  "Turn screen".
  - redraw spider!
  - Release build needs to keep the clear savegame on title? 
  - Each hit on a monster shall make it flip/dance.
