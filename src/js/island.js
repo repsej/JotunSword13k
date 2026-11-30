@@ -173,7 +173,8 @@ const GRID = 3;
 const REVEAL_ORDER = [7, 8, 9, 6, 5, 4, 1, 2, 3].map((n) => n - 1);
 const START_ZONE = REVEAL_ORDER[0];
 const ZONE_FADE_MS = 1500;
-const ZONE_LINE_DARK = 0.25; // on the overview map, fading out zooming in: pixels whose next one down-right is in another zone
+const ZONE_LINE_DARK = 0.25; // on the overview map, fading out zooming in: pixels whose next one up-right is in another zone,
+// so each realm's top and right lines are on its own land
 
 /**
  * fade: 0 fog, 1 visible. open: its temple has been shown open.
@@ -501,7 +502,7 @@ function islandDraw() {
 			}
 
 			// One screen pixel on, so the line stays as thin while zooming
-			const next = islandZoneAt(x + 1 / cam.zoom, y + 1 / cam.zoom);
+			const next = islandZoneAt(x + 1 / cam.zoom, y - 1 / cam.zoom);
 			if (next >= 0 && next != zone) rgb = rgb.map((c) => c * lineLight);
 
 			const i = (py * cols + px) * 4;
