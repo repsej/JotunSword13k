@@ -17,7 +17,7 @@ const PALETTES = PALETTE_DARK.flatMap(([a, b, o]) => (
 	"de9 9a4 341," + // 0 green
 	"fcc c45 411," + // 1 red
 	"abf 25a 006," + // 2 blue
-	"ece 75b 212," + // 3 purple, soft: the player is the strong one
+	"ece 75b 424," + // 3 purple, soft: the player is the strong one
 	"ff8 ed3 880," + // 4 yellow
 	"bbb 777 333," + // 5 grey
 	"fb8 d63 831," + // 6 fire

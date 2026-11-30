@@ -20,6 +20,7 @@ const MONSTER_TOP = 24;
 const MONSTER_HP = 30; // at level 1
 const MONSTER_DAMAGE = 10;
 const MONSTER_GROW = 0.09; // size grows with (level / start level) ** this
+const MONSTER_VERSION_GROW = 0.1; // and jumps this much for hard, twice for extreme and legendary
 const MONSTER_DEAD = 0.4; // seconds
 // Share of the time between attacks a hit monster stands still, so faster attacks can't hold it in place
 const MONSTER_PAUSE = 0.6;
@@ -64,42 +65,43 @@ function monsterVoice(type) {
 // prettier-ignore
 const MONSTERS = [
 	// tile, size, start level, hp × (damage is ÷ it), speed, terrains, palette (darkened for harder versions), name, voice
-	//t, s, lvl,  hpx, sp,  terrains,                        pal,
-	[21, 0.8, 1,  1,   0.25, T_WATER,                         2, "fish", 5],
-	[4,  1,   1,  1,   0.15, T_GRASS | T_JUNGLE,              0, "orc", 1],
-	[8,  1,   1,  0.8, 0.2,  T_MOUNTAIN | T_SNOW,             9, "skeleton", 5],
-	[11, 0.8, 1,  1,   0.2,  T_WATER,                         1, "crab", 2],
-	[12, 0.8, 1,  1.4, 0.1,  T_GRASS | T_JUNGLE,             16, "slime", 6],
-	[23, 1.3, 2,  0.7, 0.1,  T_GRASS | T_JUNGLE | T_MOUNTAIN | T_SNOW,  3, "dodo", 0],
+
+	//t, s, lvl,  hpx, sp,  terrains,                        pal, name, voice
+	[21, 0.8, 1,  1,   0.25, T_WATER,                          2, "fish", 5],
+	[4,  1,   1,  1,   0.15, T_GRASS | T_JUNGLE,               0, "orc", 1],
+	[8,  1,   1,  0.8, 0.2,  T_MOUNTAIN | T_SNOW,              9, "skeleton", 5],
+	[11, 0.8, 1,  1,   0.2,  T_WATER,                          1, "crab", 2],
+	[12, 0.8, 1,  1.4, 0.1,  T_GRASS | T_JUNGLE,              16, "slime", 6],
+	[23, 1.3, 2,  0.7, 0.1,  T_GRASS | T_JUNGLE | T_MOUNTAIN,  3, "dodo", 0],
 	[13, 0.8, 2,  0.7, 0.42, T_JUNGLE | T_MOUNTAIN | T_SNOW,   5, "bat", 4],
 	[14, 0.9, 2,  0.8, 0.26, T_JUNGLE,                         9, "spider", 2],
-	[20, 1,   3,  0.9, 0.2,  T_WATER,                        16, "eel", 2],
-	[19, 1,   4,  1,   0.25, T_GRASS | T_JUNGLE,             15, "war pig", 4],
-	[10, 0.8, 4,  0.7, 0.3,  T_MOUNTAIN | T_SNOW,             1, "imp", 4],
-	[7,  1.3, 5,  1.2, 0.1, T_GRASS | T_JUNGLE,               7, "bear", 1],
-	[6,  1.2, 6,  1.2, 0.12, T_WATER,                         3, "octopus", 6],
-	[16, 1.1, 7,  0.9, 0.35, T_MOUNTAIN | T_SNOW,             5, "wolf", 1],
-	[15, 1.4, 8,  0.9, 0.3,  T_WATER,                         2, "shark", 3],
+	[20, 1,   3,  0.9, 0.2,  T_WATER,                         16, "eel", 2],
+	[19, 1,   4,  1,   0.25, T_GRASS | T_JUNGLE,              15, "war pig", 4],
+	[10, 0.8, 4,  0.7, 0.3,  T_MOUNTAIN | T_SNOW,              1, "imp", 4],
+	[7,  1.3, 5,  1.2, 0.1,  T_GRASS | T_JUNGLE,               7, "bear", 1],
+	[6,  1.2, 6,  1.2, 0.12, T_WATER,                          3, "octopus", 6],
+	[16, 1.1, 7,  0.9, 0.35, T_MOUNTAIN | T_SNOW,              5, "wolf", 1],
+	[15, 1.4, 8,  0.9, 0.3,  T_WATER,                          2, "shark", 3],
 	[7,  1.3, 9,  1.2, 0.15, T_SNOW,                           8, "ice bear", 1],
 	[13, 1.3, 9,  0.6, 0.35, T_JUNGLE | T_MOUNTAIN | T_SNOW,   3, "vampire bat", 4],
-	[9,  1.6, 10, 1.7, 0.08, T_JUNGLE,                        0, "treant", 3],
+	[9,  1.6, 10, 1.7, 0.08, T_JUNGLE,                         0, "treant", 3],
 	[5,  1.4, 11, 1.3, 0.1,  T_MOUNTAIN | T_SNOW,              0, "troll", 1],
-	[5,  1.5, 12, 1.3, 0.1,  T_GRASS,                         0, "ogre", 1],
-	[20, 1.8, 13, 0.9, 0.25, T_WATER,                         0, "sea serpent", 2],
-	[27, 1.2, 14, 0.9, 0.1,  T_JUNGLE,                        8, "mist", 2],
-	[10, 1,   16, 0.5, 0.3,  T_GRASS | T_MOUNTAIN | T_SNOW,  11, "warlock", 3],
+	[5,  1.5, 12, 1.3, 0.1,  T_GRASS,                          0, "ogre", 1],
+	[20, 1.8, 13, 0.9, 0.25, T_WATER,                          0, "sea serpent", 2],
+	[27, 1.2, 14, 0.9, 0.1,  T_JUNGLE,                         8, "mist", 2],
+	[10, 1,   16, 0.5, 0.3,  T_GRASS | T_MOUNTAIN | T_SNOW,   11, "warlock", 3],
 	[5,  1.8, 17, 1.2, 0.08, T_SNOW,                          16, "frost giant", 1],
-	[22, 2,   18, 1,   0.12, T_WATER,                        11, "water demon", 5],
+	[22, 2,   18, 1,   0.12, T_WATER,                         11, "water demon", 5],
 	[22, 2,   20, 1,   0.12, T_JUNGLE,                        11, "wood demon", 4],
 	[22, 2,   22, 1,   0.12, T_GRASS,                          9, "golden demon", 5],
 	[22, 2,   25, 0.9, 0.15, T_MOUNTAIN,                       6, "fire demon", 2],
-	[27, 1.8, 36, 0.9, 0.15, T_WATER | T_GRASS | T_JUNGLE | T_MOUNTAIN | T_SNOW,  2, "storm cloud", 3],
-	[8,  1.4, 45, 0.7, 0.2,  T_GRASS | T_MOUNTAIN | T_SNOW,   3, "lich", 3],
+	[27, 1.8, 36, 0.9, 0.15, T_WATER | T_MOUNTAIN | T_SNOW,    2, "storm cloud", 3],
+	[8,  1.4, 45, 0.7, 0.2,  T_GRASS | T_MOUNTAIN | T_SNOW,    3, "lich", 3],
 	[6,  2.2, 50, 1.4, 0.1,  T_WATER,                          3, "kraken", 6],
-	[9,  2.2, 55, 1.6, 0.06, T_JUNGLE,                        7, "elder treant", 3],
+	[9,  2.2, 55, 1.6, 0.06, T_JUNGLE,                         7, "elder treant", 3],
 	[5,  2.2, 60, 1.3, 0.08, T_MOUNTAIN | T_SNOW,              5, "titan", 1],
 	[22, 2.4, 70, 0.9, 0.2,  T_GRASS | T_JUNGLE | T_MOUNTAIN | T_SNOW,  9, "elder demon", 4],
-	[22, 2.6, 150, 1.2, 0.12, T_WATER | T_GRASS | T_JUNGLE | T_MOUNTAIN | T_SNOW,  8, "jotun", 1],
+	[22, 2.6, 150, 1.2, 0.12,T_GRASS | T_MOUNTAIN | T_SNOW,  8, "jotun", 1],
 ];
 
 // ---------- monster ----------
@@ -117,7 +119,7 @@ class Monster extends Creature {
 			...lairSpot(lair, MONSTER_SPAWN_LEFT),
 			tile,
 			monsterPal(type, version),
-			size * (level / type[2]) ** MONSTER_GROW,
+			size * (level / type[2]) ** MONSTER_GROW * (1 + Math.min(version, 2) * MONSTER_VERSION_GROW),
 			MONSTER_HP * hp * level
 		);
 		this.level = level;
