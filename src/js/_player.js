@@ -111,12 +111,11 @@ class Player extends Creature {
 
 		let action = engine.keyWasPressed(" ");
 
-		if (DEBUG && engine.keyWasPressed("g")) this.gold += 500;
-		if (DEBUG && engine.keyWasPressed("h")) this.hit(10);
-		if (DEBUG && engine.keyWasPressed("l")) debugTablesNext();
+		if (DEBUG && engine.keyWasPressed("1")) debugTablesNext();
 		if (DEBUG && engine.keyWasPressed("2")) debugStatsToggle();
-		if (DEBUG && engine.keyWasPressed("1")) debugWin();
-		if (DEBUG && engine.keyWasPressed("3")) debugStatsLog();
+		if (DEBUG && engine.keyWasPressed("3")) debugWin();
+		if (DEBUG && engine.keyWasPressed("4")) debugStatsLog();
+
 		if (engine.keyWasPressed("m")) musicToggle();
 
 		let dx = 0;
