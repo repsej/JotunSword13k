@@ -67,7 +67,8 @@ class Engine {
 
 	loop(time) {
 		const dt = Math.min(time - this.last, 50), // so slow frames don't skip tweens
-			paused = DEBUG && debugPause(this);
+			// Portrait is too narrow to fight in: the sword only hits to the sides. Off in debug, for tall dev windows.
+			paused = (!DEBUG && H > W) || (DEBUG && debugPause(this));
 		// Paused, the clock stands still too, so blinking stops
 		if (!paused) {
 			this.last = time;
@@ -100,6 +101,7 @@ class Engine {
 			this.ctx.globalAlpha = 1;
 		}
 
+		if (!DEBUG && H > W) hudText(this.ctx, "Turn screen", W / 2, H / 2, W / 12);
 		if (DEBUG) debugFps(this.ctx);
 		if (DEBUG && debugPaused) hudText(this.ctx, "PAUSE", W / 2, H / 2, Math.min(W, H) / 10);
 	}

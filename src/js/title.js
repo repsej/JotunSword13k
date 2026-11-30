@@ -53,8 +53,9 @@ function titleStart() {
 
 function titleDraw() {
 	const ctx = engine.ctx;
-	const w = engine.canvas.width;
-	const h = engine.canvas.height;
+	// The globals, so the turn-screen check in Engine.loop sees the title's size too
+	W = engine.canvas.width;
+	H = engine.canvas.height;
 	const t = engine.last / 1000;
 
 	// Drawn faintly over the last frame without clearing, so it blends into soft trails
@@ -69,10 +70,10 @@ function titleDraw() {
 	drawPixels(ctx, img);
 	ctx.globalAlpha = 1;
 
-	const s = Math.floor(Math.min(w / 40, h / 30));
+	const s = Math.floor(Math.min(W / 40, H / 30));
 	const ls = s * (1 + titleAnim.boom / 2);
-	const x = w / 2 - TILE_SIZE * ls; // 2 tiles wide
-	const y = h * 0.4 - (TILE_SIZE * ls) / 2;
+	const x = W / 2 - TILE_SIZE * ls; // 2 tiles wide
+	const y = H * 0.4 - (TILE_SIZE * ls) / 2;
 
 	drawTile(ctx, SPRITE_LOGO, PAL_BLACK, x + ls / 2, y + ls / 2, ls, 2);
 	drawTile(ctx, SPRITE_LOGO, PAL_GOLD_BRIGHT, x, y, ls, 2);
@@ -81,13 +82,13 @@ function titleDraw() {
 	drawTile(ctx, SPRITE_LOGO, PAL_HIT, x, y, ls, 2);
 	ctx.globalAlpha = 1;
 
-	hudText(ctx, "A 2027 Js13kGames entry by Jesper Rasmussen", w / 2, h * 0.75, s * 0.9, "center", "#aab");
-	if (localStorage[BEST_KEY]) hudText(ctx, "Best time " + templeTime(localStorage[BEST_KEY]), w / 2, h * 0.8, s);
+	hudText(ctx, "A 2027 Js13kGames entry by Jesper Rasmussen", W / 2, H * 0.75, s * 0.9, "center", "#aab");
+	if (localStorage[BEST_KEY]) hudText(ctx, "Best time " + templeTime(localStorage[BEST_KEY]), W / 2, H * 0.8, s);
 
 	if (DEBUG) {
-		hudText(ctx, titleDebugClear, w / 2, h - s * 2.6, s * 0.9, "center", "#aab");
-		hudText(ctx, titleDebugOpenAll, w / 2, h - s * 1.2, s * 0.9, "center", "#aab");
+		hudText(ctx, titleDebugClear, W / 2, H - s * 2.6, s * 0.9, "center", "#aab");
+		hudText(ctx, titleDebugOpenAll, W / 2, H - s * 1.2, s * 0.9, "center", "#aab");
 	}
 
-	if (t % 1 < 0.7) hudText(ctx, titleText, w / 2, h * 0.88, s * 1.2);
+	if (t % 1 < 0.7) hudText(ctx, titleText, W / 2, H * 0.88, s * 1.2);
 }

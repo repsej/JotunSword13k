@@ -59,3 +59,4 @@ src/maps/deadagain.tiled-session
 
 #tmp
 tmp/
+.claude/settings.local.json
