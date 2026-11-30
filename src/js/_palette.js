@@ -1,17 +1,18 @@
 /** @format */
 
-// Hard and extreme monsters have their palette darkened, with more contrast so it stays recognisable.
-// By version: [brightness, contrast around mid grey].
+// Hard and extreme monsters have their palette darkened and greyer, with more contrast so it stays recognisable. The
+// light colour stays as it is.
+// By version: [brightness, contrast around mid grey, saturation].
 const PALETTE_DARK = [
-	[1, 1],
-	[0.7, 1.3],
-	[0.45, 1.6],
+	[1, 1, 1],
+	[0.7, 1.3, 0.7],
+	[0.45, 1.6, 0.4],
 ];
 const PAL_COUNT = 19; // in the string. Darkened copies follow, PAL_COUNT apart.
 
 // [light, mid, dark] for tileset colours 1, 2 and 3. One string, as that's fewer bytes.
 // prettier-ignore
-const PALETTES = PALETTE_DARK.flatMap(([f, k]) => (
+const PALETTES = PALETTE_DARK.flatMap(([f, k, sat]) => (
 	"de9 9a4 341," + // 0 green
 	"fcc c45 411," + // 1 red
 	"abf 25a 006," + // 2 blue
@@ -33,7 +34,11 @@ const PALETTES = PALETTE_DARK.flatMap(([f, k]) => (
 	"fca e3c 516" // 18 player only: strong magenta, unlike any monster
 )
 	.split(",")
-	.map((p) => p.split(" ").map((c) => "#" + c.replace(/\w/g, (d) => (clamp(((parseInt(d, 16) - 7.5) * k + 7.5) * f, 0, 15) | 0).toString(16)))));
+	.map((p) => p.split(" ").map((c, i) => {
+		const v = [...c].map((d) => parseInt(d, 16)),
+			grey = (v[0] + v[1] + v[2]) / 3;
+		return "#" + (i ? v.map((d) => (clamp(((grey + (d - grey) * sat - 7.5) * k + 7.5) * f, 0, 15) | 0).toString(16)).join("") : c);
+	})));
 
 const PAL_RED = 1;
 const PAL_YELLOW = 4;
