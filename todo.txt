@@ -1,5 +1,9 @@
 MUST TODO:
 
+ - music on off dont need its own key
+
+ - reenable f12 and reload ... to annoying they are gone ... 
+
  - Enforce landscape mode.  "Turn screen".
  - Rework monster sounds ... some of them are very bad ... and/or gets annoying whith the hardest monsters
  - Remove all mentions of zone in code ... its a realm ! :)  (and zones as word could return for climate zones)
@@ -7,27 +11,15 @@ MUST TODO:
 
 ---
 
-Just finished playing the zip build ... took about 40 minutes I think  ... the victory screen is broken !  ... 
-
-it said I finished in 0 time ...
-
-Uncaught RangeError: Invalid time value
-    at Date.toISOString (<anonymous>)
-    at Y2 (eval at <anonymous> ((index):1:17418), <anonymous>:1:38217)
-    at Object.render (eval at <anonymous> ((index):1:17418), <anonymous>:1:18319)
-    at Object.loop (eval at <anonymous> ((index):1:17418), <anonymous>:1:17154)
-
-Maybe something with the way I reset the savegame?  So I never had a starting time?
 
  - Release build needs to keep the clear savegame on title? 
  
- (c - to clear save game ... c - to really do it ... savegame done) ... 
+ (c - clear save game ... c - REALLY clear save game ... savegame done) ... 
  
  Play sound on each c
 
- ... so it is done correctly
 
-
+---
 
  - hero gfx problems
  - redraw spider!

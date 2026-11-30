@@ -187,6 +187,7 @@ function templeTextDraw(ctx, s) {
 		const [x, y] = templeButtonSpot(t, 0);
 		hudText(ctx, "Music " + (musicOn ? "ON" : "OFF"), x, y - s * 1.2, s / 2);
 	} else if (player.place == PLACE_TEMPLE && camZoomedToLair() && t.win) {
+		if (!player.won) return; // until templeWin, after the zoom: no best time may exist yet
 		hudText(ctx, "Temple of Victory", W / 2, s * 3, s * 0.8);
 		hudText(ctx, "You won in " + templeTime(player.won), W / 2, s * 4, s / 2);
 		hudText(ctx, "Best time " + templeTime(localStorage[BEST_KEY]), W / 2, s * 5, s / 2);

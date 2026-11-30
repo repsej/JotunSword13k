@@ -1,0 +1,17 @@
+<script>
+	/* make zip-cheat: all realms open, every lair found, level 20 stats, lots of gold, and made-up times and gold for
+	entering each realm, so the Temple of Victory has a full log. Seeded only when there's no save, so clearing
+	storage (also on the title screen) starts it again. 45 = the lair count with the fixed seed. */
+	if (!localStorage.jotun13k) {
+		let time = 0,
+			gold = 0;
+		const log = [...Array(9)].map((_, i) => [
+			(time += i && 60 + Math.random() * 400),
+			(gold += i && Math.round(Math.random() * 2e4 * i)),
+		]);
+		time += 60 + Math.random() * 400;
+		localStorage.jotun13k = JSON.stringify([
+			Array(9).fill(3), Array(45).fill(1), 0, 1 / 6, 5 / 6, -1, -1, 1e7, Array(7).fill(19), time, 0, log, []
+		]);
+	}
+</script>

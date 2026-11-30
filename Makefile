@@ -4,6 +4,7 @@
 #   make dev             dev build + http://localhost:3216 + rebuild and browser reload on changes (Ctrl-C stops)
 #   make zip             production dist/a.zip, checked against the 13,312 byte limit
 #   make zip RRSECS=600  same, but lets roadroller search for 600 s (-OO) instead of -O2. For the final build.
+#   make zip-cheat       the last make zip with an all-open save (tools/cheat.html), served on http://localhost:3217/cheat.html
 #   make check           type-check src/js (tsconfig.json) with tsc
 #   make format          format the sources with Prettier (.prettierrc.json: only files starting with /** @format */)
 #   make clean
@@ -70,7 +71,18 @@ zip: dist/index.js
 	cd $(P) && zip -qX9 ../a.zip index.html && ../../$(BIN)/advzip --recompress -4 -i 1000 ../a.zip
 	@z=$$(wc -c < dist/a.zip); echo; echo "zip: $$((z)) bytes, $$(($(LIMIT) - z)) left of $(LIMIT)"; test $$z -le $(LIMIT)
 
-clean:
-	rm -rf dist/index.html dist/index.js dist/stamp dist/a.zip $(TILES) $(P)
+# For testing locally only. Uses the last make zip as it is, so run that first after changes. So it can't be uploaded
+# by mistake, the page is cheat.html, not index.html, and random padding puts its zip far over the limit.
+# Its own port, so its saves don't mix with ./ziptest.sh's.
+zip-cheat:
+	test -f $(P)/index.html || $(MAKE) zip
+	rm -rf dist/cheat dist/cheat-NOT-FOR-UPLOAD.zip && mkdir -p dist/cheat
+	{ cat tools/cheat.html $(P)/index.html; printf '<!--'; head -c 14000 /dev/urandom | base64; printf '%s' '-->'; } > dist/cheat/cheat.html
+	cd dist/cheat && zip -qX9 ../cheat-NOT-FOR-UPLOAD.zip cheat.html
+	@echo "dist/cheat-NOT-FOR-UPLOAD.zip: $$(wc -c < dist/cheat-NOT-FOR-UPLOAD.zip) bytes (over $(LIMIT) on purpose)"
+	@echo "http://localhost:3217/cheat.html (Ctrl-C stops)"; $(BIN)/http-server dist/cheat -p 3217 -c-1 -s
 
-.PHONY: all dev zip check format clean
+clean:
+	rm -rf dist/index.html dist/index.js dist/stamp dist/a.zip $(TILES) $(P) dist/cheat dist/cheat-NOT-FOR-UPLOAD.zip
+
+.PHONY: all dev zip zip-cheat check format clean
