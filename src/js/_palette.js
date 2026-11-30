@@ -9,7 +9,7 @@ const PALETTE_DARK = [
 	[0.64, 0.27, -1.6],
 	[0.29, 0.43, -2],
 ];
-const PAL_COUNT = 19; // in the string. Darkened copies follow, PAL_COUNT apart.
+const PAL_COUNT = 18; // in the string. Darkened copies follow, PAL_COUNT apart.
 
 // [light, mid, dark] for tileset colours 1, 2 and 3. One string, as that's fewer bytes.
 // prettier-ignore
@@ -24,15 +24,14 @@ const PALETTES = PALETTE_DARK.flatMap(([a, b, o]) => (
 	"db8 853 321," + // 7 brown
 	"fff 9ce 479," + // 8 ice
 	"ffd dc9 764," + // 9 bone
-	"888 223 000," + // 10 shadow
-	"9ed 398 132," + // 11 sea
-	"fe9 d92 740," + // 12 gold
-	"ddd ddd ddd," + // 13 hit
-	"000 000 000," + // 14 black
-	"fcd b6a 634," + // 15 pink, soft: the player is the strong one
-	"aef 49c 136," + // 16 cyan
-	"fff ff8 db4,"  + // 17 bright gold, legendaries blink to it
-	"fca e3c 516" // 18 player only: strong magenta, unlike any monster
+	"9ed 398 132," + // 10 sea
+	"fe9 d92 740," + // 11 gold
+	"ddd ddd ddd," + // 12 hit
+	"000 000 000," + // 13 black
+	"fcd b6a 634," + // 14 pink, soft: the player is the strong one
+	"aef 49c 136," + // 15 cyan
+	"fff ff8 db4,"  + // 16 bright gold, legendaries blink to it
+	"fca e3c 516" // 17 player only: strong magenta, unlike any monster
 )
 	.split(",")
 	.map((p) => p.split(" ").map((c, i) => {
@@ -46,8 +45,8 @@ const PAL_YELLOW = 4;
 const PAL_GREY = 5;
 const PAL_FIRE = 6;
 const PAL_HOME = 7; // brown
-const PAL_GOLD = 12;
-const PAL_GOLD_BRIGHT = 17;
-const PAL_HIT = 13;
-const PAL_BLACK = 14;
-const PAL_PLAYER = 18;
+const PAL_GOLD = 11;
+const PAL_GOLD_BRIGHT = 16;
+const PAL_HIT = 12;
+const PAL_BLACK = 13;
+const PAL_PLAYER = 17;

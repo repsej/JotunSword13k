@@ -5,7 +5,7 @@
 const HOME_REALM = 1;
 // By realm: Strength red, Health pink, Movement cyan, Length blue, Fury fire, Luck green, Healing purple, Knowledge ice,
 // Victory gold. Not grey (closed), yellow (lit) or brown (Home).
-const TEMPLE_PALETTES = [1, 15, 16, 2, 6, 0, 3, 8, 12];
+const TEMPLE_PALETTES = [1, 14, 15, 2, 6, 0, 3, 8, 11];
 const KNOWLEDGE_REALM = 8;
 const KNOWLEDGE_COLUMNS = 4;
 const KNOWLEDGE_PAGE = 12; // monsters
