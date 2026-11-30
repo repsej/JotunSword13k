@@ -227,7 +227,7 @@ function templeTextDraw(ctx, s) {
 		);
 		// The monsters killed dance as in the lairs, the others' boxes stay empty
 		KNOWLEDGE.slice(templePage * KNOWLEDGE_PAGE, (templePage + 1) * KNOWLEDGE_PAGE).forEach(([, type, version], i) => {
-			const [tile, , , , speed, , , , name] = MONSTERS[type],
+			const [tile, , , , speed, , , name] = MONSTERS[type],
 				[dir, flipY, grow] = monsterDance(
 					tile,
 					Math.floor((engine.last / 1000) * monsterDanceRate(tile, speed) + i) % 2 ? -1 : 1

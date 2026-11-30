@@ -128,7 +128,7 @@ function debugSprite(type, version) {
 /** The same numbers as the Monster constructor */
 /** level: the version's start level if not given */
 function debugMonster(type, version, level = MONSTERS[type][2] * MONSTER_VERSIONS[version]) {
-	const [, size, , hp, speed, terrains, , , name] = MONSTERS[type];
+	const [, size, , hp, speed, terrains, , name] = MONSTERS[type];
 	return {
 		level,
 		name,
@@ -140,9 +140,37 @@ function debugMonster(type, version, level = MONSTERS[type][2] * MONSTER_VERSION
 	};
 }
 
-/** Lairs, then monsters, then balance, then off */
+/** Variants, then lairs, monsters, balance, then off */
 function debugTablesNext() {
-	(debugOpen == "lairs" ? debugMonstersToggle : debugOpen ? debugBalanceToggle : debugLairsToggle)();
+	(
+		({
+			variants: debugLairsToggle,
+			lairs: debugMonstersToggle,
+			monsters: debugBalanceToggle,
+			balance: debugBalanceToggle,
+		})[debugOpen] || debugVariantsToggle
+	)();
+}
+
+/** Each monster in its 4 versions side by side, to compare the palettes. Click a row to hear it. */
+function debugVariantsToggle() {
+	debugTable(
+		"variants",
+		["lvl", "name", ...DEBUG_VERSIONS, "palette"],
+		() =>
+			MONSTERS.map(([, , level, , , , pal, name], type) => [
+				level,
+				name,
+				...MONSTER_VERSIONS.map((_, version) => ({ v: version, html: debugSprite(type, version), type })),
+				pal,
+			]),
+		0,
+		undefined,
+		undefined,
+		(row) => {
+			monsterVoice(MONSTERS[row[2].type]).playNotePure(0, 0, 1);
+		}
+	);
 }
 
 /**
@@ -243,7 +271,7 @@ function debugLairsToggle() {
 				.filter((l) => !l.temple && (!player.place || l.zone == player.camZone)) // the zone's, all on the map
 				.map((l) => {
 					const monsters = l.monsters.map(([type, version, level]) => debugMonster(type, version, level));
-					const names = l.monsters.map(([type, version]) => MONSTER_VERSION_NAMES[version] + MONSTERS[type][8]);
+					const names = l.monsters.map(([type, version]) => MONSTER_VERSION_NAMES[version] + MONSTERS[type][7]);
 					const sum = (key) => monsters.reduce((s, m) => s + m[key], 0);
 					const band = terrainThresholds.findIndex(
 						(t) => terrainHeight(l.x * widthInPixels, l.y * heightInPixels) <= t
