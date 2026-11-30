@@ -15,17 +15,6 @@ MUST TODO:
 
 
 
-Re-analyze the code for size.
-
-ultrathink
-
-Check the size for each feature in the game ... I think some of them has gotton unnessearly complex/long.
-
-Eg, the island drawing, sound effects, particles, burst, temple of knowledge, palettes, graphics, monsters in lairs, music ? ... 
-
-Other features ?
-
-Try estimate what each contributes to the final size.
 
 
 
