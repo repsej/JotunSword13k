@@ -252,13 +252,9 @@ class RandomGenerator
 //		return valueB + (valueA - valueB) * abs(this.seed % 1e8) / 1e8;
     }
 
-    /** Returns a floored seeded random value the two values passed in
-    *  @param {Number} valueA
-    *  @param {Number} [valueB]
+    /** Returns a floored seeded random value from 0 up to n
+    *  @param {Number} n
     *  @return {Number} */
-    int(valueA, valueB=0) { return Math.floor(this.float(valueA, valueB)); }
+    int(n) { return Math.floor(this.float(n)); }
 
-    /** Randomly returns either -1 or 1 deterministically
-    *  @return {Number} */
-    sign() { return this.float() > .5 ? 1 : -1; }
 }

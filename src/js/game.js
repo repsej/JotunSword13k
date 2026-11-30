@@ -1,6 +1,6 @@
 /** @format */
 
-const engine = new Engine(document.getElementById("game"));
+const engine = new Engine(window["game"]);
 
 // The files after this one aren't set up until the whole script has run
 onload = () => {

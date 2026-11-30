@@ -18,17 +18,17 @@ class Sound {
 	/** @param {Array} zzfxSound ZzFX parameters, ex. [.5,.5]. Index 1 is the pitch randomness. */
 	constructor(zzfxSound) {
 		this.randomness = zzfxSound[1] || 0;
-		this.sampleChannels = [zzfxG(...zzfxSound)];
+		this.samples = zzfxG(...zzfxSound);
 	}
 
 	/** Plays the sound, with its pitch randomized a little */
 	play() {
-		playSamples(this.sampleChannels, 1, 1 + this.randomness * rand(-1, 1));
+		playSamples(this.samples, 1, 1 + this.randomness * rand(-1, 1));
 	}
 
 	// JRA: music notes. `when` = audioContext time to start at (for exact music timing), undefined = now
 	playNotePure(semitoneOffset, pan, vol, when) {
-		playSamples(this.sampleChannels, vol, 2 ** (semitoneOffset / 12), pan, when);
+		playSamples(this.samples, vol, 2 ** (semitoneOffset / 12), pan, when);
 	}
 }
 
@@ -37,13 +37,13 @@ let audioSuspended = false;
 
 /**
  * Plays audio samples
- * @param {Array} sampleChannels arrays of samples, one per channel
+ * @param {number[]} samples mono
  * @param {number} volume
  * @param {number} rate playback rate
  * @param {number} [pan] stereo pan, -1 to 1
  * @param {number} [when] audioContext time to start at, undefined = now
  */
-function playSamples(sampleChannels, volume, rate, pan, when) {
+function playSamples(samples, volume, rate, pan, when) {
 	// Prevent sounds from building up if they can't be played
 	const audioWasSuspended = audioSuspended;
 	if ((audioSuspended = audioContext.state != "running")) {
@@ -51,9 +51,9 @@ function playSamples(sampleChannels, volume, rate, pan, when) {
 		if (audioWasSuspended) return;
 	}
 
-	const buffer = audioContext.createBuffer(sampleChannels.length, sampleChannels[0].length, zzfxR),
+	const buffer = audioContext.createBuffer(1, samples.length, zzfxR),
 		source = audioContext.createBufferSource();
-	sampleChannels.forEach((c, i) => buffer.getChannelData(i).set(c));
+	buffer.getChannelData(0).set(samples);
 	source.buffer = buffer;
 	source.playbackRate.value = rate;
 
@@ -142,9 +142,8 @@ function zzfxG
     {
         if (!(++c%(bitCrush*100|0)))                   // bit crush
         {
-            s = shape? shape>1? shape>2? shape>3?      // wave shape
-                Math.sin(t**3) :                       // 4 noise
-                clamp(Math.tan(t),1,-1):               // 3 tan
+            s = shape? shape>1? shape>2?
+                Math.sin(t**3) :
                 1-(2*t/PI2%2+2)%2:                     // 2 saw
                 1-4*abs(Math.round(t/PI2)-t/PI2):      // 1 triangle
                 Math.sin(t);                           // 0 sin

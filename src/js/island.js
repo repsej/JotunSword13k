@@ -13,7 +13,9 @@ const SCALE = 300; // lower = smaller features
 // ---------- shading (sun from top left) ----------
 const SHADE_STRENGTH = 1.1;
 const SHADE_MAX = 0.5; // soft limit
-const SUN_HEIGHT = 1.2; // lower = longer shading
+// Light direction (x = y), normalised: a sun height of 1.2. Rounded, as uglify folds the maths into 16-digit numbers.
+const SUN_XY = -0.54;
+const SUN_Z = 0.65; // higher = shorter shading
 const HEIGHT_EXAGGERATION = 5;
 const SHADE_BLUR_FINE = 1; // world pixels
 const SHADE_BLUR_COARSE = 3;
@@ -172,7 +174,6 @@ const REVEAL_ORDER = [7, 8, 9, 6, 5, 4, 1, 2, 3].map((n) => n - 1);
 const START_ZONE = REVEAL_ORDER[0];
 const ZONE_FADE_MS = 1500;
 const ZONE_LINE_WIDTH = 2;
-const ZONE_LINE_COLOR = "0,0,0";
 const ZONE_LINE_ALPHA = 0.35;
 
 /**
@@ -355,10 +356,9 @@ function buildLightMap() {
 	let fine = blurHeights(heights, w, h, SHADE_BLUR_FINE * R);
 	let coarse = keepPeaks(blurHeights(heights, w, h, SHADE_BLUR_COARSE * R), fine);
 
-	let lLen = Math.sqrt(2 + SUN_HEIGHT * SUN_HEIGHT);
-	let lx = -1 / lLen;
-	let ly = -1 / lLen;
-	let lz = SUN_HEIGHT / lLen;
+	let lx = SUN_XY;
+	let ly = SUN_XY;
+	let lz = SUN_Z;
 
 	let slopeScale = HEIGHT_EXAGGERATION * R;
 
@@ -403,7 +403,7 @@ function drawZoneLines(ctx) {
 	let alpha = ZONE_LINE_ALPHA * Math.max(0, Math.min(1, (GRID - cam.zoom) / (GRID - 1)));
 	if (alpha <= 0) return;
 
-	ctx.fillStyle = `rgba(${ZONE_LINE_COLOR},${alpha})`;
+	ctx.fillStyle = `rgba(0,0,0,${alpha})`;
 
 	let [left, top] = islandWorldToScreen(0, 0);
 	let [right, bottom] = islandWorldToScreen(widthInPixels, heightInPixels);
@@ -433,7 +433,6 @@ function drawPixels(ctx, img) {
 	islandCanvas.width = img.width;
 	islandCanvas.height = img.height;
 	islandCtx.putImageData(img, 0, 0);
-	ctx.imageSmoothingEnabled = false; // reset by every canvas resize
 	ctx.drawImage(islandCanvas, 0, 0, img.width * PIXEL_SIZE, img.height * PIXEL_SIZE);
 }
 

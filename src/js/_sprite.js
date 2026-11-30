@@ -46,7 +46,6 @@ function drawTile(ctx, tile, pal, x, y, s = 1, tilesWide = 1) {
 				}
 			}
 	}
-	ctx.imageSmoothingEnabled = false; // reset by every canvas resize
 	ctx.drawImage(c, x, y, w * s, TILE_SIZE * s);
 }
 

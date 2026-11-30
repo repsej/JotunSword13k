@@ -13,7 +13,7 @@ class Engine {
 		this.ctx = canvas.getContext("2d");
 
 		this.resize();
-		window.addEventListener("resize", () => this.resize());
+		onresize = () => this.resize();
 
 		this.keys = {};
 		this.keysLast = {};
@@ -24,7 +24,7 @@ class Engine {
 			this.keys[key] = true;
 		});
 
-		window.addEventListener("keyup", (e) => (this.keys[ENGINE_KEYS[e.code] || e.key] = false));
+		onkeyup = (e) => (this.keys[ENGINE_KEYS[e.code] || e.key] = false);
 		window.onblur = () => (this.keys = {}); // no keyup comes while another window has focus
 
 		// Canvas pixels. Kept until something uses it and sets it to 0.
@@ -53,6 +53,7 @@ class Engine {
 	resize() {
 		this.canvas.width = window.innerWidth;
 		this.canvas.height = window.innerHeight;
+		this.ctx.imageSmoothingEnabled = false; // reset by every canvas resize
 	}
 
 	add(obj) {

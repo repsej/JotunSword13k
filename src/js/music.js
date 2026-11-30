@@ -103,7 +103,7 @@ function createMusic(level) {
 	musicSongLength = melody.length - 2;
 }
 
-let vol = 0.5;
+const MUSIC_VOLUME = 0.5;
 const MUSIC_KEY = "jotun13kMusic";
 let musicOn = +(localStorage[MUSIC_KEY] ?? 1);
 
@@ -154,7 +154,7 @@ function musicUpdate() {
 		let semitone = pat[(beat % (pat.length - 2)) + 2];
 
 		if (typeof semitone == "number" && !isNaN(semitone)) {
-			instrument.playNotePure(semitone, pan, vol, when);
+			instrument.playNotePure(semitone, pan, MUSIC_VOLUME, when);
 		}
 	}
 }
