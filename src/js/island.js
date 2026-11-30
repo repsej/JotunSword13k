@@ -173,8 +173,7 @@ const GRID = 3;
 const REVEAL_ORDER = [7, 8, 9, 6, 5, 4, 1, 2, 3].map((n) => n - 1);
 const START_ZONE = REVEAL_ORDER[0];
 const ZONE_FADE_MS = 1500;
-const ZONE_LINE_WIDTH = 2;
-const ZONE_LINE_ALPHA = 0.35;
+const ZONE_LINE_DARK = 0.25; // on the overview map, fading out zooming in: pixels whose next one down-right is in another zone
 
 /**
  * fade: 0 fog, 1 visible. open: its temple has been shown open.
@@ -399,24 +398,6 @@ function sampleMap(map, x, y) {
 const islandCanvas = document.createElement("canvas");
 const islandCtx = /** @type {CanvasRenderingContext2D} */ (islandCanvas.getContext("2d"));
 
-function drawZoneLines(ctx) {
-	let alpha = ZONE_LINE_ALPHA * Math.max(0, Math.min(1, (GRID - cam.zoom) / (GRID - 1)));
-	if (alpha <= 0) return;
-
-	ctx.fillStyle = `rgba(0,0,0,${alpha})`;
-
-	let [left, top] = islandWorldToScreen(0, 0);
-	let [right, bottom] = islandWorldToScreen(widthInPixels, heightInPixels);
-	let half = ZONE_LINE_WIDTH / 2;
-
-	for (let k = 1; k < GRID; k++) {
-		let x = Math.round(left + ((right - left) * k) / GRID - half);
-		let y = Math.round(top + ((bottom - top) * k) / GRID - half);
-		ctx.fillRect(x, top, ZONE_LINE_WIDTH, bottom - top);
-		ctx.fillRect(left, y, right - left, ZONE_LINE_WIDTH);
-	}
-}
-
 function fogColor(x, y) {
 	const v = 20 + 25 * smoothNoise(x * 0.3, y * 0.3) + 8 * smoothNoise(x * 2000, y * 2000);
 	return [v, v + 6, v + 14];
@@ -475,11 +456,13 @@ function islandDraw() {
 	const rows = img.height;
 
 	let waterLevel = terrainThresholds[1];
+	const lineLight = 1 - ZONE_LINE_DARK * clamp((GRID - cam.zoom) / (GRID - 1));
 
 	for (let py = 0; py < rows; py++) {
 		for (let px = 0; px < cols; px++) {
-			let x = (px - widthInPixels / 2) / cam.zoom + cam.x + widthInPixels / 2;
-			let y = (py - heightInPixels / 2) / cam.zoom + cam.y + heightInPixels / 2;
+			// Each pixel's centre, so one on a zone border goes to the zone covering most of it, the same on every side
+			let x = (px + 0.5 - widthInPixels / 2) / cam.zoom + cam.x + widthInPixels / 2;
+			let y = (py + 0.5 - heightInPixels / 2) / cam.zoom + cam.y + heightInPixels / 2;
 
 			let zone = islandZoneAt(x, y);
 			let fade = zone < 0 ? 1 : zones[zone].fade;
@@ -517,6 +500,10 @@ function islandDraw() {
 				rgb = rgb.map((c, k) => c * fade + fog[k] * (1 - fade));
 			}
 
+			// One screen pixel on, so the line stays as thin while zooming
+			const next = islandZoneAt(x + 1 / cam.zoom, y + 1 / cam.zoom);
+			if (next >= 0 && next != zone) rgb = rgb.map((c) => c * lineLight);
+
 			const i = (py * cols + px) * 4;
 			img.data.set(rgb, i);
 			img.data[i + 3] = 255;
@@ -525,6 +512,5 @@ function islandDraw() {
 
 	drawPixels(ctx, img);
 
-	drawZoneLines(ctx);
 	lairsDraw(ctx);
 }
