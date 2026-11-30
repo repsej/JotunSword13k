@@ -4,11 +4,14 @@ const CAM_ZOOM_TIME = 1000; // ms at Movement level 1, shorter with more: it's t
 const CAM_ZOOM_MIN = 200;
 
 let W, H;
-let widthInPixels, heightInPixels, aspectRatio;
+let widthInPixels, heightInPixels;
+let pixelSize; // screen pixels per island pixel, whole so they stay crisp
 
-const PIXEL_SIZE = 10;
+// Across the screen's shorter side, at any resolution. The island is the same on every screen: its noise is sampled
+// in fractions of the world, so lairs get the same terrain on every device.
+const ISLAND_PIXELS = 90;
 const WARP_FACTOR = 2;
-const SCALE = 300; // lower = smaller features
+const ISLAND_FEATURES = 3; // noise units across the world, higher = smaller features
 
 // ---------- shading (sun from top left) ----------
 const SHADE_STRENGTH = 1.1;
@@ -121,19 +124,19 @@ let cam = {
 };
 
 // World coordinates are island pixels: at zoom 1 with the camera at 0,0, world (x, y) is at canvas pixel
-// (x * PIXEL_SIZE, y * PIXEL_SIZE).
+// (x * pixelSize, y * pixelSize).
 
 function islandWorldToScreen(x, y) {
 	return [
-		((x - cam.x - widthInPixels / 2) * cam.zoom + widthInPixels / 2) * PIXEL_SIZE,
-		((y - cam.y - heightInPixels / 2) * cam.zoom + heightInPixels / 2) * PIXEL_SIZE,
+		((x - cam.x - widthInPixels / 2) * cam.zoom + widthInPixels / 2) * pixelSize,
+		((y - cam.y - heightInPixels / 2) * cam.zoom + heightInPixels / 2) * pixelSize,
 	];
 }
 
 function islandScreenToWorld(sx, sy) {
 	return [
-		(sx / PIXEL_SIZE - widthInPixels / 2) / cam.zoom + cam.x + widthInPixels / 2,
-		(sy / PIXEL_SIZE - heightInPixels / 2) / cam.zoom + cam.y + heightInPixels / 2,
+		(sx / pixelSize - widthInPixels / 2) / cam.zoom + cam.x + widthInPixels / 2,
+		(sy / pixelSize - heightInPixels / 2) / cam.zoom + cam.y + heightInPixels / 2,
 	];
 }
 
@@ -298,10 +301,12 @@ function lightAt(field, i, stride, scale, lx, ly, lz) {
 
 /** Below 0 is open sea */
 function terrainHeight(x, y) {
-	let h = landscapeValue((x * PIXEL_SIZE) / SCALE / aspectRatio, (y * PIXEL_SIZE) / SCALE) * 5;
+	const fx = x / widthInPixels,
+		fy = y / heightInPixels;
+	let h = landscapeValue(fx * ISLAND_FEATURES, fy * ISLAND_FEATURES) * 5;
 
-	let nx = x / widthInPixels - 0.5;
-	let ny = y / heightInPixels - 0.5;
+	let nx = fx - 0.5;
+	let ny = fy - 0.5;
 
 	// Superellipse
 	let dist = (Math.abs(nx) ** ISLAND_SQUARENESS + Math.abs(ny) ** ISLAND_SQUARENESS) ** (1 / ISLAND_SQUARENESS);
@@ -317,7 +322,7 @@ function terrainHeight(x, y) {
 		h += (Math.round(h / CLIFF_STEP) * CLIFF_STEP - h) * wild * CLIFFS;
 	}
 
-	if (h > 0.07) h += smoothNoise(x * 5, y * 5) * 0.2;
+	if (h > 0.07) h += smoothNoise(fx * 720, fy * 450) * 0.2; // about 5 per island pixel on a 1440 x 900 screen
 
 	return h;
 }
@@ -406,8 +411,7 @@ function fogColor(x, y) {
 
 /** One pixel per island pixel */
 function islandPixels() {
-	// Not widthInPixels: the title screen draws before islandPrepare sees a resize
-	return new ImageData(Math.ceil(engine.canvas.width / PIXEL_SIZE), Math.ceil(engine.canvas.height / PIXEL_SIZE));
+	return new ImageData(Math.ceil(widthInPixels), Math.ceil(heightInPixels));
 }
 
 /** Scaled up in one drawImage, much faster than a fillRect per pixel */
@@ -415,15 +419,27 @@ function drawPixels(ctx, img) {
 	islandCanvas.width = img.width;
 	islandCanvas.height = img.height;
 	islandCtx.putImageData(img, 0, 0);
-	ctx.drawImage(islandCanvas, 0, 0, img.width * PIXEL_SIZE, img.height * PIXEL_SIZE);
+	ctx.drawImage(islandCanvas, 0, 0, img.width * pixelSize, img.height * pixelSize);
+}
+
+/** From the canvas, also on the title screen */
+function islandSize() {
+	W = engine.canvas.width;
+	H = engine.canvas.height;
+	pixelSize = Math.max(1, Math.round(Math.min(W, H) / ISLAND_PIXELS));
+	widthInPixels = W / pixelSize;
+	heightInPixels = H / pixelSize;
 }
 
 // Called from the title screen too, so the first game frame isn't slow
 function islandPrepare() {
 	// World coordinates follow the screen size, so things stay put on the island
-	const sx = engine.canvas.width / W,
-		sy = engine.canvas.height / H;
-	if (W && (sx != 1 || sy != 1)) {
+	const oldW = widthInPixels,
+		oldH = heightInPixels;
+	islandSize();
+	const sx = widthInPixels / oldW,
+		sy = heightInPixels / oldH;
+	if (oldW && (sx != 1 || sy != 1)) {
 		cam.x *= sx;
 		cam.y *= sy;
 		for (const o of engine.objects) {
@@ -432,12 +448,6 @@ function islandPrepare() {
 			o.target = 0;
 		}
 	}
-
-	W = engine.canvas.width;
-	H = engine.canvas.height;
-	aspectRatio = W / H;
-	widthInPixels = W / PIXEL_SIZE;
-	heightInPixels = H / PIXEL_SIZE;
 
 	let key = lightMapSettingsKey();
 	if (key !== lightMapKey) {

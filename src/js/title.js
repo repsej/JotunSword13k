@@ -53,9 +53,8 @@ function titleStart() {
 
 function titleDraw() {
 	const ctx = engine.ctx;
-	// The globals, so the turn-screen check in Engine.loop sees the title's size too
-	W = engine.canvas.width;
-	H = engine.canvas.height;
+	// Sets W and H too, so the turn-screen check in Engine.loop sees the title's size
+	islandSize();
 	const t = engine.last / 1000;
 
 	// Drawn faintly over the last frame without clearing, so it blends into soft trails

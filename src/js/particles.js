@@ -87,7 +87,7 @@ class Sparkle extends Effect {
 	/** Over a world rectangle */
 	constructor(x, y, w, h, life, density = SPARKLE_DENSITY) {
 		super({ x, y }, life);
-		const z = (PIXEL_SIZE * cam.zoom) / 100; // hundreds of screen pixels per world pixel
+		const z = (pixelSize * cam.zoom) / 100; // hundreds of screen pixels per world pixel
 		this.parts = [...Array(Math.ceil(density * w * h * z * z))].map(() => [
 			x + Math.random() * w,
 			y + Math.random() * h,
@@ -110,6 +110,6 @@ class Sparkle extends Effect {
 }
 
 function sparkleLair(l) {
-	const s = (SPARKLE_LAIR * spriteScale() * TILE_SIZE) / PIXEL_SIZE / cam.zoom;
+	const s = (SPARKLE_LAIR * spriteScale() * TILE_SIZE) / pixelSize / cam.zoom;
 	engine.add(new Sparkle(l.x * widthInPixels - s / 2, l.y * heightInPixels - s / 2, s, s, ZONE_FADE_MS / 1000));
 }

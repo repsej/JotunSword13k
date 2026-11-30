@@ -95,5 +95,5 @@ function creatureGrow(size, max, first, value) {
 
 /** World pixels this frame. speed: screen sides per second, at every zoom. */
 function creatureStep(speed, dt) {
-	return (speed * Math.min(W, H) * dt) / PIXEL_SIZE / cam.zoom;
+	return (speed * Math.min(W, H) * dt) / pixelSize / cam.zoom;
 }

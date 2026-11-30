@@ -8,13 +8,25 @@ MUST TODO:
  - Draw temples also on he overland map
 
  - Shorter hint texts
- - No "hit" when hitting a monster: hard fish (42)
+ - No "hit" when hitting a monster: hard fish - lvl 42
+
+
+ - Killed by Fish - lvl 15
+
+
+ - Each monster shall have only one palette.  It is then just darkened for hard and extreeme.  But you shall still be able to tell what the original palette was.
+
+ - Remove the rule about no monster with the same palette.
+
+
+ - Instead of knowledge / monster list
+    - Knowledge shows what levels means: dps, movement speed, etc.
+	- Crit stat
 
 
 
 
-
- - Island pixel size needs be calculated to look nicely pixelated in all resolutions?
+A thought ... shouldn't island pixel size be calculated to look nicely pixelated in all resolutions?
 
 ----------------------------------------------------------------------------------------
 
