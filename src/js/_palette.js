@@ -1,18 +1,19 @@
 /** @format */
 
 // Hard and extreme monsters have their palette darkened and greyer, with more contrast so it stays recognisable. The
-// light colour stays as it is.
-// By version: [brightness, contrast around mid grey, saturation].
+// light colour stays as it is. By version: each digit becomes a * digit + b * the colour's grey + c. Brightness f,
+// contrast k (around 7.5) and saturation s give a = f k s, b = f k (1 - s), c = 7.5 f (1 - k).
+// Hard: f .7, k 1.3, s .7. Extreme: f .45, k 1.6, s .4.
 const PALETTE_DARK = [
-	[1, 1, 1],
-	[0.7, 1.3, 0.7],
-	[0.45, 1.6, 0.4],
+	[1, 0, 0],
+	[0.64, 0.27, -1.6],
+	[0.29, 0.43, -2],
 ];
 const PAL_COUNT = 19; // in the string. Darkened copies follow, PAL_COUNT apart.
 
 // [light, mid, dark] for tileset colours 1, 2 and 3. One string, as that's fewer bytes.
 // prettier-ignore
-const PALETTES = PALETTE_DARK.flatMap(([f, k, sat]) => (
+const PALETTES = PALETTE_DARK.flatMap(([a, b, o]) => (
 	"de9 9a4 341," + // 0 green
 	"fcc c45 411," + // 1 red
 	"abf 25a 006," + // 2 blue
@@ -37,7 +38,7 @@ const PALETTES = PALETTE_DARK.flatMap(([f, k, sat]) => (
 	.map((p) => p.split(" ").map((c, i) => {
 		const v = [...c].map((d) => parseInt(d, 16)),
 			grey = (v[0] + v[1] + v[2]) / 3;
-		return "#" + (i ? v.map((d) => (clamp(((grey + (d - grey) * sat - 7.5) * k + 7.5) * f, 0, 15) | 0).toString(16)).join("") : c);
+		return "#" + (i ? v.map((d) => (clamp(a * d + b * grey + o, 0, 15) | 0).toString(16)).join("") : c);
 	})));
 
 const PAL_RED = 1;
