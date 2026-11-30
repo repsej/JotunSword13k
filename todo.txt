@@ -1,6 +1,6 @@
 MUST TODO:
 
- - music on off dont need its own key
+ - music on off dont need its own save key
 
  - reenable f12 and reload ... to annoying they are gone ... 
 

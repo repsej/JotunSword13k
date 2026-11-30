@@ -20,7 +20,8 @@ class Engine {
 
 		window.addEventListener("keydown", (e) => {
 			const key = ENGINE_KEYS[e.code] || e.key;
-			e.preventDefault(); // so the page doesn't scroll when pressing arrows or space and no page navigate back
+			// Only arrows: Cmd + arrow goes back or forward in the browser. Other keys stay the browser's (F12, Cmd+R).
+			if (key.startsWith("Arrow")) e.preventDefault();
 			this.keys[key] = true;
 		});
 
