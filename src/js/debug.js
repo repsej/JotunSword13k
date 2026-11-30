@@ -366,6 +366,109 @@ function debugStatsToggle() {
 	);
 }
 
+// ---------- monster voice editor ----------
+
+// The ZzFX parameters: name, slider min, max, step, default. Index 1 is the Sound class's pitch randomness.
+const DEBUG_ZZFX = [
+	["volume", 0, 3, 0.05, 1],
+	["randomness", 0, 1, 0.01, 0],
+	["frequency", 20, 3000, 1, 220],
+	["attack", 0, 1, 0.01, 0],
+	["sustain", 0, 1, 0.01, 0],
+	["release", 0, 1, 0.01, 0.1],
+	["shape", 0, 5, 1, 0],
+	["shapeCurve", 0, 5, 0.1, 1],
+	["slide", -100, 100, 0.5, 0],
+	["deltaSlide", -200, 200, 1, 0],
+	["pitchJump", -1000, 1000, 10, 0],
+	["pitchJumpTime", 0, 1, 0.01, 0],
+	["repeatTime", 0, 0.5, 0.005, 0],
+	["noise", 0, 5, 0.1, 0],
+	["modulation", -200, 200, 1, 0],
+	["bitCrush", 0, 1, 0.01, 0],
+	["delay", 0, 0.5, 0.005, 0],
+	["sustainVolume", 0, 1, 0.01, 1],
+	["decay", 0, 0.5, 0.01, 0],
+	["tremolo", 0, 1, 0.01, 0],
+	["filter", -5000, 5000, 10, 0],
+];
+let debugVoiceDiv;
+
+/**
+ * "5": sliders for MONSTER_VOICES. A change plays the voice, goes live in the game (the dodo's squawk too) and is
+ * logged in the console, ready to paste. The buttons play it as each monster that has it, in each version.
+ */
+function debugVoicesToggle() {
+	if (debugVoiceDiv) return (debugVoiceDiv = debugVoiceDiv.remove());
+	let voice = 1;
+	const div = (debugVoiceDiv = document.createElement("div")),
+		users = (v) => MONSTERS.filter((type) => type[8] == v).map((type) => type[7]),
+		text = (p) =>
+			"[" +
+			p
+				.map((v, i) => (v == DEBUG_ZZFX[i][4] ? "" : String(+v.toFixed(3)).replace(/^(-?)0\./, "$1.")))
+				.join(",")
+				.replace(/,+$/, "") +
+			"]",
+		values = () =>
+			[...div.querySelectorAll("input[type=number]")]
+				.map((el) => /** @type {HTMLInputElement} */ (el))
+				.map((el) => +el.value),
+		play = () => new Sound(values()).playNotePure(0, 0, 1),
+		draw = () => {
+			const p = DEBUG_ZZFX.map(([, , , , def], i) => MONSTER_VOICES[voice][i] ?? def);
+			div.innerHTML =
+				"<select>" +
+				MONSTER_VOICES.map((_, v) => `<option${v == voice ? " selected" : ""}>${v} ${users(v).join(", ")}`).join("") +
+				"</select> <button data-play=1>play</button><table>" +
+				DEBUG_ZZFX.map(
+					([name, min, max, step], i) =>
+						`<tr><td>${name}<td><input type=range data-i=${i} min=${min} max=${max} step=${step} value=${p[i]}>` +
+						`<td><input type=number data-i=${i} step=${step} value=${p[i]} style=width:6em>`
+				).join("") +
+				"</table>" +
+				MONSTERS.map(([, , , , , , , name, v], type) =>
+					v == voice
+						? `<div>${name} ` +
+							DEBUG_VERSIONS.map(
+								(n, version) => `<button data-type=${type} data-version=${version}>${n}</button>`
+							).join("") +
+							"</div>"
+						: ""
+				).join("");
+		};
+	div.style.cssText =
+		"position:fixed;top:0;right:0;max-height:100%;overflow:auto;background:#bbb;color:#000;font:14px monospace;padding:8px";
+	// Typing in the fields mustn't walk the player
+	div.onkeydown = div.onkeyup = (e) => e.stopPropagation();
+	// While dragging, only the other field of the parameter follows. The sound plays on release.
+	div.oninput = (e) => {
+		const t = /** @type {HTMLInputElement} */ (e.target);
+		for (const el of div.querySelectorAll(`[data-i="${t.dataset.i}"]`))
+			/** @type {HTMLInputElement} */ (el).value = t.value;
+	};
+	div.onchange = (e) => {
+		const t = /** @type {HTMLSelectElement} */ (e.target);
+		if (t.tagName == "SELECT") {
+			voice = t.selectedIndex;
+			return draw();
+		}
+		const p = values();
+		MONSTER_VOICES[voice] = p;
+		monsterVoices.length = 0;
+		if (!voice) sound_squark.samples = zzfxG(...p); // the dodo's, played instead of MONSTER_VOICES[0]
+		console.log(text(p) + ", // " + voice + " " + users(voice).join(", "));
+		play();
+	};
+	div.onclick = (e) => {
+		const { play: playIt, type, version } = /** @type {HTMLElement} */ (e.target).dataset;
+		if (playIt) play();
+		if (type) monsterVoice(MONSTERS[+type]).playNotePure(-MONSTER_VOICE_DOWN * +version, 0, 1);
+	};
+	draw();
+	document.body.append(div);
+}
+
 function round2(v) {
 	return Math.round(v * 100) / 100;
 }
