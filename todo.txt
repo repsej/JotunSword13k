@@ -1,43 +1,27 @@
 MUST TODO:
 
- - music on off dont need its own save key .. roll it into the normal save file ...
-
  - Rework monster sounds ... some of them are very bad ... and/or gets annoying whith the hardest monsters
- - Remove all mentions of zone in code ... its a realm ! :)  (and zones as word could return for climate zones)
-
- - Draw temples also on he overland map
 
  - Shorter hint texts
  - No "hit" when hitting a monster: hard fish - lvl 42
 
-
  - Killed by Fish - lvl 15
-
-
- - Each monster shall have only one palette.  It is then just darkened for hard and extreeme.  But you shall still be able to tell what the original palette was.
-
- - Remove the rule about no monster with the same palette.
-
 
  - Instead of knowledge / monster list
     - Knowledge shows what levels means: dps, movement speed, etc.
 	- Crit stat
 
 
+ - Make wild mode better.  Your level matters more ... so everything is dangerous again ... 
 
 
-A thought ... shouldn't island pixel size be calculated to look nicely pixelated in all resolutions?
 
 ----------------------------------------------------------------------------------------
 
-
-
-
-
-
-
-
 MAYBE:
+
+ - Music on off dont need its own save key .. roll it into the normal save file ...
+ - Remove all mentions of zone in code ... its a realm ! :)  (and zones as word could return for climate zones)
 
  - Better monster variaty (climates) (see bottom)
  - Both temples and home should write what the levels mean.
@@ -51,6 +35,10 @@ MAYBE:
 ----------------------------------------------------------------------------------------
 
 DONE:
+ - A thought ... shouldn't island pixel size be calculated to look nicely pixelated in all resolutions?
+ - Each monster shall have only one palette.  It is then just darkened for hard and extreeme.  But you shall still be able to tell what the original palette was.
+ - Remove the rule about no monster with the same palette.
+ - NOPE: Draw temples also on he overland map
  - Enforce landscape mode.  "Turn screen".
  - redraw spider!
  - Release build needs to keep the clear savegame on title? 

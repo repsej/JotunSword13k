@@ -22,10 +22,6 @@ const sound_player_hurt = new Sound(OUCH);
 const ENTER = [.3,,300,.05,.2,.29,,.8,10,,,,,1,,,,.8,.2,,-3402]
 const LEAVE = [.2,,2000,.05,.2,.29,,.8,-5,,,,,1,,,,.8,.2,,-3402]
 
-
-//[.5,,1500,.05,.2,.29,,.8,,-10,,,,1,,,,.8,.2,,-3402]
-
-// Breathy glides up, and down
 const sound_enter = new Sound(ENTER);
 const sound_leave = new Sound(LEAVE);
 
