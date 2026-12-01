@@ -274,9 +274,7 @@ function debugLairsToggle() {
 					const monsters = l.monsters.map(([type, version, level]) => debugMonster(type, version, level));
 					const names = l.monsters.map(([type, version]) => MONSTER_VERSION_NAMES[version] + MONSTERS[type][7]);
 					const sum = (key) => monsters.reduce((s, m) => s + m[key], 0);
-					const band = terrainThresholds.findIndex(
-						(t) => terrainHeight(l.x * widthInPixels, l.y * heightInPixels) <= t
-					);
+					const band = lairBand(l);
 					return [
 						l.level,
 						l.zone,

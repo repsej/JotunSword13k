@@ -37,13 +37,14 @@ let lairOver = 0;
 let lairIn;
 
 function lairsCreate() {
-	islandPrepare(); // lairBand needs the height map
+	islandPrepare(); // lairBand needs the island size
 	for (let zone = 0; zone < GRID * GRID; zone++) {
 		const rng = new RandomGenerator(seed + zone * 9999);
 		// One per quarter, away from the edges so the zoomed in view stays inside the zone
 		const step = REVEAL_ORDER.indexOf(zone);
 		for (let q = 0; q < 4; q++) {
-			// Best: well inside one land terrain, else land, else sea. Sea is bands 0 and 1 (snow is -1, big unsigned).
+			// Best: well inside one land terrain, else well inside the sea, else land. Not on a border, as the name and
+			// the monsters follow the terrain. Sea is bands 0 and 1 (snow is -1, big unsigned).
 			/** @type {Lair} */
 			let l = /** @type {any} */ (0);
 			for (let t = LAIR_TRIES, best = -1; t-- && best < 3;) {
@@ -55,7 +56,7 @@ function lairsCreate() {
 					found: 0,
 					cleared: 0,
 				};
-				const score = (lairBand(c) >>> 0 > 1 ? 2 : 0) + (lairInside(c) ? 1 : 0);
+				const score = (lairInside(c) ? 2 : 0) + (lairBand(c) >>> 0 > 1 ? 1 : 0);
 				if (score > best) {
 					l = c;
 					best = score;
@@ -164,17 +165,17 @@ const LAIR_NAMES = ["Sea", "Sea", "Beach", "Grassland", "Jungle", "Mountain", "S
 
 /** Index in terrainThresholds, -1 = snow */
 function lairBand(l, dx = 0, dy = 0) {
-	// The height map, not terrainHeight, so it matches what islandDraw shows
-	const h = sampleMap(heightMap, (l.x + dx) * widthInPixels, (l.y + dy) * heightInPixels);
+	// Not the height map: that one is built at the screen's resolution, and lairs must be the same on every screen
+	const h = terrainHeight((l.x + dx) * widthInPixels, (l.y + dy) * heightInPixels, 1);
 	return terrainThresholds.findIndex((t) => h <= t);
 }
 
-/** Mostly on one terrain: 3 of 4 points near the sprite's corners in the centre's band */
+/** Well inside one terrain: the points near the sprite's corners in the centre's band */
 function lairInside(l) {
 	const d = PLAYER_SIZE / GRID / 4;
 	let same = 0;
 	for (const dx of [-d, d]) for (const dy of [-d, d]) same += +(lairBand(l, dx, dy) == lairBand(l));
-	return same > 2;
+	return same > 3;
 }
 
 function lairName(l) {

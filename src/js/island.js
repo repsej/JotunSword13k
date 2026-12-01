@@ -299,8 +299,8 @@ function lightAt(field, i, stride, scale, lx, ly, lz) {
 
 // ---------- terrain ----------
 
-/** Below 0 is open sea */
-function terrainHeight(x, y) {
+/** Below 0 is open sea. area: the pixel texture evened out, for the terrain of the area around */
+function terrainHeight(x, y, area) {
 	const fx = x / widthInPixels,
 		fy = y / heightInPixels;
 	let h = landscapeValue(fx * ISLAND_FEATURES, fy * ISLAND_FEATURES) * 5;
@@ -322,7 +322,8 @@ function terrainHeight(x, y) {
 		h += (Math.round(h / CLIFF_STEP) * CLIFF_STEP - h) * wild * CLIFFS;
 	}
 
-	if (h > 0.07) h += smoothNoise(fx * 720, fy * 450) * 0.2; // about 5 per island pixel on a 1440 x 900 screen
+	// About 5 per island pixel on a 1440 x 900 screen. The area gets its average.
+	if (h > 0.07) h += (area ? 0.5 : smoothNoise(fx * 720, fy * 450)) * 0.2;
 
 	return h;
 }
