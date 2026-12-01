@@ -45,9 +45,9 @@ Visits on average to meet each one, from 60,000 wild visits at 230 total stat le
 | legendary skeleton | 12 | ~305 |
 | legendary lich | 540 | ~305 |
 | legendary ogre | 144 | ~290 |
-| extreme ice bear | 45 | ~250 |
+| elite ice bear | 45 | ~250 |
 | legendary fish | 12 | ~250 |
-| extreme frost giant | 85 | ~250 |
+| elite ice giant | 85 | ~250 |
 
 Why:
 

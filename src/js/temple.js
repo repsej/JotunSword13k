@@ -1,7 +1,7 @@
 /** @format */
 
 // Temples and the home are lairs too (temple: 1), so finding, entering, leaving and saving work the same.
-// A temple stays closed until its zone is cleared.
+// A temple stays closed until its realm is cleared.
 const HOME_REALM = 1;
 // By realm: Strength red, Health pink, Movement cyan, Length blue, Fury fire, Luck green, Healing purple, Knowledge ice,
 // Victory gold. Not grey (closed), yellow (lit) or brown (Home).
@@ -37,7 +37,7 @@ function templeAltarDown() {
 	return (TEMPLE_SIZE * min(W, H) - ALTAR_SIZE * spriteScale() * TILE_SIZE) / 2;
 }
 
-/** step: the zone's place in REVEAL_ORDER. The last zone has the Temple of Victory. */
+/** step: the realm's place in REVEAL_ORDER. The last realm has the Temple of Victory. */
 function templeCreate(zone, step) {
 	const stat = STATS.findIndex((s) => s[3] == step + 1),
 		win = +(step == GRID * GRID - 1),
@@ -45,7 +45,7 @@ function templeCreate(zone, step) {
 	if (stat >= 0 || win || know)
 		lairs.push({
 			x: ((zone % GRID) + 0.5) / GRID,
-			y: (floor(zone / GRID) + 0.4) / GRID, // where the player starts in the first zone
+			y: (floor(zone / GRID) + 0.4) / GRID, // where the player starts in the first realm
 			zone,
 			temple: 1,
 			stat,
@@ -68,7 +68,7 @@ function templeOf(zone) {
 	return lairs.find((t) => t.temple && !t.home && t.zone == zone);
 }
 
-/** Opens it once the player sees the cleared zone */
+/** Opens it once the player sees the cleared realm */
 function templeShow(zone) {
 	const z = zones[zone],
 		t = templeOf(zone);

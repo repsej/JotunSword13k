@@ -1,9 +1,9 @@
 /** @format */
 
-// Hard and extreme monsters have their palette darkened and greyer, with more contrast so it stays recognisable. The
+// Hard and elite monsters have their palette darkened and greyer, with more contrast so it stays recognisable. The
 // light colour stays as it is. By version: each digit becomes a * digit + b * the colour's grey + c. Brightness f,
 // contrast k (around 7.5) and saturation s give a = f k s, b = f k (1 - s), c = 7.5 f (1 - k).
-// Hard: f .7, k 1.3, s .7. Extreme: f .45, k 1.6, s .4.
+// Hard: f .7, k 1.3, s .7. Elite: f .45, k 1.6, s .4.
 const PALETTE_DARK = [
 	[1, 0, 0],
 	[0.64, 0.27, -1.6],

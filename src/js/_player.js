@@ -1,7 +1,7 @@
 /** @format */
 
 // Sizes are fractions of the shorter screen side, so portrait and landscape look the same
-const PLAYER_SIZE = 0.15; // zoomed in on a zone
+const PLAYER_SIZE = 0.15; // zoomed in on a realm
 const EDGE_CLICK = 0.1;
 const TOUCH_LIFT = 5; // sprite pixels, so the finger doesn't cover the player
 const PLAYER_SAFE = 1; // seconds
@@ -51,7 +51,7 @@ function playerStat(i) {
 	return STATS[i][1] + STATS[i][2] * player.lvl[i];
 }
 
-/** Canvas pixels per sprite pixel. Stops growing at the zone view. */
+/** Canvas pixels per sprite pixel. Stops growing at the realm view. */
 function spriteScale() {
 	return (PLAYER_SIZE * min(W, H) * (min(cam.zoom, GRID) + GRID)) / (2 * GRID) / TILE_SIZE;
 }
@@ -272,7 +272,7 @@ class Player extends Creature {
 		if (this.target) {
 			const [cx, cy] = islandWorldToScreen(...this.target),
 				s = spriteScale() * TILE_SIZE;
-			// Red: leave the zone
+			// Red: leave the realm
 			drawTileCentred(
 				ctx,
 				SPRITE_CROSS,

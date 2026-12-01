@@ -1,6 +1,6 @@
 /** @format */
 
-// Nordic folk: a drone, a Dorian tune and a frame drum. Later zones are faster with busier drums.
+// Nordic folk: a drone, a Dorian tune and a frame drum. Later realms are faster with busier drums.
 
 let patterns = [[]]; // [instrument, pan, semitone or undefined (rest) per step...]
 let musicSongLength = 0;
@@ -44,7 +44,7 @@ function createMusic(level) {
 
 	const intensity = Math.ceil(level / 3); // 0 overworld, 1-3
 	musicTempo = 3 + intensity * 0.6 + rng.float(0, 0.6); // eighth notes per second
-	// The overworld is in A. Zones in A, D or E, so coming back to the overworld feels like coming home.
+	// The overworld is in A. Realms in A, D or E, so coming back to the overworld feels like coming home.
 	const key = level ? pick([0, 5, -5]) : 0;
 	const rhythm = pick(MUSIC_RHYTHMS);
 	const bar = rhythm.length;

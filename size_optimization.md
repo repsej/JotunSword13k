@@ -60,7 +60,7 @@ camera easing (19), one fog noise layer (6).
 - The tileset ships as JS data, only the used tiles (`tools/tiles.cjs`): -668 bytes. Stored column by column: about
   -35 more.
 - Numeric top-level constants inlined before uglify (`tools/inline.cjs`): about -450 gzip bytes.
-- Monster damage derived as 1 / the hp multiplier, the extreme palette a constant (`PAL_SHADOW`) instead of a column,
+- Monster damage derived as 1 / the hp multiplier, the elite palette a constant (`PAL_SHADOW`) instead of a column,
   `engineRemove`, no `setBgFunction`.
 - Shorter sound numbers, palette and terrain colours cut from 6 to 3 hex digits, dead tuning branches in island.js,
   `passes=3` in uglify, the trimmed audio code.

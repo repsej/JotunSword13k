@@ -32,12 +32,12 @@ These are marginal costs, one feature at a time, so they don't add up exactly. T
 | | Fade to black | ~25 |
 | | White hit flash | ~8 |
 | **Island** | Shading / light map | ~235 |
-| | Zone lines | ~115 |
+| | Realm lines | ~115 |
 | | Island shape (warp, ridges, cliffs, wild north) | ~95 |
 | | Keeping positions on resize | ~55 |
 | | Terrain colour blending | ~45 |
 | | Exponential zoom easing | ~45 |
-| | Zone fog | ~10 |
+| | Realm fog | ~10 |
 | **Monsters & lairs** | Monster table, 35 rows at ~13 each, incl. ~135 of names | ~455 |
 | | Lair monster picking (groups, leaders, legendary cap, palettes, shooter quota) | ~235 |
 | | Missiles | ~185 |
@@ -57,7 +57,7 @@ These are marginal costs, one feature at a time, so they don't add up exactly. T
 | | Walk target cross | ~80 |
 | | WASD | ~50 |
 | | Health bars | ~30 |
-| **Everything else** | Engine, movement, combat, island noise and drawing, camera, zones, lairs, temples, gold, HUD, tweens | ~5,500–6,000 |
+| **Everything else** | Engine, movement, combat, island noise and drawing, camera, realms, lairs, temples, gold, HUD, tweens | ~5,500–6,000 |
 
 All UI text together: about 530 bytes (monster names ~135, hints ~130, credits line ~30).
 
@@ -76,7 +76,7 @@ Estimates, not measured:
    simpler song structure might save 200–300.
 2. **Burst (~330):** two particle modes, one with landing physics. One mode might save 100–150.
 3. **Monster voices (~190):** one voice pitched by size instead of 7 base voices, ~120. Changes the sound.
-4. **Zone lines (~115):** drawn in the island's pixel loop instead, maybe half.
+4. **Realm lines (~115):** drawn in the island's pixel loop instead, maybe half.
 5. **Lair monster picking (~235):** the group, leader, legendary, palette and shooter rules could be simplified. This
    is game balance.
 6. **Monster types:** each one dropped saves ~13, plus 30–60 if its tile goes too.

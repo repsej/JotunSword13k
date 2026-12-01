@@ -167,16 +167,16 @@ function islandSetCam(x, y, zoom) {
 	tween(cam, "y", cam.y, y - heightInPixels / 2, ms, ep);
 }
 
-// ---------- world zones ----------
+// ---------- world realms ----------
 
-// Zones are indexed row * GRID + column
+// Realms are indexed row * GRID + column
 const GRID = 3;
 
 // Numbered 1-9 from the top left: along the bottom, up the right, back along the top, and end in the centre
 const REVEAL_ORDER = [7, 8, 9, 6, 5, 4, 1, 2, 3].map((n) => n - 1);
 const START_ZONE = REVEAL_ORDER[0];
 const ZONE_FADE_MS = 1500;
-const ZONE_LINE_DARK = 0.25; // on the overview map, fading out zooming in: pixels whose next one up-right is in another zone,
+const ZONE_LINE_DARK = 0.25; // on the overview map, fading out zooming in: pixels whose next one up-right is in another realm,
 // so each realm's top and right lines are on its own land
 
 /**
@@ -221,7 +221,7 @@ function islandZonesShow() {
 	});
 }
 
-/** @returns {number} the newly revealed zone, or -1 */
+/** @returns {number} the newly revealed realm, or -1 */
 function islandClearZone(i) {
 	if (zones[i].cleared) return -1;
 	zones[i].cleared = 1;
@@ -474,7 +474,7 @@ function islandDraw() {
 
 	for (let py = 0; py < rows; py++) {
 		for (let px = 0; px < cols; px++) {
-			// Each pixel's centre, so one on a zone border goes to the zone covering most of it, the same on every side
+			// Each pixel's centre, so one on a realm border goes to the realm covering most of it, the same on every side
 			let x = (px + 0.5 - widthInPixels / 2) / cam.zoom + cam.x + widthInPixels / 2;
 			let y = (py + 0.5 - heightInPixels / 2) / cam.zoom + cam.y + heightInPixels / 2;
 

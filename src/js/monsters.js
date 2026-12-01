@@ -12,15 +12,15 @@ const T_SNOW = 16;
 // By terrainThresholds band
 const TERRAIN_BITS = [T_WATER, T_WATER, T_GRASS, T_GRASS, T_JUNGLE, T_MOUNTAIN, T_SNOW];
 
-// Level multipliers of normal, hard and extreme. An extreme war pig (4 x 5) is as strong as a normal demon (20).
+// Level multipliers of normal, hard and elite. An elite war pig (4 x 5) is as strong as a normal demon (20).
 const MONSTER_VERSIONS = [1, 2, 5, 12];
-const MONSTER_VERSION_NAMES = ["", "hard ", "extreme ", "legendary "];
+const MONSTER_VERSION_NAMES = ["", "hard ", "elite ", "legendary "];
 // Highest level, times the start level: each version reaches up to the next, legendaries to twice their own
 const MONSTER_TOP = 24;
 const MONSTER_HP = 30; // at level 1
 const MONSTER_DAMAGE = 10;
 const MONSTER_GROW = 0.09; // size grows with (level / start level) ** this
-const MONSTER_VERSION_GROW = 0.1; // and jumps this much for hard, twice for extreme and legendary
+const MONSTER_VERSION_GROW = 0.1; // and jumps this much for hard, twice for elite and legendary
 const MONSTER_DEAD = 0.4; // seconds
 // Share of the time between attacks a hit monster stands still, so faster attacks can't hold it in place
 const MONSTER_PAUSE = 0.6;
@@ -36,10 +36,10 @@ const OUCH_DELAY = 0.12; // seconds: the ouch is the response to the damage
 // prettier-ignore
 const MONSTER_VOICES = [
 	[1, 0.2, 600, 0.05, 0.13, 0.13, 2, 0.5, 50, , 10, 0.11, 0.02, , 20, 0.12, , , , 0.5, 5e3], // 0 squawk
-	[.7,.1,50,.02,.2,.21,2,1.3,,,,,,2,,,.035,.96,.02,,-200], // 1 orc, bear, wolf, ice bear, troll, ogre, frost giant, titan, jotun
+	[.7,.1,50,.02,.2,.21,2,1.3,,,,,,2,,,.035,.96,.02,,-200], // 1 orc, bear, wolf, ice bear, troll, ogre, ice giant, titan, jotun
 	[0.4, 0.1, 800, 0.02, 0.08, 0.1, 3, , , , , , , , , , , 0.7, , , 2e3], // 2 hiss, check
 	[0.6, 0.1, 160, 0.03, 0.08, 0.12, 2, 1, -0.5, , , , , 0.2, , , , 0.8, , , 900], // 3 groan, check
-    [2.05,.01,2666,.05,,.05,2,1.7,,,,,,,,.06,.05,.62,.05,.21,-1560], // 4 bat, war pig, imp, vampire bat, wood demon, elder demon
+    [2.05,.01,2666,.05,,.05,2,1.7,,,,,,,,.06,.05,.62,.05,.21,-1560], // 4 bat, war pig, imp, giant bat, wood demon, elder demon
 	[.7,.1,219,.01,.05,,3,.5,,-0.1,,,.03,.4,31,.3,,.6,.01,.69], // 5 croak
 	[0.7, 0.1, 250, 0.01, 0.12, 0.1, 0, 1, 15, , , , 0.06, , , , , 0.8, , 0.5], // 6 gurgle
 ];
@@ -86,19 +86,19 @@ const MONSTERS = [
 	[16, 1.1, 7,  0.9, 0.35, T_MOUNTAIN | T_SNOW,              5, "wolf", 1],
 	[15, 1.4, 8,  0.9, 0.3,  T_WATER,                          2, "shark", 3],
 	[7,  1.3, 9,  1.2, 0.15, T_SNOW,                           8, "ice bear", 1],
-	[13, 1.3, 9,  0.6, 0.35, T_JUNGLE | T_MOUNTAIN | T_SNOW,   3, "vampire bat", 4],
+	[13, 1.3, 9,  0.6, 0.35, T_JUNGLE | T_MOUNTAIN | T_SNOW,   3, "giant bat", 4],
 	[9,  1.6, 10, 1.7, 0.08, T_JUNGLE,                         0, "treant", 3],
 	[5,  1.4, 11, 1.3, 0.1,  T_MOUNTAIN | T_SNOW,              0, "troll", 1],
 	[5,  1.5, 12, 1.3, 0.1,  T_GRASS,                          0, "ogre", 1],
-	[20, 1.8, 13, 0.9, 0.25, T_WATER,                          0, "sea serpent", 2],
+	[20, 1.8, 13, 0.9, 0.25, T_WATER,                          0, "serpent", 2],
 	[27, 1.2, 14, 0.9, 0.1,  T_JUNGLE,                         8, "mist", 2],
-	[10, 1,   16, 0.5, 0.3,  T_GRASS | T_MOUNTAIN | T_SNOW,   10, "warlock", 3],
-	[5,  1.8, 17, 1.2, 0.08, T_SNOW,                          15, "frost giant", 1],
-	[22, 2,   18, 1,   0.12, T_WATER,                         10, "water demon", 5],
+	[10, 1,   16, 0.5, 0.3,  T_GRASS | T_MOUNTAIN | T_SNOW,   10, "mage", 3],
+	[5,  1.8, 17, 1.2, 0.08, T_SNOW,                          15, "ice giant", 1],
+	[22, 2,   18, 1,   0.12, T_WATER,                         10, "sea demon", 5],
 	[22, 2,   20, 1,   0.12, T_JUNGLE,                        10, "wood demon", 4],
-	[22, 2,   22, 1,   0.12, T_GRASS,                          9, "golden demon", 5],
+	[22, 2,   22, 1,   0.12, T_GRASS,                          9, "gold demon", 5],
 	[22, 2,   25, 0.9, 0.15, T_MOUNTAIN,                       6, "fire demon", 2],
-	[27, 1.8, 36, 0.9, 0.15, T_WATER | T_MOUNTAIN | T_SNOW,    2, "storm cloud", 3],
+	[27, 1.8, 36, 0.9, 0.15, T_WATER | T_MOUNTAIN | T_SNOW,    2, "storm", 3],
 	[8,  1.4, 45, 0.7, 0.2,  T_GRASS | T_MOUNTAIN | T_SNOW,    3, "lich", 3],
 	[6,  2.2, 50, 1.4, 0.1,  T_WATER,                          3, "kraken", 6],
 	[9,  2.2, 55, 1.6, 0.06, T_JUNGLE,                         7, "elder treant", 3],
@@ -115,7 +115,7 @@ class Monster extends Creature {
 	/**
 	 * @param {Lair} lair
 	 * @param {MonsterType} type
-	 * @param {number} version 0 normal, 1 hard, 2 extreme, 3 legendary
+	 * @param {number} version 0 normal, 1 hard, 2 elite, 3 legendary
 	 * @param {number} level
 	 */
 	constructor(lair, type, version, level) {

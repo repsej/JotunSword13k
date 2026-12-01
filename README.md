@@ -28,13 +28,13 @@ Screens:
 
  - Map screen:
     - One overview map of the whole island.
-    - Divided into 9 zones ("realms"), opened one by one from the bottom left, snaking up to the top right.
+    - Divided into 9 realms, opened one by one from the bottom left, snaking up to the top right.
 	- Game ends on the mountain top.
- - Zone screen.
-    - bg: Zoomed in zone of map.
-	- 4 hidden lairs, found by walking close (the first zone has the home in place of one). Maybe a boss.
-	- A temple in some zones, closed until all its lairs are cleared.
-	- Clearing all lairs opens the next zone.
+ - Realm screen.
+    - bg: Zoomed in realm of map.
+	- 4 hidden lairs, found by walking close (the first realm has the home in place of one). Maybe a boss.
+	- A temple in some realms, closed until all its lairs are cleared.
+	- Clearing all lairs opens the next realm.
  - Lair screen
     - bg: Very zoomed in map.
 	- Fight monsters

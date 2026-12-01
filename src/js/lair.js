@@ -1,8 +1,8 @@
 /** @format */
 
-// 4 lairs per zone, seeded. A lair's monsters live in its terrain, and their levels add up to about LAIR_BUDGET times
+// 4 lairs per realm, seeded. A lair's monsters live in its terrain, and their levels add up to about LAIR_BUDGET times
 // its level. Temples and the home are in the same list.
-// Per zone, in reveal order. A lair gets up to LAIR_LEVEL_SPREAD more.
+// Per realm, in reveal order. A lair gets up to LAIR_LEVEL_SPREAD more.
 const LAIR_LEVELS = [1, 2, 4, 7, 20, 40, 85, 400, 1400];
 
 const LAIR_LEVEL_SPREAD = 0.3;
@@ -40,7 +40,7 @@ function lairsCreate() {
 	islandPrepare(); // lairBand needs the island size
 	for (let zone = 0; zone < GRID * GRID; zone++) {
 		const rng = new RandomGenerator(seed + zone * 9999);
-		// One per quarter, away from the edges so the zoomed in view stays inside the zone
+		// One per quarter, away from the edges so the zoomed in view stays inside the realm
 		const step = REVEAL_ORDER.indexOf(zone);
 		for (let q = 0; q < 4; q++) {
 			// Best: well inside one land terrain, else well inside the sea, else land. Not on a border, as the name and
@@ -65,7 +65,7 @@ function lairsCreate() {
 			if (!q && step + 1 == HOME_REALM)
 				Object.assign(l, { temple: 1, home: 1, pal: PAL_HOME, monsters: [], found: 1, cleared: 1 });
 			else {
-				// One lair per realm without shooters, in a different quarter in each realm. Home is in quarter 0 of zone 6.
+				// One lair per realm without shooters, in a different quarter in each realm. Home is in quarter 0 of realm 6.
 				const noShoot = q == zone % 4;
 				l.level = Math.round(
 					LAIR_LEVELS[step] * (1 + rng.float(LAIR_LEVEL_SPREAD)) * (noShoot ? LAIR_NO_SHOOT_LEVEL : 1)
@@ -249,7 +249,7 @@ function lairLeave() {
 
 function lairsDraw(ctx) {
 	const s = spriteScale() * TILE_SIZE,
-		fade = clamp(1 - Math.abs(cam.zoom - GRID)); // only in the zone view
+		fade = clamp(1 - Math.abs(cam.zoom - GRID)); // only in the realm view
 	for (const l of lairs)
 		if (l.found) {
 			const [sx, sy] = islandWorldToScreen(l.x * widthInPixels, l.y * heightInPixels);

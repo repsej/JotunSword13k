@@ -7,16 +7,16 @@ ImageData and precomputed heights.
 
 **Cost:** about 40-60 bytes in the zip (about 120 bytes of source).
 
-**Win:** while playing (overview, zone or lair), the island's per-pixel loop stops running, since the camera stays
+**Win:** while playing (overview, realm or lair), the island's per-pixel loop stops running, since the camera stays
 still. That leaves frame time for monsters and effects on slow phones, and saves battery and heat. Transitions don't
 get faster: zooms and fog reveals still compute every pixel every frame, so the worst-case frame is the same, it just
 happens less often.
 
 **Why it works:** the island picture depends only on the camera (`cam.x`, `cam.y`, `cam.zoom`), the screen size and
-the zones' fog `fade` values. The camera only moves in the `islandSetCam` tweens and on resize, and the fades only
+the realms' fog `fade` values. The camera only moves in the `islandSetCam` tweens and on resize, and the fades only
 change in the reveal tween. Walking doesn't move the camera. Nothing in the loop is animated over time.
 
-**Code:** in `islandDraw` ([island.js](src/js/island.js)). The zone lines and lairs are drawn after it, so they
+**Code:** in `islandDraw` ([island.js](src/js/island.js)). The realm lines and lairs are drawn after it, so they
 stay live:
 
 ```js

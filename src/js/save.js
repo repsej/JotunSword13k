@@ -1,7 +1,7 @@
 /** @format */
 
 // Only what the player changed. Everything from the seed is made again.
-// Each zone and lair is one number: bit 0 = revealed/found, bit 1 = cleared.
+// Each realm and lair is one number: bit 0 = revealed/found, bit 1 = cleared.
 const SAVE_KEY = "jotun13k";
 
 function saveLoad(p) {
@@ -19,7 +19,7 @@ function saveLoad(p) {
 		// Fractions of the world, so it survives a different screen size
 		p.x = x * widthInPixels;
 		p.y = y * heightInPixels;
-		// A broken save puts the player in a hidden zone. Returns before the save handler is set, so the reload doesn't
+		// A broken save puts the player in a hidden realm. Returns before the save handler is set, so the reload doesn't
 		// save it again.
 		if (!islandZoneRevealed(islandZoneAt(p.x, p.y))) {
 			delete localStorage[SAVE_KEY];

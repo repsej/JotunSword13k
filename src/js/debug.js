@@ -4,7 +4,7 @@
 let debugDiv;
 let debugOpen;
 
-const DEBUG_VERSIONS = ["normal", "hard", "extreme", "legendary"];
+const DEBUG_VERSIONS = ["normal", "hard", "elite", "legendary"];
 const DEBUG_BLINK = "lg 500ms steps(1) infinite";
 const DEBUG_VERSION_COLORS = ["#000", "#a50", "#c00", "#860"]; // on light grey
 const DEBUG_TERRAINS = ["Water", "Grass", "Jungle", "Mountain", "Snow"]; // the T_ bits
@@ -174,8 +174,8 @@ function debugVariantsToggle() {
 }
 
 /**
- * In a lair its monsters die. In a zone, or over one on the overview map, its lairs are found and cleared, with the
- * gold they would drop. On the overview map the gold then buys all the levels it can at that zone's temple.
+ * In a lair its monsters die. In a realm, or over one on the overview map, its lairs are found and cleared, with the
+ * gold they would drop. On the overview map the gold then buys all the levels it can at that realm's temple.
  */
 function debugWin() {
 	const zone = player.place ? player.camZone : islandZoneAt(player.x, player.y);
@@ -269,7 +269,7 @@ function debugLairsToggle() {
 		],
 		() =>
 			lairs
-				.filter((l) => !l.temple && (!player.place || l.zone == player.camZone)) // the zone's, all on the map
+				.filter((l) => !l.temple && (!player.place || l.zone == player.camZone)) // the realm's, all on the map
 				.map((l) => {
 					const monsters = l.monsters.map(([type, version, level]) => debugMonster(type, version, level));
 					const names = l.monsters.map(([type, version]) => MONSTER_VERSION_NAMES[version] + MONSTERS[type][7]);
