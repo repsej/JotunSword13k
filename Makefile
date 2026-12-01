@@ -4,8 +4,8 @@
 #   make dev             dev build + http://localhost:3216 + rebuild and browser reload on changes (Ctrl-C stops)
 #   make zip             production dist/a.zip, checked against the 13,312 byte limit
 #   make zip RRSECS=600  same, but lets roadroller search for 600 s (-OO) instead of -O2. For the final build.
-#   make itch            build dist/a.zip with the next version number (v1, v2 ...) and upload it to itch.io, if it's
-#                        within the limit. Logged in itch-builds.txt.
+#   make itch            build dist/a.zip with the next version number (v1, v2 ...) and upload it to itch.io, with a
+#                        warning if it's over the limit (test builds). Logged in itch-builds.txt.
 #   make itch-login      log butler in to itch.io, once
 #   make zip-cheat      the zip build (rebuilt if the source changed) with an all-open save (tools/cheat.html), served on http://localhost:3217/cheat.html
 #   make check           type-check src/js (tsconfig.json) with tsc
@@ -88,7 +88,8 @@ zip:
 itch:
 	@v=$$(($$(cat $(ITCH_LOG) 2>/dev/null | wc -l) + 1)); \
 	rm -f dist/a.zip && $(MAKE) --no-print-directory dist/a.zip ITCH_VERSION=$$v && \
-	z=$$(($$(wc -c < dist/a.zip))) && echo "v$$v zip: $$z bytes, $$(($(LIMIT) - z)) left of $(LIMIT)" && test $$z -le $(LIMIT) && \
+	z=$$(($$(wc -c < dist/a.zip))) && echo "v$$v zip: $$z bytes, $$(($(LIMIT) - z)) left of $(LIMIT)" && \
+	{ test $$z -le $(LIMIT) || echo "WARNING: over the limit. Uploaded anyway, as a test build."; } && \
 	c=$$(git describe --always --dirty) && $(BUTLER) push dist/a.zip $(ITCH):html --userversion v$$v-$$c && \
 	echo "v$$v	$$(date '+%Y-%m-%d %H:%M')	$$z bytes	$$(($(LIMIT) - z)) left	$$c" >> $(ITCH_LOG) && \
 	echo "Uploaded v$$v"
