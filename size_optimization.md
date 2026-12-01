@@ -6,6 +6,59 @@ smaller: roughly 80% of the gzip number.
 
 ## Ready to use
 
+### Round the sound numbers, about 41 bytes (measured)
+
+Values that are close to a round one, or to one another sound already uses, snapped to it. Measured 2026-12-01 with
+roadroller at fixed settings (17,406 → 17,365). Mostly too small to hear: frequencies move 3% at most (half a
+semitone), timings by a few hundredths of a second.
+
+- [gameeffects.js](src/js/gameeffects.js):
+  - swing: attack and release `0.04` → `0.05`
+  - ping: volume `1.04` → `1`, shapeCurve `2.2` → `2`
+  - explode: frequency `802` → `800`, shapeCurve `4.59` → `5`, delay `.21` → `.2`, sustainVolume `.31` → `.3`
+  - pickup: frequency `118` → `120`, sustain `.28` → `.3`, release `.41` → `.4`, deltaSlide `-162` → `-160`, pitchJump
+    `-109` → `-110`, sustainVolume `.51` → `.5`, decay `.27` → `.3`, tremolo `.06` → `.05`, filter `496` → `500`
+  - appear: frequency `336` → `340`, sustain `0.21` → `0.2`, shapeCurve `2.1` → `2`, deltaSlide `-22` → `-20`,
+    sustainVolume `0.77` → `0.8`, decay `0.12` → `0.1`
+  - player hurt: frequency `174` → `170`, release `.04` → `.05`, shapeCurve `1.777` → `1.8`
+  - enter and leave: release `0.29` → `0.3`, filter `-3402` → `-3400`
+- `MONSTER_VOICES` in [monsters.js](src/js/monsters.js):
+  - 0 squawk: sustain and release `0.13` → `0.12`, pitchJumpTime `0.11` → `0.12`
+  - 1 growl: release `.21` → `.2`, delay `.035` → `.03`, sustainVolume `.96` → `1`
+  - 3 groan: release `0.12` → `0.1`
+  - 4 bat: volume `2.05` → `2`, frequency `2666` → `2700`, bitCrush `.06` → `.05`, sustainVolume `.62` → `.6`, tremolo
+    `.21` → `.2`, filter `-1560` → `-1500`
+  - 5 croak: frequency `219` → `220`, modulation `31` → `30`, tremolo `.69` → `.7`
+
+### Fewer hex digits in the palettes, about 44 bytes (measured), look at it first
+
+Every hex digit in `PALETTES` ([_palette.js](src/js/_palette.js)) and the terrain colours ([island.js](src/js/island.js))
+snapped to 0, 1, 3, 5, 7, 9, b, d or f: each channel moves at most 1 of 16 steps. Measured on top of the sound rounding
+(17,365 → 17,321). The other sets tried saved 29-30 (even digits plus f; odd digits plus 0; even digits plus d and f).
+Ties round up, so every changed colour gets a little brighter. Rounding some down instead would balance that at about
+the same saving (not measured).
+
+| Palette | Now | Snapped |
+|---|---|---|
+| 0 green | de9 9a4 341 | df9 9b5 351 |
+| 1 red | fcc c45 411 | fdd d55 511 |
+| 2 blue | abf 25a 006 | bbf 35b 007 |
+| 3 purple | ece 75b 424 | fdf 75b 535 |
+| 4 yellow | ff8 ed3 880 | ff9 fd3 990 |
+| 5 grey | bbb 777 333 | (same) |
+| 6 fire | fb8 d63 831 | fb9 d73 931 |
+| 7 brown | db8 853 321 | db9 953 331 |
+| 8 ice | fff 9ce 479 | fff 9df 579 |
+| 9 bone | ffd dc9 764 | ffd dd9 775 |
+| 10 sea | 9ed 398 132 | 9fd 399 133 |
+| 11 gold | fe9 d92 740 | ff9 d93 750 |
+| 12 hit, 13 black | | (same) |
+| 14 pink | fcd b6a 634 | fdd b7b 735 |
+| 15 cyan | aef 49c 136 | bff 59d 137 |
+| 16 bright gold | fff ff8 db4 | fff ff9 db5 |
+| 17 player | fca e3c 516 | fdb f3d 517 |
+| terrain | 158 39b ec8 5a5 263 888 ddd fff | 159 39b fd9 5b5 373 999 ddd fff |
+
 ### Compact hand-picked colours, maybe 50-80 bytes (estimated)
 
 The `PALETTES` hex string compresses badly (random hex). Each palette could instead be a hue and saturation,

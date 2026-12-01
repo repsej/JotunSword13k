@@ -1,18 +1,15 @@
 MUST TODO:
 
- - Silly walk frame for hero
 
 
 
  - Disable music in lairs ... keep in temples.  When exiting a lair restart music.
 
- - Couldn't aa rectangle vs circle (sword vs monsters) be simplified to point vs ellipse?
 
 
  - Across the game ... if two or more numbers are close ... and they dont really matter ... like for colors and sounds ... choose one ... 
 
 
-- inlining short functions that are only called once (if any)?
 
 ---
 
@@ -57,6 +54,11 @@ MAYBE:
 ----------------------------------------------------------------------------------------
 
 DONE:
+
+ - NAH: inlining short functions that are only called once (if any)?
+ - NAH: Couldn't aa rectangle vs circle (sword vs monsters) be simplified to point vs ellipse?
+
+ - Silly walk frame for hero
  - Shorter hint texts
  - No "hit" when hitting a monster: hard fish - lvl 42
  - Shorter monster names
