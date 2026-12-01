@@ -1,13 +1,10 @@
 MUST TODO:
 
-
-
-
  - Disable music in lairs ... keep in temples.  When exiting a lair restart music.
 
-
-
  - Across the game ... if two or more numbers are close ... and they dont really matter ... like for colors and sounds ... choose one ... 
+
+ - Der er en gang imellem spor af select og zoom select
 
 
 
