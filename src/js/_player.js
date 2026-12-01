@@ -14,6 +14,7 @@ const SWORD_HAND = [8, 0.5]; // attack
 const SWORD_HITS = [2, 4, 6, 8];
 const SWORD_RADIUS = 0.15; // sprite sizes
 const PLAYER_DEATH = 1.5; // seconds
+const PLAYER_CROSS = 0.5; // sprite sizes, the walk target cross
 const PLAYER_BURST = 60;
 const PLAYER_BURST_REACH = 1.5;
 const PLAYER_BURST_HIGH = 3;
@@ -275,23 +276,18 @@ class Player extends Creature {
 
 	draw(ctx) {
 		if (this.dying) return;
-		// Walk target cross
 		if (this.target) {
-			const [cx, cy] = islandWorldToScreen(...this.target);
-			const scale = spriteScale();
-			ctx.save();
-			ctx.translate(cx, cy);
-			ctx.scale(scale, scale);
-			ctx.translate(0, this.lift && TILE_SIZE / 2);
-			ctx.strokeStyle = this.leave && this.place ? "#f00b" : "#fffa"; // red = leave the zone
-			ctx.lineWidth = 0.8;
-			ctx.beginPath();
-			ctx.moveTo(-1.5, -1.5);
-			ctx.lineTo(1.5, 1.5);
-			ctx.moveTo(-1.5, 1.5);
-			ctx.lineTo(1.5, -1.5);
-			ctx.stroke();
-			ctx.restore();
+			const [cx, cy] = islandWorldToScreen(...this.target),
+				s = spriteScale() * TILE_SIZE;
+			// Red: leave the zone
+			drawTileCentred(
+				ctx,
+				SPRITE_CROSS,
+				this.leave && this.place ? PAL_RED : PAL_GREY,
+				cx,
+				cy + (this.lift && s / 2),
+				s * PLAYER_CROSS
+			);
 		}
 
 		super.draw(ctx);
