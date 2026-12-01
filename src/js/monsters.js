@@ -29,6 +29,9 @@ const MONSTER_SPAWN_LEFT = 0.05; // screen widths from the lair centre, away fro
 
 // Hurt voices: bigger monsters sound lower and longer, harder versions lower
 const MONSTER_VOICE_DOWN = 2; // semitones per version
+
+const OUCH_DELAY = 0.12; // seconds: the ouch is the response to the damage
+
 // For size 1
 // prettier-ignore
 const MONSTER_VOICES = [
@@ -181,7 +184,7 @@ class Monster extends Creature {
 			this.target = 0;
 			this.danceNext();
 
-			this.voice.playNotePure(this.pitch, 0, 1, audioContext.currentTime + OUCH_DELAY);
+			this.voice.playNotePure(this.pitch, 0, 1, audioContext.currentTime + OUCH_DELAY + Math.random() * OUCH_DELAY);
 			sound_monster_hit.play();
 		}
 
