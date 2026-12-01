@@ -41,12 +41,12 @@ let seed = 1795551194344;
 
 function hash(x, y) {
 	let h = Math.sin(x * 127.1 + y * 311.7 + seed) * 43758.5453;
-	return h - Math.floor(h);
+	return h - floor(h);
 }
 
 function smoothNoise(x, y) {
-	let xi = Math.floor(x);
-	let yi = Math.floor(y);
+	let xi = floor(x);
+	let yi = floor(y);
 
 	let xf = x - xi;
 	let yf = y - yi;
@@ -145,7 +145,7 @@ function islandZooming() {
 }
 
 function camZoomTime() {
-	return Math.max(CAM_ZOOM_MIN, (CAM_ZOOM_TIME * STATS[STAT_AGILITY][1]) / playerStat(STAT_AGILITY));
+	return max(CAM_ZOOM_MIN, (CAM_ZOOM_TIME * STATS[STAT_AGILITY][1]) / playerStat(STAT_AGILITY));
 }
 
 /** Played faster with a faster zoom, so it's higher and shorter */
@@ -190,14 +190,14 @@ zones[START_ZONE].fade = 1;
 
 /** -1 outside the world */
 function islandZoneAt(x, y) {
-	let cx = Math.floor((x / widthInPixels) * GRID);
-	let cy = Math.floor((y / heightInPixels) * GRID);
+	let cx = floor((x / widthInPixels) * GRID);
+	let cy = floor((y / heightInPixels) * GRID);
 	if (cx < 0 || cy < 0 || cx >= GRID || cy >= GRID) return -1;
 	return cy * GRID + cx;
 }
 
 function islandZoneCentre(i) {
-	return [((i % GRID) + 0.5) * (widthInPixels / GRID), (Math.floor(i / GRID) + 0.5) * (heightInPixels / GRID)];
+	return [((i % GRID) + 0.5) * (widthInPixels / GRID), (floor(i / GRID) + 0.5) * (heightInPixels / GRID)];
 }
 
 function islandZoneRevealed(i) {
@@ -216,7 +216,7 @@ function islandZonesShow() {
 			sound_appear.play();
 			const w = widthInPixels / GRID,
 				h = heightInPixels / GRID;
-			engine.add(new Sparkle((i % GRID) * w, Math.floor(i / GRID) * h, w, h, ZONE_FADE_MS / 1000));
+			engine.add(new Sparkle((i % GRID) * w, floor(i / GRID) * h, w, h, ZONE_FADE_MS / 1000));
 		}
 	});
 }
@@ -263,14 +263,14 @@ function blurHeights(src, w, h, r) {
 		let row = y * w;
 		for (let x = 0; x < w; x++) {
 			let sum = 0;
-			for (let k = -r; k <= r; k++) sum += src[row + Math.min(w - 1, Math.max(0, x + k))];
+			for (let k = -r; k <= r; k++) sum += src[row + min(w - 1, max(0, x + k))];
 			b[row + x] = sum / n;
 		}
 	}
 	for (let y = 0; y < h; y++) {
 		for (let x = 0; x < w; x++) {
 			let sum = 0;
-			for (let k = -r; k <= r; k++) sum += b[Math.min(h - 1, Math.max(0, y + k)) * w + x];
+			for (let k = -r; k <= r; k++) sum += b[min(h - 1, max(0, y + k)) * w + x];
 			a[y * w + x] = sum / n;
 		}
 	}
@@ -285,7 +285,7 @@ function blurHeights(src, w, h, r) {
  * @returns {Float32Array}
  */
 function keepPeaks(blurred, original) {
-	for (let i = 0; i < blurred.length; i++) blurred[i] = Math.max(blurred[i], original[i]);
+	for (let i = 0; i < blurred.length; i++) blurred[i] = max(blurred[i], original[i]);
 	return blurred;
 }
 
@@ -354,7 +354,7 @@ function buildLightMap() {
 	for (let my = 0; my < h; my++) {
 		for (let mx = 0; mx < w; mx++) {
 			let th = (heightMap[my * w + mx] = terrainHeight((mx - M) / R, (my - M) / R));
-			heights[my * w + mx] = Math.max(th, waterLevel);
+			heights[my * w + mx] = max(th, waterLevel);
 		}
 	}
 
@@ -387,8 +387,8 @@ function sampleMap(map, x, y) {
 	let fx = x * SHADE_MAP_RES + lightMapMargin;
 	let fy = y * SHADE_MAP_RES + lightMapMargin;
 
-	let x0 = Math.floor(fx);
-	let y0 = Math.floor(fy);
+	let x0 = floor(fx);
+	let y0 = floor(fy);
 	if (x0 < 0 || y0 < 0 || x0 >= lightMapW - 1 || y0 >= lightMapH - 1) return 0;
 
 	let tx = fx - x0;
@@ -427,7 +427,7 @@ function drawPixels(ctx, img) {
 function islandSize() {
 	W = engine.canvas.width;
 	H = engine.canvas.height;
-	pixelSize = Math.max(1, Math.round(Math.min(W, H) / ISLAND_PIXELS));
+	pixelSize = max(1, Math.round(min(W, H) / ISLAND_PIXELS));
 	widthInPixels = W / pixelSize;
 	heightInPixels = H / pixelSize;
 }
@@ -486,7 +486,7 @@ function islandDraw() {
 				let h = sampleMap(heightMap, x, y);
 
 				// A gentle slope down from the shallow water line, so the shallow band follows the coast
-				if (h < terrainThresholds[1]) h = Math.max(0, terrainThresholds[1] + (h - terrainThresholds[1]) / SEA_SLOPE);
+				if (h < terrainThresholds[1]) h = max(0, terrainThresholds[1] + (h - terrainThresholds[1]) / SEA_SLOPE);
 
 				let [col, diff] = convertToColor(h);
 
@@ -505,8 +505,8 @@ function islandDraw() {
 				// Only a hint on water, which keeps rivers visible
 				if (h < waterLevel) shade *= WATER_SHADE;
 
-				const lit = Math.max(shade, 0) * 0.6;
-				rgb = col.map((c) => c * alpha * (1 - lit) * (1 + Math.min(shade, 0)) + 255 * lit);
+				const lit = max(shade, 0) * 0.6;
+				rgb = col.map((c) => c * alpha * (1 - lit) * (1 + min(shade, 0)) + 255 * lit);
 			}
 
 			if (fade < 1) {

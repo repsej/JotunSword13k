@@ -4,7 +4,6 @@ MUST TODO:
 
  - Particles from hit and death ... are they the same? yes ... ok they all need live longer ... esp those from deaths ... scale life to speed ?
 
- - The move to cross ... gfx instead
  - Little utils abs etc ... anything to gain?  The random from to?
 
 
@@ -48,6 +47,7 @@ MAYBE:
 ----------------------------------------------------------------------------------------
 
 DONE:
+ - The move to cross ... gfx instead
  - Rework monster sounds ... some of them are very bad ... and/or gets annoying whith the hardest monsters
  - Gold text just "+200" ... 
  - No legendaries on no shoot levels

@@ -22,19 +22,8 @@ const PI = Math.PI;
  *  @memberof Utilities */
 function abs(value) { return Math.abs(value); }
 
-/** Returns lowest of two values passed in
- *  @param {Number} valueA
- *  @param {Number} valueB
- *  @return {Number}
- *  @memberof Utilities */
-function min(valueA, valueB) { return Math.min(valueA, valueB); }
-
-/** Returns highest of two values passed in
- *  @param {Number} valueA
- *  @param {Number} valueB
- *  @return {Number}
- *  @memberof Utilities */
-function max(valueA, valueB) { return Math.max(valueA, valueB); }
+// JRA: the most used Math functions by short names, which the minifier shortens further. Fewer bytes than Math.x.
+const { min, max, floor, random } = Math;
 
 /** Returns the sign of value passed in
  *  @param {Number} value
@@ -189,14 +178,14 @@ function formatTime(t) { return (t/60|0) + ':' + (t%60<10?'0':'') + (t%60|0); }
  *  @param {Number} [valueB]
  *  @return {Number}
  *  @memberof Random */
-function rand(valueA=1, valueB=0) { return valueB + Math.random() * (valueA-valueB); }
+function rand(valueA=1, valueB=0) { return valueB + random() * (valueA-valueB); }
 
 /** Returns a floored random value the two values passed in
  *  @param {Number} valueA
  *  @param {Number} [valueB]
  *  @return {Number}
  *  @memberof Random */
-function randInt(valueA, valueB=0) { return Math.floor(rand(valueA,valueB)); }
+function randInt(valueA, valueB=0) { return floor(rand(valueA,valueB)); }
 
 /** Randomly returns either -1 or 1
  *  @return {Number}
@@ -255,6 +244,6 @@ class RandomGenerator
     /** Returns a floored seeded random value from 0 up to n
     *  @param {Number} n
     *  @return {Number} */
-    int(n) { return Math.floor(this.float(n)); }
+    int(n) { return floor(this.float(n)); }
 
 }

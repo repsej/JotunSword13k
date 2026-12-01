@@ -124,7 +124,7 @@ class Monster extends Creature {
 			...lairSpot(lair, MONSTER_SPAWN_LEFT),
 			tile,
 			monsterPal(type, version),
-			size * (level / type[2]) ** MONSTER_GROW * (1 + Math.min(version, 2) * MONSTER_VERSION_GROW),
+			size * (level / type[2]) ** MONSTER_GROW * (1 + min(version, 2) * MONSTER_VERSION_GROW),
 			MONSTER_HP * hp * level
 		);
 		this.level = level;
@@ -135,7 +135,7 @@ class Monster extends Creature {
 		this.lair = lair;
 		this.speed = speed;
 		this.danceStep = 1;
-		this.danceTime = Math.random(); // so they don't all step together
+		this.danceTime = random(); // so they don't all step together
 		this.voice = monsterVoice(type);
 		this.pitch = -MONSTER_VOICE_DOWN * version;
 		this.legendary = version > 2;
@@ -179,14 +179,14 @@ class Monster extends Creature {
 				sound_explode.play();
 			}
 			// Each monster hit by this swing replaces the message with chance 1 / hits, so a random one is named
-			if (Math.random() * ++player.hits < 1) hudSay("Hit " + this.name + " (level " + this.level + ")");
+			if (random() * ++player.hits < 1) hudSay("Hit " + this.name + " (level " + this.level + ")");
 			engine.add(new FloatText(this, damage, this.pal));
 			burstHit(this, damage);
 			this.pause = MONSTER_PAUSE / playerStat(STAT_HASTE);
 			this.target = 0;
 			this.danceNext();
 
-			this.voice.playNotePure(this.pitch, 0, 1, audioContext.currentTime + OUCH_DELAY + Math.random() * OUCH_DELAY);
+			this.voice.playNotePure(this.pitch, 0, 1, audioContext.currentTime + OUCH_DELAY + random() * OUCH_DELAY);
 			sound_monster_hit.play();
 		}
 
@@ -243,9 +243,7 @@ function monsterPal(type, version) {
 
 function monsterSacks(last) {
 	const luck = playerStat(STAT_LUCK);
-	return last
-		? Math.floor(GOLD_LAST + Math.random() * (GOLD_LAST_MORE + 1 + luck))
-		: +(Math.random() < 1 - (1 - GOLD_CHANCE) ** luck);
+	return last ? floor(GOLD_LAST + random() * (GOLD_LAST_MORE + 1 + luck)) : +(random() < 1 - (1 - GOLD_CHANCE) ** luck);
 }
 
 /** Dance steps per second: faster monsters dance faster, bats twice as fast */

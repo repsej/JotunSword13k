@@ -35,20 +35,20 @@ class Burst extends Effect {
 			// can be empty while the tileset is being edited.
 			for (
 				let tries = BURST_TRIES;
-				tries-- && !+TILESET[o.tile * TILE_SIZE * TILE_SIZE + (i = Math.floor(Math.random() * TILE_SIZE * TILE_SIZE))];
+				tries-- && !+TILESET[o.tile * TILE_SIZE * TILE_SIZE + (i = floor(random() * TILE_SIZE * TILE_SIZE))];
 			);
-			const a = Math.random() * 7,
-				r = reach * (0.3 + Math.random() * 0.7),
+			const a = random() * 7,
+				r = reach * (0.3 + random() * 0.7),
 				start = [
-					((7 - Math.floor(i / TILE_SIZE)) * o.dir * o.size) / TILE_SIZE,
+					((7 - floor(i / TILE_SIZE)) * o.dir * o.size) / TILE_SIZE,
 					(((i % TILE_SIZE) - 7) * o.size) / TILE_SIZE,
 				],
 				colour = PALETTES[pal][+TILESET[o.tile * TILE_SIZE * TILE_SIZE + i] - 1],
-				life = this.life * (BURST_LIFE_MIN + Math.random() * (1 - BURST_LIFE_MIN));
+				life = this.life * (BURST_LIFE_MIN + random() * (1 - BURST_LIFE_MIN));
 			if (!fall) return [...start, Math.cos(a) * r, Math.sin(a) * r, colour, 0, life];
 			const vx = Math.cos(a) * r * 2,
-				vy = -Math.sqrt(fall) * (2 + Math.random() * 2),
-				ground = (0.2 + Math.random() * 0.3) * fall;
+				vy = -Math.sqrt(fall) * (2 + random() * 2),
+				ground = (0.2 + random() * 0.3) * fall;
 			// Lands when vy t + g t² / 2 = ground
 			return [...start, vx, vy, colour, (-vy + Math.sqrt(vy * vy + 2 * BURST_GRAVITY * ground)) / BURST_GRAVITY, life];
 		});
@@ -60,8 +60,8 @@ class Burst extends Effect {
 			s = p * TILE_SIZE,
 			w = p * this.size; // as big as the sprite's pixels
 		for (const [x0, y0, x, y, colour, land, life] of this.parts) {
-			const t = Math.min(1, this.time / life),
-				f = Math.min(this.time, land),
+			const t = min(1, this.time / life),
+				f = min(this.time, land),
 				[dx, dy] = land ? [x * f, y * f + (BURST_GRAVITY * f * f) / 2] : [x * t * (2 - t), y * t * (2 - t)];
 			ctx.globalAlpha = clamp((1 - this.time / life) / BURST_FADE);
 			ctx.fillStyle = colour;
@@ -73,13 +73,13 @@ class Burst extends Effect {
 
 /** Bigger the more of its health it takes */
 function burstHit(o, damage) {
-	const f = Math.min(1, damage / o.maxHp);
+	const f = min(1, damage / o.maxHp);
 	const r = o.size * (0.3 + 0.5 * f);
 	engine.add(new Burst(o, o.pal, Math.ceil(BURST_HIT * f), r, r));
 }
 
 function burstDeath(m) {
-	const n = BURST_DEATH + BURST_DEATH_HP * Math.max(0, Math.log2(m.maxHp / MONSTER_HP));
+	const n = BURST_DEATH + BURST_DEATH_HP * max(0, Math.log2(m.maxHp / MONSTER_HP));
 	engine.add(new Burst(m, m.pal, Math.round(n), BURST_DEATH_REACH * m.size, BURST_DEATH_HIGH * m.size));
 }
 
@@ -89,9 +89,9 @@ class Sparkle extends Effect {
 		super({ x, y }, life);
 		const z = (pixelSize * cam.zoom) / 100; // hundreds of screen pixels per world pixel
 		this.parts = [...Array(Math.ceil(density * w * h * z * z))].map(() => [
-			x + Math.random() * w,
-			y + Math.random() * h,
-			Math.random() * (life - SPARKLE_LIFE),
+			x + random() * w,
+			y + random() * h,
+			random() * (life - SPARKLE_LIFE),
 		]);
 	}
 

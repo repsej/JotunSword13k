@@ -26,7 +26,7 @@ function tweenUpdate(dt) {
 	for (let i = tweens.length - 1; i >= 0; i--) {
 		const tw = tweens[i];
 		tw.t += dt;
-		const p = Math.min(tw.t / tw.ms, 1);
+		const p = min(tw.t / tw.ms, 1);
 		tw.obj[tw.key] = tw.from + tw.d * tw.ease(p);
 		if (p === 1) {
 			tweens.splice(i, 1); // before done(), which may start a new tween on the same property

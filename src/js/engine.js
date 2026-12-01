@@ -1,7 +1,15 @@
 /** @format */
 
-// WASD walk too. By position, not letter, so French keyboards get ZQSD.
-const ENGINE_KEYS = { KeyW: "ArrowUp", KeyA: "ArrowLeft", KeyS: "ArrowDown", KeyD: "ArrowRight" };
+// Keys are keyCodes: fewer bytes than key names
+const KEY_ESC = 27;
+const KEY_SPACE = 32;
+const KEY_LEFT = 37;
+const KEY_UP = 38;
+const KEY_RIGHT = 39;
+const KEY_DOWN = 40;
+const KEY_M = 77;
+// WASD walk too, and ZQSD for French keyboards (keyCodes follow the letter, not the key's place): W Z, A Q, S, D
+const ENGINE_KEYS = { 87: KEY_UP, 90: KEY_UP, 65: KEY_LEFT, 81: KEY_LEFT, 83: KEY_DOWN, 68: KEY_RIGHT };
 
 function engineRemove(obj) {
 	engine.objects = engine.objects.filter((o) => o != obj);
@@ -19,13 +27,13 @@ class Engine {
 		this.keysLast = {};
 
 		window.addEventListener("keydown", (e) => {
-			const key = ENGINE_KEYS[e.code] || e.key;
+			const key = ENGINE_KEYS[e.keyCode] || e.keyCode;
 			// Only arrows: Cmd + arrow goes back or forward in the browser. Other keys stay the browser's (F12, Cmd+R).
-			if (key.startsWith("Arrow")) e.preventDefault();
+			if (key >= KEY_LEFT && key <= KEY_DOWN) e.preventDefault();
 			this.keys[key] = true;
 		});
 
-		onkeyup = (e) => (this.keys[ENGINE_KEYS[e.code] || e.key] = false);
+		onkeyup = (e) => (this.keys[ENGINE_KEYS[e.keyCode] || e.keyCode] = false);
 		window.onblur = () => (this.keys = {}); // no keyup comes while another window has focus
 
 		// Canvas pixels. Kept until something uses it and sets it to 0.
@@ -66,7 +74,7 @@ class Engine {
 	}
 
 	loop(time) {
-		const dt = Math.min(time - this.last, 50), // so slow frames don't skip tweens
+		const dt = min(time - this.last, 50), // so slow frames don't skip tweens
 			// Portrait is too narrow to fight in: the sword only hits to the sides. Off in debug, for tall dev windows.
 			paused = (!DEBUG && H > W) || (DEBUG && debugPause(this));
 		// Paused, the clock stands still too, so blinking stops
@@ -103,7 +111,7 @@ class Engine {
 
 		if (!DEBUG && H > W) hudText(this.ctx, "Turn screen", W / 2, H / 2, W / 12);
 		if (DEBUG) debugFps(this.ctx);
-		if (DEBUG && debugPaused) hudText(this.ctx, "PAUSE", W / 2, H / 2, Math.min(W, H) / 10);
+		if (DEBUG && debugPaused) hudText(this.ctx, "PAUSE", W / 2, H / 2, min(W, H) / 10);
 	}
 }
 

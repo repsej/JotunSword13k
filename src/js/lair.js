@@ -51,7 +51,7 @@ function lairsCreate() {
 				/** @type {Lair} */
 				const c = {
 					x: ((zone % GRID) + (q % 2) / 2 + 0.175 + rng.float(0.15)) / GRID,
-					y: (Math.floor(zone / GRID) + (q >> 1) / 2 + 0.175 + rng.float(0.15)) / GRID,
+					y: (floor(zone / GRID) + (q >> 1) / 2 + 0.175 + rng.float(0.15)) / GRID,
 					zone,
 					found: 0,
 					cleared: 0,
@@ -98,12 +98,12 @@ function lairChoices(l, rng, wild) {
 	if (wild) l.shooters = LAIR_SHOOTERS;
 	MONSTERS.forEach((type, i) => {
 		const [, , base, , , terrains] = type,
-			top = Math.min(high, base * (l.shooters ? MONSTER_TOP : MONSTER_VERSIONS[3]) - 1);
+			top = min(high, base * (l.shooters ? MONSTER_TOP : MONSTER_VERSIONS[3]) - 1);
 		terrains & terrain &&
 			base <= high &&
 			top >= low &&
 			(l.shooters || !monsterShoots(type, 0)) &&
-			fit.push([i, Math.max(base, low), top]);
+			fit.push([i, max(base, low), top]);
 	});
 	for (let i = fit.length; i > 1;) {
 		const j = rng.int(i--);
@@ -134,14 +134,14 @@ function lairPick(l, rng, level = l.level) {
 		// Shooters first, until there are as many as the lair wants
 		const [type, low, high] = group || (shooters < l.shooters && shooting.length ? pick(shooting) : choice()),
 			base = MONSTERS[type][2],
-			top = Math.min(high, budget, legendary ? base * MONSTER_VERSIONS[3] - 1 : high);
+			top = min(high, budget, legendary ? base * MONSTER_VERSIONS[3] - 1 : high);
 		if (top < low) {
 			// A group's kind may be legendary at every level it can have here, so the rest gets mixed
 			if (legendary) group = 0;
 			continue;
 		}
 		let level = low + rng.int(top - low + 1);
-		if (group && !monsters.length) level = Math.min(2 * level, top);
+		if (group && !monsters.length) level = min(2 * level, top);
 		let version = 3;
 		while (base * MONSTER_VERSIONS[version] > level) version--;
 		const shoots = monsterShoots(MONSTERS[type], version);
@@ -212,14 +212,14 @@ function lairsFind(x, y) {
 }
 
 function lairOutside(l, x, y) {
-	return Math.max(Math.abs(x / widthInPixels - l.x), Math.abs(y / heightInPixels - l.y)) > 0.5 / LAIR_ZOOM;
+	return max(Math.abs(x / widthInPixels - l.x), Math.abs(y / heightInPixels - l.y)) > 0.5 / LAIR_ZOOM;
 }
 
 /** left: screen widths from the centre, -0.35 for the whole view */
 function lairSpot(l, left = -0.35) {
 	return [
-		(l.x + (left + Math.random() * (0.35 - left)) / LAIR_ZOOM) * widthInPixels,
-		(l.y + (Math.random() - 0.5) * (0.7 / LAIR_ZOOM)) * heightInPixels,
+		(l.x + (left + random() * (0.35 - left)) / LAIR_ZOOM) * widthInPixels,
+		(l.y + (random() - 0.5) * (0.7 / LAIR_ZOOM)) * heightInPixels,
 	];
 }
 
@@ -230,7 +230,7 @@ function lairEnter(l) {
 	templeEnter();
 	islandSetCam(l.x * widthInPixels, l.y * heightInPixels, LAIR_ZOOM);
 	if (!l.temple) {
-		const rng = new RandomGenerator(Math.random() * 1e9);
+		const rng = new RandomGenerator(random() * 1e9);
 		// Wild mode, after winning: new kinds each visit, and lairs grow with the player's levels
 		if (player.won) lairChoices(l, rng, 1);
 		lairPick(l, rng, l.level + (player.won && player.lvl.reduce((sum, n) => sum + n)));
@@ -261,7 +261,7 @@ function lairsDraw(ctx) {
 			// fades out, a temple stays as the background.
 			const into = l == lairIn && cam.zoom > GRID,
 				grow = Math.log(cam.zoom / GRID) / Math.log(LAIR_ZOOM / GRID),
-				z = into ? s * (l.temple ? (TEMPLE_SIZE * Math.min(W, H)) / s : LAIR_GROW) ** grow : s;
+				z = into ? s * (l.temple ? (TEMPLE_SIZE * min(W, H)) / s : LAIR_GROW) ** grow : s;
 			ctx.globalAlpha = into ? (l.temple ? 1 : clamp(2 - 2 * grow)) : fade;
 			drawTile(
 				ctx,

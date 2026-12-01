@@ -34,7 +34,7 @@ let templeLog = [];
 
 /** Screen pixels from the temple's centre, so the altar stands on its bottom edge */
 function templeAltarDown() {
-	return (TEMPLE_SIZE * Math.min(W, H) - ALTAR_SIZE * spriteScale() * TILE_SIZE) / 2;
+	return (TEMPLE_SIZE * min(W, H) - ALTAR_SIZE * spriteScale() * TILE_SIZE) / 2;
 }
 
 /** step: the zone's place in REVEAL_ORDER. The last zone has the Temple of Victory. */
@@ -45,7 +45,7 @@ function templeCreate(zone, step) {
 	if (stat >= 0 || win || know)
 		lairs.push({
 			x: ((zone % GRID) + 0.5) / GRID,
-			y: (Math.floor(zone / GRID) + 0.4) / GRID, // where the player starts in the first zone
+			y: (floor(zone / GRID) + 0.4) / GRID, // where the player starts in the first zone
 			zone,
 			temple: 1,
 			stat,
@@ -112,7 +112,7 @@ function templeButtons(t) {
 /** Screen position: on the temple's bottom edge */
 function templeButtonSpot(t, place) {
 	const [sx, sy] = islandWorldToScreen(t.x * widthInPixels, t.y * heightInPixels);
-	return [sx + place * TEMPLE_ARROW * Math.min(W, H), sy + templeAltarDown()];
+	return [sx + place * TEMPLE_ARROW * min(W, H), sy + templeAltarDown()];
 }
 
 function templeButtonsFind() {
@@ -130,7 +130,7 @@ function templePress() {
 
 /** The first visit to the Temple of Victory stops the clock, once the camera is there */
 function templeWin() {
-	localStorage[BEST_KEY] = Math.min(localStorage[BEST_KEY] || 1e9, (player.won = player.time));
+	localStorage[BEST_KEY] = min(localStorage[BEST_KEY] || 1e9, (player.won = player.time));
 	if (DEBUG) debugStatsLog();
 	WIN_NOTES.map((n, i) => sound_appear.playNotePure(n, 0, 1, audioContext.currentTime + i * WIN_NOTE_TIME));
 	const [x, y] = islandScreenToWorld(0, 0);
@@ -230,10 +230,10 @@ function templeTextDraw(ctx, s) {
 			const [tile, , , , speed, , , name] = MONSTERS[type],
 				[dir, flipY, grow] = monsterDance(
 					tile,
-					Math.floor((engine.last / 1000) * monsterDanceRate(tile, speed) + i) % 2 ? -1 : 1
+					floor((engine.last / 1000) * monsterDanceRate(tile, speed) + i) % 2 ? -1 : 1
 				),
 				x = W / 2 + s * KNOWLEDGE_GAP * ((i % KNOWLEDGE_COLUMNS) - (KNOWLEDGE_COLUMNS - 1) / 2),
-				y = s * (KNOWLEDGE_TOP + KNOWLEDGE_GAP * Math.floor(i / KNOWLEDGE_COLUMNS)),
+				y = s * (KNOWLEDGE_TOP + KNOWLEDGE_GAP * floor(i / KNOWLEDGE_COLUMNS)),
 				box = s * KNOWLEDGE_BOX;
 			ctx.fillStyle = "#666";
 			ctx.fillRect(x - box / 2, y - box / 2, box, box);

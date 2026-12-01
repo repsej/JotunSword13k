@@ -18,7 +18,7 @@ class Creature {
 	}
 
 	hit(damage, time = CREATURE_FLASH) {
-		this.hp = Math.max(0, this.hp - damage);
+		this.hp = max(0, this.hp - damage);
 		this.flash = this.flashStart = time;
 	}
 
@@ -42,7 +42,7 @@ class Creature {
 	stepToTarget(step) {
 		const tx = this.target[0] - this.x;
 		const ty = this.target[1] - this.y;
-		const f = Math.min(1, step / Math.hypot(tx, ty));
+		const f = min(1, step / Math.hypot(tx, ty));
 		if (f == 1) this.target = 0;
 		return [tx * f, ty * f, f == 1];
 	}
@@ -91,10 +91,10 @@ class Creature {
 
 /** Grows from size at value first towards max, as a ball's radius grows with its volume. Below first it stays size. */
 function creatureGrow(size, max, first, value) {
-	return max - (max - size) * Math.min(1, Math.cbrt(first / value));
+	return max - (max - size) * min(1, Math.cbrt(first / value));
 }
 
 /** World pixels this frame. speed: screen sides per second, at every zoom. */
 function creatureStep(speed, dt) {
-	return (speed * Math.min(W, H) * dt) / pixelSize / cam.zoom;
+	return (speed * min(W, H) * dt) / pixelSize / cam.zoom;
 }

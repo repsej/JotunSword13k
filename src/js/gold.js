@@ -23,11 +23,11 @@ class Gold extends Creature {
 	 */
 	constructor(m, i) {
 		const s = (spriteScale() * TILE_SIZE * GOLD_SPREAD * Math.sqrt(i)) / pixelSize / cam.zoom;
-		super(m.x + (Math.random() - 0.5) * s, m.y + (Math.random() - 0.5) * s, SPRITE_GOLD, PAL_GOLD);
+		super(m.x + (random() - 0.5) * s, m.y + (random() - 0.5) * s, SPRITE_GOLD, PAL_GOLD);
 		this.dir = -1; // unflipped
 		this.amount = goldAmount(m.level);
 		this.size = creatureGrow(GOLD_SIZE, GOLD_SIZE_MAX, GOLD_FACTOR, this.amount);
-		this.wait = 0.1 + Math.random() * 0.2; // seconds
+		this.wait = 0.1 + random() * 0.2; // seconds
 	}
 
 	update(dt) {

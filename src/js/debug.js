@@ -116,7 +116,7 @@ function debugSprite(type, version) {
 	};
 	const [tile, , , , speed] = MONSTERS[type],
 		ms = 1000 / (1 + speed * 2) / (tile == SPRITE_BAT ? 2 : 1),
-		dance = `${tile == SPRITE_BAT ? "fy" : tile == SPRITE_MISSILE ? "fg" : "fx"} ${ms}ms steps(1) infinite ${-Math.random() * ms}ms`,
+		dance = `${tile == SPRITE_BAT ? "fy" : tile == SPRITE_MISSILE ? "fg" : "fx"} ${ms}ms steps(1) infinite ${-random() * ms}ms`,
 		img = (src, blink) =>
 			`<img ${blink ? "class=g " : ""}style="animation:${dance}${blink ? "," + DEBUG_BLINK : ""}" src=${src}>`,
 		// Legendaries: a bright copy on top blinks, as their palette does in the game
@@ -138,7 +138,7 @@ function debugMonster(type, version, level = MONSTERS[type][2] * MONSTER_VERSION
 		speed,
 		size:
 			Math.round(
-				size * (level / MONSTERS[type][2]) ** MONSTER_GROW * (1 + Math.min(version, 2) * MONSTER_VERSION_GROW) * 100
+				size * (level / MONSTERS[type][2]) ** MONSTER_GROW * (1 + min(version, 2) * MONSTER_VERSION_GROW) * 100
 			) / 100,
 		terrains,
 	};
@@ -303,7 +303,7 @@ function debugLairsToggle() {
 				}),
 		0,
 		(row) => (row[11].v ? "#666" : "#000"),
-		["Pick again", () => lairs.forEach((l) => !l.temple && lairPick(l, new RandomGenerator(Math.random() * 1e9)))]
+		["Pick again", () => lairs.forEach((l) => !l.temple && lairPick(l, new RandomGenerator(random() * 1e9)))]
 	);
 }
 
@@ -359,7 +359,7 @@ function debugStatsToggle() {
 			const step = +(target.dataset.step || 0),
 				i = row[0].v;
 			if (!step || i > 8) return;
-			player.lvl[i] = Math.max(0, player.lvl[i] + step);
+			player.lvl[i] = max(0, player.lvl[i] + step);
 			player.hp = player.maxHp = playerStat(STAT_HEALTH);
 			return true;
 		}
@@ -490,7 +490,7 @@ let debugPaused = 0;
 
 /** "p" stops everything but drawing, also the play time and the stats */
 function debugPause(engine) {
-	if (engine.keyWasPressed("p")) debugPaused ^= 1;
+	if (engine.keyWasPressed(80)) debugPaused ^= 1;
 	if (debugPaused) engine.keysLast = { ...engine.keys }; // update does this, but doesn't run
 	return debugPaused;
 }
@@ -507,7 +507,7 @@ function debugFps(ctx) {
 		debugFrames = 0;
 		debugFpsTime = now;
 	}
-	const h = Math.min(W, H) / 20;
+	const h = min(W, H) / 20;
 	ctx.font = h * 0.8 + "px monospace";
 	ctx.textAlign = "left";
 	ctx.fillStyle = "#000a";

@@ -53,7 +53,7 @@ function playerStat(i) {
 
 /** Canvas pixels per sprite pixel. Stops growing at the zone view. */
 function spriteScale() {
-	return (PLAYER_SIZE * Math.min(W, H) * (Math.min(cam.zoom, GRID) + GRID)) / (2 * GRID) / TILE_SIZE;
+	return (PLAYER_SIZE * min(W, H) * (min(cam.zoom, GRID) + GRID)) / (2 * GRID) / TILE_SIZE;
 }
 
 /** What's left and what the temples got, worked out from the levels so it survives a reload */
@@ -97,40 +97,35 @@ class Player extends Creature {
 			hudSay("You died");
 		}
 		if (this.dying) {
-			this.dying = Math.max(0, this.dying - dt);
+			this.dying = max(0, this.dying - dt);
 			if (!this.dying) {
 				this.hp = this.maxHp;
 				if (this.place == PLACE_LAIR) this.leaveLair();
 			}
 			return;
 		}
-		this.hp = Math.min(this.maxHp, this.hp + (this.maxHp * playerStat(STAT_HEALING) * dt) / 100);
+		this.hp = min(this.maxHp, this.hp + (this.maxHp * playerStat(STAT_HEALING) * dt) / 100);
 
 		const zooming = islandZooming();
 		const step = zooming ? 0 : creatureStep(playerStat(STAT_AGILITY), dt);
 		const fighting = this.place == PLACE_LAIR;
 
-		let action = engine.keyWasPressed(" ");
+		let action = engine.keyWasPressed(KEY_SPACE);
 
-		if (DEBUG && engine.keyWasPressed("1")) debugTablesNext();
-		if (DEBUG && engine.keyWasPressed("2")) debugStatsToggle();
-		if (DEBUG && engine.keyWasPressed("3")) debugWin();
-		if (DEBUG && engine.keyWasPressed("4")) debugStatsLog();
-		if (DEBUG && engine.keyWasPressed("5")) debugVoicesToggle();
+		// The keys 1-5
+		if (DEBUG && engine.keyWasPressed(49)) debugTablesNext();
+		if (DEBUG && engine.keyWasPressed(50)) debugStatsToggle();
+		if (DEBUG && engine.keyWasPressed(51)) debugWin();
+		if (DEBUG && engine.keyWasPressed(52)) debugStatsLog();
+		if (DEBUG && engine.keyWasPressed(53)) debugVoicesToggle();
 
-		if (engine.keyWasPressed("m")) musicToggle();
+		if (engine.keyWasPressed(KEY_M)) musicToggle();
 
-		let dx = 0;
-		let dy = 0;
+		const keys = engine.keys;
+		let dx = step * ((keys[KEY_RIGHT] | 0) - (keys[KEY_LEFT] | 0)),
+			dy = step * ((keys[KEY_DOWN] | 0) - (keys[KEY_UP] | 0));
 		// Holding Space keeps the facing, so you can back away while still hitting what's in front
-		if (!engine.keys[" "]) {
-			if (engine.keys["ArrowLeft"]) this.dir = -1;
-			if (engine.keys["ArrowRight"]) this.dir = 1;
-		}
-		if (engine.keys["ArrowLeft"]) dx -= step;
-		if (engine.keys["ArrowRight"]) dx += step;
-		if (engine.keys["ArrowUp"]) dy -= step;
-		if (engine.keys["ArrowDown"]) dy += step;
+		if (dx && !keys[KEY_SPACE]) this.dir = Math.sign(dx);
 		if (dx || dy) this.target = 0;
 
 		// Dragging keeps the facing, so you can walk around while hacking at a group of monsters
@@ -139,7 +134,7 @@ class Player extends Creature {
 		if (click || engine.drag) {
 			const [sx, sy] = islandWorldToScreen(this.x, this.y);
 			const [cx, cy] = click || engine.drag;
-			const m = EDGE_CLICK * Math.min(W, H);
+			const m = EDGE_CLICK * min(W, H);
 			// Only a click on the edge leaves. A drag keeps it, as a tap jitters a little.
 			const leave = (click || this.leave) && this.place && (cx < m || cy < m || cx > W - m || cy > H - m);
 			// The feet walk to the click, but not when leaving
@@ -190,7 +185,7 @@ class Player extends Creature {
 			[dx, dy, arrived] = this.stepToTarget(step);
 			leave = arrived && this.leave;
 		}
-		if (!zooming && engine.keyWasPressed("Escape")) leave = true;
+		if (!zooming && engine.keyWasPressed(KEY_ESC)) leave = true;
 
 		if (this.place >= PLACE_LAIR) {
 			if (leave || lairOutside(this.lair, this.x + dx, this.y + dy)) this.leaveLair();
@@ -256,7 +251,7 @@ class Player extends Creature {
 	}
 
 	attack() {
-		this.attackTime = Math.min(SWING_TIME, 0.5 / playerStat(STAT_HASTE));
+		this.attackTime = min(SWING_TIME, 0.5 / playerStat(STAT_HASTE));
 		this.swing++;
 		this.hits = 0;
 		sound_swing.play();

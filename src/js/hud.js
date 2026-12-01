@@ -51,8 +51,8 @@ class FloatText extends Effect {
 		this.text = text;
 		this.colour = PALETTES[pal][0];
 		this.size = size;
-		this.ox = (Math.random() - 0.5) * FLOAT_SPREAD;
-		this.oy = (Math.random() - 0.5) * FLOAT_SPREAD;
+		this.ox = (random() - 0.5) * FLOAT_SPREAD;
+		this.oy = (random() - 0.5) * FLOAT_SPREAD;
 	}
 
 	draw(ctx) {
@@ -78,7 +78,7 @@ class FloatText extends Effect {
 function hudDraw(ctx) {
 	if (!player) return;
 
-	const s = Math.min(W, H) / 15; // icon size
+	const s = min(W, H) / 15; // icon size
 	const dropShadow = s / 10;
 
 	drawTile(ctx, SPRITE_GOLD, PAL_BLACK, W - s * 1.5 + dropShadow, s / 2 + dropShadow, s / TILE_SIZE);

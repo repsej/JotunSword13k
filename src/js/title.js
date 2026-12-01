@@ -71,7 +71,7 @@ function titleDraw() {
 	drawPixels(ctx, img);
 	ctx.globalAlpha = 1;
 
-	const s = Math.floor(Math.min(W / 40, H / 30));
+	const s = floor(min(W / 40, H / 30));
 	const ls = s * (1 + titleAnim.boom / 2);
 	const x = W / 2 - TILE_SIZE * ls; // 2 tiles wide
 	const y = H * 0.4 - (TILE_SIZE * ls) / 2;

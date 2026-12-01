@@ -22,7 +22,7 @@ const MISSILE_HIT = 0.8; // of the distance a creature touches at, so they are e
 /** Seconds to the monster's next shot */
 function missileWait(m) {
 	return (
-		(MISSILE_EVERY + Math.random() * MISSILE_EVERY_MORE) /
+		(MISSILE_EVERY + random() * MISSILE_EVERY_MORE) /
 		creatureGrow(1, MISSILE_RATE_MAX, MISSILE_DAMAGE_FIRST, m.damage / 10)
 	);
 }

@@ -34,7 +34,7 @@ const MUSIC_RHYTHMS = [
 ];
 
 function musicNote(d) {
-	const octave = Math.floor(d / 7);
+	const octave = floor(d / 7);
 	return octave * 12 + MUSIC_SCALE[d - octave * 7];
 }
 
@@ -90,7 +90,7 @@ function createMusic(level) {
 
 	tune.forEach((d, i) => {
 		const pos = i % bar;
-		const root = Math.floor((i / bar - MUSIC_INTRO) / 4) == 2 ? bRoot : 0;
+		const root = floor((i / bar - MUSIC_INTRO) / 4) == 2 ? bRoot : 0;
 		melody.push(d == undefined ? undefined : key + musicNote(d + 7));
 		droneRoot.push(pos ? undefined : key + musicNote(root));
 		droneFifth.push(pos ? undefined : key + musicNote(root + 4));
@@ -133,7 +133,7 @@ function musicUpdate() {
 
 	if (timeSinceStart < 0) return;
 
-	let beat = Math.floor(timeSinceStart * musicTempo);
+	let beat = floor(timeSinceStart * musicTempo);
 	if (beat == musicLastPlayedBeat) return;
 	musicLastPlayedBeat = beat;
 
