@@ -35,15 +35,17 @@ function titleStart() {
 			true
 		);
 
-	// Browsers block audio until the first click, so that one starts the music and the next the game
-	onclick = onkeydown = () => {
+	// Browsers block audio until the first click, so that one starts the music and the next the game. On the canvas,
+	// as iOS doesn't send taps on it to window as clicks.
+	const canvas = engine.canvas;
+	canvas.onclick = onkeydown = () => {
 		audioContext.resume();
 		musicInit(0);
 		sound_ping.play();
 		titleText = "Click to play";
 
-		onclick = onkeydown = () => {
-			onclick = onkeydown = null;
+		canvas.onclick = onkeydown = () => {
+			canvas.onclick = onkeydown = null;
 			fadeScreen(gameStart);
 			sound_ping.play();
 			tween(titleAnim, "boom", 0, 5, 500, easeInOut);

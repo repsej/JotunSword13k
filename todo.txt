@@ -2,7 +2,8 @@ MUST TODO:
 
  - Silly walk frame for hero
 
- - Particles from hit and death ... are they the same?
+ - Particles from hit and death ... are they the same? yes ... ok they all need live longer ... esp those from deaths ... scale life to speed ?
+
  - The move to cross ... gfx instead
  - Little utils abs etc ... anything to gain?  The random from to?
 
@@ -12,8 +13,6 @@ MUST TODO:
 
  - Shot damage shall be randomized
  - Also gold ...
-
- - Rework monster sounds ... some of them are very bad ... and/or gets annoying whith the hardest monsters
 
  - Shorter hint texts
  - No "hit" when hitting a monster: hard fish - lvl 42
@@ -49,6 +48,7 @@ MAYBE:
 ----------------------------------------------------------------------------------------
 
 DONE:
+ - Rework monster sounds ... some of them are very bad ... and/or gets annoying whith the hardest monsters
  - Gold text just "+200" ... 
  - No legendaries on no shoot levels
  - A thought ... shouldn't island pixel size be calculated to look nicely pixelated in all resolutions?
