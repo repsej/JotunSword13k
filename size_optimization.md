@@ -6,26 +6,6 @@ smaller: roughly 80% of the gzip number.
 
 ## Ready to use
 
-### Key numbers instead of key names, about 20 bytes
-
-`e.keyCode` instead of `e.key` / `e.code`: `keys[37]` instead of `keys["ArrowLeft"]`, 32 for Space, 27 for Esc,
-77 for M. And the movement in two lines instead of six `if`s:
-
-```js
-const keys = engine.keys;
-let dx = step * ((keys[39] | 0) - (keys[37] | 0)),
-	dy = step * ((keys[40] | 0) - (keys[38] | 0));
-// Holding Space keeps the facing, so you can back away while still hitting what's in front
-if (dx && !keys[32]) this.dir = Math.sign(dx);
-```
-
-Measured: 15 gzip bytes for the numbers alone, 24 with the shorter movement.
-
-- **Readable:** name them (`KEY_LEFT = 37` ...). The inline step makes named numeric constants free.
-- **Layouts:** key numbers follow the letter, not the position, so map both WASD and ZQSD to the arrows
-  (`{ 87: 38, 90: 38, 65: 37, 81: 37, 83: 40, 68: 39 }`). On QWERTY, Z and Q then also move, which is harmless.
-- **`keyCode` is deprecated**, but every browser still supports it.
-
 ### Compact hand-picked colours, maybe 50-80 bytes (estimated)
 
 The `PALETTES` hex string compresses badly (random hex). Each palette could instead be a hue and saturation,
@@ -59,6 +39,9 @@ camera easing (19), one fog noise layer (6).
 
 ## Tried and rejected
 
+- **`rand(to, from)` for the "a + Math.random() * b" patterns:** about 23 bytes on its own, but nothing on top of the
+  `Math` aliases (both save the same "Math.random" text).
+
 - **Generated monster palettes** (seeded per kind: hue, saturation, contrast, tint), about 30-50 bytes: the
   hand-picked palettes look much better.
 - **Dropping the lair "no shared palette" check**, about 35 bytes: two different monsters must never share a palette
@@ -69,6 +52,10 @@ camera easing (19), one fog noise layer (6).
 - **`easeLinear` as `tween`'s default:** no change.
 
 ## Already done
+
+- Keys as `keyCode` numbers (named `KEY_` constants, WASD and ZQSD mapped to the arrows) and the movement in two lines,
+  and `const { min, max, floor, random } = Math` instead of the `Math.` prefix: about 34 bytes together (roadroller,
+  fixed settings). Aliasing more names than those four made it bigger again.
 
 - The tileset ships as JS data, only the used tiles (`tools/tiles.cjs`): -668 bytes. Stored column by column: about
   -35 more.

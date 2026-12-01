@@ -1,24 +1,30 @@
 # Browser and phone notes
 
-Known cross-browser issues that aren't fixed yet. None of them have been tested on a real device. Done so far: the
-long-press context menu (`oncontextmenu`), stuck keys on window blur (`onblur`) and the viewport meta tag.
+Known cross-browser issues that aren't fixed yet. Unless noted, none of them have been tested on a real device. Done so
+far: the long-press context menu (`oncontextmenu`), stuck keys on window blur (`onblur`), the viewport meta tag, and the
+two iPhone fixes under "Fixed on a real iPhone".
+
+## Fixed on a real iPhone
+
+Tested by a tester on an iPhone 13, through itch.io.
+
+- **Taps didn't reach the window as clicks,** so the game was stuck on the title screen. iOS Safari doesn't send taps
+  on non-clickable elements up to `window` as clicks. Fixed by listening on the canvas (`canvas.onclick`,
+  [title.js](src/js/title.js)).
+- **A long press offered "Select All".** Fixed with `-webkit-user-select:none` on the canvas
+  ([index_prod.html](src/html/index_prod.html)), about 35 bytes. `-webkit-touch-callout:none` wasn't needed. If a
+  later iOS shows the callout, adding it costs about nothing.
 
 ## Check on a real iPhone
 
-- **Taps may not reach the window as clicks.** The title screen listens with `onclick` on `window`
-  ([title.js](src/js/title.js)). iOS Safari is known for not sending taps on non-clickable elements up to
-  `window`/`document` as clicks. If the title screen doesn't respond (and the audio doesn't start), add the click
-  handler to the canvas itself, or give the canvas `cursor:pointer`.
 - **The mute switch silences Web Audio.** With the ring/silent switch on silent, the game has no sound. Safari 17+
   can opt out with `navigator.audioSession.type = "playback"` (about 40 bytes).
-- **A long press can select or magnify.** `oncontextmenu` stops the menu, but Safari can still show the magnifier
-  or select the canvas. Fix: `-webkit-user-select:none;-webkit-touch-callout:none` on the canvas (about 50 bytes).
 
 ## Low risk
 
 - **Embedded in an iframe:** keys only work once the frame has focus. The title screen needs a click anyway, so
-  that's covered. Arrow keys and space could still scroll the outer page. `e.preventDefault()` in the keydown
-  handler stops that.
+  that's covered. The arrows and WASD can't scroll the outer page
+  (`preventDefault` in the keydown handler), but space still could.
 - **Sandboxed iframe without `allow-same-origin`:** reading `localStorage` throws and the game stops at start
   ([save.js](src/js/save.js)). Only matters if the game is ever embedded that way.
 - **High-density screens:** the canvas uses CSS pixels, not `devicePixelRatio`, so it's a bit soft on phones. A
