@@ -186,76 +186,79 @@ function templeTextDraw(ctx, s) {
 		});
 		const [x, y] = templeButtonSpot(t, 0);
 		hudText(ctx, "Music " + (musicOn ? "ON" : "OFF"), x, y - s * 1.2, s / 2);
-	} else if (player.place == PLACE_TEMPLE && camZoomedToLair() && t.win) {
-		if (!player.won) return; // until templeWin, after the zoom: no best time may exist yet
-		hudText(ctx, "Temple of Victory", W / 2, s * 3, s * 0.8);
-		hudText(ctx, "You won in " + templeTime(player.won), W / 2, s * 4, s / 2);
-		hudText(ctx, "Best time " + templeTime(localStorage[BEST_KEY]), W / 2, s * 5, s / 2);
-		// Saves from before the log have nulls for the realms entered then
-		templeLog.forEach(
-			(e, i) =>
-				e &&
-				hudText(
-					ctx,
-					"Realm " + (i + 1) + " " + templeTime(e[0]) + (e[1] + "").padStart(7) + " gold",
-					W / 2,
-					s * (6 + i * 0.6),
-					s * 0.4
-				)
-		);
-	} else if (player.place == PLACE_TEMPLE && camZoomedToLair() && t.know) {
-		hudText(ctx, "Temple of Knowledge", W / 2, s * 2.3, s * 0.8);
-		hudText(
-			ctx,
-			"Monsters killed " +
-				KNOWLEDGE.filter(([, type, version]) => (player.killed[type] >> version) & 1).length +
-				" / " +
-				KNOWLEDGE.length,
-			W / 2,
-			s * 3.1,
-			s * 0.4
-		);
-		const [px, py] = templeButtonSpot(t, 0);
-		hudText(ctx, templePage + 1 + " / " + Math.ceil(KNOWLEDGE.length / KNOWLEDGE_PAGE), px, py + s / 4, s / 2);
-		// One cell per monster, KNOWLEDGE_GAP square, its box near the top and its name below
-		ctx.fillStyle = "#333";
-		ctx.fillRect(
-			W / 2 - (s * KNOWLEDGE_GAP * KNOWLEDGE_COLUMNS) / 2,
-			s * (KNOWLEDGE_TOP - KNOWLEDGE_BOX / 2 - KNOWLEDGE_MARGIN),
-			s * KNOWLEDGE_GAP * KNOWLEDGE_COLUMNS,
-			(s * KNOWLEDGE_GAP * KNOWLEDGE_PAGE) / KNOWLEDGE_COLUMNS
-		);
-		// The monsters killed dance as in the lairs, the others' boxes stay empty
-		KNOWLEDGE.slice(templePage * KNOWLEDGE_PAGE, (templePage + 1) * KNOWLEDGE_PAGE).forEach(([, type, version], i) => {
-			const [tile, , , , speed, , , name] = MONSTERS[type],
-				[dir, flipY, grow] = monsterDance(
-					tile,
-					floor((engine.last / 1000) * monsterDanceRate(tile, speed) + i) % 2 ? -1 : 1
-				),
-				x = W / 2 + s * KNOWLEDGE_GAP * ((i % KNOWLEDGE_COLUMNS) - (KNOWLEDGE_COLUMNS - 1) / 2),
-				y = s * (KNOWLEDGE_TOP + KNOWLEDGE_GAP * floor(i / KNOWLEDGE_COLUMNS)),
-				box = s * KNOWLEDGE_BOX;
-			ctx.fillStyle = "#666";
-			ctx.fillRect(x - box / 2, y - box / 2, box, box);
-			if ((player.killed[type] >> version) & 1) {
-				drawTileCentred(
-					ctx,
-					tile,
-					version > 2 && engine.last % 500 < 250 ? PAL_GOLD_BRIGHT : monsterPal(MONSTERS[type], version),
-					x,
-					y,
-					s * KNOWLEDGE_SIZE * grow,
-					-dir,
-					flipY
-				);
-				hudText(ctx, name, x, y + s, s * 0.3);
-				hudText(ctx, MONSTER_VERSION_NAMES[version], x, y + s * 1.35, s * 0.3);
-			}
-		});
 	} else if (player.place == PLACE_TEMPLE && camZoomedToLair()) {
-		hudText(ctx, "Temple of " + t.name, W / 2, s * 3, s * 0.8);
-		hudText(ctx, "Level " + (player.lvl[t.stat] + 1), W / 2, s * 4, s / 2);
-		hudText(ctx, "Donate " + templePrice(t) + " gold to level up.", W / 2, s * 5, s / 2);
+		if (t.win && !player.won) return; // until templeWin, after the zoom: no best time may exist yet
+		// Higher in the Temple of Knowledge, above its monster boxes
+		hudText(ctx, "Temple of " + t.name, W / 2, s * (t.know ? 2.3 : 3), s * 0.8);
+		if (t.win) {
+			hudText(ctx, "You won in " + templeTime(player.won), W / 2, s * 4, s / 2);
+			hudText(ctx, "Best time " + templeTime(localStorage[BEST_KEY]), W / 2, s * 5, s / 2);
+			// Saves from before the log have nulls for the realms entered then
+			templeLog.forEach(
+				(e, i) =>
+					e &&
+					hudText(
+						ctx,
+						"Realm " + (i + 1) + " " + templeTime(e[0]) + (e[1] + "").padStart(7) + " gold",
+						W / 2,
+						s * (6 + i * 0.6),
+						s * 0.4
+					)
+			);
+		} else if (t.know) {
+			hudText(
+				ctx,
+				"Monsters killed " +
+					KNOWLEDGE.filter(([, type, version]) => (player.killed[type] >> version) & 1).length +
+					" / " +
+					KNOWLEDGE.length,
+				W / 2,
+				s * 3.1,
+				s * 0.4
+			);
+			const [px, py] = templeButtonSpot(t, 0);
+			hudText(ctx, templePage + 1 + " / " + Math.ceil(KNOWLEDGE.length / KNOWLEDGE_PAGE), px, py + s / 4, s / 2);
+			// One cell per monster, KNOWLEDGE_GAP square, its box near the top and its name below
+			ctx.fillStyle = "#333";
+			ctx.fillRect(
+				W / 2 - (s * KNOWLEDGE_GAP * KNOWLEDGE_COLUMNS) / 2,
+				s * (KNOWLEDGE_TOP - KNOWLEDGE_BOX / 2 - KNOWLEDGE_MARGIN),
+				s * KNOWLEDGE_GAP * KNOWLEDGE_COLUMNS,
+				(s * KNOWLEDGE_GAP * KNOWLEDGE_PAGE) / KNOWLEDGE_COLUMNS
+			);
+			// The monsters killed dance as in the lairs, the others' boxes stay empty
+			KNOWLEDGE.slice(templePage * KNOWLEDGE_PAGE, (templePage + 1) * KNOWLEDGE_PAGE).forEach(
+				([, type, version], i) => {
+					const [tile, , , , speed, , , name] = MONSTERS[type],
+						[dir, flipY, grow] = monsterDance(
+							tile,
+							floor((engine.last / 1000) * monsterDanceRate(tile, speed) + i) % 2 ? -1 : 1
+						),
+						x = W / 2 + s * KNOWLEDGE_GAP * ((i % KNOWLEDGE_COLUMNS) - (KNOWLEDGE_COLUMNS - 1) / 2),
+						y = s * (KNOWLEDGE_TOP + KNOWLEDGE_GAP * floor(i / KNOWLEDGE_COLUMNS)),
+						box = s * KNOWLEDGE_BOX;
+					ctx.fillStyle = "#666";
+					ctx.fillRect(x - box / 2, y - box / 2, box, box);
+					if ((player.killed[type] >> version) & 1) {
+						drawTileCentred(
+							ctx,
+							tile,
+							version > 2 && engine.last % 500 < 250 ? PAL_GOLD_BRIGHT : monsterPal(MONSTERS[type], version),
+							x,
+							y,
+							s * KNOWLEDGE_SIZE * grow,
+							-dir,
+							flipY
+						);
+						hudText(ctx, name, x, y + s, s * 0.3);
+						hudText(ctx, MONSTER_VERSION_NAMES[version], x, y + s * 1.35, s * 0.3);
+					}
+				}
+			);
+		} else {
+			hudText(ctx, "Level " + (player.lvl[t.stat] + 1), W / 2, s * 4, s / 2);
+			hudText(ctx, "Donate " + templePrice(t) + " gold to level up.", W / 2, s * 5, s / 2);
+		}
 	}
 }
 

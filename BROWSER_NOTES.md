@@ -15,6 +15,15 @@ Tested by a tester on an iPhone 13, through itch.io.
   ([index_prod.html](src/html/index_prod.html)), about 35 bytes. `-webkit-touch-callout:none` wasn't needed. If a
   later iOS shows the callout, adding it costs about nothing.
 
+## Not the game's: Safari loses the save on itch.io
+
+Seen on an iPhone 13 and on a Mac. On itch.io the game runs in a frame from another domain, and Safari keeps an embedded
+frame's storage only for the browser session: a reload keeps the save, quitting Safari clears it. The save itself works
+([save.js](src/js/save.js) saves on `visibilitychange`). Chrome and Firefox keep it. Safari testers can play from the
+frame's own address (right-click the game, "Open frame in new tab", or the iframe's `src`), or from a host where the
+game is the page itself. js13kGames opens the game's own page, so there it should last, apart from Safari deleting a
+site's storage after about a week without a visit.
+
 ## Check on a real iPhone
 
 - **The mute switch silences Web Audio.** With the ring/silent switch on silent, the game has no sound. Safari 17+

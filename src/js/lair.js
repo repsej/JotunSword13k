@@ -157,7 +157,7 @@ function lairPick(l, rng, level = l.level) {
 	}
 }
 
-const LAIR_NAMES = ["Sea", "Sea", "Beach", "Grassland", "Jungle", "Mountain", "Snow"];
+const LAIR_NAMES = ["Sea", "Sea", "Beach", "Plains", "Jungle", "Mountain", "Snow"];
 
 /** Index in terrainThresholds, -1 = snow */
 function lairBand(l, dx = 0, dy = 0) {

@@ -1,16 +1,10 @@
 MUST TODO:
 
- - No "hit" when hitting a monster: hard fish - lvl 42
- - Shorter hint texts
+ - Disable music in games ... or turn down the volumen ?
+ - Across the game ... if two or more numbers are close ... and they dont really matter ... like for colors and sounds ... choose one ... 
 
 
- - 
-
- - Shorter monster names
- - 
-
- - across the game ... if two or more numbers are close ... and they dont really matter ... like for colors and sounds ... choose one ... 
-
+- inlining short functions that are only called once (if any)?
 
 ---
 
@@ -24,14 +18,9 @@ MUST TODO:
  - Also gold ...
 
 
-
-
-
  - Make wild mode better.  Your level matters more ... so everything is dangerous again ... 
 
  - Switch palette halfway for the hero.  To make him more intesting.
-
-
 
 
 ----------------------------------------------------------------------------------------
@@ -59,6 +48,9 @@ MAYBE:
 ----------------------------------------------------------------------------------------
 
 DONE:
+ - Shorter hint texts
+ - No "hit" when hitting a monster: hard fish - lvl 42
+ - Shorter monster names
  - Little utils abs etc ... anything to gain?  The random from to?
  - The move to cross ... gfx instead
  - Rework monster sounds ... some of them are very bad ... and/or gets annoying whith the hardest monsters
