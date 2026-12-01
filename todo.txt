@@ -1,5 +1,14 @@
 MUST TODO:
 
+
+
+ - No legendaries on no shoot levels
+
+ - Shot damage shall be randomized
+ - Also gold ...
+
+ - Gold text just "+200" ... 
+
  - Rework monster sounds ... some of them are very bad ... and/or gets annoying whith the hardest monsters
 
  - Shorter hint texts
