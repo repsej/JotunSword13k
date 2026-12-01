@@ -17,6 +17,8 @@ audioGainNode.gain.value = soundVolume;
 class Sound {
 	/** @param {Array} zzfxSound ZzFX parameters, ex. [.5,.5]. Index 1 is the pitch randomness. */
 	constructor(zzfxSound) {
+		// Our zzfxG has shapes 0-3 only
+		if (DEBUG && zzfxSound[6] > 3) console.error("shape > 3", zzfxSound);
 		this.randomness = zzfxSound[1] || 0;
 		this.samples = zzfxG(...zzfxSound);
 	}

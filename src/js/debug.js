@@ -376,7 +376,7 @@ const DEBUG_ZZFX = [
 	["attack", 0, 1, 0.01, 0],
 	["sustain", 0, 1, 0.01, 0],
 	["release", 0, 1, 0.01, 0.1],
-	["shape", 0, 5, 1, 0],
+	["shape", 0, 3, 1, 0],
 	["shapeCurve", 0, 5, 0.1, 1],
 	["slide", -100, 100, 0.5, 0],
 	["deltaSlide", -200, 200, 1, 0],

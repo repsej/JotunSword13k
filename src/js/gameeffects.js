@@ -2,10 +2,12 @@ const sound_swing = new Sound([0.4, 0.2, 250, 0.04, , 0.04, , , 1, , , , , 3]);
 const sound_ping = new Sound([1.04, 0, 2e3, , 0.02, 0.01, , 2.2, , , 50, , , , , , , 0.5, 0.01]);
 
 // prettier-ignore
-const sound_monster_hit = new Sound([2,.1,523.3,.13,,.12,4,1.23,-46.2,,-100,.01,.01,,114,,.21,.85,.05]);
+const sound_monster_hit = new Sound([1.5,,150,.03,,.02,3,.8,,-20,,,,,,.4,.2,.93,.06])
+
+//new Sound([2,.1,523.3,.13,,.12,4,1.23,-46.2,,-100,.01,.01,,114,,.21,.85,.05]);
 
 // prettier-ignore
-const sound_explode = new Sound([4,.5,802,.1,.05,.5,4,4.59,,,,,,1.2,,2,.21,.31,.1,.1]);
+const sound_explode = new Sound([4,.5,802,.1,.05,.5,3,4.59,,,,,,1.2,,2,.21,.31,.1,.1]);
 
 // prettier-ignore
 const sound_pickup = new Sound([.7,,118,.03,.28,.41,1,.2,-6,-162,-109,.05,.1,,,,,.51,.27,.06,496]);
