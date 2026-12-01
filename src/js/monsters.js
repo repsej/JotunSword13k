@@ -33,10 +33,10 @@ const MONSTER_VOICE_DOWN = 2; // semitones per version
 // prettier-ignore
 const MONSTER_VOICES = [
 	SQUARK, // 0 squawk
-	[.8,0.1,50,.02,.2,.21,5,1.3,,,,,,5,,,.035,.96,.02,,-200], // 1 growl, check
+	[.7,0.1,50,.02,.2,.21,5,1.3,,,,,,2,,,.035,.96,.02,,-200], // 1 growl, check
 	[0.4, 0.1, 800, 0.02, 0.08, 0.1, 4, , , , , , , , , , , 0.7, , , 2e3], // 2 hiss, check
 	[0.6, 0.1, 160, 0.03, 0.08, 0.12, 2, 1, -0.5, , , , , 0.2, , , , 0.8, , , 900], // 3 groan, check
-    [.4,.1,2000,,.1,,,0,.1,,1000,,,.2,,.09,,.4], // 4 bat, war pig, imp, vampire bat, wood demon, elder demon
+    [2.05,.01,2666,.05,,.05,2,1.7,,,,,,,,.06,.05,.62,.05,.21,-1560], // 4 bat, war pig, imp, vampire bat, wood demon, elder demon
 	[.7,.1,219,.01,.05,,3,.5,,-0.1,,,.03,.4,31,.3,,.6,.01,.69], // 5 croak
 	[0.7, 0.1, 250, 0.01, 0.12, 0.1, 0, 1, 15, , , , 0.06, , , , , 0.8, , 0.5], // 6 gurgle
 ];
@@ -52,7 +52,7 @@ function monsterVoice(type) {
 		const rng = new RandomGenerator(type[0] * 999 + 7),
 			p = MONSTER_VOICES[type[8]].slice();
 		p[2] *= rng.float(0.7, 1.4) / size ** 1.2; // pitch
-		p[4] *= rng.float(0.7, 1.4) * size ** 0.5; // length
+		p[4] = (p[4] || 0) * rng.float(0.7, 1.4) * size ** 0.5; // length
 		p[8] = (p[8] || 0) * rng.float(0.5, 1.5); // slide
 		monsterVoices[i] = new Sound(p);
 	}
