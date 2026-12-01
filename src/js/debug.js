@@ -263,6 +263,7 @@ function debugLairsToggle() {
 			["choices", "The monsters it picks from on every visit, and their levels here (lairChoices)"],
 			"found",
 			"cleared",
+			["shoot", "Shooters it wants on each visit. 0: none, nor legendaries, in its choices"],
 			["", "Number of monsters"],
 			"monsters",
 		],
@@ -292,6 +293,7 @@ function debugLairsToggle() {
 						},
 						{ v: l.found, html: l.found ? "yes" : "" },
 						{ v: l.cleared, html: l.cleared ? "yes" : "" },
+						{ v: l.shooters, html: l.shooters || "<b style=color:#c00>NO SHOOT</b>" },
 						{ v: monsters.length, html: l.monsters.map(([type, version]) => debugSprite(type, version)).join("") },
 						[...new Set(names)]
 							.map((n) => {
