@@ -4,7 +4,8 @@
 #   make dev             dev build + http://localhost:3216 + rebuild and browser reload on changes (Ctrl-C stops)
 #   make zip             production dist/a.zip, checked against the 13,312 byte limit
 #   make zip RRSECS=600  same, but lets roadroller search for 600 s (-OO) instead of -O2. For the final build.
-#   make itch            upload dist/a.zip (rebuilt first if the source changed) to itch.io, if it's within the limit
+#   make itch            build dist/a.zip with the next version number (v1, v2 ...) and upload it to itch.io, if it's
+#                        within the limit. Logged in itch-builds.txt.
 #   make itch-login      log butler in to itch.io, once
 #   make zip-cheat      the zip build (rebuilt if the source changed) with an all-open save (tools/cheat.html), served on http://localhost:3217/cheat.html
 #   make check           type-check src/js (tsconfig.json) with tsc
@@ -24,6 +25,7 @@ P := dist/prod
 LIMIT := 13312
 ITCH ?= onelifeleft/rpg
 BUTLER ?= /Applications/butler-darwin-amd64/butler
+ITCH_LOG := itch-builds.txt
 
 all: dist/stamp
 
@@ -69,7 +71,7 @@ dev: all
 dist/a.zip: dist/index.js src/html/index_prod.html Makefile
 	rm -rf $(P) dist/a.zip && mkdir -p $(P)
 	node tools/inline.cjs dist/index.js > $(P)/i.inline.js
-	$(BIN)/uglifyjs $(P)/i.inline.js --compress unsafe,passes=3 --define DEBUG=false --mangle --toplevel > $(P)/i.ugly.js
+	$(BIN)/uglifyjs $(P)/i.inline.js --compress unsafe,passes=3 --define DEBUG=false --define 'VERSION="$(if $(ITCH_VERSION), v$(ITCH_VERSION))"' --mangle --toplevel > $(P)/i.ugly.js
 	if [ -n "$(RRSECS)" ]; then \
 		$(BIN)/roadroller -D -OO $(P)/i.ugly.js -o $(P)/i.js & pid=$$!; sleep $(RRSECS); kill -INT $$pid; wait $$pid; \
 	else $(BIN)/roadroller -D -O2 $(P)/i.ugly.js -o $(P)/i.js; fi
@@ -80,11 +82,16 @@ zip:
 	rm -f dist/a.zip && $(MAKE) --no-print-directory dist/a.zip
 	@z=$$(wc -c < dist/a.zip); echo; echo "zip: $$((z)) bytes, $$(($(LIMIT) - z)) left of $(LIMIT)"; test $$z -le $(LIMIT)
 
-# The version shown on itch is the git commit, "-dirty" if there were uncommitted changes
-itch: dist/a.zip
-	@test -n "$(ITCH)" || { echo "Set ITCH to the itch.io user/game in the Makefile"; exit 1; }
-	@z=$$(wc -c < dist/a.zip); echo "zip: $$z bytes, $$(($(LIMIT) - z)) left of $(LIMIT)"; test $$z -le $(LIMIT)
-	$(BUTLER) push dist/a.zip $(ITCH):html --userversion $$(git describe --always --dirty)
+# Each upload gets the next version number, shown after the title's credits (" v12"). The competition zip (make zip)
+# has none. The number is the next line of ITCH_LOG, written after a successful upload: version, date, size, commit
+# ("-dirty" if there were uncommitted changes).
+itch:
+	@v=$$(($$(cat $(ITCH_LOG) 2>/dev/null | wc -l) + 1)); \
+	rm -f dist/a.zip && $(MAKE) --no-print-directory dist/a.zip ITCH_VERSION=$$v && \
+	z=$$(($$(wc -c < dist/a.zip))) && echo "v$$v zip: $$z bytes, $$(($(LIMIT) - z)) left of $(LIMIT)" && test $$z -le $(LIMIT) && \
+	c=$$(git describe --always --dirty) && $(BUTLER) push dist/a.zip $(ITCH):html --userversion v$$v-$$c && \
+	echo "v$$v	$$(date '+%Y-%m-%d %H:%M')	$$z bytes	$$(($(LIMIT) - z)) left	$$c" >> $(ITCH_LOG) && \
+	echo "Uploaded v$$v"
 
 itch-login:
 	$(BUTLER) login

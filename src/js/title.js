@@ -83,7 +83,7 @@ function titleDraw() {
 	drawTile(ctx, SPRITE_LOGO, PAL_HIT, x, y, ls, 2);
 	ctx.globalAlpha = 1;
 
-	hudText(ctx, "A 2027 Js13kGames entry by Jesper Rasmussen", W / 2, H * 0.75, s * 0.9, "center", "#aab");
+	hudText(ctx, "A 2027 Js13kGames entry by Jesper Rasmussen" + VERSION, W / 2, H * 0.75, s * 0.9, "center", "#aab");
 	if (localStorage[BEST_KEY]) hudText(ctx, "Best time " + templeTime(localStorage[BEST_KEY]), W / 2, H * 0.8, s);
 
 	if (DEBUG) {
