@@ -254,7 +254,7 @@ function templeTextDraw(ctx, s) {
 		});
 	} else if (player.place == PLACE_TEMPLE && camZoomedToLair()) {
 		hudText(ctx, "Temple of " + t.name, W / 2, s * 3, s * 0.8);
-		hudText(ctx, "Current level is " + (player.lvl[t.stat] + 1), W / 2, s * 4, s / 2);
+		hudText(ctx, "Level " + (player.lvl[t.stat] + 1), W / 2, s * 4, s / 2);
 		hudText(ctx, "Donate " + templePrice(t) + " gold to level up.", W / 2, s * 5, s / 2);
 	}
 }

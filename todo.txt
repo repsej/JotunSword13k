@@ -1,24 +1,36 @@
 MUST TODO:
 
+ - No "hit" when hitting a monster: hard fish - lvl 42
+ - Shorter hint texts
+
+
+ - 
+
+ - Shorter monster names
+ - 
+
+ - across the game ... if two or more numbers are close ... and they dont really matter ... like for colors and sounds ... choose one ... 
+
+
+---
+
  - Silly walk frame for hero
 
  - Particles from hit and death ... are they the same? yes ... ok they all need live longer ... esp those from deaths ... scale life to speed ?
 
- - Little utils abs etc ... anything to gain?  The random from to?
-
-
  - Shoot levels (no no shot) shall always have one shooter ... 
-
 
  - Shot damage shall be randomized
  - Also gold ...
 
- - Shorter hint texts
- - No "hit" when hitting a monster: hard fish - lvl 42
 
- - Killed by Fish - lvl 15
+
+
 
  - Make wild mode better.  Your level matters more ... so everything is dangerous again ... 
+
+ - Switch palette halfway for the hero.  To make him more intesting.
+
 
 
 
@@ -47,6 +59,7 @@ MAYBE:
 ----------------------------------------------------------------------------------------
 
 DONE:
+ - Little utils abs etc ... anything to gain?  The random from to?
  - The move to cross ... gfx instead
  - Rework monster sounds ... some of them are very bad ... and/or gets annoying whith the hardest monsters
  - Gold text just "+200" ... 

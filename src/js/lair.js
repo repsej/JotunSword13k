@@ -184,11 +184,7 @@ function lairName(l) {
 
 function lairsHint(zone) {
 	const here = lairs.filter((l) => l.zone == zone && !l.temple);
-	return here.some((l) => !l.found)
-		? "Search for hidden lairs"
-		: here.some((l) => !l.cleared)
-			? "Enter and clear lairs"
-			: "";
+	return here.some((l) => !l.found) ? "Find the hidden lairs" : here.some((l) => !l.cleared) ? "Clear the lairs" : "";
 }
 
 function lairsFind(x, y) {

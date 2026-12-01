@@ -179,7 +179,7 @@ class Monster extends Creature {
 				sound_explode.play();
 			}
 			// Each monster hit by this swing replaces the message with chance 1 / hits, so a random one is named
-			if (random() * ++player.hits < 1) hudSay("Hit " + this.name + " (level " + this.level + ")");
+			if (random() * ++player.hits < 1) hudSay(this.name + " - level " + this.level);
 			engine.add(new FloatText(this, damage, this.pal));
 			burstHit(this, damage);
 			this.pause = MONSTER_PAUSE / playerStat(STAT_HASTE);

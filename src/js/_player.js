@@ -94,7 +94,7 @@ class Player extends Creature {
 			this.tile = SPRITE_PLAYER;
 			sound_explode.play();
 			engine.add(new Burst(this, this.pal, PLAYER_BURST, PLAYER_BURST_REACH, PLAYER_BURST_HIGH));
-			hudSay("You died");
+			// hudSay("You died");
 		}
 		if (this.dying) {
 			this.dying = max(0, this.dying - dt);
@@ -233,16 +233,14 @@ class Player extends Creature {
 					this.lair.win
 						? templeLit
 							? templeReset
-								? "Offer again to start over"
-								: "Offer to start over"
-							: "Move to altar to start over"
-						: this.lair.know
-							? "Move to an arrow to turn the page"
-							: this.gold < price
-								? leave
-								: templeLit
-									? "Donate to level up"
-									: "Move to altar to donate"
+								? "Offer again to restart"
+								: "Offer to restart"
+							: "Move to altar to restart"
+						: this.lair.know || this.gold < price
+							? leave
+							: templeLit
+								? "Donate to level up"
+								: "Move to altar to donate"
 				);
 				break;
 			case PLACE_HOME:
