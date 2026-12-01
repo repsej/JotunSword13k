@@ -1,6 +1,14 @@
 MUST TODO:
 
- - Disable music in games ... or turn down the volumen ?
+ - Silly walk frame for hero
+
+
+
+ - Disable music in lairs ... keep in temples.  When exiting a lair restart music.
+
+ - Couldn't aa rectangle vs circle (sword vs monsters) be simplified to point vs ellipse?
+
+
  - Across the game ... if two or more numbers are close ... and they dont really matter ... like for colors and sounds ... choose one ... 
 
 
@@ -8,11 +16,12 @@ MUST TODO:
 
 ---
 
- - Silly walk frame for hero
+ - Use turned lower half pyramids for arrows in knowledge temple?
+
 
  - Particles from hit and death ... are they the same? yes ... ok they all need live longer ... esp those from deaths ... scale life to speed ?
 
- - Shoot levels (no no shot) shall always have one shooter ... 
+ - Shoot levels (not no-shot) shall always have one shooter ... 
 
  - Shot damage shall be randomized
  - Also gold ...
