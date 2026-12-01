@@ -1,10 +1,10 @@
+/** @format */
+
 const sound_swing = new Sound([0.4, 0.2, 250, 0.04, , 0.04, , , 1, , , , , 3]);
 const sound_ping = new Sound([1.04, 0, 2e3, , 0.02, 0.01, , 2.2, , , 50, , , , , , , 0.5, 0.01]);
 
 // prettier-ignore
-const sound_monster_hit = new Sound([1.5,,150,.03,,.02,3,.8,,-20,,,,,,.4,.2,.93,.06])
-
-//new Sound([2,.1,523.3,.13,,.12,4,1.23,-46.2,,-100,.01,.01,,114,,.21,.85,.05]);
+const sound_monster_hit = new Sound([.5,.1,60,,.01,.05,,3,,,,,,10,.1,.1,,1.2,.03,,500]);
 
 // prettier-ignore
 const sound_explode = new Sound([4,.5,802,.1,.05,.5,3,4.59,,,,,,1.2,,2,.21,.31,.1,.1]);
@@ -15,16 +15,13 @@ const sound_pickup = new Sound([.7,,118,.03,.28,.41,1,.2,-6,-162,-109,.05,.1,,,,
 const sound_appear = new Sound([, , 336, 0.03, 0.21, 0.3, , 2.1, , -22, , , 0.1, 0.4, , , , 0.77, 0.12]);
 
 // prettier-ignore
-const OUCH = [2,,174,.01,.03,.04,,1.777,-1,,,,,2,,.1,.1,.9,.03]
+const OUCH = [2,,174,.01,.03,.04,,1.777,-1,,,,,2,,.1,.1,.9,.03];
 const OUCH_DELAY = 0.12; // seconds: the ouch is the response to the damage
 
 const sound_player_hurt = new Sound(OUCH);
 
-
-const ENTER = [.3,,300,.05,.2,.29,,.8,10,,,,,1,,,,.8,.2,,-3402]
-const LEAVE = [.2,,2000,.05,.2,.29,,.8,-5,,,,,1,,,,.8,.2,,-3402]
+const ENTER = [0.3, , 300, 0.05, 0.2, 0.29, , 0.8, 10, , , , , 1, , , , 0.8, 0.2, , -3402];
+const LEAVE = [0.2, , 2000, 0.05, 0.2, 0.29, , 0.8, -5, , , , , 1, , , , 0.8, 0.2, , -3402];
 
 const sound_enter = new Sound(ENTER);
 const sound_leave = new Sound(LEAVE);
-
-
