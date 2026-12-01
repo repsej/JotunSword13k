@@ -69,6 +69,7 @@ class Creature {
 
 		ctx.save();
 		ctx.scale(-this.dir * this.grow, this.flipY * this.grow); // the sprites face left
+		ctx.translate(0, this.tile == SPRITE_PLAYER_STEP && -PLAYER_STEP_UP);
 
 		// White right after a hit, though the player's flash lasts longer (safe time). A killed monster stays white
 		// until it goes; the dying player isn't drawn.

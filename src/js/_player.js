@@ -15,6 +15,8 @@ const SWORD_HITS = [2, 4, 6, 8];
 const SWORD_RADIUS = 0.15; // sprite sizes
 const PLAYER_DEATH = 1.5; // seconds
 const PLAYER_CROSS = 0.4; // sprite sizes, the walk target cross
+const PLAYER_FRAME = 0.3; // seconds per frame, swapping between SPRITE_PLAYER and SPRITE_PLAYER_STEP (not auto attacking)
+const PLAYER_STEP_UP = 4; // sprite pixels, the player and the sword on the second frame
 const PLAYER_BURST = 60;
 const PLAYER_BURST_REACH = 1.5;
 const PLAYER_BURST_HIGH = 3;
@@ -172,12 +174,18 @@ class Player extends Creature {
 			}
 		}
 		this.attackWait -= dt;
-		if (this.place == PLACE_LAIR && camZoomedToLair() && monstersAlive() && this.attackWait <= 0) {
+		const autoAttack = this.place == PLACE_LAIR && camZoomedToLair() && monstersAlive();
+		if (autoAttack && this.attackWait <= 0) {
 			this.attack();
 			this.attackWait = 1 / playerStat(STAT_HASTE);
 		}
 		this.attackTime -= dt;
-		this.tile = this.attackTime > 0 ? SPRITE_PLAYER_ATTACK : SPRITE_PLAYER;
+		this.tile =
+			this.attackTime > 0
+				? SPRITE_PLAYER_ATTACK
+				: !autoAttack && floor(this.time / PLAYER_FRAME) % 2
+					? SPRITE_PLAYER_STEP
+					: SPRITE_PLAYER;
 
 		let leave = false;
 		if (this.target) {

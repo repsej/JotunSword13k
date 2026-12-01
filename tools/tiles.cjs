@@ -9,7 +9,7 @@ const USED = [
 	4, // 2 gold
 	6, // 3 lair skull
 	17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, // 4-16 monsters
-	34, 35, // 17-18 player, player attacking
+	34, 36, // 17-18 player, player attacking
 	41, 37, 38, 39, 40, // 19-23 monsters (19: war pig)
 	8, 9, // 24-25 temple, altar
 	7, // 26 home
@@ -17,6 +17,7 @@ const USED = [
 	10, // 28 arrow (temple button)
 	11, // 29 ghettoblaster (Home's music button)
 	12, // 30 walk target cross
+	35, // 31 player, second frame
 ];
 
 const fs = require("fs");
