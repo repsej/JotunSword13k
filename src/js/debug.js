@@ -395,7 +395,7 @@ const DEBUG_ZZFX = [
 let debugVoiceDiv;
 
 /**
- * "5": sliders for MONSTER_VOICES. A change plays the voice, goes live in the game (the dodo's squawk too) and is
+ * "5": sliders for MONSTER_VOICES. A change plays the voice, goes live in the game and is
  * logged in the console, ready to paste. The buttons play it as each monster that has it, in each version.
  */
 function debugVoicesToggle() {
@@ -456,7 +456,6 @@ function debugVoicesToggle() {
 		const p = values();
 		MONSTER_VOICES[voice] = p;
 		monsterVoices.length = 0;
-		if (!voice) sound_squark.samples = zzfxG(...p); // the dodo's, played instead of MONSTER_VOICES[0]
 		console.log(text(p) + ", // " + voice + " " + users(voice).join(", "));
 		play();
 	};

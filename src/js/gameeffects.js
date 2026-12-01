@@ -25,8 +25,4 @@ const LEAVE = [.2,,2000,.05,.2,.29,,.8,-5,,,,,1,,,,.8,.2,,-3402]
 const sound_enter = new Sound(ENTER);
 const sound_leave = new Sound(LEAVE);
 
-// The dodo's hurt sound, also a kind of monster voice
-// prettier-ignore
-const SQUARK = [1, 0.2, 600, 0.05, 0.13, 0.13, 2, 0.5, 50, , 10, 0.11, 0.02, , 20, 0.12, , , , 0.5, 5e3 ];
-const sound_squark = new Sound(SQUARK);
 

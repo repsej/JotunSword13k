@@ -32,7 +32,7 @@ const MONSTER_VOICE_DOWN = 2; // semitones per version
 // For size 1
 // prettier-ignore
 const MONSTER_VOICES = [
-	SQUARK, // 0 squawk
+	[1, 0.2, 600, 0.05, 0.13, 0.13, 2, 0.5, 50, , 10, 0.11, 0.02, , 20, 0.12, , , , 0.5, 5e3], // 0 squawk
 	[.7,0.1,50,.02,.2,.21,5,1.3,,,,,,2,,,.035,.96,.02,,-200], // 1 growl, check
 	[0.4, 0.1, 800, 0.02, 0.08, 0.1, 4, , , , , , , , , , , 0.7, , , 2e3], // 2 hiss, check
 	[0.6, 0.1, 160, 0.03, 0.08, 0.12, 2, 1, -0.5, , , , , 0.2, , , , 0.8, , , 900], // 3 groan, check
@@ -47,7 +47,6 @@ const monsterVoices = [];
 function monsterVoice(type) {
 	const i = MONSTERS.indexOf(type),
 		size = type[1];
-	if (type[0] == SPRITE_DODO) return sound_squark;
 	if (!monsterVoices[i]) {
 		const rng = new RandomGenerator(type[0] * 999 + 7),
 			p = MONSTER_VOICES[type[8]].slice();
