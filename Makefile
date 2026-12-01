@@ -4,13 +4,16 @@
 #   make dev             dev build + http://localhost:3216 + rebuild and browser reload on changes (Ctrl-C stops)
 #   make zip             production dist/a.zip, checked against the 13,312 byte limit
 #   make zip RRSECS=600  same, but lets roadroller search for 600 s (-OO) instead of -O2. For the final build.
-#   make zip-cheat       the zip build (rebuilt if the source changed) with an all-open save (tools/cheat.html), served on http://localhost:3217/cheat.html
+#   make itch            upload dist/a.zip (rebuilt first if the source changed) to itch.io, if it's within the limit
+#   make itch-login      log butler in to itch.io, once
+#   make zip-cheat      the zip build (rebuilt if the source changed) with an all-open save (tools/cheat.html), served on http://localhost:3217/cheat.html
 #   make check           type-check src/js (tsconfig.json) with tsc
 #   make format          format the sources with Prettier (.prettierrc.json: only files starting with /** @format */)
 #   make clean
 #
 # Needs: npm install.
 # GIMP 3 is only needed when the xcf is newer than the png. Override its path with GIMP=...
+# make itch needs butler (itch.io's upload tool, from itch.io/docs/butler) at BUTLER, logged in once: make itch-login
 
 BIN := node_modules/.bin
 GIMP ?= /Applications/GIMP.app/Contents/MacOS/gimp-console
@@ -19,6 +22,8 @@ TILES := src/js/_tiles_GEN.js
 JS := $(sort $(shell find src/js -name '*.js') $(TILES))
 P := dist/prod
 LIMIT := 13312
+ITCH ?= onelifeleft/rpg
+BUTLER ?= /Applications/butler-darwin-amd64/butler
 
 all: dist/stamp
 
@@ -75,6 +80,15 @@ zip:
 	rm -f dist/a.zip && $(MAKE) --no-print-directory dist/a.zip
 	@z=$$(wc -c < dist/a.zip); echo; echo "zip: $$((z)) bytes, $$(($(LIMIT) - z)) left of $(LIMIT)"; test $$z -le $(LIMIT)
 
+# The version shown on itch is the git commit, "-dirty" if there were uncommitted changes
+itch: dist/a.zip
+	@test -n "$(ITCH)" || { echo "Set ITCH to the itch.io user/game in the Makefile"; exit 1; }
+	@z=$$(wc -c < dist/a.zip); echo "zip: $$z bytes, $$(($(LIMIT) - z)) left of $(LIMIT)"; test $$z -le $(LIMIT)
+	$(BUTLER) push dist/a.zip $(ITCH):html --userversion $$(git describe --always --dirty)
+
+itch-login:
+	$(BUTLER) login
+
 # For testing locally only: the zip build, rebuilt first if the source changed, with a save from tools/cheat.html. So
 # it can't be uploaded by mistake, the page is cheat.html, not index.html, and random padding puts its zip far over
 # the limit. Its own port, so its saves don't mix with ./ziptest.sh's.
@@ -88,4 +102,4 @@ zip-cheat: dist/a.zip
 clean:
 	rm -rf dist/index.html dist/index.js dist/stamp dist/a.zip $(TILES) $(P) dist/cheat dist/cheat-NOT-FOR-UPLOAD.zip
 
-.PHONY: all dev zip zip-cheat check format clean
+.PHONY: all dev zip itch itch-login zip-cheat check format clean
