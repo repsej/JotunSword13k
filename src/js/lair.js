@@ -85,7 +85,7 @@ function lairsCreate() {
  * The lair's own choice of monsters, from the seed: LAIR_KINDS_MIN to LAIR_KINDS_MAX of those that live on its terrain
  * and can have a level that fits it. Each: [MONSTERS index, lowest level, highest level] in this lair.
  * Wild: any of its terrain at any of their levels, and shooters allowed. A lair without shooters gets no kinds that
- * shoot, nor legendary levels (they shoot too), unless that leaves nothing: then it gets one shooter.
+ * shoot, nor legendary levels (they shoot too). With the fixed seed, every lair still gets some.
  * @param {Lair} l
  * @param {RandomGenerator} rng
  * @param {number} [wild]
@@ -98,17 +98,13 @@ function lairChoices(l, rng, wild) {
 	if (wild) l.shooters = LAIR_SHOOTERS;
 	MONSTERS.forEach((type, i) => {
 		const [, , base, , , terrains] = type,
-			top = Math.min(high, l.shooters ? base * MONSTER_TOP : base * MONSTER_VERSIONS[3] - 1);
+			top = Math.min(high, base * (l.shooters ? MONSTER_TOP : MONSTER_VERSIONS[3]) - 1);
 		terrains & terrain &&
 			base <= high &&
 			top >= low &&
 			(l.shooters || !monsterShoots(type, 0)) &&
 			fit.push([i, Math.max(base, low), top]);
 	});
-	if (!fit.length) {
-		l.shooters = 1;
-		return lairChoices(l, rng);
-	}
 	for (let i = fit.length; i > 1;) {
 		const j = rng.int(i--);
 		[fit[i], fit[j]] = [fit[j], fit[i]];
