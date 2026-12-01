@@ -46,7 +46,7 @@ class Gold extends Creature {
 			sound_pickup.play();
 
 			engine.add(new Burst(this, PAL_GOLD, 10));
-			engine.add(new FloatText(this, "+" + this.amount + " gold", this.pal, FLOAT_GOLD_SIZE, FLOAT_GOLD_TIME));
+			engine.add(new FloatText(this, "+" + this.amount, this.pal, FLOAT_GOLD_SIZE, FLOAT_GOLD_TIME));
 		}
 	}
 

@@ -104,6 +104,8 @@ const MONSTERS = [
 	[9,  2.2, 55, 1.6, 0.06, T_JUNGLE,                         7, "elder treant", 3],
 	[5,  2.2, 60, 1.3, 0.08, T_MOUNTAIN | T_SNOW,              5, "titan", 1],
 	[22, 2.4, 70, 0.9, 0.2,  T_GRASS | T_JUNGLE | T_MOUNTAIN | T_SNOW,  9, "elder demon", 4],
+	[12, 2.4, 150, 1.6, 0.08, T_GRASS | T_JUNGLE | T_MOUNTAIN | T_SNOW, 13, "shoggoth", 6],
+	[21, 2.4, 150, 1.2, 0.2,  T_WATER,                         10, "deep one", 5],
 	[22, 2.6, 150, 1.2, 0.12,T_GRASS | T_MOUNTAIN | T_SNOW,  8, "jotun", 1],
 ];
 

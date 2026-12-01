@@ -15,6 +15,8 @@ const LAIR_KINDS_MIN = 2;
 const LAIR_KINDS_MAX = 4;
 const LAIR_SHOOTERS = 3; // most shooting monsters a lair wants on each visit
 const LAIR_SHOOTERS_TRIES = 20; // then the first monster may shoot anyway
+// The lair without shooters has no legendaries (they shoot), but a higher level: slow, but a way into a new realm
+const LAIR_NO_SHOOT_LEVEL = 1.5;
 const LAIR_TRIES = 30;
 const LAIR_ZOOM = GRID * 10;
 const LAIR_GROW = 30;
@@ -62,10 +64,14 @@ function lairsCreate() {
 			if (!q && step + 1 == HOME_REALM)
 				Object.assign(l, { temple: 1, home: 1, pal: PAL_HOME, monsters: [], found: 1, cleared: 1 });
 			else {
-				l.level = Math.round(LAIR_LEVELS[step] * (1 + rng.float(LAIR_LEVEL_SPREAD)));
-				lairChoices(l, rng);
 				// One lair per realm without shooters, in a different quarter in each realm. Home is in quarter 0 of zone 6.
-				if (q == zone % 4) l.shooters = 0;
+				const noShoot = q == zone % 4;
+				l.level = Math.round(
+					LAIR_LEVELS[step] * (1 + rng.float(LAIR_LEVEL_SPREAD)) * (noShoot ? LAIR_NO_SHOOT_LEVEL : 1)
+				);
+				// From its place, not rng, so the lairs after it stay where they were
+				l.shooters = noShoot ? 0 : Math.round(l.x * 1e4) % (LAIR_SHOOTERS + 1);
+				lairChoices(l, rng);
 				lairPick(l, rng);
 			}
 			lairs.push(l);
@@ -77,7 +83,8 @@ function lairsCreate() {
 /**
  * The lair's own choice of monsters, from the seed: LAIR_KINDS_MIN to LAIR_KINDS_MAX of those that live on its terrain
  * and can have a level that fits it. Each: [MONSTERS index, lowest level, highest level] in this lair.
- * Wild: any of its terrain at any of their levels, and shooters allowed.
+ * Wild: any of its terrain at any of their levels, and shooters allowed. A lair without shooters gets no kinds that
+ * shoot, nor legendary levels (they shoot too), unless that leaves nothing: then it gets one shooter.
  * @param {Lair} l
  * @param {RandomGenerator} rng
  * @param {number} [wild]
@@ -87,20 +94,25 @@ function lairChoices(l, rng, wild) {
 		low = wild ? 0 : Math.ceil(l.level / LAIR_RANGE),
 		high = wild ? 1e9 : l.level,
 		fit = [];
-	MONSTERS.forEach(
-		([, , base, , , terrains], type) =>
-			terrains & terrain &&
+	if (wild) l.shooters = LAIR_SHOOTERS;
+	MONSTERS.forEach((type, i) => {
+		const [, , base, , , terrains] = type,
+			top = Math.min(high, l.shooters ? base * MONSTER_TOP : base * MONSTER_VERSIONS[3] - 1);
+		terrains & terrain &&
 			base <= high &&
-			base * MONSTER_TOP >= low &&
-			fit.push([type, Math.max(base, low), Math.min(base * MONSTER_TOP, high)])
-	);
+			top >= low &&
+			(l.shooters || !monsterShoots(type, 0)) &&
+			fit.push([i, Math.max(base, low), top]);
+	});
+	if (!fit.length) {
+		l.shooters = 1;
+		return lairChoices(l, rng);
+	}
 	for (let i = fit.length; i > 1;) {
 		const j = rng.int(i--);
 		[fit[i], fit[j]] = [fit[j], fit[i]];
 	}
 	l.choices = fit.slice(0, LAIR_KINDS_MIN + rng.int(LAIR_KINDS_MAX - LAIR_KINDS_MIN + 1));
-	// From its place, not rng, so the lairs after it stay where they were
-	l.shooters = wild ? LAIR_SHOOTERS : Math.round(l.x * 1e4) % (LAIR_SHOOTERS + 1);
 }
 
 /**
@@ -272,4 +284,5 @@ function lairsDraw(ctx) {
 			);
 			ctx.globalAlpha = 1;
 		}
+	if (DEBUG) debugNoShootDraw(ctx, fade);
 }
