@@ -1,7 +1,7 @@
 # How Jotun Sword fits in 13 KB
 
 Jotun Sword 13k is an action RPG for Js13kGames. It has a procedural island with nine realms, 37 monster kinds in four
-versions each, temples, a save game, generated music and sound. The zip is a single `index.html` of 13,214 bytes, just below
+versions each, temples, a save game, generated music and sound. The zip is a single `index.html` of 12,923 bytes, just below
 the allowed 13,312 bytes. These are the tricks that mattered most, roughly in order of how much they saved.
 
 Byte counts are from measurements during development. "Zip bytes" means the final zip after roadroller. "Gzip bytes"
@@ -10,7 +10,7 @@ is a quicker proxy (see [Measuring](#measuring)), and roadroller usually saves a
 ## The pipeline
 
 ```
-concatenate src/js/*.js → inline numeric constants → uglify-js → roadroller → inline into index.html → zip -9 → advzip
+concatenate src/js/*.js → inline numeric constants → uglify-js (also renaming properties) → roadroller → inline into index.html → zip -9 → advzip
 ```
 
 - **All source files are concatenated into one script.** No modules and no bundler: everything is a global in one
@@ -25,8 +25,8 @@ concatenate src/js/*.js → inline numeric constants → uglify-js → roadrolle
 - **advzip** (`--recompress -4 -i 1000`) squeezes a few more bytes out of the zip than `zip -9`.
 
 Because the tools rename and pack everything, **the source keeps readable names**. Writing `a`, `b`, `c` by hand gains
-nothing. What does cost bytes is anything the tools can't rename: property names (`this.camZone`), DOM/API names, and
-string literals.
+nothing. What does cost bytes is anything the tools can't rename: DOM/API names and string literals. Our own property
+names (`this.camZone`) are renamed too, see [section 2](#2-rename-the-properties-too-about-280-zip-bytes-for-one-flag).
 
 ## 1. Inline the numeric constants: about 380 zip bytes for 10 lines of build script
 
@@ -50,7 +50,22 @@ source keeps its names, and the dev build is unchanged.
 Use the syntax tree, not a regex. The first regex version broke when a constant's name appeared in another constant's
 comment.
 
-## 2. A procedural island instead of a map
+## 2. Rename the properties too: about 280 zip bytes for one flag
+
+`--mangle --toplevel` renames variables and functions, but not properties: `this.attackTime`, `cam.zoom` and
+`player.keyWasPressed()` stay as they are. Adding `--mangle-props` to uglify renames those as well, about 70 names in
+this game. It keeps names in its list of DOM properties, so `fillStyle` and `onpointerdown` still work.
+
+The catch is a property reached through a string. Uglify renames `cam.zoom` but can't see the `"zoom"` in
+`tween(cam, "zoom", …)`, so those names must be reserved: `--mangle-props "reserved=[x,y,zoom,fade,boom]"`. Check for
+anything else that turns names into strings, like `Object.keys`, `for…in`, `JSON.stringify` of an object or `o[name]`.
+Here the save is a plain array, so only the `tween()` keys needed reserving. A missed name only breaks the packed build,
+so play the real zip once after adding it.
+
+The zip went from 13,206 to 12,923 bytes. Renaming by hand would cost readability for a few dozen more bytes at most:
+uglify already gives the most used properties the shortest names.
+
+## 3. A procedural island instead of a map
 
 The whole world is one height function: a few octaves of value noise (fbm), domain-warped, made ridged for rivers,
 pushed into a squarish island shape, with terraced cliffs. Seven height thresholds turn it into sea, beach, grass,
@@ -65,7 +80,7 @@ The same function also drives the gameplay:
 The game ships one hardcoded seed, which means no fallback code for "what if this seed has no lair on water": we
 checked the one island that ships. The full island, with shading, realm lines and shape, is roughly 1 KB of the zip.
 
-## 3. 2-bit tiles and palettes
+## 4. 2-bit tiles and palettes
 
 All sprites are 15×15 pixels with 4 colours (transparent plus light, mid, dark), drawn in a single indexed image. At
 runtime a palette gives the three colours. One orc tile is also a red, blue or grey orc.
@@ -82,7 +97,7 @@ runtime a palette gives the three colours. One orc tile is also a red, blue or g
 
 The 30 tiles cost about 990 zip bytes, roughly 24 to 62 each, and the 19 palettes about 120.
 
-## 4. Generated music
+## 5. Generated music
 
 There's no song data. [music.js](src/js/music.js) builds a tune per realm from a seeded random generator in about 620
 zip bytes, including the player:
@@ -100,7 +115,7 @@ voices are ZzFX parameter arrays.
 generator per monster kind changes the pitch, length and slide, with bigger monsters lower and longer. That's about 190
 bytes for every monster's voice.
 
-## 5. Fewer digits
+## 6. Fewer digits
 
 When the code was done, the data still had more precision than anyone can see or hear:
 
@@ -111,7 +126,7 @@ When the code was done, the data still had more precision than anyone can see or
 Together that was about 85 bytes, with no visible or audible difference. Watch for uglify folding maths into long
 numbers too: a normalised sun direction became 16-digit floats until it was rounded by hand (`SUN_XY = -0.54`).
 
-## 6. Derive it, don't store it
+## 7. Derive it, don't store it
 
 Every column in a data table is paid for 37 times. Anything that follows from another value goes:
 
@@ -121,7 +136,7 @@ Every column in a data table is paid for 37 times. Anything that follows from an
 - **Burst particles are pixels of the creature's own sprite**, in its colours. No particle art and no particle colours.
 - **Repeated text is built:** `"Temple of " + name` once, not five full headings.
 
-## 7. Small code idioms
+## 8. Small code idioms
 
 - `const { min, max, floor, random } = Math`: those four names are used often enough to pay off. Aliasing more Math
   names made it bigger.

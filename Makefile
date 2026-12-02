@@ -66,12 +66,14 @@ dev: all
 
 # Debug code (if (DEBUG) ...) is stripped: the dev page sets DEBUG, uglify defines it as false.
 # Numeric constants inlined (tools/inline.cjs) -> uglify -> roadroller -> js inlined in index.html -> zip + advzip.
+# Our property names are renamed too (DOM names are kept). Names only reached as strings must be reserved: the
+# tween() keys.
 # index_prod.html ends with an open <script>, so the roadrolled js goes right after it.
 # Only rebuilt when the source changed. make zip always rebuilds it (roadroller sizes vary from run to run).
 dist/a.zip: dist/index.js src/html/index_prod.html Makefile
 	rm -rf $(P) dist/a.zip && mkdir -p $(P)
 	node tools/inline.cjs dist/index.js > $(P)/i.inline.js
-	$(BIN)/uglifyjs $(P)/i.inline.js --compress unsafe,passes=3 --define DEBUG=false --define 'VERSION="$(if $(ITCH_VERSION), v$(ITCH_VERSION))"' --mangle --toplevel > $(P)/i.ugly.js
+	$(BIN)/uglifyjs $(P)/i.inline.js --compress unsafe,passes=3 --define DEBUG=false --define 'VERSION="$(if $(ITCH_VERSION), v$(ITCH_VERSION))"' --mangle --toplevel --mangle-props "reserved=[x,y,zoom,fade,boom]" > $(P)/i.ugly.js
 	if [ -n "$(RRSECS)" ]; then \
 		$(BIN)/roadroller -D -OO $(P)/i.ugly.js -o $(P)/i.js & pid=$$!; sleep $(RRSECS); kill -INT $$pid; wait $$pid; \
 	else $(BIN)/roadroller -D -O2 $(P)/i.ugly.js -o $(P)/i.js; fi

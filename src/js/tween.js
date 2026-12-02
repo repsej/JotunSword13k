@@ -7,6 +7,7 @@ const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
 const tweens = [];
 
+// key is a property name as a string: the zip build renames properties, so the Makefile must reserve each one used
 function tween(obj, key, from, to, ms, ease = (t) => t, done) {
 	for (let i = tweens.length - 1; i >= 0; i--) if (tweens[i].obj === obj && tweens[i].key === key) tweens.splice(i, 1);
 
