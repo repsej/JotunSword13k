@@ -131,6 +131,8 @@ class Player extends Creature {
 		const keys = engineKeys;
 		let dx = step * ((keys[KEY_RIGHT] | 0) - (keys[KEY_LEFT] | 0)),
 			dy = step * ((keys[KEY_DOWN] | 0) - (keys[KEY_UP] | 0));
+		// Diagonals would be √2 faster. 0.7 is close enough to 1/√2.
+		if (dx && dy) ((dx *= 0.7), (dy *= 0.7));
 		// Holding Space keeps the facing, so you can back away while still hitting what's in front
 		if (dx && !keys[KEY_SPACE]) this.dir = Math.sign(dx);
 		if (dx || dy) this.target = 0;
