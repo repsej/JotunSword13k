@@ -192,6 +192,32 @@ Most guesses about size were wrong, sometimes in sign. Inlining small helpers by
   of `undefined`, and that only broke the packed build. Test the real zip (we serve it unzipped from `tmp/`), not only
   the dev build.
 
+## Testing the packed build: a bot that plays the game
+
+Every size trick above changes the code after you've tested it: constants get inlined, names and properties renamed,
+and the whole thing packed. A missed `tween()` key or a leftover global only breaks the zip build, and playing the whole
+game by hand after every change takes too long. So the game has an autoplay mode, [autoplay.js](src/js/autoplay.js).
+
+- **It plays like a player would,** by tapping: it sets the same pointer position a real tap does. It walks, enters
+  lairs and temples by tapping the player, fights next to monsters so the sword reaches, picks up the gold, donates to
+  the temple of its lowest stat, pages through the Temple of Knowledge, turns the music off and on at Home, and leaves
+  by tapping the screen edge. So it tests the game's own code, not shortcuts.
+- **It covers the special cases:** it walks into monsters until it's hurt, dies on the next hit (death animation,
+  thrown out of the lair), and is then invulnerable. It kills a monster properly, then everything with one hit.
+- **It's fast:** 20 updates per frame, so the whole game, all 9 realms and 35 lairs, takes about 35 seconds.
+- **It reports:** realms, lairs, temples, levels, kills, deaths and errors at the end. It stops early with "STUCK
+  going to Beach lair in realm 1" when nothing moves the game forward for 120 game seconds (about 6 s), and with "DIED
+  TWICE" when it dies after it should be invulnerable. Count real progress (lairs cleared, temples, levels), not just
+  activity: our first version only checked whether anything changed, and missed a loop of walking into a lair, dying
+  and walking back in.
+
+**It costs nothing in the zip.** Every hook is behind an `if (AUTOPLAY)`, and the compo build passes
+`--define AUTOPLAY=0` to uglify, which strips the hooks and then drops the unused functions. The same pipeline with
+`AUTOPLAY=2` gives `make zip-autoplay`: the minified, renamed, roadrolled game with the bot inside, which starts by
+itself after a second. An external test script couldn't do that, as every name it would need has been renamed. The
+one change to the game code was splitting the frame's update into `engineUpdate()`, so the bot can run it 19 more
+times.
+
 ## Tried and rejected
 
 - **A `rand(from, to)` helper:** about 23 bytes alone, but nothing on top of the Math aliases.

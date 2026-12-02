@@ -1,16 +1,26 @@
 /** @format */
 
-// Key 7 on the title: a bot plays the whole game, fast, to test it. It plays through engineClick like a tapping
-// player: walking, entering, fighting, picking up gold, donating, leaving. It walks into the monsters until it's hurt,
-// dies on the next hit and then can't be hurt. After that it kills one monster properly, then everything with one hit.
+// Key 7 on the title: a bot plays the whole game, fast, to test it. It plays through the input like a player: walking,
+// entering, fighting, picking up gold, donating, leaving. It walks into the monsters until it's hurt, dies on the next
+// hit and then can't be hurt. After that it kills one monster properly, then everything with one hit.
+// To find more bugs it plays a bit randomly: taps, touches, drags or keys, taps a little off, leaves by a random edge,
+// takes detours to random spots and taps during zooms. Seeded: #seed in the URL makes the same choices again.
 // Only called behind `if (AUTOPLAY)`: on in the dev build and make zip-autoplay, stripped from make zip.
 
 const AUTOPLAY_SPEED = 20; // updates per frame
 const AUTOPLAY_WAIT = 1000; // ms on the title before it starts by itself (make zip-autoplay)
-const AUTOPLAY_STUCK = 30; // game seconds without progress
+// Game seconds without a step forward. Steps are lairs found and cleared, kills, deaths, temples, levels and button
+// presses; the longest gap in a run is a fight or a walk across the island, well under this.
+const AUTOPLAY_STUCK = 120;
 const AUTOPLAY_MAX = 3600; // game seconds: a loop that keeps changing things never looks stuck. A run takes about 700.
 const AUTOPLAY_STAND = 0.85; // sprite sizes beside a monster, where the sword hits
 const AUTOPLAY_NEAR = 0.15; // sprite sizes: close enough to a spot, so it doesn't click again and turn around
+const AUTOPLAY_ROLL = 1; // game seconds between new random choices: input, offset, edge, detour
+const AUTOPLAY_JITTER = 0.3; // sprite sizes off target, at most
+const AUTOPLAY_DETOUR = 0.05; // chance per roll
+const AUTOPLAY_DETOUR_TIME = 3; // game seconds, at most
+const AUTOPLAY_ZOOM_TAP = 0.02; // chance per update while zooming
+const AUTOPLAY_INPUTS = ["tap", "touch", "drag", "keys"];
 
 let autoplayOn = 0;
 let autoplayHurt = 0; // the next hit kills, then it can't be hurt (autoplayDeaths)
@@ -28,6 +38,19 @@ let autoplayBest;
 let autoplayStatus = "";
 /** @type {string[]} shown when it's done */
 let autoplayReport = [];
+let autoplaySeed = 0;
+/** @type {RandomGenerator} */
+let autoplayRng;
+let autoplayRollTime = 0;
+let autoplayInput = 0; // in AUTOPLAY_INPUTS
+let autoplayInputCounts = [0, 0, 0, 0];
+let autoplayJitter = [0, 0]; // sprite sizes
+let autoplayEdge = 0; // left, right, top, bottom
+/** @type {number[] | 0} screen position */
+let autoplayDetour = 0;
+let autoplayDetourEnd = 0;
+let autoplayDetours = 0;
+let autoplayZoomTaps = 0;
 
 /** AUTOPLAY 2 (make zip-autoplay) starts by itself, 1 (the dev build) on key 7 */
 function autoplayListen() {
@@ -50,6 +73,8 @@ function autoplayStart() {
 	delete localStorage[SAVE_KEY];
 	autoplayBest = localStorage[BEST_KEY];
 	autoplayOn = 1;
+	autoplaySeed = +location.hash.slice(1) || (1 + random() * 1e6) | 0;
+	autoplayRng = new RandomGenerator(autoplaySeed);
 	autoplayStartMs = performance.now();
 	addEventListener("error", (e) => autoplayErrors.push(e.message));
 	audioContext.resume(); // only plays after a key or click: browsers block audio until then
@@ -67,26 +92,82 @@ function autoplaySize() {
 	return spriteScale() * TILE_SIZE;
 }
 
-/** Walks the player's centre to screen position (x, y): the click is lower, as the feet walk to it */
+/** Feet to centre, in canvas pixels: a tap walks the feet to it, so the bot taps lower */
+function autoplayLift() {
+	return (TILE_SIZE / 2 + (engineTouch ? TOUCH_LIFT : 0)) * spriteScale();
+}
+
+/**
+ * A key goes down if it was up: held, it wouldn't press again
+ * @returns {boolean} pressed
+ */
+function autoplayPress(key) {
+	return !engineKeysLast[key] && (engineKeys[key] = true);
+}
+
+/**
+ * Walks the player's centre to near screen position (x, y), with the input of the moment
+ * @returns {boolean} there already
+ */
 function autoplayWalk(x, y) {
-	const [px, py] = islandWorldToScreen(player.x, player.y);
-	if (Math.hypot(x - px, y - py) > AUTOPLAY_NEAR * autoplaySize())
-		engineClick = [x, y + (TILE_SIZE / 2) * spriteScale()];
+	const [px, py] = islandWorldToScreen(player.x, player.y),
+		s = autoplaySize(),
+		near = AUTOPLAY_NEAR * s,
+		dx = x + autoplayJitter[0] * s - px,
+		dy = y + autoplayJitter[1] * s - py;
+	if (Math.hypot(dx, dy) < near) return true;
+	if (autoplayInput == 3) {
+		if (Math.abs(dx) > near) engineKeys[dx < 0 ? KEY_LEFT : KEY_RIGHT] = true;
+		if (Math.abs(dy) > near) engineKeys[dy < 0 ? KEY_UP : KEY_DOWN] = true;
+	} else if (autoplayInput == 2) engineDrag = [px + dx, py + dy + autoplayLift()];
+	else engineClick = [px + dx, py + dy + autoplayLift()];
+	return false;
 }
 
 function autoplayWalkWorld(x, y) {
 	autoplayWalk(...islandWorldToScreen(x, y));
 }
 
-/** A tap on the player: zooms in, enters the lit lair, or presses the lit temple button */
+/**
+ * Space, or a tap on the player: zooms in, enters the lit lair, or presses the lit temple button
+ * @returns {boolean} pressed
+ */
 function autoplayTapPlayer() {
-	const [px, py] = islandWorldToScreen(player.x, player.y);
-	engineClick = [px, py + (TILE_SIZE / 2) * spriteScale()];
+	if (autoplayInput == 3) return autoplayPress(KEY_SPACE);
+	const [px, py] = islandWorldToScreen(player.x, player.y),
+		s = autoplaySize() / 2; // the tap must stay on the player
+	engineClick = [px + autoplayJitter[0] * s, py + autoplayJitter[1] * s + autoplayLift()];
+	return true;
 }
 
-/** A tap on the screen's left edge leaves the lair, temple or realm */
+/** Escape, or a tap on a screen edge: leaves the lair, temple or realm */
 function autoplayLeave() {
-	engineClick = [1, islandWorldToScreen(player.x, player.y)[1]];
+	if (autoplayInput == 3) return autoplayPress(KEY_ESC);
+	const [px, py] = islandWorldToScreen(player.x, player.y),
+		e = (EDGE_CLICK * min(W, H)) / 2;
+	engineClick = [
+		[e, py],
+		[W - e, py],
+		[px, e],
+		[px, H - e],
+	][autoplayEdge];
+}
+
+/** New random choices every AUTOPLAY_ROLL game seconds */
+function autoplayRoll() {
+	if (player.time < autoplayRollTime) return;
+	autoplayRollTime = player.time + AUTOPLAY_ROLL;
+	const rng = autoplayRng;
+	autoplayInputCounts[(autoplayInput = rng.int(4))]++;
+	engineTouch = autoplayInput == 1;
+	autoplayJitter = [rng.float(-1, 1) * AUTOPLAY_JITTER, rng.float(-1, 1) * AUTOPLAY_JITTER];
+	autoplayEdge = rng.int(4);
+	// Not in the Temple of Victory: a tap on its altar after the first would restart the game
+	if (!autoplayDetour && !player.lair.win && rng.float() < AUTOPLAY_DETOUR) {
+		autoplayDetour = [rng.float(W), rng.float(H)];
+		autoplayDetourEnd = player.time + AUTOPLAY_DETOUR_TIME;
+		autoplayDetours++;
+	}
 }
 
 /** The next temple or lair to go to */
@@ -110,12 +191,32 @@ function autoplayTick() {
 	if (player.hp < player.maxHp) autoplayHurt = 1;
 	if (autoplayDeaths && player.killed.some((k) => k)) autoplayOneHit = 1;
 	autoplayCheckStuck();
-	if (islandZooming() || player.dying || !autoplayOn) return;
+	if (!autoplayOn) return;
+	engineKeys = {}; // only what the bot presses now
+	autoplayRoll();
+	if (islandZooming()) {
+		// The player ignores taps while zooming
+		if (autoplayRng.float() < AUTOPLAY_ZOOM_TAP) {
+			engineClick = [autoplayRng.float(W), autoplayRng.float(H)];
+			autoplayZoomTaps++;
+		}
+		return;
+	}
 
 	const goal = autoplayGoal(),
 		s = autoplaySize();
-	if (!goal) return;
-	autoplayStatus = goal ? lairName(goal) + " in realm " + (REVEAL_ORDER.indexOf(goal.zone) + 1) : "";
+	if (!goal) return autoplayEnd("NO GOAL: no open temple or uncleared lair left");
+	autoplayStatus = lairName(goal) + " in realm " + (REVEAL_ORDER.indexOf(goal.zone) + 1);
+
+	// A random spot, then a tap on the player wherever it got to
+	if (autoplayDetour) {
+		autoplayStatus = "detour, then " + autoplayStatus;
+		if (autoplayWalk(...autoplayDetour) || player.time > autoplayDetourEnd) {
+			autoplayDetour = 0;
+			autoplayTapPlayer();
+		}
+		return;
+	}
 
 	if (player.place == PLACE_OVERWORLD) {
 		// Realm by realm in reveal order, as neighbours in it share a side, so the path never crosses a hidden realm
@@ -164,32 +265,32 @@ function autoplayTemple(t) {
 	if (place == undefined) return autoplayLeave();
 	const i = templeButtons(t).findIndex((b) => b[1] == place);
 	if (templeLit == i + 1) {
-		autoplayTapPlayer();
-		if (t.home) autoplayHomePresses++;
+		if (autoplayTapPlayer() && t.home) autoplayHomePresses++;
 	} else autoplayWalk(...templeButtonSpot(t, place));
 }
 
-/** Stops with a report when nothing changes for AUTOPLAY_STUCK game seconds */
+/**
+ * Stops with a report when nothing moves the game forward for AUTOPLAY_STUCK game seconds. Not when nothing changes: a
+ * loop of walking in, dying and walking in again keeps changing things without getting anywhere.
+ */
 function autoplayCheckStuck() {
 	const progress = JSON.stringify([
-		player.place,
-		player.camZone,
-		Math.round(player.x * 10),
-		Math.round(player.y * 10),
 		lairs.map((l) => l.cleared + l.found),
-		player.gold,
+		zones.map((z) => z.open),
+		player.killed,
 		player.lvl,
 		templePage,
 		autoplayVisited.length,
 		autoplayHomePresses,
-		engineObjects.length,
-		engineObjects.reduce((sum, o) => sum + (o.hp || 0), 0),
+		autoplayDeaths,
 	]);
 	if (progress != autoplayProgress) {
 		autoplayProgress = progress;
 		autoplayProgressTime = player.time;
 	} else if (autoplayOn && player.time - autoplayProgressTime > AUTOPLAY_STUCK)
 		autoplayEnd("STUCK going to " + autoplayStatus + ", place " + player.place);
+	// It can't be hurt after the first death
+	if (autoplayOn && autoplayDeaths > 1) autoplayEnd("DIED TWICE, going to " + autoplayStatus);
 	if (autoplayOn && player.time > AUTOPLAY_MAX) autoplayEnd("TOO SLOW, going to " + autoplayStatus);
 }
 
@@ -207,6 +308,9 @@ function autoplayEnd(result) {
 		"Levels " + player.lvl.map((n) => n + 1).join(" ") + ", gold " + player.gold,
 		"Monsters killed " + KNOWLEDGE.filter(([, type, version]) => (player.killed[type] >> version) & 1).length,
 		"Deaths " + autoplayDeaths,
+		"Seed " + autoplaySeed + " (#" + autoplaySeed + " in the URL makes the same choices)",
+		"Detours " + autoplayDetours + ", taps while zooming " + autoplayZoomTaps,
+		"Inputs " + AUTOPLAY_INPUTS.map((name, i) => name + " " + autoplayInputCounts[i]).join(", "),
 		"Errors " + autoplayErrors.length + (autoplayErrors.length ? ": " + autoplayErrors[0] : ""),
 	];
 	console.log(autoplayReport.join("\n"));
@@ -215,6 +319,6 @@ function autoplayEnd(result) {
 function autoplayDraw(ctx) {
 	const s = min(W, H) / 40;
 	(autoplayOn ? ["Autoplay x" + AUTOPLAY_SPEED + ": " + autoplayStatus] : autoplayReport).forEach((line, i) =>
-		hudText(ctx, line, s, H - s * (autoplayOn ? 5 : 14 - i * 1.2), s, "left", i ? "#fff" : "#ff0")
+		hudText(ctx, line, s, H - s * (autoplayOn ? 5 : 18 - i * 1.2), s, "left", i ? "#fff" : "#ff0")
 	);
 }

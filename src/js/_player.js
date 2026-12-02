@@ -112,6 +112,10 @@ class Player extends Creature {
 		const step = zooming ? 0 : creatureStep(playerStat(STAT_AGILITY), dt);
 		const fighting = this.place == PLACE_LAIR;
 
+		// A cleared realm's temple opens once the camera is there, so the player sees it. Before the keys and taps: leaving
+		// in this update would skip it, and the temple would stay closed until the next visit.
+		if (this.place == PLACE_ZONE && cam.zoom == GRID) templeShow(this.camZone);
+		if (AUTOPLAY) autoplayTick(); // before the keys are read
 		let action = engineKeyWasPressed(KEY_SPACE);
 
 		// The keys 1-6
@@ -123,7 +127,6 @@ class Player extends Creature {
 		if (DEBUG && engineKeyWasPressed(54)) debugMusicToggle();
 
 		if (engineKeyWasPressed(KEY_M)) musicToggle();
-		if (AUTOPLAY) autoplayTick();
 
 		const keys = engineKeys;
 		let dx = step * ((keys[KEY_RIGHT] | 0) - (keys[KEY_LEFT] | 0)),
@@ -216,7 +219,6 @@ class Player extends Creature {
 
 		// Waits for the camera, so the player sees it. The zoom tween ends exactly on GRID.
 		lairLit = 0;
-		if (this.place == PLACE_ZONE && cam.zoom == GRID) templeShow(this.camZone);
 		if (this.lair.win && !this.won && !islandZooming()) templeWin();
 		if (!this.place && cam.zoom == 1) islandZonesShow();
 		if (this.place >= PLACE_TEMPLE && camZoomedToLair()) templeButtonsFind();
