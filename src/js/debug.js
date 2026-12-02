@@ -538,11 +538,14 @@ const DEBUG_MUSIC_DEFAULTS = JSON.stringify({
 	most: 1,
 	flip: 0,
 	maxRun: 4,
+	read: 2,
 });
 
 /**
- * "6": plays tile pixels as music. A line (column or row) is 15 steps, a 16th rest makes it two 4/4 bars of eighths.
- * Each colour index is an action. The drum line hits on non-zero pixels, louder for higher colours. Click the big tile to
+ * "6": plays tile pixels as music. Read: n pixels make a base 4 number, one eighth note. 0 rests, n is the scale's nth note,
+ * 1 being the lead's A. A line (column or row) then has floor(15 / n) notes, and a rest at
+ * its end makes 2 pixels a 4/4 bar, 3 a 6/8 bar. Walk: one pixel per note, a 16th rest makes two 4/4 bars, and each
+ * colour index is an action. The drum line hits on non-zero pixels, louder for higher colours. Click the big tile to
  * pick the first melody line, shift-click for the drum line. Auto map: 0 rests, the tile's most common other colour is
  * "same", the other two are up and down, picked at random by the tile (flip swaps them). A run of max run or more equal
  * pixels rests where it covers steps 3, 7 or 11, so the breaks fall on the grid.
@@ -564,15 +567,23 @@ function debugMusicToggle() {
 			return m ? /** @type {number} */ (monsterPal(m, 0)) : PAL_GREY;
 		},
 		pixel = (line, pos) => +TILESET[(s.tile * TILE_SIZE + (s.cols ? line : pos)) * TILE_SIZE + (s.cols ? pos : line)],
-		/** @returns {[line: number, pos: number, colour: number][]} */
+		pixelsPerNote = () => max(1, s.read),
+		notesPerLine = () => floor(TILE_SIZE / pixelsPerNote()),
+		/** A note's pixels as a base 4 number, the first one highest */
+		value = (line, pos) => {
+			let v = 0;
+			for (let j = 0; j < pixelsPerNote(); j++) v = v * 4 + pixel(line, pos * pixelsPerNote() + j);
+			return v;
+		},
+		/** @returns {[line: number, pos: number, value: number][]} */
 		steps = () => {
-			const out = [];
+			const out = [],
+				per = notesPerLine();
 			for (let l = 0; l < s.lines; l++) {
 				const line = (s.first + l) % TILE_SIZE;
-				for (let pos = 0; pos < TILE_SIZE + s.rest16; pos++)
-					out.push([line, pos, pos < TILE_SIZE ? pixel(line, pos) : 0]);
-				// The missing 16th line: the tune rests, the drone and drum go on. A whole tile is 32 bars.
-				if (line == TILE_SIZE - 1) for (let pos = 0; pos < TILE_SIZE + s.rest16; pos++) out.push([-1, pos, 0]);
+				for (let pos = 0; pos < per + s.rest16; pos++) out.push([line, pos, pos < per ? value(line, pos) : 0]);
+				// The missing 16th line: the tune rests, the drone and drum go on
+				if (line == TILE_SIZE - 1) for (let pos = 0; pos < per + s.rest16; pos++) out.push([-1, pos, 0]);
 			}
 			return out;
 		},
@@ -598,7 +609,9 @@ function debugMusicToggle() {
 		melody = () => {
 			const map = actions(),
 				all = steps(),
-				same = (i, j) => all[j]?.[0] == all[i][0] && all[j][2] == all[i][2] && all[j][1] < TILE_SIZE;
+				per = notesPerLine();
+			if (s.read) return all.map(([line, pos, v]) => [line >= 0 && pos < per && v ? v - 8 : undefined, 0]);
+			const same = (i, j) => all[j]?.[0] == all[i][0] && all[j][2] == all[i][2] && all[j][1] < TILE_SIZE;
 			let degree;
 			return all.map(([line, pos, colour], i) => {
 				let from = i,
@@ -644,6 +657,7 @@ function debugMusicToggle() {
 				"</div><div data-big></div><table>" +
 				`<tr><td>tile<td>${number("tile", 0, TILESET.length / 225 - 1)} lines are ${select("cols", ["rows", "columns"])}` +
 				`<tr><td>melody<td>from ${number("first", 0, 14)} ${number("lines", 1, 15)} lines` +
+				`<tr><td>read<td>${select("read", ["walk", "1 pixel", "2 pixels", "3 pixels", "4 pixels", "5 pixels"])}` +
 				`<tr><td>auto map<td>${select("most", ["no", "yes"])} ${select("flip", ["", "flip"])}` +
 				actions()
 					.map(
@@ -656,7 +670,7 @@ function debugMusicToggle() {
 				`<tr><td>max run<td>${number("maxRun", 0, 15)}` +
 				`<tr><td>drum<td>${select("drum", ["off", ...[...Array(TILE_SIZE).keys()].map((i) => "line " + i)], s.drum + 1)}` +
 				`<tr><td>start degree<td>${number("start", -14, 14)}` +
-				`<tr><td>16th rest<td>${select("rest16", ["no", "yes"])} drone ${select("drone", ["off", "on"])}` +
+				`<tr><td>end rest<td>${select("rest16", ["no", "yes"])} drone ${select("drone", ["off", "on"])}` +
 				`<tr><td>tempo<td>${number("tempo", 1, 12, 0.1)} 8ths/s ${select("lead", ["flute", "lyre", "fiddle"])}` +
 				"</table><button data-reset=1>reset</button> <button data-play=1>" +
 				(debugMusicTimer ? "stop" : "play") +
@@ -664,7 +678,7 @@ function debugMusicToggle() {
 			/** @type {HTMLElement} */ (div.querySelector("[data-big]")).append(big);
 			const all = steps(),
 				notes = melody();
-			// A broken run's rest shows as "-"
+			// A broken run's rest shows as "-". Read numbers are 2 wide.
 			/** @type {HTMLElement} */ (div.querySelector("pre")).textContent = [...Array(s.lines).keys()]
 				.map((l) => {
 					const line = (s.first + l) % TILE_SIZE;
@@ -672,7 +686,9 @@ function debugMusicToggle() {
 						"line " +
 						String(line).padStart(2) +
 						": " +
-						all.map((st, i) => (st[0] != line ? "" : notes[i][1] ? "-" : st[2])).join("")
+						all
+							.map((st, i) => (st[0] != line ? "" : notes[i][1] ? "-" : s.read ? String(st[2]).padStart(3) : st[2]))
+							.join("")
 					);
 				})
 				.join("\n");
@@ -701,8 +717,8 @@ function debugMusicToggle() {
 			for (let l = 0; l < s.lines; l++) lineBox((s.first + l) % TILE_SIZE, "#ff0");
 			if (s.drum >= 0) lineBox(s.drum, "#f0f");
 			const st = steps()[playing];
-			if (st && st[1] < TILE_SIZE) {
-				if (st[0] >= 0) box(st[0], st[1], "#fff", 4);
+			if (st && st[1] < notesPerLine()) {
+				if (st[0] >= 0) for (let j = 0; j < pixelsPerNote(); j++) box(st[0], st[1] * pixelsPerNote() + j, "#fff", 4);
 				if (s.drum >= 0) box(s.drum, st[1], "#fff", 4);
 			}
 		},
@@ -714,7 +730,7 @@ function debugMusicToggle() {
 				startTime = audioContext.currentTime + MUSIC_LOOKAHEAD;
 			lead[6] = s.lead;
 			lead[3] = s.lead == 1 ? 0.002 : 0.04;
-			drone[4] = 8 / s.tempo;
+			drone[4] = min(8, notesPerLine() + s.rest16) / s.tempo;
 			const sounds = [new Sound(lead), new Sound(drone), new Sound(instrumentParamaters[2])];
 			let next = 0;
 			console.log("music", JSON.stringify(s), "\n" + /** @type {HTMLElement} */ (div.querySelector("pre")).textContent);
@@ -727,7 +743,7 @@ function debugMusicToggle() {
 					if (notes[i][0] != undefined) sounds[0].playNotePure(musicNote(notes[i][0] + 7), 0.1, MUSIC_VOLUME, when);
 					if (s.drone && pos % 8 == 0)
 						for (const d of [0, 4]) sounds[1].playNotePure(musicNote(d), -0.1, MUSIC_VOLUME, when);
-					const hit = s.drum >= 0 && pos < TILE_SIZE ? pixel(s.drum, pos) : 0;
+					const hit = s.drum >= 0 && pos < notesPerLine() ? pixel(s.drum, pos) : 0;
 					if (hit) sounds[2].playNotePure(0, 0, (MUSIC_VOLUME * hit) / 3, when);
 				}
 				drawBig(floor((now - startTime) * s.tempo) % all.length);
