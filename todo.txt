@@ -1,31 +1,18 @@
 MUST TODO:
 
- - Drop shadow on skulls
 
- - Nudge the music beat to match the sword fury ... not that it shall always just go faster and faster ... but always match in some way :) ... makes sense?
-
- - Disable music in lairs ... keep in temples.  When exiting a lair restart music.
-
- - Across the game ... if two or more numbers are close ... and they dont really matter ... like for colors and sounds ... choose one ... 
 
  - Der er en gang imellem spor af select og zoom select
 
-
  - After visiting knowledge your home could write more info: dps, etc.
 
-
- - Use sprites to make music
  - Are mosnters also invulnerable for some time?
- - Why not just give damage when the sword goes down
 
  - The swing sound needs be played before the hit sound ... and then the ouch sound
 
-
+ - Why not just give damage when the sword goes down
 
 ---
-
- - Use turned lower half pyramids for arrows in knowledge temple?
-
 
  - Particles from hit and death ... are they the same? yes ... ok they all need live longer ... esp those from deaths ... scale life to speed ?
 
@@ -34,10 +21,8 @@ MUST TODO:
  - Shot damage shall be randomized
  - Also gold ...
 
-
  - Make wild mode better.  Your level matters more ... so everything is dangerous again ... 
 
- - Switch palette halfway for the hero.  To make him more intesting.
 
 
 ----------------------------------------------------------------------------------------
@@ -66,6 +51,15 @@ MAYBE:
 
 DONE:
 
+ - NAH: Switch palette halfway for the hero.  To make him more intesting.
+
+ - NAH: Use turned lower half pyramids for arrows in knowledge temple?
+ - NAH: Use sprites to make music
+ - NAH: Nudge the music beat to match the sword fury ... not that it shall always just go faster and faster ... but always match in some way :) ... makes sense?
+ - Turn down music in lairs ... keep in temples.
+ - Across the game ... if two or more numbers are close ... and they dont really matter ... like for colors and sounds ... choose one ... gave 90 bytes!!
+
+ - NAH: Drop shadow on skulls
  - NAH: Some monsters have a tone to their ouch sound.  Could those be made to match the key of the music?
  - NAH: Could the tones of monsters match the musics key?
 
