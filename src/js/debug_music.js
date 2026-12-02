@@ -9,25 +9,28 @@ const DEBUG_MUSIC_LENGTH_READ = 6; // the read option "length + note"
 
 let debugMusicDiv;
 let debugMusicTimer = 0;
-const DEBUG_MUSIC_DEFAULTS = JSON.stringify({
-	tile: 4,
-	cols: 0,
-	first: 0,
-	lines: 15,
-	map: [0, 1, 3, 4],
-	drum: -1,
-	drumLines: 1,
-	drumFrom: 0,
-	start: 0,
-	rest16: 1,
-	drone: 1,
-	tempo: 4,
-	lead: 0,
-	most: 1,
-	flip: 0,
-	maxRun: 4,
-	read: 2,
-});
+// A function, not a constant: uglify can't drop a top-level call, so it would ship
+function debugMusicDefaults() {
+	return {
+		tile: 4,
+		cols: 0,
+		first: 0,
+		lines: 15,
+		map: [0, 1, 3, 4],
+		drum: -1,
+		drumLines: 1,
+		drumFrom: 0,
+		start: 0,
+		rest16: 1,
+		drone: 1,
+		tempo: 4,
+		lead: 0,
+		most: 1,
+		flip: 0,
+		maxRun: 4,
+		read: 2,
+	};
+}
 
 /**
  * "6": plays tile pixels as music. Read: n pixels make a base 4 number, one eighth note. 0 rests, n is the scale's nth
@@ -47,7 +50,7 @@ function debugMusicToggle() {
 	}
 	musicOn = 0;
 	// The last settings, with the defaults for any added since
-	const s = { ...JSON.parse(DEBUG_MUSIC_DEFAULTS), ...JSON.parse(localStorage.debugMusic || "{}") },
+	const s = { ...debugMusicDefaults(), ...JSON.parse(localStorage.debugMusic || "{}") },
 		div = (debugMusicDiv = document.createElement("div")),
 		big = document.createElement("canvas"),
 		pal = (tile) => {
@@ -310,7 +313,7 @@ function debugMusicToggle() {
 			s.tile = +t.dataset.tile;
 			restart();
 		} else if (t.dataset.reset) {
-			Object.assign(s, JSON.parse(DEBUG_MUSIC_DEFAULTS));
+			Object.assign(s, debugMusicDefaults());
 			restart();
 		} else if (t.dataset.play) {
 			debugMusicTimer ? (clearInterval(debugMusicTimer), (debugMusicTimer = 0)) : play();
