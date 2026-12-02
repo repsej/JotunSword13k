@@ -1,0 +1,161 @@
+# How Jotun Sword 13k fits in 13 KB
+
+Jotun Sword 13k is an action RPG for Js13kGames. It has a procedural island with nine realms, 37 monster kinds in four
+versions each, temples, a save game, generated music and sound. The zip is a single `index.html` of just below
+the allowed 13,312 bytes. These are the tricks that mattered most, roughly in order of how much they saved.
+
+Byte counts are from measurements during development. "Zip bytes" means the final zip after roadroller. "Gzip bytes"
+is a quicker proxy (see [Measuring](#measuring)), and roadroller usually saves a bit less than gzip on the same change.
+
+## The pipeline
+
+```
+concatenate src/js/*.js → inline numeric constants → uglify-js → roadroller → inline into index.html → zip -9 → advzip
+```
+
+- **All source files are concatenated into one script.** No modules and no bundler: everything is a global in one
+  scope, which is exactly what `uglify --mangle --toplevel` wants to rename.
+- **uglify** runs with `--compress unsafe,passes=3 --define DEBUG=false --mangle --toplevel`. `DEBUG=false` strips
+  every `if (DEBUG)` block, so the debug tools (cheats, music audition, balance tables) cost nothing in the zip.
+- **roadroller** (`-D -O2` normally, `-OO` with a 10-minute search for the final build) packs the JS far better than
+  zip alone does.
+- **One file in the zip.** The roadrolled JS is pasted into a hand-minified `index.html` that ends with an open
+  `<script>`. Each file in a zip costs its name twice plus about 76 bytes of headers, and deflate can't share patterns
+  between files. Moving the JS inline saved 130 bytes.
+- **advzip** (`--recompress -4 -i 1000`) squeezes a few more bytes out of the zip than `zip -9`.
+
+Because the tools rename and pack everything, **the source keeps readable names**. Writing `a`, `b`, `c` by hand gains
+nothing. What does cost bytes is anything the tools can't rename: property names (`this.camZone`), DOM/API names, and
+string literals.
+
+## 1. Inline the numeric constants: about 450 gzip bytes for 10 lines of build script
+
+The single cheapest win. The source has about 150 tuning values like these:
+
+```js
+const SHADE_STRENGTH = 1.1;
+const SHADE_BLUR_COARSE = 3;
+const SHADE_MAP_RES = 2;
+```
+
+You'd expect uglify to inline them. It doesn't when a constant is read inside a `function` declaration: functions are
+hoisted, so as far as uglify knows the function could run before the `const` line, and it leaves the variable in place.
+Switching to `var` made it 18 bytes *worse*.
+
+[tools/inline.cjs](tools/inline.cjs) fixes it with uglify's own parser. It finds every top-level
+`const UPPER_CASE = number`, drops the declaration and puts the number at each use. Then uglify can fold the arithmetic
+too: `(SHADE_BLUR_COARSE + 2) * SHADE_MAP_RES` becomes `10`. All 154 constants together saved 450 gzip bytes. The
+source keeps its names, and the dev build is unchanged.
+
+Use the syntax tree, not a regex. The first regex version broke when a constant's name appeared in another constant's
+comment.
+
+## 2. A procedural island instead of a map
+
+The whole world is one height function: a few octaves of value noise (fbm), domain-warped, made ridged for rivers,
+pushed into a squarish island shape, with terraced cliffs. Seven height thresholds turn it into sea, beach, grass,
+forest, mountain and snow. A blurred copy of the heights gives sun shading and darker valleys.
+
+The same function also drives the gameplay:
+
+- each lair's terrain decides which monsters live in it (a bit mask per monster kind),
+- the island is split into a 3×3 grid of realms that open one by one,
+- terrain is sampled in fractions of the world, so every screen size gets the same island with the same lairs.
+
+The game ships one hardcoded seed, which means no fallback code for "what if this seed has no lair on water": we
+checked the one island that ships. The full island, with shading, realm lines and shape, is roughly 1 KB of the zip.
+
+## 3. 2-bit tiles and palettes
+
+All sprites are 15×15 pixels with 4 colours (transparent plus light, mid, dark), drawn in a single indexed image. At
+runtime a palette gives the three colours. One orc tile is also a red, blue or grey orc.
+
+- **Tiles ship as a string, not a PNG.** [tools/tiles.cjs](tools/tiles.cjs) writes the used tiles as one character per
+  pixel (`"0012330…"`). That looks wasteful, but roadroller and deflate pack it much better than a PNG: the zip went
+  from 10,336 to 9,668 bytes, **−668**. Storing each tile column by column instead of row by row saved about 35 more.
+  Only the tiles in a `USED` list ship, so unused art in the source image costs nothing.
+- **Palettes are one string of 3-digit hex colours:** `"df9 9b5 351," + "fdd d55 511," + …`. Going from 6 to 3 hex
+  digits saved about 57 bytes. One string split at load is smaller than an array of strings.
+- **Harder monster versions don't store palettes.** One formula per version darkens, greys and adds contrast to every
+  palette, so 18 hand-picked palettes give 54.
+- **Each tile and palette is drawn once** into a small cached canvas, then scaled with one `drawImage`.
+
+The 30 tiles cost about 990 zip bytes, roughly 24 to 62 each, and the 19 palettes about 120.
+
+## 4. Generated music
+
+There's no song data. [music.js](src/js/music.js) builds a tune per realm from a seeded random generator in about 620
+zip bytes, including the player:
+
+- one random bar-long **motif** in a Dorian scale (steps of −2 to +2), with one of 8 rhythms (6/8 or 4/4),
+- a **song form** built only from that motif: intro, then A A2 B A2. A ends open, A2 lands on the tonic, and B is the
+  motif upside down and higher,
+- a drone on the root and fifth, a frame drum that gets busier in later realms, a random lead instrument (flute, lyre
+  or fiddle) and a key of A, D or E.
+
+The sounds come from a trimmed ZzFX (about 435 bytes). The instruments, the 11 sound effects and the 7 base monster
+voices are ZzFX parameter arrays.
+
+**The same trick for sounds:** 37 monster kinds don't have 37 voices. They share 7 base voices, and a seeded random
+generator per monster kind changes the pitch, length and slide, with bigger monsters lower and longer. That's about 190
+bytes for every monster's voice.
+
+## 5. Fewer digits
+
+When the code was done, the data still had more precision than anyone can see or hear:
+
+- **Palette and terrain hex digits snapped to 0 1 3 5 7 9 b d f.** Fewer distinct characters means more repeats for
+  the compressor. Ties were rounded up, so changed colours got a little brighter.
+- **Sound parameters rounded** to one or two significant digits.
+
+Together that was about 85 bytes, with no visible or audible difference. Watch for uglify folding maths into long
+numbers too: a normalised sun direction became 16-digit floats until it was rounded by hand (`SUN_XY = -0.54`).
+
+## 6. Derive it, don't store it
+
+Every column in a data table is paid for 37 times. Anything that follows from another value goes:
+
+- **Monster damage is 1 / its hp multiplier**, so tough monsters hit softly and fragile ones hit hard. One column fewer.
+- **Monster versions** (normal, hard, elite, legendary) are a level multiplier `[1, 2, 5, 12]` plus a darkened palette,
+  so 37 kinds give 148 monsters.
+- **Burst particles are pixels of the creature's own sprite**, in its colours. No particle art and no particle colours.
+- **Repeated text is built:** `"Temple of " + name` once, not five full headings.
+
+## 7. Small code idioms
+
+- `const { min, max, floor, random } = Math`: those four names are used often enough to pay off. Aliasing more Math
+  names made it bigger.
+- **Keys as `keyCode` numbers** (named `KEY_LEFT` etc., which inline for free), with WASD and ZQSD mapped onto the
+  arrows. Together with the Math aliases, about 34 bytes.
+- **Repeat the same idiom everywhere.** Roadroller and deflate reward code that looks alike, so a pattern already used
+  elsewhere is often smaller than a "cleverer" one-off.
+- **No defensive code.** No null checks, try/catch or fallbacks for cases that can't happen with the fixed seed and
+  evergreen browsers.
+
+## Measuring
+
+Most guesses about size were wrong, sometimes in sign. Inlining small helpers by hand usually made the zip bigger.
+
+- **Quick proxy:** uglify plus `gzip -9` of the result takes seconds and moves roughly in step with the final zip. Use
+  it to rank candidates, then confirm the winners with roadroller.
+- **Fix the noise.** Roadroller's search gives about ±20 bytes between runs of the same source, and uglify renames
+  everything when one thing changes. For exact comparisons we reused the base build's names (`uglify --name-cache`) and
+  ran roadroller with fixed parameters, so a change of a few bytes is real.
+- **Measure by removal.** [SIZE.md](SIZE.md) lists what each feature costs, measured by deleting it and rebuilding.
+  That shows where the bytes are. For example, all UI text is about 530 bytes, the Temple of Knowledge about 380, and
+  the burst particles about 330.
+
+## Gotchas
+
+- **Top-level calls survive.** A debug-only `const DEFAULTS = JSON.stringify({…})` stayed in the build, because uglify
+  can't prove a call has no side effects. That was 166 bytes of minified JS. Debug data goes inside a function.
+- **Roadroller's unpacker leaves globals.** A top-level `var player` started out as a leftover from the unpacker instead
+  of `undefined`, and that only broke the packed build. Test the real zip (we serve it unzipped from `tmp/`), not only
+  the dev build.
+
+## Tried and rejected
+
+- **A `rand(from, to)` helper:** about 23 bytes alone, but nothing on top of the Math aliases.
+- **Mirroring symmetric tiles:** only 5 of 28 tiles were symmetric.
+- **Generated monster palettes**, 30–50 bytes: the hand-picked ones look much better.
+- **Tile pixels played as music:** tried, never sounded as good as the generator.

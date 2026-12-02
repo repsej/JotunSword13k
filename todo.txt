@@ -2,13 +2,16 @@ MUST TODO:
 
 
 
- - Der er en gang imellem spor af select og zoom select
 
  - After visiting knowledge your home could write more info: dps, etc.
 
  - Are mosnters also invulnerable for some time?
 
- - The swing sound needs be played before the hit sound ... and then the ouch sound
+ - The swing sound needs be played before the hit sound ... and then the ouch sound.  So you can hear all three ... 
+
+
+
+
 
  - Why not just give damage when the sword goes down
 
@@ -50,6 +53,8 @@ MAYBE:
 ----------------------------------------------------------------------------------------
 
 DONE:
+
+ - Der er en gang imellem spor af select og zoom select
 
  - NAH: Switch palette halfway for the hero.  To make him more intesting.
 
