@@ -1,10 +1,20 @@
 MUST TODO:
 
+
+ - Could the tones of monsters match the musics key?
+
+ - Drop shadow on skulls
+
+ - Nudge the music beat to match the sword fury ... not that it shall always just go faster and faster ... but always match in some way :) ... makes sense?
+
  - Disable music in lairs ... keep in temples.  When exiting a lair restart music.
 
  - Across the game ... if two or more numbers are close ... and they dont really matter ... like for colors and sounds ... choose one ... 
 
  - Der er en gang imellem spor af select og zoom select
+
+
+ - After visiting knowledge your home could write more info: dps, etc.
 
 
  - Use sprites to make music

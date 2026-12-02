@@ -97,7 +97,7 @@ function landscapeValue(x, y) {
 }
 
 // Deep ocean, shallow water, beach, grass, forest, mountains, snow, and white above all thresholds
-let terrainColors = "158 39b ec8 5a5 263 888 ddd fff".split(" ").map((c) => [...c].map((d) => parseInt(d, 16) * 17));
+let terrainColors = "159 39b fd9 5b5 373 999 ddd fff".split(" ").map((c) => [...c].map((d) => parseInt(d, 16) * 17));
 
 let terrainThresholds = [0.01, 0.04, 0.1, 0.25, 0.5, 0.9, 1.0];
 

@@ -14,24 +14,24 @@ const PAL_COUNT = 18; // in the string. Darkened copies follow, PAL_COUNT apart.
 // [light, mid, dark] for tileset colours 1, 2 and 3. One string, as that's fewer bytes.
 // prettier-ignore
 const PALETTES = PALETTE_DARK.flatMap(([a, b, o]) => (
-	"de9 9a4 341," + // 0 green
-	"fcc c45 411," + // 1 red
-	"abf 25a 006," + // 2 blue
-	"ece 75b 424," + // 3 purple, soft: the player is the strong one
-	"ff8 ed3 880," + // 4 yellow
+	"df9 9b5 351," + // 0 green
+	"fdd d55 511," + // 1 red
+	"bbf 35b 007," + // 2 blue
+	"fdf 75b 535," + // 3 purple, soft: the player is the strong one
+	"ff9 fd3 990," + // 4 yellow
 	"bbb 777 333," + // 5 grey
-	"fb8 d63 831," + // 6 fire
-	"db8 853 321," + // 7 brown
-	"fff 9ce 479," + // 8 ice
-	"ffd dc9 764," + // 9 bone
-	"9ed 398 132," + // 10 sea
-	"fe9 d92 740," + // 11 gold
+	"fb9 d73 931," + // 6 fire
+	"db9 953 331," + // 7 brown
+	"fff 9df 579," + // 8 ice
+	"ffd dd9 775," + // 9 bone
+	"9fd 399 133," + // 10 sea
+	"ff9 d93 750," + // 11 gold
 	"ddd ddd ddd," + // 12 hit
 	"000 000 000," + // 13 black
-	"fcd b6a 634," + // 14 pink, soft: the player is the strong one
-	"aef 49c 136," + // 15 cyan
-	"fff ff8 db4,"  + // 16 bright gold, legendaries blink to it
-	"fca e3c 516" // 17 player only: strong magenta, unlike any monster
+	"fdd b7b 735," + // 14 pink, soft: the player is the strong one
+	"bff 59d 137," + // 15 cyan
+	"fff ff9 db5,"  + // 16 bright gold, legendaries blink to it
+	"fdb f3d 517" // 17 player only: strong magenta, unlike any monster
 )
 	.split(",")
 	.map((p) => p.split(" ").map((c, i) => {
