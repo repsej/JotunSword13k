@@ -4,15 +4,15 @@
 // there a while. Each pixel has its own life and fades out at the end of it.
 
 // Seconds each pixel lives
-const BURST_TIME_MIN = 2;
-const BURST_TIME_MAX = 4;
+const BURST_TIME_MIN = 1;
+const BURST_TIME_MAX = 5;
 
 const BURST_FADE = 0.3; // last share of a pixel's life
 
-const BURST_TRIES = 500; // to find a pixel of the sprite
 const BURST_GRAVITY = 12; // sprite sizes per second squared
 const BURST_HIT = 10; // for a hit taking all the health
 
+const BURST_DEATH_ALL = 1; // experiment: every pixel of the sprite falls, not BURST_DEATH of them
 const BURST_DEATH = 12;
 const BURST_DEATH_HP = 4; // more each time max health doubles over MONSTER_HP
 const BURST_DEATH_REACH = 0.6; // times the monster's size
@@ -26,28 +26,28 @@ const SPARKLE_LAIR = 1.5; // sprite sizes
 
 class Burst extends Effect {
 	/**
-	 * reach: sprite sizes out. fall: jump about fall / 3 sprite sizes high, 0 = don't fall.
+	 * n pixels of the sprite at random, or all of them if n is 0. reach: sprite sizes out. fall: jump about fall / 3
+	 * sprite sizes high, 0 = don't fall.
 	 * @param {Creature} o
 	 */
 	constructor(o, pal, n = 8, reach = 1, fall = 0) {
 		super(o, BURST_TIME_MAX);
 		this.size = o.size;
 
+		// Column by column
+		const tile = o.tile * TILE_SIZE * TILE_SIZE,
+			solid = [...Array(TILE_SIZE * TILE_SIZE).keys()].filter((i) => +TILESET[tile + i]);
+
 		/** @type {any[][]} each: start (sprite sizes from the centre), speed (falling) or end point, colour, when it lands, its life */
-		this.parts = [...Array(n)].map(() => {
-			let i;
-			// A random pixel of the sprite (column by column), flipped as Creature.draw flips it.
-			for (
-				let tries = BURST_TRIES;
-				tries-- && !+TILESET[o.tile * TILE_SIZE * TILE_SIZE + (i = floor(random() * TILE_SIZE * TILE_SIZE))];
-			);
+		this.parts = (n ? [...Array(n)].map(() => solid[floor(random() * solid.length)]) : solid).map((i) => {
 			const a = random() * 7,
 				r = reach * (0.3 + random() * 0.7),
+				// Flipped as Creature.draw flips it
 				start = [
 					((7 - floor(i / TILE_SIZE)) * o.dir * o.size) / TILE_SIZE,
 					(((i % TILE_SIZE) - 7) * o.size) / TILE_SIZE,
 				],
-				colour = PALETTES[pal][+TILESET[o.tile * TILE_SIZE * TILE_SIZE + i] - 1],
+				colour = PALETTES[pal][+TILESET[tile + i] - 1],
 				life = rand(BURST_TIME_MIN, BURST_TIME_MAX);
 
 			if (!fall) return [...start, Math.cos(a) * r, Math.sin(a) * r, colour, 0, life];
@@ -87,7 +87,9 @@ function burstHit(o, damage) {
 
 function burstDeath(m) {
 	const n = BURST_DEATH + BURST_DEATH_HP * max(0, Math.log2(m.maxHp / MONSTER_HP));
-	engineAdd(new Burst(m, m.pal, Math.round(n), BURST_DEATH_REACH * m.size, BURST_DEATH_HIGH * m.size));
+	engineAdd(
+		new Burst(m, m.pal, BURST_DEATH_ALL ? 0 : Math.round(n), BURST_DEATH_REACH * m.size, BURST_DEATH_HIGH * m.size)
+	);
 }
 
 class Sparkle extends Effect {

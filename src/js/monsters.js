@@ -21,7 +21,8 @@ const MONSTER_HP = 30; // at level 1
 const MONSTER_DAMAGE = 10;
 const MONSTER_GROW = 0.09; // size grows with (level / start level) ** this
 const MONSTER_VERSION_GROW = 0.1; // and jumps this much for hard, twice for elite and legendary
-const MONSTER_DEAD = 0.4; // seconds
+const MONSTER_DEAD = 0.3; // seconds
+
 // Share of the time between attacks a hit monster stands still, so faster attacks can't hold it in place
 const MONSTER_PAUSE = 0.6;
 const MONSTER_DANCE_STEP = 0.5; // seconds at speed 0, faster for faster monsters. A hit takes a step too.
@@ -153,6 +154,8 @@ class Monster extends Creature {
 		if (!this.hp) {
 			if (this.flash <= 0) {
 				engineRemove(this);
+				burstDeath(this);
+				sound_explode.play();
 				player.killed[this.type] |= 1 << this.version;
 				const last = !engineObjects.some((o) => o instanceof Monster);
 				for (let i = monsterSacks(last); i--;) engineAdd(new Gold(this, i));
@@ -174,10 +177,6 @@ class Monster extends Creature {
 			const damage = AUTOPLAY && autoplayOn && autoplayOneHit ? this.hp : playerStat(STAT_STRENGTH);
 			this.swing = player.swing;
 			this.hit(damage, this.hp > damage ? CREATURE_FLASH : MONSTER_DEAD);
-			if (!this.hp) {
-				burstDeath(this);
-				sound_explode.play();
-			}
 			// Each monster hit by this swing replaces the message with chance 1 / hits, so a random one is named
 			if (random() * ++player.hits < 1) hudSay(this.name + " - level " + this.level);
 			engineAdd(new FloatText(this, damage, this.pal));
