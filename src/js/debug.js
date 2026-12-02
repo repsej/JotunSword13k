@@ -515,3 +515,217 @@ function debugFps(ctx) {
 	ctx.fillStyle = "#ff0";
 	ctx.fillText(debugFpsText, h / 4, h * 0.75);
 }
+
+// ---------- music audition ----------
+
+const DEBUG_MUSIC_ACTIONS = ["rest", "same", "hold", "up", "down", "up 2", "down 2"];
+const DEBUG_MUSIC_STEPS = [0, 0, 0, 1, -1, 2, -2]; // scale degrees, by action
+const DEBUG_MUSIC_ZOOM = 16;
+let debugMusicDiv;
+let debugMusicTimer = 0;
+
+/**
+ * "6": plays tile pixels as music. A line (column or row) is 15 steps, a 16th rest makes it two 4/4 bars of eighths.
+ * Each colour index is an action. The drum line hits on non-zero pixels, louder for higher colours. Click the big tile to
+ * pick the first melody line, shift-click for the drum line.
+ */
+function debugMusicToggle() {
+	clearInterval(debugMusicTimer);
+	debugMusicTimer = 0;
+	if (debugMusicDiv) {
+		musicOn = +(localStorage[MUSIC_KEY] ?? 1);
+		return (debugMusicDiv = debugMusicDiv.remove());
+	}
+	musicOn = 0;
+	const s = {
+			tile: 4,
+			cols: 1,
+			first: 0,
+			lines: 4,
+			map: [0, 1, 3, 4],
+			drum: -1,
+			start: 0,
+			rest16: 1,
+			drone: 1,
+			tempo: 4,
+			lead: 0,
+		},
+		div = (debugMusicDiv = document.createElement("div")),
+		big = document.createElement("canvas"),
+		pal = (tile) => {
+			const m = MONSTERS.find((m) => m[0] == tile);
+			return m ? /** @type {number} */ (monsterPal(m, 0)) : PAL_GREY;
+		},
+		pixel = (line, pos) => +TILESET[(s.tile * TILE_SIZE + (s.cols ? line : pos)) * TILE_SIZE + (s.cols ? pos : line)],
+		/** @returns {[line: number, pos: number, colour: number][]} */
+		steps = () => {
+			const out = [];
+			for (let l = 0; l < s.lines; l++) {
+				const line = (s.first + l) % TILE_SIZE;
+				for (let pos = 0; pos < TILE_SIZE + s.rest16; pos++)
+					out.push([line, pos, pos < TILE_SIZE ? pixel(line, pos) : 0]);
+				// The missing 16th line rests, so a whole tile is 32 bars
+				if (line == TILE_SIZE - 1) for (let pos = 0; pos < TILE_SIZE + s.rest16; pos++) out.push([-1, TILE_SIZE, 0]);
+			}
+			return out;
+		},
+		/** Scale degrees, or undefined: a rest, or a held note */
+		melody = () => {
+			let degree;
+			return steps().map(([, pos, colour]) => {
+				const action = pos < TILE_SIZE ? s.map[colour] : 0;
+				const note = pos ? degree : s.start;
+				degree = note + DEBUG_MUSIC_STEPS[action];
+				return action && action != 2 ? note : undefined;
+			});
+		},
+		select = (key, options, value = s[key]) =>
+			`<select data-k=${key}>` +
+			options.map((o, i) => `<option value=${i}${i == value ? " selected" : ""}>${o}`).join("") +
+			"</select>",
+		number = (key, min, max, step = 1) =>
+			`<input type=number data-k=${key} min=${min} max=${max} step=${step} value=${s[key]} style=width:4em>`,
+		tileImage = (tile) => {
+			const c = document.createElement("canvas");
+			c.width = c.height = TILE_SIZE;
+			drawTile(/** @type {CanvasRenderingContext2D} */ (c.getContext("2d")), tile, pal(tile), 0, 0);
+			return c.toDataURL();
+		},
+		draw = () => {
+			const p = PALETTES[pal(s.tile)],
+				swatch = (i) =>
+					`<span style="display:inline-block;width:12px;height:12px;border:1px solid #000;background:${
+						i ? p[i - 1] : "transparent"
+					}"></span>`;
+			div.innerHTML =
+				"<div style=width:340px;display:flex;flex-wrap:wrap>" +
+				[...Array(TILESET.length / TILE_SIZE / TILE_SIZE).keys()]
+					.map(
+						(t) =>
+							`<img data-tile=${t} title=${t} src=${tileImage(t)} style="width:30px;image-rendering:pixelated;` +
+							`cursor:pointer;outline:${t == s.tile ? "2px solid #f00" : "none"}">`
+					)
+					.join("") +
+				"</div><div data-big></div><table>" +
+				`<tr><td>tile<td>${number("tile", 0, TILESET.length / 225 - 1)} lines are ${select("cols", ["rows", "columns"])}` +
+				`<tr><td>melody<td>from ${number("first", 0, 14)} ${number("lines", 1, 15)} lines` +
+				s.map
+					.map((a, i) => `<tr><td>colour ${i} ${swatch(i)}<td>${select("map" + i, DEBUG_MUSIC_ACTIONS, a)}`)
+					.join("") +
+				`<tr><td>drum<td>${select("drum", ["off", ...[...Array(TILE_SIZE).keys()].map((i) => "line " + i)], s.drum + 1)}` +
+				`<tr><td>start degree<td>${number("start", -14, 14)}` +
+				`<tr><td>16th rest<td>${select("rest16", ["no", "yes"])} drone ${select("drone", ["off", "on"])}` +
+				`<tr><td>tempo<td>${number("tempo", 1, 12, 0.1)} 8ths/s ${select("lead", ["flute", "lyre", "fiddle"])}` +
+				"</table><button data-play=1>" +
+				(debugMusicTimer ? "stop" : "play") +
+				"</button><pre style=font-size:11px></pre>";
+			/** @type {HTMLElement} */ (div.querySelector("[data-big]")).append(big);
+			/** @type {HTMLElement} */ (div.querySelector("pre")).textContent = [...Array(s.lines).keys()]
+				.map((l) => {
+					const line = (s.first + l) % TILE_SIZE;
+					return (
+						"line " +
+						String(line).padStart(2) +
+						": " +
+						steps()
+							.filter(([n]) => n == line)
+							.map((st) => st[2])
+							.join("")
+					);
+				})
+				.join("\n");
+			drawBig(-1);
+		},
+		drawBig = (playing) => {
+			const z = DEBUG_MUSIC_ZOOM,
+				ctx = /** @type {CanvasRenderingContext2D} */ (big.getContext("2d")),
+				box = (line, pos, color, width) => {
+					const [x, y] = s.cols ? [line, pos] : [pos, line];
+					ctx.strokeStyle = color;
+					ctx.lineWidth = width;
+					ctx.strokeRect(x * z + width / 2, y * z + width / 2, z - width, z - width);
+				},
+				lineBox = (line, color) => {
+					const [x, y, w, h] = s.cols ? [line, 0, 1, TILE_SIZE] : [0, line, TILE_SIZE, 1];
+					ctx.strokeStyle = color;
+					ctx.lineWidth = 2;
+					ctx.strokeRect(x * z + 1, y * z + 1, w * z - 2, h * z - 2);
+				};
+			big.width = big.height = TILE_SIZE * z;
+			ctx.fillStyle = "#888";
+			ctx.fillRect(0, 0, big.width, big.height);
+			ctx.imageSmoothingEnabled = false;
+			drawTile(ctx, s.tile, pal(s.tile), 0, 0, z);
+			for (let l = 0; l < s.lines; l++) lineBox((s.first + l) % TILE_SIZE, "#ff0");
+			if (s.drum >= 0) lineBox(s.drum, "#f0f");
+			const st = steps()[playing];
+			if (st && st[1] < TILE_SIZE) {
+				box(st[0], st[1], "#fff", 4);
+				if (s.drum >= 0) box(s.drum, st[1], "#fff", 4);
+			}
+		},
+		play = () => {
+			const lead = instrumentParamaters[1].slice(),
+				drone = instrumentParamaters[0].slice(),
+				notes = melody(),
+				all = steps(),
+				startTime = audioContext.currentTime + MUSIC_LOOKAHEAD;
+			lead[6] = s.lead;
+			lead[3] = s.lead == 1 ? 0.002 : 0.04;
+			drone[4] = 8 / s.tempo;
+			const sounds = [new Sound(lead), new Sound(drone), new Sound(instrumentParamaters[2])];
+			let next = 0;
+			console.log("music", JSON.stringify(s), "\n" + /** @type {HTMLElement} */ (div.querySelector("pre")).textContent);
+			debugMusicTimer = setInterval(() => {
+				const now = audioContext.currentTime;
+				for (; startTime + next / s.tempo < now + MUSIC_LOOKAHEAD; next++) {
+					const i = next % all.length,
+						when = startTime + next / s.tempo,
+						[, pos] = all[i];
+					if (notes[i] != undefined) sounds[0].playNotePure(musicNote(notes[i] + 7), 0.1, MUSIC_VOLUME, when);
+					if (s.drone && pos % 8 == 0)
+						for (const d of [0, 4]) sounds[1].playNotePure(musicNote(d), -0.1, MUSIC_VOLUME, when);
+					const hit = s.drum >= 0 && pos < TILE_SIZE ? pixel(s.drum, pos) : 0;
+					if (hit) sounds[2].playNotePure(0, 0, (MUSIC_VOLUME * hit) / 3, when);
+				}
+				drawBig(floor((now - startTime) * s.tempo) % all.length);
+			}, 25);
+		},
+		restart = () => {
+			const on = debugMusicTimer;
+			clearInterval(debugMusicTimer);
+			debugMusicTimer = 0;
+			if (on) play();
+			draw();
+		};
+	div.style.cssText =
+		"position:fixed;top:0;right:0;max-height:100%;overflow:auto;background:#bbb;color:#000;font:14px monospace;padding:8px";
+	div.onkeydown = div.onkeyup = (e) => e.stopPropagation();
+	div.onchange = (e) => {
+		const t = /** @type {HTMLInputElement} */ (e.target),
+			k = t.dataset.k || "",
+			v = +t.value;
+		if (k.startsWith("map")) s.map[+k[3]] = v;
+		else s[k] = k == "drum" ? v - 1 : k == "tile" ? clamp(v, 0, TILESET.length / 225 - 1) : v;
+		restart();
+	};
+	div.onclick = (e) => {
+		const t = /** @type {HTMLElement} */ (e.target);
+		if (t.dataset.tile) {
+			s.tile = +t.dataset.tile;
+			restart();
+		} else if (t.dataset.play) {
+			debugMusicTimer ? (clearInterval(debugMusicTimer), (debugMusicTimer = 0)) : play();
+			draw();
+		} else if (t == big) {
+			const x = floor(e.offsetX / DEBUG_MUSIC_ZOOM),
+				y = floor(e.offsetY / DEBUG_MUSIC_ZOOM),
+				line = s.cols ? x : y;
+			if (e.shiftKey) s.drum = s.drum == line ? -1 : line;
+			else s.first = line;
+			restart();
+		}
+	};
+	draw();
+	document.body.append(div);
+}

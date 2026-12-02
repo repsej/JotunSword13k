@@ -114,12 +114,13 @@ class Player extends Creature {
 
 		let action = engine.keyWasPressed(KEY_SPACE);
 
-		// The keys 1-5
+		// The keys 1-6
 		if (DEBUG && engine.keyWasPressed(49)) debugTablesNext();
 		if (DEBUG && engine.keyWasPressed(50)) debugStatsToggle();
 		if (DEBUG && engine.keyWasPressed(51)) debugWin();
 		if (DEBUG && engine.keyWasPressed(52)) debugStatsLog();
 		if (DEBUG && engine.keyWasPressed(53)) debugVoicesToggle();
+		if (DEBUG && engine.keyWasPressed(54)) debugMusicToggle();
 
 		if (engine.keyWasPressed(KEY_M)) musicToggle();
 

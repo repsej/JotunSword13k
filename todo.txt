@@ -7,6 +7,13 @@ MUST TODO:
  - Der er en gang imellem spor af select og zoom select
 
 
+ - Use sprites to make music
+ - Are mosnters also invulnerable for some time?
+ - Why not just give damage when the sword goes down
+
+ - The swing sound needs be played before the hit sound ... and then the ouch sound
+
+
 
 ---
 
