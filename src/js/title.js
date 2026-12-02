@@ -1,7 +1,7 @@
 /** @format */
 
 const titleAnim = { boom: 0 }; // 0 -> 1 when clicked
-let titleText = "Click for sound";
+let titleText = "Click to focus";
 let titleDebugClear = "c - clear savegame";
 let titleDebugOpenAll = "o - open all zones";
 let titleOpenAll;

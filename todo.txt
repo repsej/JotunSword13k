@@ -1,48 +1,20 @@
 MUST TODO:
 
-
- - Add a debug auto play to test all is good.  It should enter all lairs and temples.  Take damage once then get invisible. Kill a monster properly, then just kill on first hit.  Leave a lair, a temple.  Etc.  Do everything ... or as much as possible ... animate everything as fast a possible.
-   Consider having it also in the 
- 
-
- - After visiting knowledge your home could write more info: dps, etc.
-
- - Are mosnters also invulnerable for some time?
-
+ - Particles from death skal work like the particles from a hit.  And both shall live longer.  Look nice.
+ - Show "m - toggle music" on title.  Print to info text when toggling.  Play sounds on toggle key.
  - The swing sound needs be played before the hit sound ... and then the ouch sound.  So you can hear all three ... 
+ - Shot damage shall be randomized ... and gold ... and player dam.  50% - 150%
 
-
- - Why not just give damage when the sword goes down
-
-
-
-
----
-
- 
-
- - Particles from hit and death ... are they the same? yes ... ok they all need live longer ... esp those from deaths ... scale life to speed ?
-
+ - Investigate: Are monsters also invulnerable for some time?  Should they be?  Does it hinder the effect of fury?
  - Shoot levels (not no-shot) shall always have one shooter ... 
 
- - Shot damage shall be randomized
- - Also gold ...
-
- - Make wild mode better.  Your level matters more ... so everything is dangerous again ... 
-
-
+ - Make wild mode better.  Your level matters more ... so everything is dangerous again ... maybe add a 1% chance of finding a monster to each lair where it can be ...
 
 ----------------------------------------------------------------------------------------
 
 MAYBE:
 
- - Shots fire out of teh level ... kill them all on zoom ?
-
- - Instead of knowledge / monster list
-    - Knowledge shows what levels means: dps, movement speed, etc.
-	- Crit stat
-
- - Music on off dont need its own save key .. roll it into the normal save file ...
+ - After visiting knowledge your home could write more info: dps, etc.
  - Remove all mentions of zone in code ... its a realm ! :)  (and zones as word could return for climate zones)
 
  - Better monster variaty (climates) (see bottom)
@@ -57,6 +29,12 @@ MAYBE:
 ----------------------------------------------------------------------------------------
 
 DONE:
+
+ - NAH: Shots fire out of teh level ... kill them all on zoom ?  NAH, a nice bug :)
+
+ - NAH: Why not just give damage when the sword goes down.  I know.  So you can move and hit a monster early on.
+ - Add a debug auto play to test all is good.  It should enter all lairs and temples.  Take damage once then get invisible. Kill a monster properly, then just kill on first hit.  Leave a lair, a temple.  Etc.  Do everything ... or as much as possible ... animate everything as fast a possible.
+   make zip-autoplay, press 6 on title.
 
  - An important trick we forgot: monster dancing!  Each mosnter is only one carefully handdrawn spirte that is dancing .. that is saving a lot of zip room! ... and gives a nice style to the game imho :)
  - Der er en gang imellem spor af select og zoom select
