@@ -542,13 +542,13 @@ const DEBUG_MUSIC_DEFAULTS = JSON.stringify({
 });
 
 /**
- * "6": plays tile pixels as music. Read: n pixels make a base 4 number, one eighth note. 0 rests, n is the scale's nth note,
- * 1 being the lead's A. A line (column or row) then has floor(15 / n) notes, and a rest at
- * its end makes 2 pixels a 4/4 bar, 3 a 6/8 bar. Walk: one pixel per note, a 16th rest makes two 4/4 bars, and each
- * colour index is an action. The drum line hits on non-zero pixels, louder for higher colours. Click the big tile to
- * pick the first melody line, shift-click for the drum line. Auto map: 0 rests, the tile's most common other colour is
- * "same", the other two are up and down, picked at random by the tile (flip swaps them). A run of max run or more equal
- * pixels rests where it covers steps 3, 7 or 11, so the breaks fall on the grid.
+ * "6": plays tile pixels as music. Read: n pixels make a base 4 number, one eighth note. 0 rests, n is the scale's nth
+ * note, 1 being the lead's A. A line (column or row) then has floor(15 / n) notes, and a rest at its end makes 2 pixels a
+ * 4/4 bar, 3 a 6/8 bar. Walk: one pixel per note, a 16th rest makes two 4/4 bars, and each colour index is an action.
+ * Auto map: 0 rests, the tile's most common other colour is "same", the other two are up and down, picked at random by
+ * the tile (flip swaps them). In both, a run of max run or more equal notes rests where it covers steps 3, 7 or 11, so
+ * the breaks fall on the grid. The drum line hits on non-zero pixels, louder for higher colours. Click the big tile to
+ * pick the first melody line, shift-click for the drum line.
  */
 function debugMusicToggle() {
 	clearInterval(debugMusicTimer);
@@ -609,18 +609,18 @@ function debugMusicToggle() {
 		melody = () => {
 			const map = actions(),
 				all = steps(),
-				per = notesPerLine();
-			if (s.read) return all.map(([line, pos, v]) => [line >= 0 && pos < per && v ? v - 8 : undefined, 0]);
-			const same = (i, j) => all[j]?.[0] == all[i][0] && all[j][2] == all[i][2] && all[j][1] < TILE_SIZE;
+				per = notesPerLine(),
+				same = (i, j) => all[j]?.[0] == all[i][0] && all[j][2] == all[i][2] && all[j][1] < per;
 			let degree;
-			return all.map(([line, pos, colour], i) => {
+			return all.map(([line, pos, v], i) => {
 				let from = i,
 					to = i;
 				while (same(i, from - 1)) from--;
 				while (same(i, to + 1)) to++;
 				// The last eighth of each half bar
-				const broken = s.maxRun && pos % 4 == 3 && pos < TILE_SIZE && to - from + 1 >= s.maxRun;
-				const action = line >= 0 && pos < TILE_SIZE && !broken ? map[colour] : 0,
+				const broken = s.maxRun && pos % 4 == 3 && pos < per && to - from + 1 >= s.maxRun;
+				if (s.read) return [line >= 0 && pos < per && v && !broken ? v - 8 : undefined, broken];
+				const action = line >= 0 && pos < per && !broken ? map[v] : 0,
 					note = pos ? degree : s.start;
 				degree = note + DEBUG_MUSIC_STEPS[action];
 				return [action && action != 2 ? note : undefined, broken];
