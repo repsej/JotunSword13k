@@ -94,6 +94,6 @@ function hudDraw(ctx) {
 
 	if (!musicOn) {
 		drawTile(ctx, SPRITE_MUSIC, PAL_BROWN, s * 0.5, s * 0.5, s / TILE_SIZE);
-		drawTile(ctx, SPRITE_CROSS, PAL_BROWN, s * 0.5, s * 0.5, s / TILE_SIZE);
+		drawTile(ctx, SPRITE_CROSS, PAL_FIRE, s * 0.5, s * 0.5, s / TILE_SIZE);
 	}
 }
