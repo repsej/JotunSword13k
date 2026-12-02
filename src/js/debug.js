@@ -527,7 +527,9 @@ let debugMusicTimer = 0;
 /**
  * "6": plays tile pixels as music. A line (column or row) is 15 steps, a 16th rest makes it two 4/4 bars of eighths.
  * Each colour index is an action. The drum line hits on non-zero pixels, louder for higher colours. Click the big tile to
- * pick the first melody line, shift-click for the drum line.
+ * pick the first melody line, shift-click for the drum line. Auto map: 0 rests, the tile's most common other colour is
+ * "same", the other two are up and down, picked at random by the tile (flip swaps them). The last pixel of a run of max
+ * run equal pixels can be made a rest.
  */
 function debugMusicToggle() {
 	clearInterval(debugMusicTimer);
@@ -539,7 +541,7 @@ function debugMusicToggle() {
 	musicOn = 0;
 	const s = {
 			tile: 4,
-			cols: 1,
+			cols: 0,
 			first: 0,
 			lines: 4,
 			map: [0, 1, 3, 4],
@@ -549,6 +551,9 @@ function debugMusicToggle() {
 			drone: 1,
 			tempo: 4,
 			lead: 0,
+			most: 1,
+			flip: 0,
+			maxRun: 4,
 		},
 		div = (debugMusicDiv = document.createElement("div")),
 		big = document.createElement("canvas"),
@@ -569,14 +574,37 @@ function debugMusicToggle() {
 			}
 			return out;
 		},
-		/** Scale degrees, or undefined: a rest, or a held note */
+		/** Of the colours 1-3 */
+		mostCommon = () => {
+			const counts = [-1, 0, 0, 0];
+			for (let i = 0; i < TILE_SIZE * TILE_SIZE; i++) counts[+TILESET[s.tile * TILE_SIZE * TILE_SIZE + i]]++;
+			counts[0] = -1;
+			return counts.indexOf(max(...counts));
+		},
+		actions = () => {
+			if (!s.most) return s.map;
+			const c = mostCommon(),
+				others = [1, 2, 3].filter((i) => i != c),
+				up = new RandomGenerator(s.tile + 1).int(2) ^ s.flip,
+				map = [0, 0, 0, 0];
+			map[c] = 1;
+			map[others[up]] = 3;
+			map[others[1 - up]] = 4;
+			return map;
+		},
+		/** Per step: a scale degree, or undefined (a rest or a held note), and whether a long run broke there */
 		melody = () => {
-			let degree;
+			const map = actions();
+			let degree, run, last;
 			return steps().map(([, pos, colour]) => {
-				const action = pos < TILE_SIZE ? s.map[colour] : 0;
-				const note = pos ? degree : s.start;
+				run = pos && colour == last ? run + 1 : 1;
+				last = colour;
+				const broken = s.maxRun && run == s.maxRun && pos < TILE_SIZE;
+				if (broken) run = 0;
+				const action = pos < TILE_SIZE && !broken ? map[colour] : 0,
+					note = pos ? degree : s.start;
 				degree = note + DEBUG_MUSIC_STEPS[action];
-				return action && action != 2 ? note : undefined;
+				return [action && action != 2 ? note : undefined, broken];
 			});
 		},
 		select = (key, options, value = s[key]) =>
@@ -609,9 +637,16 @@ function debugMusicToggle() {
 				"</div><div data-big></div><table>" +
 				`<tr><td>tile<td>${number("tile", 0, TILESET.length / 225 - 1)} lines are ${select("cols", ["rows", "columns"])}` +
 				`<tr><td>melody<td>from ${number("first", 0, 14)} ${number("lines", 1, 15)} lines` +
-				s.map
-					.map((a, i) => `<tr><td>colour ${i} ${swatch(i)}<td>${select("map" + i, DEBUG_MUSIC_ACTIONS, a)}`)
+				`<tr><td>auto map<td>${select("most", ["no", "yes"])} ${select("flip", ["", "flip"])}` +
+				actions()
+					.map(
+						(a, i) =>
+							`<tr><td>colour ${i} ${swatch(i)}<td>` +
+							select("map" + i, DEBUG_MUSIC_ACTIONS, a).replace("<select", s.most ? "<select disabled" : "<select") +
+							(i == mostCommon() ? " most" : "")
+					)
 					.join("") +
+				`<tr><td>max run<td>${number("maxRun", 0, 15)}` +
 				`<tr><td>drum<td>${select("drum", ["off", ...[...Array(TILE_SIZE).keys()].map((i) => "line " + i)], s.drum + 1)}` +
 				`<tr><td>start degree<td>${number("start", -14, 14)}` +
 				`<tr><td>16th rest<td>${select("rest16", ["no", "yes"])} drone ${select("drone", ["off", "on"])}` +
@@ -620,6 +655,9 @@ function debugMusicToggle() {
 				(debugMusicTimer ? "stop" : "play") +
 				"</button><pre style=font-size:11px></pre>";
 			/** @type {HTMLElement} */ (div.querySelector("[data-big]")).append(big);
+			const all = steps(),
+				notes = melody();
+			// A broken run's rest shows as "-"
 			/** @type {HTMLElement} */ (div.querySelector("pre")).textContent = [...Array(s.lines).keys()]
 				.map((l) => {
 					const line = (s.first + l) % TILE_SIZE;
@@ -627,10 +665,7 @@ function debugMusicToggle() {
 						"line " +
 						String(line).padStart(2) +
 						": " +
-						steps()
-							.filter(([n]) => n == line)
-							.map((st) => st[2])
-							.join("")
+						all.map((st, i) => (st[0] != line ? "" : notes[i][1] ? "-" : st[2])).join("")
 					);
 				})
 				.join("\n");
@@ -682,7 +717,7 @@ function debugMusicToggle() {
 					const i = next % all.length,
 						when = startTime + next / s.tempo,
 						[, pos] = all[i];
-					if (notes[i] != undefined) sounds[0].playNotePure(musicNote(notes[i] + 7), 0.1, MUSIC_VOLUME, when);
+					if (notes[i][0] != undefined) sounds[0].playNotePure(musicNote(notes[i][0] + 7), 0.1, MUSIC_VOLUME, when);
 					if (s.drone && pos % 8 == 0)
 						for (const d of [0, 4]) sounds[1].playNotePure(musicNote(d), -0.1, MUSIC_VOLUME, when);
 					const hit = s.drum >= 0 && pos < TILE_SIZE ? pixel(s.drum, pos) : 0;
