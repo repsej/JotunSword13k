@@ -1,6 +1,8 @@
 MUST TODO:
 
 
+Some monsters have a tone to their ouch sound.  Could those be made to match the key of the music?
+
  - Could the tones of monsters match the musics key?
 
  - Drop shadow on skulls
