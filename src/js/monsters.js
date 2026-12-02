@@ -171,7 +171,7 @@ class Monster extends Creature {
 					this.size * CREATURE_RADIUS + SWORD_RADIUS * playerStat(STAT_REACH)
 			)
 		) {
-			const damage = playerStat(STAT_STRENGTH);
+			const damage = AUTOPLAY && autoplayOneHit ? this.hp : playerStat(STAT_STRENGTH);
 			this.swing = player.swing;
 			this.hit(damage, this.hp > damage ? CREATURE_FLASH : MONSTER_DEAD);
 			if (!this.hp) {
@@ -222,7 +222,7 @@ class Monster extends Creature {
 
 /** @param {Monster | Missile} c */
 function monsterHurtsPlayer(c) {
-	if (player.flash <= 0 && c.touches(player)) {
+	if (player.flash <= 0 && c.touches(player) && !(AUTOPLAY && autoplayGod)) {
 		player.hit(c.damage, PLAYER_SAFE);
 		engineAdd(new FloatText(player, Math.round(c.damage), player.pal));
 		burstHit(player, c.damage);

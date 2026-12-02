@@ -79,6 +79,13 @@ function engineStart() {
 	requestAnimationFrame(engineLoop);
 }
 
+/** @param {number} dt ms */
+function engineUpdate(dt) {
+	tweenUpdate(dt);
+	for (const obj of engineObjects) obj.update?.(dt / 1000);
+	engineKeysLast = { ...engineKeys };
+}
+
 function engineLoop(time) {
 	const ctx = engineCtx,
 		dt = min(time - engineLast, 50), // so slow frames don't skip tweens
@@ -87,9 +94,8 @@ function engineLoop(time) {
 	// Paused, the clock stands still too, so blinking stops
 	if (!paused) {
 		engineLast = time;
-		tweenUpdate(dt);
-		for (const obj of engineObjects) obj.update?.(dt / 1000);
-		engineKeysLast = { ...engineKeys };
+		engineUpdate(dt);
+		if (AUTOPLAY) autoplayFast(dt);
 	}
 
 	engineBgFunction?.();
@@ -104,6 +110,7 @@ function engineLoop(time) {
 	}
 
 	if (!DEBUG && H > W) hudText(ctx, "Turn screen", W / 2, H / 2, W / 12);
+	if (AUTOPLAY) autoplayDraw(ctx);
 	if (DEBUG) debugFps(ctx);
 	if (DEBUG && debugPaused) hudText(ctx, "PAUSE", W / 2, H / 2, min(W, H) / 10);
 

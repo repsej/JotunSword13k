@@ -8,6 +8,7 @@
 #                        warning if it's over the limit (test builds). Logged in itch-builds.txt.
 #   make itch-login      log butler in to itch.io, once
 #   make zip-cheat      the zip build (rebuilt if the source changed) with an all-open save (tools/cheat.html), served on http://localhost:3217/cheat.html
+#   make zip-autoplay    the zip build's pipeline with autoplay in (key 7 on the title), served on http://localhost:3218/autoplay.html
 #   make check           type-check src/js (tsconfig.json) with tsc
 #   make format          format the sources with Prettier (.prettierrc.json: only files starting with /** @format */)
 #   make clean
@@ -64,20 +65,28 @@ dev: all
 	@$(BIN)/http-server dist -p 3216 -c-1 -s & pid=$$!; trap 'kill $$pid; exit' INT TERM; \
 	echo "http://localhost:3216"; while sleep 1; do $(MAKE) -s --no-print-directory all; done
 
-# Debug code (if (DEBUG) ...) is stripped: the dev page sets DEBUG, uglify defines it as false.
+# Debug code (if (DEBUG) ...) and autoplay (if (AUTOPLAY) ...) are stripped: the dev page sets them, uglify defines
+# them as false.
 # Numeric constants inlined (tools/inline.cjs) -> uglify -> roadroller -> js inlined in index.html -> zip + advzip.
 # Our property names are renamed too (DOM names are kept). Names only reached as strings must be reserved: the
 # tween() keys.
 # index_prod.html ends with an open <script>, so the roadrolled js goes right after it.
+# $(call PROD,dir,autoplay 0/1,version,roadroller seconds or empty,roadroller -O level): the steps up to dir/index.html.
+# With seconds, roadroller searches with -OO for that long instead.
+define PROD
+	rm -rf $(1) && mkdir -p $(1)
+	node tools/inline.cjs dist/index.js > $(1)/i.inline.js
+	$(BIN)/uglifyjs $(1)/i.inline.js --compress unsafe,passes=3 --define DEBUG=false --define AUTOPLAY=$(2) --define 'VERSION="$(3)"' --mangle --toplevel --mangle-props "reserved=[x,y,zoom,fade,boom]" > $(1)/i.ugly.js
+	if [ -n "$(4)" ]; then \
+		$(BIN)/roadroller -D -OO $(1)/i.ugly.js -o $(1)/i.js & pid=$$!; sleep $(4); kill -INT $$pid; wait $$pid; \
+	else $(BIN)/roadroller -D $(5) $(1)/i.ugly.js -o $(1)/i.js; fi
+	{ tr -d '\n' < src/html/index_prod.html; cat $(1)/i.js; printf '</script>'; } > $(1)/index.html
+endef
+
 # Only rebuilt when the source changed. make zip always rebuilds it (roadroller sizes vary from run to run).
 dist/a.zip: dist/index.js src/html/index_prod.html Makefile
-	rm -rf $(P) dist/a.zip && mkdir -p $(P)
-	node tools/inline.cjs dist/index.js > $(P)/i.inline.js
-	$(BIN)/uglifyjs $(P)/i.inline.js --compress unsafe,passes=3 --define DEBUG=false --define 'VERSION="$(if $(ITCH_VERSION), v$(ITCH_VERSION))"' --mangle --toplevel --mangle-props "reserved=[x,y,zoom,fade,boom]" > $(P)/i.ugly.js
-	if [ -n "$(RRSECS)" ]; then \
-		$(BIN)/roadroller -D -OO $(P)/i.ugly.js -o $(P)/i.js & pid=$$!; sleep $(RRSECS); kill -INT $$pid; wait $$pid; \
-	else $(BIN)/roadroller -D -O2 $(P)/i.ugly.js -o $(P)/i.js; fi
-	{ tr -d '\n' < src/html/index_prod.html; cat $(P)/i.js; printf '</script>'; } > $(P)/index.html
+	rm -f dist/a.zip
+	$(call PROD,$(P),0,$(if $(ITCH_VERSION), v$(ITCH_VERSION)),$(RRSECS),-O2)
 	cd $(P) && zip -qX9 ../a.zip index.html && ../../$(BIN)/advzip --recompress -4 -i 1000 ../a.zip
 
 zip:
@@ -109,7 +118,15 @@ zip-cheat: dist/a.zip
 	@echo "dist/cheat-NOT-FOR-UPLOAD.zip: $$(wc -c < dist/cheat-NOT-FOR-UPLOAD.zip) bytes (over $(LIMIT) on purpose)"
 	@echo "http://localhost:3217/cheat.html (Ctrl-C stops)"; $(BIN)/http-server dist/cheat -p 3217 -c-1 -s
 
-clean:
-	rm -rf dist/index.html dist/index.js dist/stamp dist/a.zip $(TILES) $(P) dist/cheat dist/cheat-NOT-FOR-UPLOAD.zip
+# For testing locally only: the zip build's pipeline with autoplay compiled in (key 7 on the title), so the bot plays
+# the minified, renamed code. Just a page, no zip: autoplay.html. Roadroller's quick search, as size doesn't matter.
+# Its own port, so it doesn't wipe the other builds' saves.
+zip-autoplay: dist/index.js src/html/index_prod.html
+	$(call PROD,dist/autoplay,1, autoplay,,-O1)
+	mv dist/autoplay/index.html dist/autoplay/autoplay.html
+	@echo "http://localhost:3218/autoplay.html, key 7 on the title (Ctrl-C stops)"; $(BIN)/http-server dist/autoplay -p 3218 -c-1 -s
 
-.PHONY: all dev zip itch itch-login zip-cheat check format clean
+clean:
+	rm -rf dist/index.html dist/index.js dist/stamp dist/a.zip $(TILES) $(P) dist/cheat dist/cheat-NOT-FOR-UPLOAD.zip dist/autoplay
+
+.PHONY: all dev zip itch itch-login zip-cheat zip-autoplay check format clean

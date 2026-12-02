@@ -32,7 +32,7 @@
 - [lair.js](src/js/lair.js): lairs (placement, monster groups, finding, entering, leaving, drawing). [temple.js](src/js/temple.js): temples, which are entries in the same `lairs` list (`temple: 1`), plus the altar and donating.
 - [monsters.js](src/js/monsters.js): the `MONSTERS` table and `Monster`. [gold.js](src/js/gold.js): dropped gold sacks.
 - [hud.js](src/js/hud.js): gold counter, the bottom feedback message (`hudSay`) and floating damage numbers (`FloatText`).
-- [save.js](src/js/save.js): save and load in localStorage. [music.js](src/js/music.js): generated music per realm. [gameeffects.js](src/js/gameeffects.js): ZzFX sound effects. [debug.js](src/js/debug.js): debug-only tables (behind `DEBUG`). [debug_music.js](src/js/debug_music.js): the debug music audition (key 6), tile pixels played as music.
+- [save.js](src/js/save.js): save and load in localStorage. [music.js](src/js/music.js): generated music per realm. [gameeffects.js](src/js/gameeffects.js): ZzFX sound effects. [debug.js](src/js/debug.js): debug-only tables (behind `DEBUG`). [autoplay.js](src/js/autoplay.js): key 7 on the title, a bot plays the whole game at 20× speed through `engineClick` and reports what it did, or where it got stuck (behind `AUTOPLAY`: on in the dev build and `make zip-autoplay`, stripped from `make zip`). [debug_music.js](src/js/debug_music.js): the debug music audition (key 6), tile pixels played as music.
 - [title.js](src/js/title.js): title screen (logo from game tiles 0–1, drifting fog noise, credits). Clicking calls `gameStart()` in game.js.
 - [tween.js](src/js/tween.js): minimal property tweening with easing.
 - `Inspiration/` holds old reference HTML experiments. It isn't part of the build, so don't edit it.
@@ -42,6 +42,7 @@
 - All builds go through the [Makefile](Makefile). Setup: `npm install` once.
 - `make dev` for the dev build + http-server on **http://localhost:3216** + a watcher that rebuilds `dist/` from `src/` every second. Plain `make` does the dev build only.
 - `make zip` for the production build (in `dist/prod/`, zip at `dist/a.zip`): numeric constants inlined ([tools/inline.cjs](tools/inline.cjs): top-level `const UPPER_CASE = number`, so uglify can fold them; keep such tuning values `const` and named) → uglifyjs → roadroller `-D -O2` → JS inlined in index.html → zip + advzip. It prints the zip size against the 13,312 target and fails if over. `make zip RRSECS=600` lets roadroller search with `-OO` for 600 s instead (for the final build). **Don't run it as part of normal work.** It's slow, and the developer checks the size themselves now and then. To test a change, use the dev build (`make`, served from `dist/`). Only run `make zip` when asked.
+- `make zip-autoplay` builds the zip pipeline with autoplay in and serves it on http://localhost:3218/autoplay.html, to test the minified, renamed code (key 7 on the title).
 - `./ziptest.sh` unzips `dist/a.zip` into `tmp/` and serves it, to test the real packaged build.
 - `make check` type-checks the whole project with tsc (tsconfig.json), and `make format` formats the sources with Prettier. Run both after editing `src/js`: the build does neither. There are no tests or linter; otherwise check by running the game in the browser.
 

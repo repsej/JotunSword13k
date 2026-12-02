@@ -123,6 +123,7 @@ class Player extends Creature {
 		if (DEBUG && engineKeyWasPressed(54)) debugMusicToggle();
 
 		if (engineKeyWasPressed(KEY_M)) musicToggle();
+		if (AUTOPLAY) autoplayTick();
 
 		const keys = engineKeys;
 		let dx = step * ((keys[KEY_RIGHT] | 0) - (keys[KEY_LEFT] | 0)),

@@ -1,8 +1,9 @@
 MUST TODO:
 
 
-
- - Auto play to test all is good ... with a key also in release ... or cheat release ?
+ - Add a debug auto play to test all is good.  It should enter all lairs and temples.  Take damage once then get invisible. Kill a monster properly, then just kill on first hit.  Leave a lair, a temple.  Etc.  Do everything ... or as much as possible ... animate everything as fast a possible.
+   Consider having it also in the 
+ 
 
  - After visiting knowledge your home could write more info: dps, etc.
 
@@ -60,7 +61,7 @@ DONE:
  - An important trick we forgot: monster dancing!  Each mosnter is only one carefully handdrawn spirte that is dancing .. that is saving a lot of zip room! ... and gives a nice style to the game imho :)
  - Der er en gang imellem spor af select og zoom select
  - NAH: Switch palette halfway for the hero.  To make him more intesting.
- 
+
  - NAH: Use turned lower half pyramids for arrows in knowledge temple?
  - NAH: Use sprites to make music
  - NAH: Nudge the music beat to match the sword fury ... not that it shall always just go faster and faster ... but always match in some way :) ... makes sense?

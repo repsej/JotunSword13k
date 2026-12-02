@@ -12,6 +12,8 @@ function titleStart() {
 	// would still run before the first frame).
 	setTimeout(islandPrepare, 99);
 
+	if (AUTOPLAY) autoplayListen();
+
 	// Capture, so it runs before the title's own key handler
 	if (DEBUG)
 		addEventListener(
