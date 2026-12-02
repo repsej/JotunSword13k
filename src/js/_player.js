@@ -273,6 +273,7 @@ class Player extends Creature {
 		this.hp = this.maxHp;
 		this.place = PLACE_ZONE;
 		lairLeave();
+		musicFighting = 0;
 		islandSetCam(...islandZoneCentre(this.camZone), GRID);
 	}
 

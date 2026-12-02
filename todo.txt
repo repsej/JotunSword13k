@@ -1,10 +1,5 @@
 MUST TODO:
 
-
-Some monsters have a tone to their ouch sound.  Could those be made to match the key of the music?
-
- - Could the tones of monsters match the musics key?
-
  - Drop shadow on skulls
 
  - Nudge the music beat to match the sword fury ... not that it shall always just go faster and faster ... but always match in some way :) ... makes sense?
@@ -70,6 +65,9 @@ MAYBE:
 ----------------------------------------------------------------------------------------
 
 DONE:
+
+ - NAH: Some monsters have a tone to their ouch sound.  Could those be made to match the key of the music?
+ - NAH: Could the tones of monsters match the musics key?
 
  - NAH: inlining short functions that are only called once (if any)?
  - NAH: Couldn't aa rectangle vs circle (sword vs monsters) be simplified to point vs ellipse?

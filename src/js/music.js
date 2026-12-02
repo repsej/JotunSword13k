@@ -3,7 +3,6 @@
 // Nordic folk: a drone, a Dorian tune and a frame drum. Later realms are faster with busier drums.
 
 let patterns = [[]]; // [instrument, pan, semitone or undefined (rest) per step...]
-let musicSongLength = 0;
 
 let instrumentParamaters = [
 	[0.1, 0, 110, 0.2, 1, 0.5, 2, 1, , , , , , , , , , 1, , , -700], // drone, A2
@@ -14,10 +13,6 @@ let instrumentParamaters = [
 let instrumentList = [];
 
 const MUSIC_INTRO = 4; // bars without the tune
-
-// Seconds of silence between play-throughs, so the music comes and goes
-const MUSIC_PAUSE_MIN = 20;
-const MUSIC_PAUSE_MAX = 90;
 
 const MUSIC_SCALE = [0, 2, 3, 5, 7, 9, 10];
 
@@ -100,7 +95,6 @@ function createMusic(level) {
 	});
 
 	patterns = [[melody, droneRoot, droneFifth, drum]];
-	musicSongLength = melody.length - 2;
 }
 
 const MUSIC_VOLUME = 0.5;
@@ -109,10 +103,7 @@ let musicOn = +(localStorage[MUSIC_KEY] ?? 1);
 
 /** Turned on, the song starts from the beginning */
 function musicToggle() {
-	if ((localStorage[MUSIC_KEY] = musicOn = +!musicOn)) {
-		musicStartTime = audioContext.currentTime;
-		musicLastPlayedBeat = -1;
-	}
+	if ((localStorage[MUSIC_KEY] = musicOn = +!musicOn)) musicRestart();
 }
 
 // On the audio clock, not the frame rate: each frame schedules the beats starting within MUSIC_LOOKAHEAD
@@ -121,9 +112,17 @@ let musicStartTime = 0;
 
 function musicInit(level) {
 	createMusic(level);
+	musicRestart();
+}
+
+function musicRestart() {
 	musicStartTime = audioContext.currentTime;
 	musicLastPlayedBeat = -1;
 }
+
+// Quieter while fighting, so the monsters' ouches don't clash with the music
+const MUSIC_FIGHT_VOLUME = 0.2;
+let musicFighting = 0;
 
 let musicLastPlayedBeat = -1;
 let musicTempo = 5;
@@ -131,18 +130,9 @@ let musicTempo = 5;
 function musicUpdate() {
 	let timeSinceStart = audioContext.currentTime - musicStartTime + MUSIC_LOOKAHEAD;
 
-	if (timeSinceStart < 0) return;
-
 	let beat = floor(timeSinceStart * musicTempo);
 	if (beat == musicLastPlayedBeat) return;
 	musicLastPlayedBeat = beat;
-
-	// The pause: timeSinceStart is negative until the song starts again
-	if (beat >= musicSongLength) {
-		musicStartTime += musicSongLength / musicTempo + rand(MUSIC_PAUSE_MIN, MUSIC_PAUSE_MAX);
-		musicLastPlayedBeat = -1;
-		return;
-	}
 
 	let when = musicStartTime + beat / musicTempo;
 
@@ -154,7 +144,7 @@ function musicUpdate() {
 		let semitone = pat[(beat % (pat.length - 2)) + 2];
 
 		if (typeof semitone == "number" && !isNaN(semitone)) {
-			instrument.playNotePure(semitone, pan, MUSIC_VOLUME, when);
+			instrument.playNotePure(semitone, pan, musicFighting ? MUSIC_FIGHT_VOLUME : MUSIC_VOLUME, when);
 		}
 	}
 }

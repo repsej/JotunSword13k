@@ -226,6 +226,7 @@ function lairEnter(l) {
 	templeEnter();
 	islandSetCam(l.x * widthInPixels, l.y * heightInPixels, LAIR_ZOOM);
 	if (!l.temple) {
+		musicFighting = 1;
 		const rng = new RandomGenerator(random() * 1e9);
 		// Wild mode, after winning: new kinds each visit, and lairs grow with the player's levels
 		if (player.won) lairChoices(l, rng, 1);
@@ -237,6 +238,7 @@ function lairEnter(l) {
 function lairClear(l) {
 	l.cleared = 1;
 	hudSay("Lair cleared");
+	musicFighting = 0;
 	if (!zones[l.zone].cleared && lairs.every((m) => m.zone != l.zone || m.cleared)) {
 		islandClearZone(l.zone);
 	}
