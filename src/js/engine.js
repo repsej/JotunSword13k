@@ -89,7 +89,7 @@ function engineUpdate(dt) {
 
 function engineLoop(time) {
 	const ctx = engineCtx,
-		dt = min(time - engineLast, 50), // so slow frames don't skip tweens
+		dt = AUTOPLAY && autoplayOn ? AUTOPLAY_DT : min(time - engineLast, 50), // so slow frames don't skip tweens
 		// Portrait is too narrow to fight in: the sword only hits to the sides. Off in debug, for tall dev windows.
 		turn = !DEBUG && H > W,
 		paused = turn || (DEBUG && debugPause());

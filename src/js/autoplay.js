@@ -4,10 +4,15 @@
 // entering, fighting, picking up gold, donating, leaving. It walks into the monsters until it's hurt, dies on the next
 // hit and then can't be hurt. After that it kills one monster properly, then everything with one hit.
 // To find more bugs it plays a bit randomly: taps, touches, drags or keys, taps a little off, leaves by a random edge,
-// takes detours to random spots and taps during zooms. Seeded: #seed in the URL makes the same choices again.
+// takes detours to random spots and taps during zooms.
+// Replays: #seed in the URL, in a window of the same size, plays the same game again. The seed drives the bot's choices
+// and the game's Math.random (seedRandom, tools/autoplay_random.js), and every update is AUTOPLAY_DT long.
+// It plays over and over, each run on a freshly loaded page with a new seed, until a run fails (key 8 stops it after
+// this run). A failed run's seed stays in the URL, so a reload replays it.
 // Only called behind `if (AUTOPLAY)`: on in the dev build and make zip-autoplay, stripped from make zip.
 
 const AUTOPLAY_SPEED = 20; // updates per frame
+const AUTOPLAY_DT = 1000 / 60; // ms per update, not the frame's real time, so a replay does the same
 const AUTOPLAY_WAIT = 1000; // ms on the title before it starts by itself (make zip-autoplay)
 // Game seconds without a step forward. Steps are lairs found and cleared, kills, deaths, temples, levels and button
 // presses; the longest gap in a run is a fight or a walk across the island, well under this.
@@ -21,6 +26,8 @@ const AUTOPLAY_DETOUR = 0.05; // chance per roll
 const AUTOPLAY_DETOUR_TIME = 3; // game seconds, at most
 const AUTOPLAY_ZOOM_TAP = 0.02; // chance per update while zooming
 const AUTOPLAY_INPUTS = ["tap", "touch", "drag", "keys"];
+const AUTOPLAY_LOOP_KEY = "jotun13kAutoplay"; // sessionStorage, so per tab: "runs passed" while looping
+const AUTOPLAY_NEXT = 2000; // ms the report shows before the next run
 
 let autoplayOn = 0;
 let autoplayHurt = 0; // the next hit kills, then it can't be hurt (autoplayDeaths)
@@ -52,13 +59,14 @@ let autoplayDetourEnd = 0;
 let autoplayDetours = 0;
 let autoplayZoomTaps = 0;
 
-/** AUTOPLAY 2 (make zip-autoplay) starts by itself, 1 (the dev build) on key 7 */
+/** AUTOPLAY 2 (make zip-autoplay) starts by itself, 1 (the dev build) on key 7 or while looping */
 function autoplayListen() {
-	if (AUTOPLAY > 1) setTimeout(autoplayStart, AUTOPLAY_WAIT);
+	if (AUTOPLAY > 1 || sessionStorage[AUTOPLAY_LOOP_KEY]) setTimeout(autoplayStart, AUTOPLAY_WAIT);
 	// Capture, so it runs before the title's own key handler
 	addEventListener(
 		"keydown",
 		(e) => {
+			if (e.keyCode == 56) delete sessionStorage[AUTOPLAY_LOOP_KEY]; // 8: no more runs
 			if (e.keyCode != 55 || engineBgFunction != titleDraw) return;
 			e.stopPropagation();
 			autoplayStart();
@@ -75,6 +83,9 @@ function autoplayStart() {
 	autoplayOn = 1;
 	autoplaySeed = +location.hash.slice(1) || (1 + random() * 1e6) | 0;
 	autoplayRng = new RandomGenerator(autoplaySeed);
+	seedRandom(autoplaySeed);
+	location.hash = "" + autoplaySeed; // so a reload replays it
+	sessionStorage[AUTOPLAY_LOOP_KEY] ||= "0 0";
 	autoplayStartMs = performance.now();
 	addEventListener("error", (e) => autoplayErrors.push(e.message));
 	audioContext.resume(); // only plays after a key or click: browsers block audio until then
@@ -296,6 +307,8 @@ function autoplayCheckStuck() {
 
 function autoplayEnd(result) {
 	autoplayOn = 0;
+	const passed = result == "Done" && autoplayDeaths == 1 && !autoplayErrors.length,
+		loop = sessionStorage[AUTOPLAY_LOOP_KEY];
 	// Not a human's time. With none before, the bot's stays: the Temple of Victory shows it while the bot stands there.
 	if (autoplayBest) localStorage[BEST_KEY] = autoplayBest;
 	const fights = lairs.filter((l) => !l.temple);
@@ -308,17 +321,36 @@ function autoplayEnd(result) {
 		"Levels " + player.lvl.map((n) => n + 1).join(" ") + ", gold " + player.gold,
 		"Monsters killed " + KNOWLEDGE.filter(([, type, version]) => (player.killed[type] >> version) & 1).length,
 		"Deaths " + autoplayDeaths,
-		"Seed " + autoplaySeed + " (#" + autoplaySeed + " in the URL makes the same choices)",
+		"Seed " +
+			autoplaySeed +
+			", window " +
+			innerWidth +
+			" x " +
+			innerHeight +
+			": #" +
+			autoplaySeed +
+			" in the URL replays it",
 		"Detours " + autoplayDetours + ", taps while zooming " + autoplayZoomTaps,
 		"Inputs " + AUTOPLAY_INPUTS.map((name, i) => name + " " + autoplayInputCounts[i]).join(", "),
 		"Errors " + autoplayErrors.length + (autoplayErrors.length ? ": " + autoplayErrors[0] : ""),
 	];
+	if (loop) {
+		const [runs, wins] = loop.split(" ").map(Number);
+		autoplayReport.push("Run " + (runs + 1) + ", passed " + (wins + +passed) + (passed ? "" : ": stopped"));
+		if (passed) {
+			sessionStorage[AUTOPLAY_LOOP_KEY] = runs + 1 + " " + (wins + 1);
+			setTimeout(() => {
+				location.hash = "" + (1 + (Date.now() % 999999));
+				location.reload();
+			}, AUTOPLAY_NEXT);
+		} else delete sessionStorage[AUTOPLAY_LOOP_KEY];
+	}
 	console.log(autoplayReport.join("\n"));
 }
 
 function autoplayDraw(ctx) {
 	const s = min(W, H) / 40;
 	(autoplayOn ? ["Autoplay x" + AUTOPLAY_SPEED + ": " + autoplayStatus] : autoplayReport).forEach((line, i) =>
-		hudText(ctx, line, s, H - s * (autoplayOn ? 5 : 18 - i * 1.2), s, "left", i ? "#fff" : "#ff0")
+		hudText(ctx, line, s, H - s * (autoplayOn ? 5 : 19 - i * 1.2), s, "left", i ? "#fff" : "#ff0")
 	);
 }

@@ -31,7 +31,7 @@ ITCH_LOG := itch-builds.txt
 all: dist/stamp
 
 # The dev page polls this file and reloads when it changes
-dist/stamp: dist/index.html dist/index.js
+dist/stamp: dist/index.html dist/index.js dist/autoplay_random.js
 	date > $@
 
 # All js files concatenated alphabetically into one script (_-prefixed files sort first)
@@ -39,6 +39,10 @@ dist/index.js: $(JS) Makefile
 	for f in $(JS); do cat $$f; echo; done > $@
 
 dist/index.html: src/html/index_dev.html
+	cp $< $@
+
+# Seeded Math.random for autoplay replays, loaded before the game. Not in make zip.
+dist/autoplay_random.js: tools/autoplay_random.js
 	cp $< $@
 
 # The used tiles of the tileset as a JS string (see tools/tiles.cjs). Shipped inside the js, so the zip has one file.
@@ -122,9 +126,10 @@ zip-cheat: dist/a.zip
 # key 7), so the bot plays
 # the minified, renamed code. Just a page, no zip: autoplay.html. Roadroller's quick search, as size doesn't matter.
 # Its own port, so it doesn't wipe the other builds' saves.
-zip-autoplay: dist/index.js src/html/index_prod.html
+zip-autoplay: dist/index.js src/html/index_prod.html tools/autoplay_random.js
 	$(call PROD,dist/autoplay,2, autoplay,,-O1)
-	mv dist/autoplay/index.html dist/autoplay/autoplay.html
+	{ printf '<script>'; cat tools/autoplay_random.js; printf '</script>'; cat dist/autoplay/index.html; } > dist/autoplay/autoplay.html
+	rm dist/autoplay/index.html
 	@echo "http://localhost:3218/autoplay.html, starts by itself (Ctrl-C stops)"; $(BIN)/http-server dist/autoplay -p 3218 -c-1 -s
 
 clean:
