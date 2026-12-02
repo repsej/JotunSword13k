@@ -1,7 +1,8 @@
 MUST TODO:
 
- - Can combining mouse, touch and keyboard give any unfair advantages?  I see eg that moving across is (sqrt(2)) faster than axis aligned.
 
+
+ - Can combining mouse, touch and keyboard give any unfair advantages?  I see eg that
  - Particles from death skal work like the particles from a hit.  And both shall live longer.  Look nice.
  - Show "m - toggle music" on title.  Print to info text when toggling.  Play sounds on toggle key.
  - The swing sound needs be played before the hit sound ... and then the ouch sound.  So you can hear all three ... 
@@ -15,6 +16,9 @@ MUST TODO:
 ----------------------------------------------------------------------------------------
 
 MAYBE:
+
+ - Maybe luck should make lair easier? ... or harder? ??
+
 
  - After visiting knowledge your home could write more info: dps, etc.
  - Remove all mentions of zone in code ... its a realm ! :)  (and zones as word could return for climate zones)
@@ -31,6 +35,8 @@ MAYBE:
 ----------------------------------------------------------------------------------------
 
 DONE:
+
+ - Moving across is no longer (sqrt(2)) faster than axis aligned.
  - Add dark overlay on the "Turn thingy" screen ... 
  - NAH: Shots fire out of teh level ... kill them all on zoom ?  NAH, a nice bug :)
 

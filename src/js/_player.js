@@ -116,7 +116,7 @@ class Player extends Creature {
 		// in this update would skip it, and the temple would stay closed until the next visit.
 		if (this.place == PLACE_ZONE && cam.zoom == GRID) templeShow(this.camZone);
 		if (AUTOPLAY) autoplayTick(); // before the keys are read
-		let action = engineKeyWasPressed(KEY_SPACE);
+		let action = !zooming && engineKeyWasPressed(KEY_SPACE);
 
 		// The keys 1-6
 		if (DEBUG && engineKeyWasPressed(49)) debugTablesNext();
@@ -127,7 +127,6 @@ class Player extends Creature {
 		if (DEBUG && engineKeyWasPressed(54)) debugMusicToggle();
 
 		if (engineKeyWasPressed(KEY_M)) musicToggle();
-
 		const keys = engineKeys;
 		let dx = step * ((keys[KEY_RIGHT] | 0) - (keys[KEY_LEFT] | 0)),
 			dy = step * ((keys[KEY_DOWN] | 0) - (keys[KEY_UP] | 0));

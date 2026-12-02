@@ -63,7 +63,7 @@ function lairsCreate() {
 				}
 			}
 			if (!q && step + 1 == HOME_REALM)
-				Object.assign(l, { temple: 1, home: 1, pal: PAL_HOME, monsters: [], found: 1, cleared: 1 });
+				Object.assign(l, { temple: 1, home: 1, pal: PAL_BROWN, monsters: [], found: 1, cleared: 1 });
 			else {
 				// One lair per realm without shooters, in a different quarter in each realm. Home is in quarter 0 of realm 6.
 				const noShoot = q == zone % 4;

@@ -91,4 +91,9 @@ function hudDraw(ctx) {
 	templeTextDraw(ctx, s);
 
 	hudText(ctx, hudMessage, W / 2, H - s * 0.8, s / 2);
+
+	if (!musicOn) {
+		drawTile(ctx, SPRITE_MUSIC, PAL_BROWN, s * 0.5, s * 0.5, s / TILE_SIZE);
+		drawTile(ctx, SPRITE_CROSS, PAL_BROWN, s * 0.5, s * 0.5, s / TILE_SIZE);
+	}
 }
