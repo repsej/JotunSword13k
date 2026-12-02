@@ -1,8 +1,8 @@
 # How Jotun Sword fits in 13 KB
 
 Jotun Sword 13k is an action RPG for Js13kGames. It has a procedural island with nine realms, 37 monster kinds in four
-versions each, temples, a save game, generated music and sound. The zip is a single `index.html` of 12,856 bytes, just below
-the allowed 13,312 bytes. These are the tricks that mattered most, roughly in order of how much they saved.
+versions each, temples, a save game, generated music and sound. The zip is a single `index.html` of 12,856 bytes, just
+below the allowed 13,312 bytes. These are the tricks that mattered most, roughly in order of how much they saved.
 
 Byte counts are from measurements during development. "Zip bytes" means the final zip after roadroller. "Gzip bytes"
 is a quicker proxy (see [Measuring](#measuring)), and roadroller usually saves a bit less than gzip on the same change.
@@ -44,8 +44,8 @@ Switching to `var` made it 18 bytes *worse*.
 
 [tools/inline.cjs](tools/inline.cjs) fixes it with uglify's own parser. It finds every top-level
 `const UPPER_CASE = number`, drops the declaration and puts the number at each use. Then uglify can fold the arithmetic
-too: `(SHADE_BLUR_COARSE + 2) * SHADE_MAP_RES` becomes `10`. All 154 constants together saved about 380 zip bytes (450 gzip). The
-source keeps its names, and the dev build is unchanged.
+too: `(SHADE_BLUR_COARSE + 2) * SHADE_MAP_RES` becomes `10`. All 154 constants together saved about 380 zip bytes (450
+gzip). The source keeps its names, and the dev build is unchanged.
 
 Use the syntax tree, not a regex. The first regex version broke when a constant's name appeared in another constant's
 comment.
@@ -103,6 +103,23 @@ runtime a palette gives the three colours. One orc tile is also a red, blue or g
 - **Each tile and palette is drawn once** into a small cached canvas, then scaled with one `drawImage`.
 
 The 30 tiles cost about 990 zip bytes, roughly 24 to 62 each, and the 19 palettes about 120.
+
+### One frame per monster: they dance
+
+Each monster is a single carefully hand-drawn tile, with no animation frames. Instead they dance: every step the sprite
+flips left and right, faster for faster monsters, and a hit makes it take a step too. Bats flip upside down instead (it
+reads as flapping), and the mist and storm cloud pulse in size (they share the magic missile's tile). It all comes from
+one small function returning `[flipX, flipY, scale]` for the current step:
+
+```js
+function monsterDance(tile, step) {
+	return tile == SPRITE_BAT ? [1, step, 1] : tile == SPRITE_MISSILE ? [1, 1, 1 + step / 10] : [step, 1, 1];
+}
+```
+
+The dance costs about 55 zip bytes. A second frame for each of the 18 monster tiles would have cost around 18 × 24–62
+bytes, several hundred. And it gives the game its style: a lair full of dancing monsters looks alive, and less like
+an animation that's missing frames. Only the player has extra frames (a step and an attack).
 
 ## 5. Generated music
 
