@@ -48,6 +48,7 @@ class Engine {
 		};
 		canvas.onpointermove = (e) => e.buttons && (this.drag = [e.x, e.y]);
 		canvas.oncontextmenu = (e) => e.preventDefault(); // a long press would open it
+		canvas.ontouchstart = (e) => e.preventDefault(); // no iOS text selection, loupe or double-tap zoom
 
 		this.objects = [];
 

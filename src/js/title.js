@@ -36,16 +36,16 @@ function titleStart() {
 		);
 
 	// Browsers block audio until the first click, so that one starts the music and the next the game. On the canvas,
-	// as iOS doesn't send taps on it to window as clicks.
+	// as iOS doesn't send taps on it to window. Pointerup, as the canvas cancels touches, so taps send no click.
 	const canvas = engine.canvas;
-	canvas.onclick = onkeydown = () => {
+	canvas.onpointerup = onkeydown = () => {
 		audioContext.resume();
 		musicInit(0);
 		sound_ping.play();
 		titleText = "Click to play";
 
-		canvas.onclick = onkeydown = () => {
-			canvas.onclick = onkeydown = null;
+		canvas.onpointerup = onkeydown = () => {
+			canvas.onpointerup = onkeydown = null;
 			fadeScreen(gameStart);
 			sound_ping.play();
 			tween(titleAnim, "boom", 0, 5, 500, easeInOut);
