@@ -8,6 +8,7 @@ const KEY_UP = 38;
 const KEY_RIGHT = 39;
 const KEY_DOWN = 40;
 const KEY_M = 77;
+const TURN_DARK = 0.85; // the game dimmed behind "Turn screen"
 // WASD walk too, and ZQSD for French keyboards (keyCodes follow the letter, not the key's place): W Z, A Q, S, D
 const ENGINE_KEYS = { 87: KEY_UP, 90: KEY_UP, 65: KEY_LEFT, 81: KEY_LEFT, 83: KEY_DOWN, 68: KEY_RIGHT };
 
@@ -90,7 +91,8 @@ function engineLoop(time) {
 	const ctx = engineCtx,
 		dt = min(time - engineLast, 50), // so slow frames don't skip tweens
 		// Portrait is too narrow to fight in: the sword only hits to the sides. Off in debug, for tall dev windows.
-		paused = (!DEBUG && H > W) || (DEBUG && debugPause());
+		turn = !DEBUG && H > W,
+		paused = turn || (DEBUG && debugPause());
 	// Paused, the clock stands still too, so blinking stops
 	if (!paused) {
 		engineLast = time;
@@ -102,14 +104,15 @@ function engineLoop(time) {
 	for (const obj of engineObjects) obj.draw?.(ctx);
 	hudDraw(ctx);
 
-	if (engineFade.fade) {
-		ctx.globalAlpha = engineFade.fade;
+	const dark = max(engineFade.fade, turn ? TURN_DARK : 0);
+	if (dark) {
+		ctx.globalAlpha = dark;
 		ctx.fillStyle = "#000";
 		ctx.fillRect(0, 0, engineCanvas.width, engineCanvas.height);
 		ctx.globalAlpha = 1;
 	}
 
-	if (!DEBUG && H > W) hudText(ctx, "Turn screen", W / 2, H / 2, W / 12);
+	if (turn) hudText(ctx, "Turn screen", W / 2, H / 2, W / 12);
 	if (AUTOPLAY) autoplayDraw(ctx);
 	if (DEBUG) debugFps(ctx);
 	if (DEBUG && debugPaused) hudText(ctx, "PAUSE", W / 2, H / 2, min(W, H) / 10);

@@ -1,5 +1,6 @@
 MUST TODO:
 
+
  - Particles from death skal work like the particles from a hit.  And both shall live longer.  Look nice.
  - Show "m - toggle music" on title.  Print to info text when toggling.  Play sounds on toggle key.
  - The swing sound needs be played before the hit sound ... and then the ouch sound.  So you can hear all three ... 
@@ -29,7 +30,7 @@ MAYBE:
 ----------------------------------------------------------------------------------------
 
 DONE:
-
+ - Add dark overlay on the "Turn thingy" screen ... 
  - NAH: Shots fire out of teh level ... kill them all on zoom ?  NAH, a nice bug :)
 
  - NAH: Why not just give damage when the sword goes down.  I know.  So you can move and hit a monster early on.
