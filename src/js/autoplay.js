@@ -199,10 +199,10 @@ function autoplayGoal() {
 
 /** Called at the start of the player's update */
 function autoplayTick() {
+	if (!autoplayOn) return;
+	autoplayCheckStuck();
 	if (player.hp < player.maxHp) autoplayHurt = 1;
 	if (autoplayDeaths && player.killed.some((k) => k)) autoplayOneHit = 1;
-	autoplayCheckStuck();
-	if (!autoplayOn) return;
 	engineKeys = {}; // only what the bot presses now
 	autoplayRoll();
 	if (islandZooming()) {
