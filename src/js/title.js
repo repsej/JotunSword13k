@@ -20,16 +20,18 @@ function titleStart() {
 			"keydown",
 			(e) => {
 				if (engineBgFunction != titleDraw) return;
+				// Before focus they give focus too, like every key. After it they mustn't start the game.
+				const stop = () => titleText != "Click to focus" && e.stopPropagation();
 
 				// Only a flag: loading the save would undo it
 				if (e.key == "o") {
-					e.stopPropagation();
+					stop();
 					titleOpenAll = 1;
 					titleDebugOpenAll = "all zones will open";
 				}
 
 				if (e.key == "c") {
-					e.stopPropagation();
+					stop();
 					delete localStorage[SAVE_KEY];
 					titleDebugClear = "savegame cleared";
 				}
@@ -46,7 +48,8 @@ function titleStart() {
 		sound_ping.play();
 		titleText = "Click to play";
 
-		canvas.onpointerup = onkeydown = () => {
+		canvas.onpointerup = onkeydown = (/** @type {any} */ e) => {
+			if (e.keyCode == KEY_M) return musicToggle();
 			canvas.onpointerup = onkeydown = null;
 			fadeScreen(gameStart);
 			sound_ping.play();
@@ -88,9 +91,10 @@ function titleDraw() {
 	hudText(ctx, "Js13kGames 2027 by Jesper Rasmussen" + VERSION, W / 2, H * 0.75, s * 0.9, "center", "#aab");
 	if (localStorage[BEST_KEY]) hudText(ctx, "Best time " + templeTime(localStorage[BEST_KEY]), W / 2, H * 0.8, s);
 
+	hudText(ctx, "m - toggle music", W / 2, H - s * 1.2, s * 0.9, "center", "#aab");
 	if (DEBUG) {
-		hudText(ctx, titleDebugClear, W / 2, H - s * 2.6, s * 0.9, "center", "#aab");
-		hudText(ctx, titleDebugOpenAll, W / 2, H - s * 1.2, s * 0.9, "center", "#aab");
+		hudText(ctx, titleDebugClear, W / 2, H - s * 4, s * 0.9, "center", "#aab");
+		hudText(ctx, titleDebugOpenAll, W / 2, H - s * 2.6, s * 0.9, "center", "#aab");
 	}
 
 	if (t % 1 < 0.7) hudText(ctx, titleText, W / 2, H * 0.88, s * 1.2);

@@ -2,23 +2,27 @@
 
 // Bursts are pixels of the creature's sprite, in its colours. Falling ones (hits, deaths) land around its feet and lie
 // there a while. Each pixel has its own life and fades out at the end of it.
-const BURST_TIME = 0.5; // seconds, the longest a pixel lives
-const BURST_FALL_TIME = 1.5;
-const BURST_LIFE_MIN = 0.5; // share of the longest
+
+// Seconds each pixel lives
+const BURST_TIME_MIN = 2;
+const BURST_TIME_MAX = 4;
+
 const BURST_FADE = 0.3; // last share of a pixel's life
+
 const BURST_TRIES = 500; // to find a pixel of the sprite
 const BURST_GRAVITY = 12; // sprite sizes per second squared
-const BURST_HIT = 8; // for a hit taking all the health
+const BURST_HIT = 10; // for a hit taking all the health
+
 const BURST_DEATH = 12;
 const BURST_DEATH_HP = 4; // more each time max health doubles over MONSTER_HP
 const BURST_DEATH_REACH = 0.6; // times the monster's size
-const BURST_DEATH_HIGH = 1.5;
+const BURST_DEATH_HIGH = 1.2;
 
-const SPARKLE_DENSITY = 4; // per 100 x 100 screen pixels
+const SPARKLE_DENSITY = 10; // per 100 x 100 screen pixels
 const SPARKLE_LIFE = 0.2; // seconds
-const SPARKLE_PIXEL = 1.5; // sprite pixels
+const SPARKLE_PIXEL = 1; // sprite pixels
 const SPARKLE_RISE = 2; // sprite pixels
-const SPARKLE_LAIR = 2; // sprite sizes
+const SPARKLE_LAIR = 1.5; // sprite sizes
 
 class Burst extends Effect {
 	/**
@@ -26,13 +30,13 @@ class Burst extends Effect {
 	 * @param {Creature} o
 	 */
 	constructor(o, pal, n = 8, reach = 1, fall = 0) {
-		super(o, fall ? BURST_FALL_TIME : BURST_TIME);
+		super(o, BURST_TIME_MAX);
 		this.size = o.size;
+
 		/** @type {any[][]} each: start (sprite sizes from the centre), speed (falling) or end point, colour, when it lands, its life */
 		this.parts = [...Array(n)].map(() => {
 			let i;
-			// A random pixel of the sprite (column by column), flipped as Creature.draw flips it. Not forever: a tile
-			// can be empty while the tileset is being edited.
+			// A random pixel of the sprite (column by column), flipped as Creature.draw flips it.
 			for (
 				let tries = BURST_TRIES;
 				tries-- && !+TILESET[o.tile * TILE_SIZE * TILE_SIZE + (i = floor(random() * TILE_SIZE * TILE_SIZE))];
@@ -44,11 +48,14 @@ class Burst extends Effect {
 					(((i % TILE_SIZE) - 7) * o.size) / TILE_SIZE,
 				],
 				colour = PALETTES[pal][+TILESET[o.tile * TILE_SIZE * TILE_SIZE + i] - 1],
-				life = this.life * (BURST_LIFE_MIN + random() * (1 - BURST_LIFE_MIN));
+				life = rand(BURST_TIME_MIN, BURST_TIME_MAX);
+
 			if (!fall) return [...start, Math.cos(a) * r, Math.sin(a) * r, colour, 0, life];
+
 			const vx = Math.cos(a) * r * 2,
 				vy = -Math.sqrt(fall) * (2 + random() * 2),
 				ground = (0.2 + random() * 0.3) * fall;
+
 			// Lands when vy t + g t² / 2 = ground
 			return [...start, vx, vy, colour, (-vy + Math.sqrt(vy * vy + 2 * BURST_GRAVITY * ground)) / BURST_GRAVITY, life];
 		});

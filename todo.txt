@@ -1,14 +1,15 @@
 MUST TODO:
 
-
-
  - Particles from death skal work like the particles from a hit.  And both shall live longer.  Look nice.
- - Show "m - toggle music" on title.  Print to info text when toggling.  Play sounds on toggle key.
+
  - The swing sound needs be played before the hit sound ... and then the ouch sound.  So you can hear all three ... 
  - Shot damage shall be randomized ... and gold ... and player dam.  50% - 150%
 
  - Investigate: Are monsters also invulnerable for some time?  Should they be?  Does it hinder the effect of fury?
+
  - Shoot levels (not no-shot) shall always have one shooter ... 
+
+ - Win screen: Write end stats. 
 
  - Make wild mode better.  Your level matters more ... so everything is dangerous again ... maybe add a 1% chance of finding a monster to each lair where it can be ...
 
@@ -16,8 +17,7 @@ MUST TODO:
 
 MAYBE:
 
- - Maybe luck should make lair easier? ... or harder? ??
-
+ - Win screen: Write upgrade sequence.  2A3B1A, etc  A=first temple (strength), etc.
 
  - After visiting knowledge your home could write more info: dps, etc.
  - Remove all mentions of zone in code ... its a realm ! :)  (and zones as word could return for climate zones)

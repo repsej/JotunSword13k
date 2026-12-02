@@ -76,9 +76,12 @@ class FloatText extends Effect {
 
 /** @param {CanvasRenderingContext2D} ctx */
 function hudDraw(ctx) {
-	if (!player) return;
-
 	const s = min(W, H) / 15; // icon size
+	if (!musicOn) {
+		drawTile(ctx, SPRITE_MUSIC, PAL_BROWN, s * 0.5, s * 0.5, s / TILE_SIZE);
+		drawTile(ctx, SPRITE_CROSS, PAL_FIRE, s * 0.5, s * 0.5, s / TILE_SIZE);
+	}
+	if (!player) return;
 	const dropShadow = s / 10;
 
 	drawTile(ctx, SPRITE_GOLD, PAL_BLACK, W - s * 1.5 + dropShadow, s / 2 + dropShadow, s / TILE_SIZE);
@@ -91,9 +94,4 @@ function hudDraw(ctx) {
 	templeTextDraw(ctx, s);
 
 	hudText(ctx, hudMessage, W / 2, H - s * 0.8, s / 2);
-
-	if (!musicOn) {
-		drawTile(ctx, SPRITE_MUSIC, PAL_BROWN, s * 0.5, s * 0.5, s / TILE_SIZE);
-		drawTile(ctx, SPRITE_CROSS, PAL_FIRE, s * 0.5, s * 0.5, s / TILE_SIZE);
-	}
 }
