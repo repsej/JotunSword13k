@@ -1,7 +1,7 @@
 # How Jotun Sword fits in 13 KB
 
 Jotun Sword 13k is an action RPG for Js13kGames. It has a procedural island with nine realms, 37 monster kinds in four
-versions each, temples, a save game, generated music and sound. The zip is a single `index.html` of 12,923 bytes, just below
+versions each, temples, a save game, generated music and sound. The zip is a single `index.html` of 12,856 bytes, just below
 the allowed 13,312 bytes. These are the tricks that mattered most, roughly in order of how much they saved.
 
 Byte counts are from measurements during development. "Zip bytes" means the final zip after roadroller. "Gzip bytes"
@@ -53,7 +53,7 @@ comment.
 ## 2. Rename the properties too: about 280 zip bytes for one flag
 
 `--mangle --toplevel` renames variables and functions, but not properties: `this.attackTime`, `cam.zoom` and
-`player.keyWasPressed()` stay as they are. Adding `--mangle-props` to uglify renames those as well, about 70 names in
+`player.maxHp` stay as they are. Adding `--mangle-props` to uglify renames those as well, about 70 names in
 this game. It keeps names in its list of DOM properties, so `fillStyle` and `onpointerdown` still work.
 
 The catch is a property reached through a string. Uglify renames `cam.zoom` but can't see the `"zoom"` in
@@ -64,6 +64,13 @@ so play the real zip once after adding it.
 
 The zip went from 13,206 to 12,923 bytes. Renaming by hand would cost readability for a few dozen more bytes at most:
 uglify already gives the most used properties the shortest names.
+
+**A class with one instance is still a cost.** Even renamed, every `engine.add(o)` is `E.a(o)`, and the class needs its
+constructor, `this.` everywhere and `requestAnimationFrame(this.loop.bind(this))`. Turning the engine into plain
+functions and globals (`engineAdd`, `engineKeys`, `engineClick` …, prefixed so they still read as one module) saved
+about 70 zip bytes (12,923 to 12,856). Classes with many instances, like monsters and particles, stay classes: without
+them `this.hp` would just become `o.hp`. Deleting every `this.` from the minified build, which can't run but gives an
+upper bound, saved only about 107 bytes, so there was nothing more to win there.
 
 ## 3. A procedural island instead of a map
 

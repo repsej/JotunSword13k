@@ -82,10 +82,10 @@ class Player extends Creature {
 		this.won = 0; // time of the first visit to the Temple of Victory
 		/** @type {number[]} per monster type: a bit for each version killed (Temple of Knowledge) */
 		this.killed = [];
-		engine.click = 0; // the title screen click
+		engineClick = 0; // the title screen click
 	}
 
-	update(dt, engine) {
+	update(dt) {
 		super.update(dt);
 		this.time += dt;
 
@@ -95,7 +95,7 @@ class Player extends Creature {
 			this.attackTime = 0; // update stops here while dying, so the swing would keep hitting
 			this.tile = SPRITE_PLAYER;
 			sound_explode.play();
-			engine.add(new Burst(this, this.pal, PLAYER_BURST, PLAYER_BURST_REACH, PLAYER_BURST_HIGH));
+			engineAdd(new Burst(this, this.pal, PLAYER_BURST, PLAYER_BURST_REACH, PLAYER_BURST_HIGH));
 			// hudSay("You died");
 		}
 		if (this.dying) {
@@ -112,19 +112,19 @@ class Player extends Creature {
 		const step = zooming ? 0 : creatureStep(playerStat(STAT_AGILITY), dt);
 		const fighting = this.place == PLACE_LAIR;
 
-		let action = engine.keyWasPressed(KEY_SPACE);
+		let action = engineKeyWasPressed(KEY_SPACE);
 
 		// The keys 1-6
-		if (DEBUG && engine.keyWasPressed(49)) debugTablesNext();
-		if (DEBUG && engine.keyWasPressed(50)) debugStatsToggle();
-		if (DEBUG && engine.keyWasPressed(51)) debugWin();
-		if (DEBUG && engine.keyWasPressed(52)) debugStatsLog();
-		if (DEBUG && engine.keyWasPressed(53)) debugVoicesToggle();
-		if (DEBUG && engine.keyWasPressed(54)) debugMusicToggle();
+		if (DEBUG && engineKeyWasPressed(49)) debugTablesNext();
+		if (DEBUG && engineKeyWasPressed(50)) debugStatsToggle();
+		if (DEBUG && engineKeyWasPressed(51)) debugWin();
+		if (DEBUG && engineKeyWasPressed(52)) debugStatsLog();
+		if (DEBUG && engineKeyWasPressed(53)) debugVoicesToggle();
+		if (DEBUG && engineKeyWasPressed(54)) debugMusicToggle();
 
-		if (engine.keyWasPressed(KEY_M)) musicToggle();
+		if (engineKeyWasPressed(KEY_M)) musicToggle();
 
-		const keys = engine.keys;
+		const keys = engineKeys;
 		let dx = step * ((keys[KEY_RIGHT] | 0) - (keys[KEY_LEFT] | 0)),
 			dy = step * ((keys[KEY_DOWN] | 0) - (keys[KEY_UP] | 0));
 		// Holding Space keeps the facing, so you can back away while still hitting what's in front
@@ -132,16 +132,17 @@ class Player extends Creature {
 		if (dx || dy) this.target = 0;
 
 		// Dragging keeps the facing, so you can walk around while hacking at a group of monsters
-		if (zooming) engine.click = engine.drag = 0;
-		const click = engine.click;
-		if (click || engine.drag) {
+		if (zooming) engineClick = engineDrag = 0;
+		const click = engineClick,
+			drag = engineDrag;
+		if (click || drag) {
 			const [sx, sy] = islandWorldToScreen(this.x, this.y);
-			const [cx, cy] = click || engine.drag;
+			const [cx, cy] = /** @type {number[]} */ (click || drag);
 			const m = EDGE_CLICK * min(W, H);
 			// Only a click on the edge leaves. A drag keeps it, as a tap jitters a little.
 			const leave = (click || this.leave) && this.place && (cx < m || cy < m || cx > W - m || cy > H - m);
 			// The feet walk to the click, but not when leaving
-			const lift = leave ? 0 : TILE_SIZE / 2 + (engine.touch ? TOUCH_LIFT : 0);
+			const lift = leave ? 0 : TILE_SIZE / 2 + (engineTouch ? TOUCH_LIFT : 0);
 			const ty = cy - lift * spriteScale();
 			const target = islandScreenToWorld(cx, ty);
 
@@ -152,7 +153,7 @@ class Player extends Creature {
 				this.leave = leave;
 				this.lift = lift;
 			}
-			engine.click = engine.drag = 0;
+			engineClick = engineDrag = 0;
 		}
 
 		if (action) {
@@ -194,7 +195,7 @@ class Player extends Creature {
 			[dx, dy, arrived] = this.stepToTarget(step);
 			leave = arrived && this.leave;
 		}
-		if (!zooming && engine.keyWasPressed(KEY_ESC)) leave = true;
+		if (!zooming && engineKeyWasPressed(KEY_ESC)) leave = true;
 
 		if (this.place >= PLACE_LAIR) {
 			if (leave || lairOutside(this.lair, this.x + dx, this.y + dy)) this.leaveLair();
@@ -235,7 +236,7 @@ class Player extends Creature {
 				hudSay(lairOver ? lairName(lairOver) : lairsHint(this.camZone));
 				break;
 			case PLACE_LAIR:
-				if (!engine.objects.some((o) => o instanceof Monster || o instanceof Gold)) hudSay(leave);
+				if (!engineObjects.some((o) => o instanceof Monster || o instanceof Gold)) hudSay(leave);
 				break;
 			case PLACE_TEMPLE:
 				hudSay(

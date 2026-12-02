@@ -7,7 +7,7 @@ let titleDebugOpenAll = "o - open all zones";
 let titleOpenAll;
 
 function titleStart() {
-	engine.bgFunction = titleDraw;
+	engineBgFunction = titleDraw;
 	// The light map takes about a second. Delayed so the title shows first, not a blank page (a requestAnimationFrame
 	// would still run before the first frame).
 	setTimeout(islandPrepare, 99);
@@ -17,7 +17,7 @@ function titleStart() {
 		addEventListener(
 			"keydown",
 			(e) => {
-				if (engine.bgFunction != titleDraw) return;
+				if (engineBgFunction != titleDraw) return;
 
 				// Only a flag: loading the save would undo it
 				if (e.key == "o") {
@@ -37,7 +37,7 @@ function titleStart() {
 
 	// Browsers block audio until the first click, so that one starts the music and the next the game. On the canvas,
 	// as iOS doesn't send taps on it to window. Pointerup, as the canvas cancels touches, so taps send no click.
-	const canvas = engine.canvas;
+	const canvas = engineCanvas;
 	canvas.onpointerup = onkeydown = () => {
 		audioContext.resume();
 		musicInit(0);
@@ -54,10 +54,10 @@ function titleStart() {
 }
 
 function titleDraw() {
-	const ctx = engine.ctx;
-	// Sets W and H too, so the turn-screen check in Engine.loop sees the title's size
+	const ctx = engineCtx;
+	// Sets W and H too, so the turn-screen check in engineLoop sees the title's size
 	islandSize();
-	const t = engine.last / 1000;
+	const t = engineLast / 1000;
 
 	// Drawn faintly over the last frame without clearing, so it blends into soft trails
 	const img = islandPixels();

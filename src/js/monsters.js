@@ -146,7 +146,7 @@ class Monster extends Creature {
 
 	update(dt) {
 		super.update(dt);
-		if (this.legendary) this.pal = engine.last % 500 < 250 ? PAL_GOLD : PAL_GOLD_BRIGHT;
+		if (this.legendary) this.pal = engineLast % 500 < 250 ? PAL_GOLD : PAL_GOLD_BRIGHT;
 		if (!camZoomedToLair()) return;
 
 		// The last one drops several sacks, so kill the strongest last
@@ -154,8 +154,8 @@ class Monster extends Creature {
 			if (this.flash <= 0) {
 				engineRemove(this);
 				player.killed[this.type] |= 1 << this.version;
-				const last = !engine.objects.some((o) => o instanceof Monster);
-				for (let i = monsterSacks(last); i--;) engine.add(new Gold(this, i));
+				const last = !engineObjects.some((o) => o instanceof Monster);
+				for (let i = monsterSacks(last); i--;) engineAdd(new Gold(this, i));
 
 				if (last) lairClear(this.lair);
 			}
@@ -180,7 +180,7 @@ class Monster extends Creature {
 			}
 			// Each monster hit by this swing replaces the message with chance 1 / hits, so a random one is named
 			if (random() * ++player.hits < 1) hudSay(this.name + " - level " + this.level);
-			engine.add(new FloatText(this, damage, this.pal));
+			engineAdd(new FloatText(this, damage, this.pal));
 			burstHit(this, damage);
 			this.pause = MONSTER_PAUSE / playerStat(STAT_HASTE);
 			this.target = 0;
@@ -193,7 +193,7 @@ class Monster extends Creature {
 		monsterHurtsPlayer(this);
 
 		if (this.shoot && (this.shoot -= dt) <= 0) {
-			engine.add(new Missile(this));
+			engineAdd(new Missile(this));
 			this.shoot = missileWait(this);
 			this.pause = MISSILE_STOP;
 			this.target = 0;
@@ -224,7 +224,7 @@ class Monster extends Creature {
 function monsterHurtsPlayer(c) {
 	if (player.flash <= 0 && c.touches(player)) {
 		player.hit(c.damage, PLAYER_SAFE);
-		engine.add(new FloatText(player, Math.round(c.damage), player.pal));
+		engineAdd(new FloatText(player, Math.round(c.damage), player.pal));
 		burstHit(player, c.damage);
 		sound_player_hurt.playNotePure(0, 0, 1, audioContext.currentTime + OUCH_DELAY);
 		return 1;
@@ -262,5 +262,5 @@ function camZoomedToLair() {
 
 /** Dying ones don't count */
 function monstersAlive() {
-	return engine.objects.some((o) => o instanceof Monster && o.hp);
+	return engineObjects.some((o) => o instanceof Monster && o.hp);
 }

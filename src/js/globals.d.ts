@@ -5,8 +5,3 @@ declare var DEBUG: number;
 
 /** After the credits: " v12" in uploads to itch (make itch), "" in the competition zip, " dev" on the dev page */
 declare var VERSION: string;
-
-/** Set by the title and the game, so only declared here. Merges with the class in engine.js. */
-interface Engine {
-	bgFunction?: () => void;
-}

@@ -183,7 +183,7 @@ function debugWin() {
 		levels = 0;
 	templeLogZone(zone);
 	if (player.place == PLACE_LAIR)
-		for (const o of engine.objects) if (o instanceof Monster && o.hp) o.hit(o.hp, MONSTER_DEAD);
+		for (const o of engineObjects) if (o instanceof Monster && o.hp) o.hit(o.hp, MONSTER_DEAD);
 	if (player.place < PLACE_LAIR)
 		for (const l of lairs)
 			if (l.zone == zone && !l.temple) {
@@ -205,7 +205,7 @@ function debugWin() {
 		const say = (text, pal, up) => {
 			const f = new FloatText(player, text, pal, FLOAT_SIZE, 2);
 			f.oy = up;
-			engine.add(f);
+			engineAdd(f);
 		};
 		// Read top down: the gold, then what it bought
 		say("gold +" + gold, PAL_GOLD, 1.6);
@@ -489,9 +489,9 @@ function round2(v) {
 let debugPaused = 0;
 
 /** "p" stops everything but drawing, also the play time and the stats */
-function debugPause(engine) {
-	if (engine.keyWasPressed(80)) debugPaused ^= 1;
-	if (debugPaused) engine.keysLast = { ...engine.keys }; // update does this, but doesn't run
+function debugPause() {
+	if (engineKeyWasPressed(80)) debugPaused ^= 1;
+	if (debugPaused) engineKeysLast = { ...engineKeys }; // update does this, but doesn't run
 	return debugPaused;
 }
 

@@ -1,11 +1,11 @@
 /** @format */
 
-const engine = new Engine(window["game"]);
+engineInit(window["game"]);
 
 // The files after this one aren't set up until the whole script has run
 onload = () => {
 	titleStart();
-	engine.start();
+	engineStart();
 };
 
 // let, not var: roadroller's unpacker leaves short globals behind (o, M, x ...) and evals the game, so a mangled
@@ -17,8 +17,8 @@ function gameStart() {
 	gameSaveLoad();
 	if (DEBUG && titleOpenAll) for (const z of zones) z.revealed = z.fade = 1;
 
-	engine.add(player);
-	engine.bgFunction = islandDraw;
+	engineAdd(player);
+	engineBgFunction = islandDraw;
 }
 
 function gameSaveLoad() {

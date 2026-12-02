@@ -1,6 +1,6 @@
 MUST TODO:
 
- - mosnter danceing!  is saving a lot of zip room!
+ - An important trick we forgot: monster dancing!  Each mosnter is only one carefully handdrawn spirte that is dancing .. that is saving a lot of zip room! ... and gives a nice style to the game imho :)
 
 
  - Auto play to test all is good ... with a key also in release ... or cheat release ?

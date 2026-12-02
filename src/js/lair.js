@@ -232,7 +232,7 @@ function lairEnter(l) {
 		if (player.won) lairChoices(l, rng, 1);
 		lairPick(l, rng, l.level + (player.won && player.lvl.reduce((sum, n) => sum + n)));
 	}
-	for (const [type, version, level] of l.monsters) engine.add(new Monster(l, MONSTERS[type], version, level));
+	for (const [type, version, level] of l.monsters) engineAdd(new Monster(l, MONSTERS[type], version, level));
 }
 
 function lairClear(l) {
@@ -245,7 +245,7 @@ function lairClear(l) {
 }
 
 function lairLeave() {
-	engine.objects = [player];
+	engineObjects = [player];
 	player.lair = /** @type {any} */ (0);
 }
 

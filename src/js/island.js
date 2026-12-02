@@ -216,7 +216,7 @@ function islandZonesShow() {
 			sound_appear.play();
 			const w = widthInPixels / GRID,
 				h = heightInPixels / GRID;
-			engine.add(new Sparkle((i % GRID) * w, floor(i / GRID) * h, w, h, ZONE_FADE_MS / 1000));
+			engineAdd(new Sparkle((i % GRID) * w, floor(i / GRID) * h, w, h, ZONE_FADE_MS / 1000));
 		}
 	});
 }
@@ -425,8 +425,8 @@ function drawPixels(ctx, img) {
 
 /** From the canvas, also on the title screen */
 function islandSize() {
-	W = engine.canvas.width;
-	H = engine.canvas.height;
+	W = engineCanvas.width;
+	H = engineCanvas.height;
 	pixelSize = max(1, Math.round(min(W, H) / ISLAND_PIXELS));
 	widthInPixels = W / pixelSize;
 	heightInPixels = H / pixelSize;
@@ -443,7 +443,7 @@ function islandPrepare() {
 	if (oldW && (sx != 1 || sy != 1)) {
 		cam.x *= sx;
 		cam.y *= sy;
-		for (const o of engine.objects) {
+		for (const o of engineObjects) {
 			o.x *= sx;
 			o.y *= sy;
 			o.target = 0;
@@ -458,7 +458,7 @@ function islandPrepare() {
 }
 
 function islandDraw() {
-	let ctx = engine.ctx;
+	let ctx = engineCtx;
 
 	islandPrepare();
 

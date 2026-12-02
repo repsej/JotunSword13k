@@ -134,7 +134,7 @@ function templeWin() {
 	if (DEBUG) debugStatsLog();
 	WIN_NOTES.map((n, i) => sound_appear.playNotePure(n, 0, 1, audioContext.currentTime + i * WIN_NOTE_TIME));
 	const [x, y] = islandScreenToWorld(0, 0);
-	engine.add(new Sparkle(x, y, widthInPixels / cam.zoom, heightInPixels / cam.zoom, WIN_SPARKLE, WIN_SPARKLE_DENSITY));
+	engineAdd(new Sparkle(x, y, widthInPixels / cam.zoom, heightInPixels / cam.zoom, WIN_SPARKLE, WIN_SPARKLE_DENSITY));
 }
 
 function templeDonate(t) {
@@ -150,7 +150,7 @@ function templeDonate(t) {
 	player.gold -= templePrice(t);
 	player.lvl[t.stat]++;
 	sound_pickup.play();
-	engine.add(new Burst(player, t.pal, 24, 2));
+	engineAdd(new Burst(player, t.pal, 24, 2));
 }
 
 /** Drawn with the HUD, so they're in front of the player. Altars blink to draw the player there. */
@@ -163,7 +163,7 @@ function templeButtonsDraw(ctx) {
 				tile,
 				!usable
 					? PAL_GREY
-					: i + 1 == templeLit || (tile == SPRITE_ALTAR && engine.last % 600 < 300)
+					: i + 1 == templeLit || (tile == SPRITE_ALTAR && engineLast % 600 < 300)
 						? PAL_YELLOW
 						: t.pal,
 				...templeButtonSpot(t, place),
@@ -232,7 +232,7 @@ function templeTextDraw(ctx, s) {
 					const [tile, , , , speed, , , name] = MONSTERS[type],
 						[dir, flipY, grow] = monsterDance(
 							tile,
-							floor((engine.last / 1000) * monsterDanceRate(tile, speed) + i) % 2 ? -1 : 1
+							floor((engineLast / 1000) * monsterDanceRate(tile, speed) + i) % 2 ? -1 : 1
 						),
 						x = W / 2 + s * KNOWLEDGE_GAP * ((i % KNOWLEDGE_COLUMNS) - (KNOWLEDGE_COLUMNS - 1) / 2),
 						y = s * (KNOWLEDGE_TOP + KNOWLEDGE_GAP * floor(i / KNOWLEDGE_COLUMNS)),
@@ -243,7 +243,7 @@ function templeTextDraw(ctx, s) {
 						drawTileCentred(
 							ctx,
 							tile,
-							version > 2 && engine.last % 500 < 250 ? PAL_GOLD_BRIGHT : monsterPal(MONSTERS[type], version),
+							version > 2 && engineLast % 500 < 250 ? PAL_GOLD_BRIGHT : monsterPal(MONSTERS[type], version),
 							x,
 							y,
 							s * KNOWLEDGE_SIZE * grow,

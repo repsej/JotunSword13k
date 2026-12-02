@@ -75,12 +75,12 @@ class Burst extends Effect {
 function burstHit(o, damage) {
 	const f = min(1, damage / o.maxHp);
 	const r = o.size * (0.3 + 0.5 * f);
-	engine.add(new Burst(o, o.pal, Math.ceil(BURST_HIT * f), r, r));
+	engineAdd(new Burst(o, o.pal, Math.ceil(BURST_HIT * f), r, r));
 }
 
 function burstDeath(m) {
 	const n = BURST_DEATH + BURST_DEATH_HP * max(0, Math.log2(m.maxHp / MONSTER_HP));
-	engine.add(new Burst(m, m.pal, Math.round(n), BURST_DEATH_REACH * m.size, BURST_DEATH_HIGH * m.size));
+	engineAdd(new Burst(m, m.pal, Math.round(n), BURST_DEATH_REACH * m.size, BURST_DEATH_HIGH * m.size));
 }
 
 class Sparkle extends Effect {
@@ -111,5 +111,5 @@ class Sparkle extends Effect {
 
 function sparkleLair(l) {
 	const s = (SPARKLE_LAIR * spriteScale() * TILE_SIZE) / pixelSize / cam.zoom;
-	engine.add(new Sparkle(l.x * widthInPixels - s / 2, l.y * heightInPixels - s / 2, s, s, ZONE_FADE_MS / 1000));
+	engineAdd(new Sparkle(l.x * widthInPixels - s / 2, l.y * heightInPixels - s / 2, s, s, ZONE_FADE_MS / 1000));
 }
