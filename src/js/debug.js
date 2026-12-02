@@ -523,13 +523,29 @@ const DEBUG_MUSIC_STEPS = [0, 0, 0, 1, -1, 2, -2]; // scale degrees, by action
 const DEBUG_MUSIC_ZOOM = 16;
 let debugMusicDiv;
 let debugMusicTimer = 0;
+const DEBUG_MUSIC_DEFAULTS = JSON.stringify({
+	tile: 4,
+	cols: 0,
+	first: 0,
+	lines: 15,
+	map: [0, 1, 3, 4],
+	drum: -1,
+	start: 0,
+	rest16: 1,
+	drone: 1,
+	tempo: 4,
+	lead: 0,
+	most: 1,
+	flip: 0,
+	maxRun: 4,
+});
 
 /**
  * "6": plays tile pixels as music. A line (column or row) is 15 steps, a 16th rest makes it two 4/4 bars of eighths.
  * Each colour index is an action. The drum line hits on non-zero pixels, louder for higher colours. Click the big tile to
  * pick the first melody line, shift-click for the drum line. Auto map: 0 rests, the tile's most common other colour is
- * "same", the other two are up and down, picked at random by the tile (flip swaps them). The last pixel of a run of max
- * run equal pixels can be made a rest.
+ * "same", the other two are up and down, picked at random by the tile (flip swaps them). A run of max run or more equal
+ * pixels rests where it covers steps 3, 7 or 11, so the breaks fall on the grid.
  */
 function debugMusicToggle() {
 	clearInterval(debugMusicTimer);
@@ -539,22 +555,8 @@ function debugMusicToggle() {
 		return (debugMusicDiv = debugMusicDiv.remove());
 	}
 	musicOn = 0;
-	const s = {
-			tile: 4,
-			cols: 0,
-			first: 0,
-			lines: 4,
-			map: [0, 1, 3, 4],
-			drum: -1,
-			start: 0,
-			rest16: 1,
-			drone: 1,
-			tempo: 4,
-			lead: 0,
-			most: 1,
-			flip: 0,
-			maxRun: 4,
-		},
+	// The last settings, with the defaults for any added since
+	const s = { ...JSON.parse(DEBUG_MUSIC_DEFAULTS), ...JSON.parse(localStorage.debugMusic || "{}") },
 		div = (debugMusicDiv = document.createElement("div")),
 		big = document.createElement("canvas"),
 		pal = (tile) => {
@@ -569,8 +571,8 @@ function debugMusicToggle() {
 				const line = (s.first + l) % TILE_SIZE;
 				for (let pos = 0; pos < TILE_SIZE + s.rest16; pos++)
 					out.push([line, pos, pos < TILE_SIZE ? pixel(line, pos) : 0]);
-				// The missing 16th line rests, so a whole tile is 32 bars
-				if (line == TILE_SIZE - 1) for (let pos = 0; pos < TILE_SIZE + s.rest16; pos++) out.push([-1, TILE_SIZE, 0]);
+				// The missing 16th line: the tune rests, the drone and drum go on. A whole tile is 32 bars.
+				if (line == TILE_SIZE - 1) for (let pos = 0; pos < TILE_SIZE + s.rest16; pos++) out.push([-1, pos, 0]);
 			}
 			return out;
 		},
@@ -594,14 +596,18 @@ function debugMusicToggle() {
 		},
 		/** Per step: a scale degree, or undefined (a rest or a held note), and whether a long run broke there */
 		melody = () => {
-			const map = actions();
-			let degree, run, last;
-			return steps().map(([, pos, colour]) => {
-				run = pos && colour == last ? run + 1 : 1;
-				last = colour;
-				const broken = s.maxRun && run == s.maxRun && pos < TILE_SIZE;
-				if (broken) run = 0;
-				const action = pos < TILE_SIZE && !broken ? map[colour] : 0,
+			const map = actions(),
+				all = steps(),
+				same = (i, j) => all[j]?.[0] == all[i][0] && all[j][2] == all[i][2] && all[j][1] < TILE_SIZE;
+			let degree;
+			return all.map(([line, pos, colour], i) => {
+				let from = i,
+					to = i;
+				while (same(i, from - 1)) from--;
+				while (same(i, to + 1)) to++;
+				// The last eighth of each half bar
+				const broken = s.maxRun && pos % 4 == 3 && pos < TILE_SIZE && to - from + 1 >= s.maxRun;
+				const action = line >= 0 && pos < TILE_SIZE && !broken ? map[colour] : 0,
 					note = pos ? degree : s.start;
 				degree = note + DEBUG_MUSIC_STEPS[action];
 				return [action && action != 2 ? note : undefined, broken];
@@ -620,6 +626,7 @@ function debugMusicToggle() {
 			return c.toDataURL();
 		},
 		draw = () => {
+			localStorage.debugMusic = JSON.stringify(s);
 			const p = PALETTES[pal(s.tile)],
 				swatch = (i) =>
 					`<span style="display:inline-block;width:12px;height:12px;border:1px solid #000;background:${
@@ -651,7 +658,7 @@ function debugMusicToggle() {
 				`<tr><td>start degree<td>${number("start", -14, 14)}` +
 				`<tr><td>16th rest<td>${select("rest16", ["no", "yes"])} drone ${select("drone", ["off", "on"])}` +
 				`<tr><td>tempo<td>${number("tempo", 1, 12, 0.1)} 8ths/s ${select("lead", ["flute", "lyre", "fiddle"])}` +
-				"</table><button data-play=1>" +
+				"</table><button data-reset=1>reset</button> <button data-play=1>" +
 				(debugMusicTimer ? "stop" : "play") +
 				"</button><pre style=font-size:11px></pre>";
 			/** @type {HTMLElement} */ (div.querySelector("[data-big]")).append(big);
@@ -695,7 +702,7 @@ function debugMusicToggle() {
 			if (s.drum >= 0) lineBox(s.drum, "#f0f");
 			const st = steps()[playing];
 			if (st && st[1] < TILE_SIZE) {
-				box(st[0], st[1], "#fff", 4);
+				if (st[0] >= 0) box(st[0], st[1], "#fff", 4);
 				if (s.drum >= 0) box(s.drum, st[1], "#fff", 4);
 			}
 		},
@@ -748,6 +755,9 @@ function debugMusicToggle() {
 		const t = /** @type {HTMLElement} */ (e.target);
 		if (t.dataset.tile) {
 			s.tile = +t.dataset.tile;
+			restart();
+		} else if (t.dataset.reset) {
+			Object.assign(s, JSON.parse(DEBUG_MUSIC_DEFAULTS));
 			restart();
 		} else if (t.dataset.play) {
 			debugMusicTimer ? (clearInterval(debugMusicTimer), (debugMusicTimer = 0)) : play();
