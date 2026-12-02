@@ -32,7 +32,7 @@
 - [lair.js](src/js/lair.js): lairs (placement, monster groups, finding, entering, leaving, drawing). [temple.js](src/js/temple.js): temples, which are entries in the same `lairs` list (`temple: 1`), plus the altar and donating.
 - [monsters.js](src/js/monsters.js): the `MONSTERS` table and `Monster`. [gold.js](src/js/gold.js): dropped gold sacks.
 - [hud.js](src/js/hud.js): gold counter, the bottom feedback message (`hudSay`) and floating damage numbers (`FloatText`).
-- [save.js](src/js/save.js): save and load in localStorage. [music.js](src/js/music.js): generated music per realm. [gameeffects.js](src/js/gameeffects.js): ZzFX sound effects. [debug.js](src/js/debug.js): debug-only tables (behind `DEBUG`).
+- [save.js](src/js/save.js): save and load in localStorage. [music.js](src/js/music.js): generated music per realm. [gameeffects.js](src/js/gameeffects.js): ZzFX sound effects. [debug.js](src/js/debug.js): debug-only tables (behind `DEBUG`). [debug_music.js](src/js/debug_music.js): the debug music audition (key 6), tile pixels played as music.
 - [title.js](src/js/title.js): title screen (logo from game tiles 0–1, drifting fog noise, credits). Clicking calls `gameStart()` in game.js.
 - [tween.js](src/js/tween.js): minimal property tweening with easing.
 - `Inspiration/` holds old reference HTML experiments. It isn't part of the build, so don't edit it.
