@@ -1,8 +1,6 @@
 MUST TODO:
 
 
-
-
  - After visiting knowledge your home could write more info: dps, etc.
 
  - Are mosnters also invulnerable for some time?
@@ -10,12 +8,14 @@ MUST TODO:
  - The swing sound needs be played before the hit sound ... and then the ouch sound.  So you can hear all three ... 
 
 
-
-
-
  - Why not just give damage when the sword goes down
 
+
+
+
 ---
+
+ 
 
  - Particles from hit and death ... are they the same? yes ... ok they all need live longer ... esp those from deaths ... scale life to speed ?
 

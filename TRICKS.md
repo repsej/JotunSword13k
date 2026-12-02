@@ -1,7 +1,7 @@
 # How Jotun Sword fits in 13 KB
 
 Jotun Sword 13k is an action RPG for Js13kGames. It has a procedural island with nine realms, 37 monster kinds in four
-versions each, temples, a save game, generated music and sound. The zip is a single `index.html` of just below
+versions each, temples, a save game, generated music and sound. The zip is a single `index.html` of 13,214 bytes, just below
 the allowed 13,312 bytes. These are the tricks that mattered most, roughly in order of how much they saved.
 
 Byte counts are from measurements during development. "Zip bytes" means the final zip after roadroller. "Gzip bytes"
@@ -28,7 +28,7 @@ Because the tools rename and pack everything, **the source keeps readable names*
 nothing. What does cost bytes is anything the tools can't rename: property names (`this.camZone`), DOM/API names, and
 string literals.
 
-## 1. Inline the numeric constants: about 450 gzip bytes for 10 lines of build script
+## 1. Inline the numeric constants: about 380 zip bytes for 10 lines of build script
 
 The single cheapest win. The source has about 150 tuning values like these:
 
@@ -44,7 +44,7 @@ Switching to `var` made it 18 bytes *worse*.
 
 [tools/inline.cjs](tools/inline.cjs) fixes it with uglify's own parser. It finds every top-level
 `const UPPER_CASE = number`, drops the declaration and puts the number at each use. Then uglify can fold the arithmetic
-too: `(SHADE_BLUR_COARSE + 2) * SHADE_MAP_RES` becomes `10`. All 154 constants together saved 450 gzip bytes. The
+too: `(SHADE_BLUR_COARSE + 2) * SHADE_MAP_RES` becomes `10`. All 154 constants together saved about 380 zip bytes (450 gzip). The
 source keeps its names, and the dev build is unchanged.
 
 Use the syntax tree, not a regex. The first regex version broke when a constant's name appeared in another constant's
