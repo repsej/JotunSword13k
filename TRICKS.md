@@ -1,4 +1,4 @@
-# How Jotun Sword 13k fits in 13 KB
+# How Jotun Sword fits in 13 KB
 
 Jotun Sword 13k is an action RPG for Js13kGames. It has a procedural island with nine realms, 37 monster kinds in four
 versions each, temples, a save game, generated music and sound. The zip is a single `index.html` of just below
