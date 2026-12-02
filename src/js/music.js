@@ -121,7 +121,8 @@ function musicRestart() {
 }
 
 // Quieter while fighting, so the monsters' ouches don't clash with the music
-const MUSIC_FIGHT_VOLUME = 0.2;
+const MUSIC_FIGHT_VOLUME = 0.15;
+
 let musicFighting = 0;
 
 let musicLastPlayedBeat = -1;
