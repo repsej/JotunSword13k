@@ -35,7 +35,6 @@
 - [save.js](src/js/save.js): save and load in localStorage. [music.js](src/js/music.js): generated music per realm. [gameeffects.js](src/js/gameeffects.js): ZzFX sound effects. [debug.js](src/js/debug.js): debug-only tables (behind `DEBUG`). [autoplay.js](src/js/autoplay.js): key 7 on the title, a bot plays the whole game at 20× speed through `engineClick` and reports what it did, or where it got stuck (behind `AUTOPLAY`: on in the dev build and `make zip-autoplay`, stripped from `make zip`). [debug_music.js](src/js/debug_music.js): the debug music audition (key 6), tile pixels played as music.
 - [title.js](src/js/title.js): title screen (logo from game tiles 0–1, drifting fog noise, credits). Clicking calls `gameStart()` in game.js.
 - [tween.js](src/js/tween.js): minimal property tweening with easing.
-- `Inspiration/` holds old reference HTML experiments. It isn't part of the build, so don't edit it.
 
 ## Commands
 
