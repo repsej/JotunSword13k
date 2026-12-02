@@ -222,10 +222,12 @@ class Monster extends Creature {
 
 /** @param {Monster | Missile} c */
 function monsterHurtsPlayer(c) {
-	if (player.flash <= 0 && c.touches(player) && !(AUTOPLAY && autoplayGod)) {
-		player.hit(c.damage, PLAYER_SAFE);
-		engineAdd(new FloatText(player, Math.round(c.damage), player.pal));
-		burstHit(player, c.damage);
+	if (player.flash <= 0 && c.touches(player) && !(AUTOPLAY && autoplayDeaths)) {
+		const damage = AUTOPLAY && autoplayHurt ? player.hp : c.damage;
+		player.hit(damage, PLAYER_SAFE);
+		if (AUTOPLAY && !player.hp) autoplayDeaths++;
+		engineAdd(new FloatText(player, Math.round(damage), player.pal));
+		burstHit(player, damage);
 		sound_player_hurt.playNotePure(0, 0, 1, audioContext.currentTime + OUCH_DELAY);
 		return 1;
 	}

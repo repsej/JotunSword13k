@@ -8,7 +8,7 @@
 #                        warning if it's over the limit (test builds). Logged in itch-builds.txt.
 #   make itch-login      log butler in to itch.io, once
 #   make zip-cheat      the zip build (rebuilt if the source changed) with an all-open save (tools/cheat.html), served on http://localhost:3217/cheat.html
-#   make zip-autoplay    the zip build's pipeline with autoplay in (key 7 on the title), served on http://localhost:3218/autoplay.html
+#   make zip-autoplay    the zip build's pipeline with autoplay in (starts by itself), served on http://localhost:3218/autoplay.html
 #   make check           type-check src/js (tsconfig.json) with tsc
 #   make format          format the sources with Prettier (.prettierrc.json: only files starting with /** @format */)
 #   make clean
@@ -118,13 +118,14 @@ zip-cheat: dist/a.zip
 	@echo "dist/cheat-NOT-FOR-UPLOAD.zip: $$(wc -c < dist/cheat-NOT-FOR-UPLOAD.zip) bytes (over $(LIMIT) on purpose)"
 	@echo "http://localhost:3217/cheat.html (Ctrl-C stops)"; $(BIN)/http-server dist/cheat -p 3217 -c-1 -s
 
-# For testing locally only: the zip build's pipeline with autoplay compiled in (key 7 on the title), so the bot plays
+# For testing locally only: the zip build's pipeline with autoplay compiled in (it starts after a second on the title, or
+# key 7), so the bot plays
 # the minified, renamed code. Just a page, no zip: autoplay.html. Roadroller's quick search, as size doesn't matter.
 # Its own port, so it doesn't wipe the other builds' saves.
 zip-autoplay: dist/index.js src/html/index_prod.html
-	$(call PROD,dist/autoplay,1, autoplay,,-O1)
+	$(call PROD,dist/autoplay,2, autoplay,,-O1)
 	mv dist/autoplay/index.html dist/autoplay/autoplay.html
-	@echo "http://localhost:3218/autoplay.html, key 7 on the title (Ctrl-C stops)"; $(BIN)/http-server dist/autoplay -p 3218 -c-1 -s
+	@echo "http://localhost:3218/autoplay.html, starts by itself (Ctrl-C stops)"; $(BIN)/http-server dist/autoplay -p 3218 -c-1 -s
 
 clean:
 	rm -rf dist/index.html dist/index.js dist/stamp dist/a.zip $(TILES) $(P) dist/cheat dist/cheat-NOT-FOR-UPLOAD.zip dist/autoplay

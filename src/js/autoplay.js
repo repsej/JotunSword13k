@@ -1,23 +1,24 @@
 /** @format */
 
 // Key 7 on the title: a bot plays the whole game, fast, to test it. It plays through engineClick like a tapping
-// player: walking, entering, fighting, picking up gold, donating, leaving. It takes damage once and then can't be hurt,
-// and kills one monster properly and then everything with one hit.
+// player: walking, entering, fighting, picking up gold, donating, leaving. It walks into the monsters until it's hurt,
+// dies on the next hit and then can't be hurt. After that it kills one monster properly, then everything with one hit.
 // Only called behind `if (AUTOPLAY)`: on in the dev build and make zip-autoplay, stripped from make zip.
 
 const AUTOPLAY_SPEED = 20; // updates per frame
+const AUTOPLAY_WAIT = 1000; // ms on the title before it starts by itself (make zip-autoplay)
 const AUTOPLAY_STUCK = 30; // game seconds without progress
+const AUTOPLAY_MAX = 3600; // game seconds: a loop that keeps changing things never looks stuck. A run takes about 700.
 const AUTOPLAY_STAND = 0.85; // sprite sizes beside a monster, where the sword hits
 const AUTOPLAY_NEAR = 0.15; // sprite sizes: close enough to a spot, so it doesn't click again and turn around
 
 let autoplayOn = 0;
-let autoplayGod = 0; // can't be hurt
+let autoplayHurt = 0; // the next hit kills, then it can't be hurt (autoplayDeaths)
 let autoplayOneHit = 0;
 /** @type {Lair[]} temples entered */
 let autoplayVisited = [];
 let autoplayHomePresses = 0;
-let autoplayDeaths = 0;
-let autoplayWasDying = 0;
+let autoplayDeaths = 0; // counted at the hit: the player's update, and so autoplayTick, stops while dying
 /** @type {string[]} */
 let autoplayErrors = [];
 let autoplayProgress = "";
@@ -28,26 +29,33 @@ let autoplayStatus = "";
 /** @type {string[]} shown when it's done */
 let autoplayReport = [];
 
+/** AUTOPLAY 2 (make zip-autoplay) starts by itself, 1 (the dev build) on key 7 */
 function autoplayListen() {
+	if (AUTOPLAY > 1) setTimeout(autoplayStart, AUTOPLAY_WAIT);
 	// Capture, so it runs before the title's own key handler
 	addEventListener(
 		"keydown",
 		(e) => {
-			if (engineBgFunction != titleDraw || e.keyCode != 55 || autoplayOn) return;
+			if (e.keyCode != 55 || engineBgFunction != titleDraw) return;
 			e.stopPropagation();
-			onkeydown = engineCanvas.onpointerup = null;
-			delete localStorage[SAVE_KEY];
-			autoplayBest = localStorage[BEST_KEY];
-			autoplayOn = 1;
-			autoplayStartMs = performance.now();
-			addEventListener("error", (e) => autoplayErrors.push(e.message));
-			audioContext.resume();
-			musicInit(0);
-			fadeScreen(gameStart);
-			tween(titleAnim, "boom", 0, 5, 500, easeInOut);
+			autoplayStart();
 		},
 		true
 	);
+}
+
+function autoplayStart() {
+	if (autoplayOn || engineBgFunction != titleDraw) return;
+	onkeydown = engineCanvas.onpointerup = null;
+	delete localStorage[SAVE_KEY];
+	autoplayBest = localStorage[BEST_KEY];
+	autoplayOn = 1;
+	autoplayStartMs = performance.now();
+	addEventListener("error", (e) => autoplayErrors.push(e.message));
+	audioContext.resume(); // only plays after a key or click: browsers block audio until then
+	musicInit(0);
+	fadeScreen(gameStart);
+	tween(titleAnim, "boom", 0, 5, 500, easeInOut);
 }
 
 /** The rest of the frame's updates, after the normal one */
@@ -99,10 +107,8 @@ function autoplayGoal() {
 
 /** Called at the start of the player's update */
 function autoplayTick() {
-	if (player.dying && !autoplayWasDying) autoplayDeaths++;
-	autoplayWasDying = player.dying;
-	if (player.hp < player.maxHp) autoplayGod = 1;
-	if (player.killed.some((k) => k)) autoplayOneHit = 1;
+	if (player.hp < player.maxHp) autoplayHurt = 1;
+	if (autoplayDeaths && player.killed.some((k) => k)) autoplayOneHit = 1;
 	autoplayCheckStuck();
 	if (islandZooming() || player.dying || !autoplayOn) return;
 
@@ -130,9 +136,10 @@ function autoplayTick() {
 				.map((o) => islandWorldToScreen(o.x, o.y))
 				.sort((a, b) => Math.hypot(a[0] - px, a[1] - py) - Math.hypot(b[0] - px, b[1] - py))[0];
 		if (monsters.length) {
-			// Beside it on the player's side, facing it, where the sword reaches
+			// Until it has died once, into it, to be hit. Then beside it on the player's side, facing it, where the sword
+			// reaches.
 			const [mx, my] = near(monsters);
-			autoplayWalk(mx + (px < mx ? -1 : 1) * AUTOPLAY_STAND * s, my);
+			autoplayWalk(mx + (autoplayDeaths && (px < mx ? -1 : 1)) * AUTOPLAY_STAND * s, my);
 		} else if (sacks.length) autoplayWalk(...near(sacks));
 		// Dying monsters stay until their flash ends, then drop their gold
 		else if (!engineObjects.some((o) => o instanceof Monster)) autoplayLeave();
@@ -183,6 +190,7 @@ function autoplayCheckStuck() {
 		autoplayProgressTime = player.time;
 	} else if (autoplayOn && player.time - autoplayProgressTime > AUTOPLAY_STUCK)
 		autoplayEnd("STUCK going to " + autoplayStatus + ", place " + player.place);
+	if (autoplayOn && player.time > AUTOPLAY_MAX) autoplayEnd("TOO SLOW, going to " + autoplayStatus);
 }
 
 function autoplayEnd(result) {
@@ -191,7 +199,7 @@ function autoplayEnd(result) {
 	if (autoplayBest) localStorage[BEST_KEY] = autoplayBest;
 	const fights = lairs.filter((l) => !l.temple);
 	autoplayReport = [
-		"Autoplay: " + result,
+		"Autoplay: " + result + (autoplayDeaths ? "" : ", but it never died"),
 		"Game time " + templeTime(player.time) + ", " + Math.round((performance.now() - autoplayStartMs) / 1000) + " s",
 		"Realms open " + zones.filter((z) => z.open).length + " / " + zones.length,
 		"Lairs cleared " + fights.filter((l) => l.cleared).length + " / " + fights.length,
