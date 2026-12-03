@@ -5,7 +5,7 @@
 
 // Seconds each pixel lives
 const BURST_TIME_MIN = 1;
-const BURST_TIME_MAX = 5;
+const BURST_TIME_MAX = 3;
 
 const BURST_FADE = 0.3; // last share of a pixel's life
 
