@@ -111,6 +111,7 @@ class Player extends Creature {
 		const zooming = islandZooming();
 		const step = zooming ? 0 : creatureStep(playerStat(STAT_AGILITY), dt);
 		const fighting = this.place == PLACE_LAIR;
+		const autoAttack = this.place == PLACE_LAIR && camZoomedToLair() && monstersAlive();
 
 		// A cleared realm's temple opens once the camera is there, so the player sees it. Before the keys and taps: leaving
 		// in this update would skip it, and the temple would stay closed until the next visit.
@@ -132,8 +133,9 @@ class Player extends Creature {
 			dy = step * ((keys[KEY_DOWN] | 0) - (keys[KEY_UP] | 0));
 		// Diagonals would be √2 faster. 0.7 is close enough to 1/√2.
 		if (dx && dy) ((dx *= 0.7), (dy *= 0.7));
-		// Holding Space keeps the facing, so you can back away while still hitting what's in front
-		if (dx && !keys[KEY_SPACE]) this.dir = Math.sign(dx);
+		// While fighting the arrows keep the facing and Space turns around, so you can back away while hitting what's in front
+		if (dx && !autoAttack) this.dir = Math.sign(dx);
+		if (action && autoAttack) this.dir = -this.dir;
 		if (dx || dy) this.target = 0;
 
 		// Dragging keeps the facing, so you can walk around while hacking at a group of monsters
@@ -181,7 +183,6 @@ class Player extends Creature {
 			}
 		}
 		this.attackWait -= dt;
-		const autoAttack = this.place == PLACE_LAIR && camZoomedToLair() && monstersAlive();
 		if (autoAttack && this.attackWait <= 0) {
 			this.attack();
 			this.attackWait = 1 / playerStat(STAT_HASTE);
