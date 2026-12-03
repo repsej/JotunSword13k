@@ -1,6 +1,6 @@
 MUST TODO:
 
-
+ - Alternative keyboard control:  Always face the same way, action to turn around.
 
 
  - The swing sound needs be played before the hit sound ... and then the ouch sound.  So you can hear all three ... 
