@@ -13,7 +13,7 @@ const LAIR_MAX = 8;
 // Different monsters a lair picks from: few, so it has a personality
 const LAIR_KINDS_MIN = 2;
 const LAIR_KINDS_MAX = 4;
-const LAIR_SHOOTERS = 3; // most shooting monsters a lair wants on each visit
+const LAIR_SHOOTERS = 4; // most shooting monsters a lair wants on each visit
 const LAIR_SHOOTERS_TRIES = 20; // then the first monster may shoot anyway
 // The lair without shooters has no legendaries (they shoot), but a higher level: slow, but a way into a new realm
 const LAIR_NO_SHOOT_LEVEL = 1.5;
@@ -66,12 +66,16 @@ function lairsCreate() {
 				Object.assign(l, { temple: 1, home: 1, pal: PAL_BROWN, monsters: [], found: 1, cleared: 1 });
 			else {
 				// One lair per realm without shooters, in a different quarter in each realm. Home is in quarter 0 of realm 6.
-				const noShoot = q == zone % 4;
+				var noShoot = q == zone % 4;
+
+				if (zone == 6 && !player?.won) noShoot = false; // noShoot makes lair more difficult, so not in the first realm of the game
+
 				l.level = Math.round(
 					LAIR_LEVELS[step] * (1 + rng.float(LAIR_LEVEL_SPREAD)) * (noShoot ? LAIR_NO_SHOOT_LEVEL : 1)
 				);
+
 				// From its place, not rng, so the lairs after it stay where they were
-				l.shooters = noShoot ? 0 : Math.round(l.x * 1e4) % (LAIR_SHOOTERS + 1);
+				l.shooters = noShoot ? 0 : 1 + (Math.round(l.x * 1e4) % LAIR_SHOOTERS);
 				lairChoices(l, rng);
 				lairPick(l, rng);
 			}

@@ -1,13 +1,12 @@
 MUST TODO:
 
- - Particles from death skal work like the particles from a hit.  And both shall live longer.  Look nice.
+
+
 
  - The swing sound needs be played before the hit sound ... and then the ouch sound.  So you can hear all three ... 
  - Shot damage shall be randomized ... and gold ... and player dam.  50% - 150%
 
  - Investigate: Are monsters also invulnerable for some time?  Should they be?  Does it hinder the effect of fury?
-
- - Shoot levels (not no-shot) shall always have one shooter ... 
 
  - Win screen: Write end stats. 
 
@@ -35,6 +34,10 @@ MAYBE:
 
 DONE:
 
+ - No no-shoot level in very first realm
+ - Shoot levels (not no-shot) shall always have one shooter ... 
+
+ - Particles from death skal work like the particles from a hit.  And both shall live longer.  Look nice.
  - Moving across is no longer (sqrt(2)) faster than axis aligned.
  - Add dark overlay on the "Turn thingy" screen ... 
  - NAH: Shots fire out of teh level ... kill them all on zoom ?  NAH, a nice bug :)
