@@ -82,7 +82,7 @@ function hudDraw(ctx) {
 	const s = min(W, H) / 15; // icon size
 	if (!musicOn) {
 		drawTile(ctx, SPRITE_MUSIC, PAL_BROWN, s * 0.5, s * 0.5, s / TILE_SIZE);
-		hudText(ctx, "/", s, s * 1.5, s, "center", "#a00", HUD_TEXT_PLAIN);
+		hudText(ctx, "✕", s, s * 1.7, s * 1.2, "center", "#a00", HUD_TEXT_PLAIN);
 	}
 	if (!player) return;
 	const dropShadow = s / 10;
