@@ -116,7 +116,7 @@ function templeButtonSpot(t, place) {
 }
 
 function templeButtonsFind() {
-	const [px, py] = islandWorldToScreen(player.x, player.y);
+	const [px, py] = playerFeet();
 	templeLit =
 		templeButtons(player.lair).findIndex(([, place, usable]) => {
 			const [x, y] = templeButtonSpot(player.lair, place);

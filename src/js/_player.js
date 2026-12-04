@@ -63,6 +63,12 @@ function playerGoldTotal() {
 	return STATS.reduce((sum, stat, i) => sum + (stat[4] * player.lvl[i] * (player.lvl[i] + 1)) / 2, player.gold);
 }
 
+/** Screen position of the player's feet: they walk to the click, and find lairs and temple buttons */
+function playerFeet() {
+	const [x, y] = islandWorldToScreen(player.x, player.y);
+	return [x, y + (spriteScale() * TILE_SIZE) / 2];
+}
+
 class Player extends Creature {
 	constructor() {
 		super(...islandZoneCentre(START_ZONE), SPRITE_PLAYER, PAL_PLAYER);
@@ -155,8 +161,8 @@ class Player extends Creature {
 			const act = click
 				? !leave && !fighting && click
 				: this.act && Math.hypot(cx - this.act[0], cy - this.act[1]) < (spriteScale() * TILE_SIZE) / 2 && this.act;
-			// The feet walk to the click, but not when leaving or acting, so it arrives on what was clicked
-			const lift = leave || act ? 0 : TILE_SIZE / 2 + (engineTouch ? TOUCH_LIFT : 0);
+			// The feet walk to the click, but not when leaving
+			const lift = leave ? 0 : TILE_SIZE / 2 + (engineTouch ? TOUCH_LIFT : 0);
 			const ty = cy - lift * spriteScale();
 			const target = islandScreenToWorld(cx, ty);
 
@@ -233,7 +239,7 @@ class Player extends Creature {
 		if (this.lair.win && !this.won && !islandZooming()) templeWin();
 		if (!this.place && cam.zoom == 1) islandZonesShow();
 		if (this.place >= PLACE_TEMPLE && camZoomedToLair()) templeButtonsFind();
-		if (this.place == PLACE_ZONE && cam.zoom == GRID) lairsFind(this.x, this.y);
+		if (this.place == PLACE_ZONE && cam.zoom == GRID) lairsFind();
 
 		this.hint();
 	}

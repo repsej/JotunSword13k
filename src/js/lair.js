@@ -191,8 +191,8 @@ function lairsHint(zone) {
 	return here.some((l) => !l.found) ? "Find the hidden lairs" : here.some((l) => !l.cleared) ? "Clear the lairs" : "";
 }
 
-function lairsFind(x, y) {
-	const [px, py] = islandWorldToScreen(x, y);
+function lairsFind() {
+	const [px, py] = playerFeet();
 	/** @type {Lair | 0} */
 	let over = 0;
 	for (const l of lairs) {
