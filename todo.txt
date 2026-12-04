@@ -3,6 +3,10 @@ MUST TODO:
 
  - Realm: Write the "go to edge" text when all cleared.
 
+ - Fix the auto play
+
+ - Make luck better
+
  - Maybe? drawTile should be centered ... would make a lot of positioning easier ... 
 
 

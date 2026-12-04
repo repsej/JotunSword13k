@@ -253,7 +253,7 @@ class Player extends Creature {
 				hudSay("Realm of " + templeOf(islandZoneAt(this.x, this.y)).name);
 				break;
 			case PLACE_ZONE:
-				hudSay(lairOver ? lairName(lairOver) : lairsHint(this.camZone));
+				hudSay(lairOver ? lairName(lairOver) : lairsHint(this.camZone) || leave);
 				break;
 			case PLACE_LAIR:
 				if (!engineObjects.some((o) => o instanceof Monster || o instanceof Gold)) hudSay(leave);
