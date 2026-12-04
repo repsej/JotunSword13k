@@ -29,7 +29,7 @@ let templePage = 0; // Temple of Knowledge
 const KNOWLEDGE = MONSTERS.flatMap(([, , level], type) =>
 	MONSTER_VERSIONS.map((times, version) => [level * times, type, version])
 ).sort((a, b) => a[0] - b[0]);
-/** [time, all gold collected] on first entering each realm, in REVEAL_ORDER, then on winning */
+/** [time, all gold collected] on first entering each realm, in REVEAL_ORDER, then on winning with the stat levels after */
 let templeLog = [];
 
 /** Screen pixels from the temple's centre, so the altar stands on its bottom edge */
@@ -131,7 +131,7 @@ function templePress() {
 /** The first visit to the Temple of Victory stops the clock, once the camera is there */
 function templeWin() {
 	localStorage[BEST_KEY] = min(localStorage[BEST_KEY] || 1e9, (player.won = player.time));
-	templeLog[GRID * GRID] = [player.won, playerGoldTotal()];
+	templeLog[GRID * GRID] = [player.won, playerGoldTotal(), ...player.lvl];
 	if (DEBUG) debugStatsLog();
 	WIN_NOTES.map((n, i) => sound_appear.playNotePure(n, 0, 1, audioContext.currentTime + i * WIN_NOTE_TIME));
 	const [x, y] = islandScreenToWorld(0, 0);
@@ -209,7 +209,14 @@ function templeTextDraw(ctx, s) {
 							s * 0.4
 						)
 				);
-			hudText(ctx, STATS.map(([name], i) => name + " " + (player.lvl[i] + 1)).join(", "), W / 2, s * 11.5, s * 0.3);
+			// The levels on winning. Saves that won before they were logged show NaN.
+			hudText(
+				ctx,
+				STATS.map(([name], i) => name + " " + (templeLog[GRID * GRID]?.[i + 2] + 1)).join(", "),
+				W / 2,
+				s * 11.5,
+				s * 0.3
+			);
 		} else if (t.know) {
 			hudText(
 				ctx,

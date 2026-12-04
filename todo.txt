@@ -1,22 +1,15 @@
 MUST TODO:
 
-
- - Bug: Holding and moving to the edge makes you leave.  
-
  - Bug: Temple of victory needs save you stats when you enter!
-
 
  - Maybe randomize the whole game?  Random seed?  After first playthru?
 
-
  - More shooters in the high high end
- - More mosnter variaty
+ - More monster variaty
  
- - Why always the same monster in the bottom right of last realm? legendary sea demon
-
+ - Why eg. always the same monster in the bottom right of last realm? legendary sea demon
 
  - Game slows down when leveling up fast ... why?
-
 
  - Maybe? drawTile should be centered ... would make a lot of positioning easier ... 
 
@@ -34,8 +27,6 @@ MUST TODO:
 
 MAYBE:
 
- - Maybe:  Early game too confusing.  Start inside first realm.  No leaving until it is cleared.
- - Win screen: Write upgrade sequence.  2A3B1A, etc  A=first temple (strength), etc.
 
  - After visiting knowledge your home could write more info: dps, etc.
  - Remove all mentions of zone in code ... its a realm ! :)  (and zones as word could return for climate zones)
@@ -52,6 +43,10 @@ MAYBE:
 ----------------------------------------------------------------------------------------
 
 DONE:
+
+ - NAH: Win screen: Write upgrade sequence.  2A3B1A, etc  A=first temple (strength), etc.
+ - NAH: Early game too confusing.  Start inside first realm.  No leaving until it is cleared.
+ - Bug: Holding and moving to the edge makes you leave.  
 
  - Win screen: Write end stats. 
  - Fix the auto play
