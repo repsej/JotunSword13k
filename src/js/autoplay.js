@@ -1,6 +1,7 @@
 /** @format */
 
-// Key 7 on the title: a bot plays the whole game, fast, to test it. It plays through the input like a player: walking,
+// Key 7 on the title: a bot plays the whole game, fast, to test it. 7 in a game takes over from there (see
+// autoplayTakeOver), 7 while it plays stops it with a report. It plays through the input like a player: walking,
 // entering, fighting, picking up gold, donating, leaving. It walks into the monsters until it's hurt, dies on the next
 // hit and then can't be hurt. After that it kills one monster properly, then everything with one hit.
 // To find more bugs it plays a bit randomly: taps, touches, drags or keys, taps a little off, leaves by a random edge,
@@ -67,9 +68,11 @@ function autoplayListen() {
 		"keydown",
 		(e) => {
 			if (e.keyCode == 56) delete sessionStorage[AUTOPLAY_LOOP_KEY]; // 8: no more runs
-			if (e.keyCode != 55 || engineBgFunction != titleDraw) return;
+			if (e.keyCode != 55) return;
 			e.stopPropagation();
-			autoplayStart();
+			if (autoplayOn) autoplayEnd("Stopped with 7");
+			else if (engineBgFunction == titleDraw) autoplayStart();
+			else autoplayTakeOver();
 		},
 		true
 	);
@@ -92,6 +95,15 @@ function autoplayStart() {
 	musicInit(0);
 	fadeScreen(gameStart);
 	tween(titleAnim, "boom", 0, 5, 500, easeInOut);
+}
+
+/** Plays on from the current game, which it saves as it goes. It skips dying once: it can't be hurt and kills with one hit. */
+function autoplayTakeOver() {
+	autoplayOn = autoplayDeaths = autoplayOneHit = 1;
+	autoplayBest = localStorage[BEST_KEY];
+	autoplayRng = new RandomGenerator(Date.now());
+	autoplayStartMs = performance.now();
+	autoplayReport = [];
 }
 
 /** The rest of the frame's updates, after the normal one */

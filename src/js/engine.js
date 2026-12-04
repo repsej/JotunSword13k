@@ -119,6 +119,14 @@ function engineLoop(time) {
 	if (turn) hudText(ctx, "Turn screen", W / 2, H / 2, W / 12);
 	if (AUTOPLAY) autoplayDraw(ctx);
 	//if (DEBUG) debugFps(ctx);
+	if (DEBUG)
+		hudText(
+			ctx,
+			"1 tables, 2 stats, 3 win, 4 log, 5 voices, 6 music, 7 autoplay on/off, 8 stop autoplay loop, P pause",
+			W / 2,
+			min(W, H) / 30,
+			min(W, H) / 60
+		);
 	if (DEBUG && debugPaused) hudText(ctx, "PAUSE", W / 2, H / 2, min(W, H) / 10);
 
 	if (!paused) musicUpdate();
