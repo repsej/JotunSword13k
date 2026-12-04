@@ -244,7 +244,7 @@ function monsterPal(type, version) {
 
 function monsterSacks(last) {
 	const luck = playerStat(STAT_LUCK);
-	return last ? floor(GOLD_LAST + random() * (GOLD_LAST_MORE + 1 + luck)) : +(random() < 1 - (1 - GOLD_CHANCE) ** luck);
+	return last ? floor(GOLD_LAST + luck + random() * (GOLD_LAST_MORE + 1)) : +(random() < 1 - (1 - GOLD_CHANCE) ** luck);
 }
 
 /** Dance steps per second: faster monsters dance faster, bats twice as fast */

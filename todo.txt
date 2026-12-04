@@ -1,11 +1,6 @@
 MUST TODO:
 
-
- - Realm: Write the "go to edge" text when all cleared.
-
  - Fix the auto play
-
- - Make luck better
 
  - Maybe? drawTile should be centered ... would make a lot of positioning easier ... 
 
@@ -46,6 +41,8 @@ MAYBE:
 
 DONE:
 
+ - Make luck stronger
+ - Realm: Write the "go to edge" text when all cleared.
  - Touch and mouse.  Click to enter.  No double click needed.  Just click the lair/home/temple to enter.
  - Alternative keyboard control:  Always face the same way, action to turn around.
 
