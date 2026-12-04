@@ -9,6 +9,10 @@ const FLOAT_GOLD_TIME = 1.2;
 const FLOAT_SPREAD = 0.3; // so numbers from quick hits don't land on top of each other
 
 const HUD_TEXT = 1.3;
+// hudText modes
+const HUD_TEXT_PLAIN = 0;
+const HUD_TEXT_OUTLINE = 1; // thicker
+const HUD_TEXT_SHADOW = 2; // with a thinner outline
 
 let hudMessage = "";
 
@@ -16,18 +20,17 @@ function hudSay(text) {
 	hudMessage = text;
 }
 
-/** outline: a thicker outline and no drop shadow */
-function hudText(ctx, text, x, y, size, align = "center", colour = "#fff", outline = 0) {
+function hudText(ctx, text, x, y, size, align = "center", colour = "#fff", mode = HUD_TEXT_SHADOW) {
 	size *= HUD_TEXT;
 	ctx.font = "bold " + size + "px Courier New,monospace";
 	ctx.textAlign = align;
 	ctx.strokeStyle = "#000";
 	ctx.lineJoin = "round";
-	ctx.lineWidth = size / (outline ? 5 : 10);
+	ctx.lineWidth = size / (mode == HUD_TEXT_OUTLINE ? 5 : 10);
 	// The shadow is outlined too, so it's as big as the text
-	for (const d of outline ? [0] : [size / 8, 0]) {
+	for (const d of mode == HUD_TEXT_SHADOW ? [size / 8, 0] : [0]) {
 		ctx.fillStyle = d ? "#000" : colour;
-		ctx.strokeText(text, x + d, y + d);
+		if (mode) ctx.strokeText(text, x + d, y + d);
 		ctx.fillText(text, x + d, y + d);
 	}
 }
@@ -68,7 +71,7 @@ class FloatText extends Effect {
 			s * this.size * (1 - f / 2),
 			"center",
 			this.time < FLOAT_WHITE ? "#fff" : this.colour,
-			1
+			HUD_TEXT_OUTLINE
 		);
 		ctx.globalAlpha = 1;
 	}
@@ -79,7 +82,7 @@ function hudDraw(ctx) {
 	const s = min(W, H) / 15; // icon size
 	if (!musicOn) {
 		drawTile(ctx, SPRITE_MUSIC, PAL_BROWN, s * 0.5, s * 0.5, s / TILE_SIZE);
-		hudText(ctx, "/", s, s * 1.5, s * 0.8, "center", "#400", 1);
+		hudText(ctx, "/", s, s * 1.5, s, "center", "#a00", HUD_TEXT_PLAIN);
 	}
 	if (!player) return;
 	const dropShadow = s / 10;
