@@ -172,6 +172,7 @@ class Player extends Creature {
 
 		if (this.act && !this.target) ((action = true), (this.act = 0));
 		if (action) {
+			this.mark = 0;
 			if (!fighting && this.attackTime <= 0) this.attack();
 			if (this.place == PLACE_OVERWORLD) {
 				this.place = PLACE_ZONE;
@@ -187,7 +188,7 @@ class Player extends Creature {
 				this.x = (lairLit.x - PLAYER_LAIR_START / LAIR_ZOOM) * widthInPixels;
 				this.y = lairLit.y * heightInPixels;
 				this.dir = 1;
-				this.target = this.mark = 0;
+				this.target = 0;
 			}
 		}
 		this.attackWait -= dt;
