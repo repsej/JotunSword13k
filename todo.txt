@@ -1,6 +1,17 @@
 MUST TODO:
 
 
+
+ - Maybe randomize the whole game?  Random seed?  After first playthru?
+
+ 
+
+ - More shooters in the high high end
+ - More mosnter variaty
+ 
+ - Why always the same monster in the bottom right of last realm? Some demon?
+
+
  - Maybe? drawTile should be centered ... would make a lot of positioning easier ... 
 
  - "const s = min(W, H) / 15;" ... why so many places?
