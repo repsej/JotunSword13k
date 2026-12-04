@@ -1,15 +1,21 @@
 MUST TODO:
 
 
+ - Bug: Holding and moving to the edge makes you leave.  
+
+ - Bug: Temple of victory needs save you stats when you enter!
+
 
  - Maybe randomize the whole game?  Random seed?  After first playthru?
 
- 
 
  - More shooters in the high high end
  - More mosnter variaty
  
- - Why always the same monster in the bottom right of last realm? Some demon?
+ - Why always the same monster in the bottom right of last realm? legendary sea demon
+
+
+ - Game slows down when leveling up fast ... why?
 
 
  - Maybe? drawTile should be centered ... would make a lot of positioning easier ... 

@@ -211,19 +211,27 @@ class Player extends Creature {
 					: SPRITE_PLAYER;
 
 		let leave = false;
-		if (this.target) {
+		const walking = this.target;
+		if (walking) {
 			let arrived;
 			[dx, dy, arrived] = this.stepToTarget(step);
 			leave = arrived && this.leave;
 		}
 		if (!zooming && engineKeyWasPressed(KEY_ESC)) leave = true;
 
-		if (this.place >= PLACE_LAIR) {
-			if (leave || lairOutside(this.lair, this.x + dx, this.y + dy)) this.leaveLair();
-		} else if (this.place == PLACE_ZONE && (leave || islandZoneAt(this.x + dx, this.y + dy) != this.camZone)) {
-			this.place = PLACE_OVERWORLD;
-			islandZoomOut();
-			camSwoosh(sound_leave);
+		const outside =
+			this.place >= PLACE_LAIR
+				? lairOutside(this.lair, this.x + dx, this.y + dy)
+				: this.place == PLACE_ZONE && islandZoneAt(this.x + dx, this.y + dy) != this.camZone;
+		// Only the keys walk out. A click walk stops at the edge: its target is lifted, so near the top it's off screen.
+		if (outside && walking && !leave) dx = dy = 0;
+		else if (leave || outside) {
+			if (this.place >= PLACE_LAIR) this.leaveLair();
+			else if (this.place == PLACE_ZONE) {
+				this.place = PLACE_OVERWORLD;
+				islandZoomOut();
+				camSwoosh(sound_leave);
+			}
 		}
 
 		const oldX = this.x;
