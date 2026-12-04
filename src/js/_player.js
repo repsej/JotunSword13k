@@ -14,7 +14,7 @@ const SWORD_HAND = [8, 0.5]; // attack
 const SWORD_HITS = [2, 4, 6, 8];
 const SWORD_RADIUS = 0.15; // sprite sizes
 const PLAYER_DEATH = 1.5; // seconds
-const PLAYER_CROSS = 0.4; // sprite sizes, the walk target cross
+const PLAYER_MARK = 0.6; // sprite sizes, the walk target mark
 const PLAYER_FRAME = 0.3; // seconds per frame, swapping between SPRITE_PLAYER and SPRITE_PLAYER_STEP (not auto attacking)
 const PLAYER_STEP_UP = 4; // sprite pixels, the player and the sword on the second frame
 const PLAYER_BURST = 60;
@@ -70,7 +70,7 @@ class Player extends Creature {
 		this.camZone = -1;
 		/** @type {Lair} 0 outside. Typed without the 0, so its properties can be read. */
 		this.lair = /** @type {any} */ (0);
-		/** @type {number[] | 0} the last target, for the cross */
+		/** @type {number[] | 0} the last target, for the mark */
 		this.mark = 0;
 		/** @type {number[] | 0 | false} the click, to act on arrival */
 		this.act = 0;
@@ -302,11 +302,11 @@ class Player extends Creature {
 			// Red: leave the realm
 			drawTileCentred(
 				ctx,
-				SPRITE_CROSS,
+				SPRITE_MARK,
 				this.leave && this.place ? PAL_RED : PAL_GREY,
 				cx,
 				cy + (this.lift && s / 2),
-				s * PLAYER_CROSS
+				s * PLAYER_MARK
 			);
 		}
 
