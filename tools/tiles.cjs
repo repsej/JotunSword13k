@@ -16,8 +16,9 @@ const USED = [
 	3, // 27 magic missile
 	10, // 28 arrow (temple button)
 	11, // 29 ghettoblaster (Home's music button)
-	12, // 30 walk target cross
+	12, // 30 walk target mark
 	35, // 31 player, second frame
+	14, // 32 slash over the music icon: music off
 ];
 
 const fs = require("fs");

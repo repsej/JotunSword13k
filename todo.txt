@@ -1,8 +1,12 @@
 MUST TODO:
 
 
- - Realm: Write the go to edge text when all cleared.
+ - Realm: Write the "go to edge" text when all cleared.
 
+ - drawTile should be centered ... would make a lot of positioning easier ... 
+
+
+ - "const s = min(W, H) / 15;" ... why so many places?
 
  - The swing sound needs be played before the hit sound ... and then the ouch sound.  So you can hear all three ... 
  - Shot damage shall be randomized ... and gold ... and player dam.  50% - 150%

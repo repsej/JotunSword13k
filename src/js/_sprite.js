@@ -18,6 +18,7 @@ const SPRITE_MISSILE = 27;
 const SPRITE_ARROW = 28; // points right
 const SPRITE_MUSIC = 29;
 const SPRITE_MARK = 30;
+const SPRITE_OFF = 32; // a slash
 
 /** @type {Record<string, HTMLCanvasElement>} by tile and palette */
 const tileCanvases = {};
