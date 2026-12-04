@@ -21,7 +21,8 @@ const MONSTER_HP = 30; // at level 1
 const MONSTER_DAMAGE = 10;
 const MONSTER_GROW = 0.09; // size grows with (level / start level) ** this
 const MONSTER_VERSION_GROW = 0.1; // and jumps this much for hard, twice for elite and legendary
-const MONSTER_DEAD = 0.4; // seconds
+const MONSTER_DEAD = 0.35; // seconds
+const MONSTER_DEAD_GROW = 0.2; // a killed monster inflates by this much of its size, faster towards the burst
 
 // Share of the time between attacks a hit monster stands still, so faster attacks can't hold it in place
 const MONSTER_PAUSE = 0.6;
@@ -152,7 +153,9 @@ class Monster extends Creature {
 
 		// The last one drops several sacks, so kill the strongest last
 		if (!this.hp) {
+			this.grow = 1 + MONSTER_DEAD_GROW * (1 - this.flash / MONSTER_DEAD) ** 2;
 			if (this.flash <= 0) {
+				this.size *= this.grow; // the burst starts from the inflated sprite
 				engineRemove(this);
 				burstDeath(this);
 				sound_explode.play();
