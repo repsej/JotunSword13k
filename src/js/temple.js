@@ -29,7 +29,7 @@ let templePage = 0; // Temple of Knowledge
 const KNOWLEDGE = MONSTERS.flatMap(([, , level], type) =>
 	MONSTER_VERSIONS.map((times, version) => [level * times, type, version])
 ).sort((a, b) => a[0] - b[0]);
-/** [time, all gold collected] on first entering each realm, in REVEAL_ORDER, for tuning */
+/** [time, all gold collected] on first entering each realm, in REVEAL_ORDER, then on winning */
 let templeLog = [];
 
 /** Screen pixels from the temple's centre, so the altar stands on its bottom edge */
@@ -131,6 +131,7 @@ function templePress() {
 /** The first visit to the Temple of Victory stops the clock, once the camera is there */
 function templeWin() {
 	localStorage[BEST_KEY] = min(localStorage[BEST_KEY] || 1e9, (player.won = player.time));
+	templeLog[GRID * GRID] = [player.won, playerGoldTotal()];
 	if (DEBUG) debugStatsLog();
 	WIN_NOTES.map((n, i) => sound_appear.playNotePure(n, 0, 1, audioContext.currentTime + i * WIN_NOTE_TIME));
 	const [x, y] = islandScreenToWorld(0, 0);
@@ -193,18 +194,22 @@ function templeTextDraw(ctx, s) {
 		if (t.win) {
 			hudText(ctx, "You won in " + templeTime(player.won), W / 2, s * 4, s / 2);
 			hudText(ctx, "Best time " + templeTime(localStorage[BEST_KEY]), W / 2, s * 5, s / 2);
-			// Saves from before the log have nulls for the realms entered then
-			templeLog.forEach(
-				(e, i) =>
-					e &&
-					hudText(
-						ctx,
-						"Realm " + (i + 1) + " " + templeTime(e[0]) + (e[1] + "").padStart(7) + " gold",
-						W / 2,
-						s * (6 + i * 0.6),
-						s * 0.4
-					)
-			);
+			hudText(ctx, STATS.map(([name], i) => name + " " + (player.lvl[i] + 1)).join(", "), W / 2, s * 6, s * 0.3);
+			// Each realm's end: entering the next, the last's winning. Saves from before the log have nulls for the realms
+			// entered then.
+			templeLog
+				.slice(1)
+				.forEach(
+					(e, i) =>
+						e &&
+						hudText(
+							ctx,
+							"Realm " + (i + 1) + " " + templeTime(e[0]) + (e[1] + "").padStart(7) + " gold",
+							W / 2,
+							s * (7 + i * 0.6),
+							s * 0.4
+						)
+				);
 		} else if (t.know) {
 			hudText(
 				ctx,

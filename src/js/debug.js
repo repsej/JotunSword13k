@@ -323,7 +323,9 @@ function debugRealmTarget(i) {
 function debugStatsLog() {
 	const text = [
 		"realm, entered (s), gold collected, minutes / target",
-		...templeLog.map((e, i) => e && [i + 1, Math.round(e[0]), e[1], debugRealmTarget(i)].join(", ")),
+		...templeLog
+			.slice(0, GRID * GRID)
+			.map((e, i) => e && [i + 1, Math.round(e[0]), e[1], debugRealmTarget(i)].join(", ")),
 		"won (s): " + Math.round(player.won) + ", played (s): " + Math.round(player.time) + ", gold: " + player.gold,
 		"levels: " + STATS.map(([name], i) => name + " " + (player.lvl[i] + 1)).join(", "),
 		"LAIR_LEVELS: " + LAIR_LEVELS.join(", ") + ", GOLD_SOFT: " + GOLD_SOFT,

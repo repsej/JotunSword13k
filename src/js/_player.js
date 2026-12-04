@@ -38,7 +38,7 @@ const STATS = [
 	["Movement", 0.3, 0.025, 3, 100], // screen sides per second
 	["Length", 1, 0.5, 4, 100], // of the sword
 	["Fury", 1.5, 0.1, 5, 100], // attacks per second
-	["Luck", 1, .5, 6, 100], // see GOLD_CHANCE
+	["Luck", 1, .2, 6, 100], // see GOLD_CHANCE
 	["Heal", 0, 0.5, 7, 100], // max health per second, in percent
 ];
 const STAT_STRENGTH = 0;
