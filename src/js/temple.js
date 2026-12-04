@@ -194,7 +194,6 @@ function templeTextDraw(ctx, s) {
 		if (t.win) {
 			hudText(ctx, "You won in " + templeTime(player.won), W / 2, s * 4, s / 2);
 			hudText(ctx, "Best time " + templeTime(localStorage[BEST_KEY]), W / 2, s * 5, s / 2);
-			hudText(ctx, STATS.map(([name], i) => name + " " + (player.lvl[i] + 1)).join(", "), W / 2, s * 6, s * 0.3);
 			// Each realm's end: entering the next, the last's winning. Saves from before the log have nulls for the realms
 			// entered then.
 			templeLog
@@ -206,10 +205,11 @@ function templeTextDraw(ctx, s) {
 							ctx,
 							"Realm " + (i + 1) + " " + templeTime(e[0]) + (e[1] + "").padStart(7) + " gold",
 							W / 2,
-							s * (7 + i * 0.6),
+							s * (6 + i * 0.6),
 							s * 0.4
 						)
 				);
+			hudText(ctx, STATS.map(([name], i) => name + " " + (player.lvl[i] + 1)).join(", "), W / 2, s * 11.5, s * 0.3);
 		} else if (t.know) {
 			hudText(
 				ctx,

@@ -1,9 +1,7 @@
 MUST TODO:
 
- - Fix the auto play
 
  - Maybe? drawTile should be centered ... would make a lot of positioning easier ... 
-
 
  - "const s = min(W, H) / 15;" ... why so many places?
 
@@ -12,9 +10,6 @@ MUST TODO:
 
  - Investigate: Are monsters also invulnerable for some time?  Should they be?  Does it hinder the effect of fury?
 
- - Is luck worth it?  I think not.
-
- - Win screen: Write end stats. 
 
  - Make wild mode better.  Your level matters more ... so everything is dangerous again ... maybe add a 1% chance of finding a monster to each lair where it can be ...
 
@@ -41,6 +36,8 @@ MAYBE:
 
 DONE:
 
+ - Win screen: Write end stats. 
+ - Fix the auto play
  - Make luck stronger
  - Realm: Write the "go to edge" text when all cleared.
  - Touch and mouse.  Click to enter.  No double click needed.  Just click the lair/home/temple to enter.
