@@ -166,7 +166,8 @@ class Player extends Creature {
 			const ty = cy - lift * spriteScale();
 			const target = islandScreenToWorld(cx, ty);
 
-			if (islandZoneRevealed(islandZoneAt(...target))) {
+			// The spot clicked, not the lifted target: near the top that's above the realm or the world
+			if (islandZoneRevealed(islandZoneAt(...islandScreenToWorld(cx, cy)))) {
 				this.target = this.mark = target;
 				if (click) this.dir = target[0] < this.x ? -1 : 1;
 				this.leave = leave;
