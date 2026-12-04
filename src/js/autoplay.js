@@ -8,8 +8,8 @@
 // takes detours to random spots and taps during zooms.
 // Replays: #seed in the URL, in a window of the same size, plays the same game again. The seed drives the bot's choices
 // and the game's Math.random (seedRandom, tools/autoplay_random.js), and every update is AUTOPLAY_DT long.
-// It plays over and over, each run on a freshly loaded page with a new seed, until a run fails (key 8 stops it after
-// this run). A failed run's seed stays in the URL, so a reload replays it.
+// It plays over and over, each run on a freshly loaded page with a new seed, until a run fails or 7 stops
+// it. A failed run's seed stays in the URL, so a reload replays it.
 // Only called behind `if (AUTOPLAY)`: on in the dev build and make zip-autoplay, stripped from make zip.
 
 const AUTOPLAY_SPEED = 20; // updates per frame
@@ -67,7 +67,6 @@ function autoplayListen() {
 	addEventListener(
 		"keydown",
 		(e) => {
-			if (e.keyCode == 56) delete sessionStorage[AUTOPLAY_LOOP_KEY]; // 8: no more runs
 			if (e.keyCode != 55) return;
 			e.stopPropagation();
 			if (autoplayOn) autoplayEnd("Stopped with 7");
