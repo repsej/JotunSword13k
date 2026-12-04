@@ -1,12 +1,20 @@
 MUST TODO:
 
- - Alternative keyboard control:  Always face the same way, action to turn around.
+ - Touch and mouse.  Click to enter.  No double click needed.  Just click the lair/home/temple to enter.
+
+ - Realm: Write the go to edge text when all cleared.
+
+ - Early game too confusing.  Start inside first realm.  No leaving until it is cleared.  Maybe?
+
+
 
 
  - The swing sound needs be played before the hit sound ... and then the ouch sound.  So you can hear all three ... 
  - Shot damage shall be randomized ... and gold ... and player dam.  50% - 150%
 
  - Investigate: Are monsters also invulnerable for some time?  Should they be?  Does it hinder the effect of fury?
+
+ - Is luck worth it?  I think not.
 
  - Win screen: Write end stats. 
 
@@ -33,6 +41,8 @@ MAYBE:
 ----------------------------------------------------------------------------------------
 
 DONE:
+
+ - Alternative keyboard control:  Always face the same way, action to turn around.
 
  - No no-shoot level in very first realm
  - Shoot levels (not no-shot) shall always have one shooter ... 
