@@ -21,7 +21,7 @@ const MONSTER_HP = 30; // at level 1
 const MONSTER_DAMAGE = 10;
 const MONSTER_GROW = 0.09; // size grows with (level / start level) ** this
 const MONSTER_VERSION_GROW = 0.1; // and jumps this much for hard, twice for elite and legendary
-const MONSTER_DEAD = 0.3; // seconds
+const MONSTER_DEAD = 0.4; // seconds
 
 // Share of the time between attacks a hit monster stands still, so faster attacks can't hold it in place
 const MONSTER_PAUSE = 0.6;
