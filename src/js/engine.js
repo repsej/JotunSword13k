@@ -24,6 +24,7 @@ let engineClick = 0;
 /** @type {number[] | 0} */
 let engineDrag = 0;
 let engineTouch = false;
+let engineHeld = false;
 let engineObjects = [];
 let engineLast = 0;
 /** Set by the title and the game @type {(() => void) | undefined} */
@@ -56,7 +57,10 @@ function engineInit(canvas) {
 	canvas.onpointerdown = (e) => {
 		engineClick = [e.x, e.y];
 		engineTouch = e.pointerType == "touch";
+		engineHeld = true;
 	};
+	// On the window, as the title uses the canvas's, and a release outside the canvas counts too
+	onpointerup = () => (engineHeld = false);
 	canvas.onpointermove = (e) => e.buttons && (engineDrag = [e.x, e.y]);
 	canvas.oncontextmenu = (e) => e.preventDefault(); // a long press would open it
 	canvas.ontouchstart = (e) => e.preventDefault(); // no iOS text selection, loupe or double-tap zoom

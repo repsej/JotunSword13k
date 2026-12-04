@@ -70,6 +70,10 @@ class Player extends Creature {
 		this.camZone = -1;
 		/** @type {Lair} 0 outside. Typed without the 0, so its properties can be read. */
 		this.lair = /** @type {any} */ (0);
+		/** @type {number[] | 0} the last target, for the cross */
+		this.mark = 0;
+		/** @type {number[] | 0 | false} the click, to act on arrival */
+		this.act = 0;
 
 		this.attackTime = 0;
 		this.swing = 0; // so a swing hits each monster only once
@@ -136,33 +140,37 @@ class Player extends Creature {
 		// While fighting the arrows keep the facing and Space turns around, so you can back away while hitting what's in front
 		if (dx && !autoAttack) this.dir = Math.sign(dx);
 		if (action && autoAttack) this.dir = -this.dir;
-		if (dx || dy) this.target = 0;
+		if (dx || dy) this.target = this.act = 0;
 
 		// Dragging keeps the facing, so you can walk around while hacking at a group of monsters
 		if (zooming) engineClick = engineDrag = 0;
 		const click = engineClick,
 			drag = engineDrag;
 		if (click || drag) {
-			const [sx, sy] = islandWorldToScreen(this.x, this.y);
 			const [cx, cy] = /** @type {number[]} */ (click || drag);
 			const m = EDGE_CLICK * min(W, H);
 			// Only a click on the edge leaves. A drag keeps it, as a tap jitters a little.
 			const leave = (click || this.leave) && this.place && (cx < m || cy < m || cx > W - m || cy > H - m);
-			// The feet walk to the click, but not when leaving
-			const lift = leave ? 0 : TILE_SIZE / 2 + (engineTouch ? TOUCH_LIFT : 0);
+			// A click acts on arrival: enters, or presses at the temple. A drag past half a tile cancels it, as a tap jitters.
+			const act = click
+				? !leave && !fighting && click
+				: this.act && Math.hypot(cx - this.act[0], cy - this.act[1]) < (spriteScale() * TILE_SIZE) / 2 && this.act;
+			// The feet walk to the click, but not when leaving or acting, so it arrives on what was clicked
+			const lift = leave || act ? 0 : TILE_SIZE / 2 + (engineTouch ? TOUCH_LIFT : 0);
 			const ty = cy - lift * spriteScale();
 			const target = islandScreenToWorld(cx, ty);
 
-			if (click && !fighting && Math.hypot(cx - sx, ty - sy) < spriteScale() * 8) action = true;
 			if (islandZoneRevealed(islandZoneAt(...target))) {
-				this.target = target;
+				this.target = this.mark = target;
 				if (click) this.dir = target[0] < this.x ? -1 : 1;
 				this.leave = leave;
+				this.act = act;
 				this.lift = lift;
 			}
 			engineClick = engineDrag = 0;
 		}
 
+		if (this.act && !this.target) ((action = true), (this.act = 0));
 		if (action) {
 			if (!fighting && this.attackTime <= 0) this.attack();
 			if (this.place == PLACE_OVERWORLD) {
@@ -179,7 +187,7 @@ class Player extends Creature {
 				this.x = (lairLit.x - PLAYER_LAIR_START / LAIR_ZOOM) * widthInPixels;
 				this.y = lairLit.y * heightInPixels;
 				this.dir = 1;
-				this.target = 0;
+				this.target = this.mark = 0;
 			}
 		}
 		this.attackWait -= dt;
@@ -285,8 +293,10 @@ class Player extends Creature {
 
 	draw(ctx) {
 		if (this.dying) return;
-		if (this.target) {
-			const [cx, cy] = islandWorldToScreen(...this.target),
+		// Stays while the touch or click is held, also after arriving
+		const mark = this.target || (engineHeld && this.mark);
+		if (mark) {
+			const [cx, cy] = islandWorldToScreen(...mark),
 				s = spriteScale() * TILE_SIZE;
 			// Red: leave the realm
 			drawTileCentred(

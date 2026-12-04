@@ -103,9 +103,9 @@ function autoplaySize() {
 	return spriteScale() * TILE_SIZE;
 }
 
-/** Feet to centre, in canvas pixels: a tap walks the feet to it, so the bot taps lower */
+/** Feet to centre, in canvas pixels: a tap in a lair walks the feet to it, so the bot taps lower. Elsewhere it acts. */
 function autoplayLift() {
-	return (TILE_SIZE / 2 + (engineTouch ? TOUCH_LIFT : 0)) * spriteScale();
+	return player.place == PLACE_LAIR && (TILE_SIZE / 2 + (engineTouch ? TOUCH_LIFT : 0)) * spriteScale();
 }
 
 /**

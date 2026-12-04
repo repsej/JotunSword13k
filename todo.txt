@@ -1,12 +1,7 @@
 MUST TODO:
 
- - Touch and mouse.  Click to enter.  No double click needed.  Just click the lair/home/temple to enter.
 
  - Realm: Write the go to edge text when all cleared.
-
- - Early game too confusing.  Start inside first realm.  No leaving until it is cleared.  Maybe?
-
-
 
 
  - The swing sound needs be played before the hit sound ... and then the ouch sound.  So you can hear all three ... 
@@ -24,6 +19,7 @@ MUST TODO:
 
 MAYBE:
 
+ - Maybe:  Early game too confusing.  Start inside first realm.  No leaving until it is cleared.
  - Win screen: Write upgrade sequence.  2A3B1A, etc  A=first temple (strength), etc.
 
  - After visiting knowledge your home could write more info: dps, etc.
@@ -42,6 +38,7 @@ MAYBE:
 
 DONE:
 
+ - Touch and mouse.  Click to enter.  No double click needed.  Just click the lair/home/temple to enter.
  - Alternative keyboard control:  Always face the same way, action to turn around.
 
  - No no-shoot level in very first realm
