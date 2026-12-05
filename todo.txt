@@ -1,13 +1,16 @@
 MUST TODO:
 
+ - Numbers rand in larger area
+
+ - Monstertypes: shooter, fast, tank, seeker ?  Shooter not per tile but per monster.
+
+ - Sound per sprite ?
 
  - Versionsnummer skal være lysere og større ... stå selvstændigt i hjørnet.	
 
 
  - Movement speed shall have a max that you never can reach ... you get closer and close ... but never.  So you can keep rising you level.
 
-
- - Monsters that heal when hit :)
 
  - Maybe randomize the whole game?  Random seed?  After first playthru?
 
@@ -34,7 +37,8 @@ MUST TODO:
 
 MAYBE:
 
- - Before monster explode make it its real color.
+ - Monsters that heal when hit :)
+
 
  - After visiting knowledge your home could write more info: dps, etc.
  - Remove all mentions of zone in code ... its a realm ! :)  (and zones as word could return for climate zones)
@@ -52,6 +56,9 @@ MAYBE:
 
 DONE:
 
+ - Tested in: chrome, safari, firefox (slugish?)
+
+ - Before monster explode make it its real color.
  - Bug: Temple of victory needs save you stats when you enter!
 
  - NAH: Win screen: Write upgrade sequence.  2A3B1A, etc  A=first temple (strength), etc.

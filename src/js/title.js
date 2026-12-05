@@ -88,7 +88,9 @@ function titleDraw() {
 	drawTile(ctx, SPRITE_LOGO, PAL_HIT, x, y, ls, 2);
 	ctx.globalAlpha = 1;
 
-	hudText(ctx, "Js13kGames 2027 by Jesper Rasmussen" + VERSION, W / 2, H * 0.75, s * 0.9, "center", "#aab");
+	hudText(ctx, "Js13kGames 2027 by Jesper Rasmussen", W / 2, H * 0.75, s * 0.9, "center", "#aab");
+	if (VERSION) hudText(ctx, VERSION, s * 3, H * 0.9, s * 2, "center");
+
 	if (localStorage[BEST_KEY]) hudText(ctx, "Best time " + templeTime(localStorage[BEST_KEY]), W / 2, H * 0.8, s);
 
 	hudText(ctx, "m - toggle music", W / 2, H - s * 1.2, s * 0.9, "center", "#aab");
