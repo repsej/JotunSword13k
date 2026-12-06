@@ -182,6 +182,7 @@ function autoplayRoll() {
 	const rng = autoplayRng;
 	autoplayInputCounts[(autoplayInput = rng.int(4))]++;
 	engineTouch = autoplayInput == 1;
+	engineKeyboard = autoplayInput == 3;
 	autoplayJitter = [rng.float(-1, 1) * AUTOPLAY_JITTER, rng.float(-1, 1) * AUTOPLAY_JITTER];
 	autoplayEdge = rng.int(4);
 	// Not in the Temple of Victory: a tap on its altar after the first would restart the game

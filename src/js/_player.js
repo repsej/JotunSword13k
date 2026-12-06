@@ -212,21 +212,14 @@ class Player extends Creature {
 					: SPRITE_PLAYER;
 
 		let leave = false;
-		const walking = this.target;
-		if (walking) {
+		if (this.target) {
 			let arrived;
 			[dx, dy, arrived] = this.stepToTarget(step);
 			leave = arrived && this.leave;
 		}
 		if (!zooming && engineKeyWasPressed(KEY_ESC)) leave = true;
 
-		const outside =
-			this.place >= PLACE_LAIR
-				? lairOutside(this.lair, this.x + dx, this.y + dy)
-				: this.place == PLACE_ZONE && islandZoneAt(this.x + dx, this.y + dy) != this.camZone;
-		// Only the keys walk out. A click walk stops at the edge: its target is lifted, so near the top it's off screen.
-		if (outside && walking && !leave) dx = dy = 0;
-		else if (leave || outside) {
+		if (leave) {
 			if (this.place >= PLACE_LAIR) this.leaveLair();
 			else if (this.place == PLACE_ZONE) {
 				this.place = PLACE_OVERWORLD;
@@ -237,10 +230,17 @@ class Player extends Creature {
 
 		const oldX = this.x;
 		const oldY = this.y;
+		// Walking never leaves: only Esc or a click on the screen edge does
+		const free = (x, y) =>
+			this.place >= PLACE_LAIR
+				? !lairOutside(this.lair, x, y)
+				: this.place
+					? islandZoneAt(x, y) == this.camZone
+					: islandZoneRevealed(islandZoneAt(x, y));
 
 		// Each axis separately, so you can slide along a border
-		if (islandZoneRevealed(islandZoneAt(this.x + dx, this.y))) this.x += dx;
-		if (islandZoneRevealed(islandZoneAt(this.x, this.y + dy))) this.y += dy;
+		if (free(this.x + dx, this.y)) this.x += dx;
+		if (free(this.x, this.y + dy)) this.y += dy;
 		if (this.x == oldX && this.y == oldY) this.target = 0;
 
 		// Waits for the camera, so the player sees it. The zoom tween ends exactly on GRID.
@@ -255,7 +255,7 @@ class Player extends Creature {
 
 	hint() {
 		if (islandZooming()) return;
-		const leave = "Move to screen edge to leave",
+		const leave = engineKeyboard ? "Press Esc to leave" : (engineTouch ? "Tap" : "Click") + " screen edge to leave",
 			price = this.place == PLACE_TEMPLE && templePrice(this.lair);
 		switch (this.place) {
 			case PLACE_OVERWORLD:

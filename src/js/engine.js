@@ -24,6 +24,7 @@ let engineClick = 0;
 /** @type {number[] | 0} */
 let engineDrag = 0;
 let engineTouch = false;
+let engineKeyboard = false; // the last input was a key, not a click or tap
 let engineHeld = false;
 let engineObjects = [];
 let engineLast = 0;
@@ -48,7 +49,7 @@ function engineInit(canvas) {
 		const key = ENGINE_KEYS[e.keyCode] || e.keyCode;
 		// Only arrows: Cmd + arrow goes back or forward in the browser. Other keys stay the browser's (F12, Cmd+R).
 		if (key >= KEY_LEFT && key <= KEY_DOWN) e.preventDefault();
-		engineKeys[key] = true;
+		engineKeys[key] = engineKeyboard = true;
 	});
 
 	onkeyup = (e) => (engineKeys[ENGINE_KEYS[e.keyCode] || e.keyCode] = false);
@@ -58,6 +59,7 @@ function engineInit(canvas) {
 		engineClick = [e.x, e.y];
 		engineTouch = e.pointerType == "touch";
 		engineHeld = true;
+		engineKeyboard = false;
 	};
 	// On the window, as the title uses the canvas's, and a release outside the canvas counts too
 	onpointerup = () => (engineHeld = false);

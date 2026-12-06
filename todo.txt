@@ -1,15 +1,18 @@
 MUST TODO:
 
- - Numbers rand print in larger area ? ... or center on monster ?  They often cover the face ... 
+ - Pick the shooters first!
 
- - Monstertypes: shooter, fast, tank, seeker ?  Shooter not per tile but per monster.
+ - Win: Player deaths count
+ - Win: Show time per realm.  And gold earned per realm?
 
- - Sound per sprite ?
+ - Numbers rand print in larger area ? ... or center on monster ?  They too often cover the face ... 
+
+ - Monster types: normal, shooter, 3-shooter, fast, tank, seeker ?  Type per monster - 
+
 
 
 
  - Movement speed shall have a max that you never can reach ... you get closer and close ... but never.  So you can keep rising you level.
-
 
  - Maybe randomize the whole game?  Random seed?  After first playthru?
 
@@ -54,6 +57,8 @@ MAYBE:
 ----------------------------------------------------------------------------------------
 
 DONE:
+
+ - Esc leave only for keyboard !!
 
  - Versionsnummer skal være lysere og større ... stå selvstændigt i hjørnet.	
  - Tested in: chrome, safari, firefox (slugish?)
