@@ -1,12 +1,11 @@
 MUST TODO:
 
- - Numbers rand in larger area
+ - Numbers rand print in larger area ? ... or center on monster ?  They often cover the face ... 
 
  - Monstertypes: shooter, fast, tank, seeker ?  Shooter not per tile but per monster.
 
  - Sound per sprite ?
 
- - Versionsnummer skal være lysere og større ... stå selvstændigt i hjørnet.	
 
 
  - Movement speed shall have a max that you never can reach ... you get closer and close ... but never.  So you can keep rising you level.
@@ -56,6 +55,7 @@ MAYBE:
 
 DONE:
 
+ - Versionsnummer skal være lysere og større ... stå selvstændigt i hjørnet.	
  - Tested in: chrome, safari, firefox (slugish?)
 
  - Before monster explode make it its real color.
