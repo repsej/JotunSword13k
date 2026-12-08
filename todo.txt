@@ -1,13 +1,15 @@
 MUST TODO:
 
- - Pick the shooters first!
+ - Player jump speed affected by movement.
+
+ - Pick the shooters first! 
 
  - Win: Player deaths count
- - Win: Show time per realm.  And gold earned per realm?
+ - Win:  Show stats per realm, not totals: time and gold earned per realm.
 
- - Numbers rand print in larger area ? ... or center on monster ?  They too often cover the face ... 
+ - Numbers rand print in larger area ? ... or center on monster ?  They too often cover the face & eyes ... maybe put them on the hit ?  So the player can move what they cover ?  Or, halfway between hit point and center of monster?  So they down overlap when hitting many at once?
 
- - Monster types: normal, shooter, 3-shooter, fast, tank, seeker ?  Type per monster - 
+ - Monster types: normal, shooter, 3-shooter, fast, tank, seeker ?  Set type per monster.
 
 
 
@@ -19,9 +21,10 @@ MUST TODO:
  - More shooters in the high high end
  - More monster variaty
  
- - Why eg. always the same monster in the bottom right of last realm? legendary sea demon
+ - Why eg. always the same monster in the bottom right of last realm? Dat legendary sea demon
 
- - Game slows down when leveling up fast ... why?
+ - First pick random low level monsters ... then level them up randomly until the sum is good
+
 
  - Maybe? drawTile should be centered ... would make a lot of positioning easier ... 
 
@@ -32,7 +35,6 @@ MUST TODO:
 
  - Investigate: Are monsters also invulnerable for some time?  Should they be?  Does it hinder the effect of fury?
 
-
  - Make wild mode better.  Your level matters more ... so everything is dangerous again ... maybe add a 1% chance of finding a monster to each lair where it can be ...
 
 ----------------------------------------------------------------------------------------
@@ -41,7 +43,6 @@ MAYBE:
 
  - Monsters that heal when hit :)
 
-
  - After visiting knowledge your home could write more info: dps, etc.
  - Remove all mentions of zone in code ... its a realm ! :)  (and zones as word could return for climate zones)
 
@@ -49,14 +50,14 @@ MAYBE:
  - Both temples and home should write what the levels mean.
 
  - When distibuting monster to lairs try make themes in lairs ... eg if two water lairs have the 4 water monster split between them ... maybe.
- - Generic monster hurt sound.
- - Feedback text: Have a queue for showing many messages one after the other.  The feedback shall show each message at least 1 second before showing the next ... queuing up messages if neccesary
-
- - First zone shall have all lairs found from the start.
 
 ----------------------------------------------------------------------------------------
 
 DONE:
+
+ - NAH: First zone shall have all lairs found from the start.
+ - NAH: Feedback text: Have a queue for showing many messages one after the other.  The feedback shall show each message at least 1 second before showing the next ... queuing up messages if neccesary
+ - Game slows down when leveling up fast ... why?  My strange keyboard!
 
  - Esc leave only for keyboard !!
 
