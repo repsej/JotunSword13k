@@ -56,7 +56,7 @@ class Creature {
 
 	/** @returns {number | boolean} */
 	barShown() {
-		return 1;
+		return this.hp > 0;
 	}
 
 	draw(ctx) {

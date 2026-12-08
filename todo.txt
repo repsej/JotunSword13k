@@ -1,14 +1,24 @@
 MUST TODO:
 
+
+ - More monster variaty
+ - More shooters in the high high end 
+ - Why eg. always the same monster in the bottom right of last realm? Dat legendary sea demon
+ - First pick random low level monsters ... then level them up randomly until the sum is good
+ - Pick the shooters first! 
+
+
+---
+
+
  - Player jump speed affected by movement.
 
- - Pick the shooters first! 
 
  - Win: Player deaths count
  - Win:  Show stats per realm, not totals: time and gold earned per realm.
 
-
  - Monster types: normal, shooter, 3-shooter, fast, tank, seeker ?  Set type per monster.
+
 
 
 
@@ -16,13 +26,6 @@ MUST TODO:
  - Movement speed shall have a max that you never can reach ... you get closer and close ... but never.  So you can keep rising you level.
 
  - Maybe randomize the whole game?  Random seed?  After first playthru?
-
- - More shooters in the high high end
- - More monster variaty
- 
- - Why eg. always the same monster in the bottom right of last realm? Dat legendary sea demon
-
- - First pick random low level monsters ... then level them up randomly until the sum is good
 
 
  - Maybe? drawTile should be centered ... would make a lot of positioning easier ... 
