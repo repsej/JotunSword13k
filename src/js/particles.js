@@ -12,9 +12,6 @@ const BURST_FADE = 0.3; // last share of a pixel's life
 const BURST_GRAVITY = 12; // sprite sizes per second squared
 const BURST_HIT = 10; // for a hit taking all the health
 
-const BURST_DEATH_ALL = 1; // experiment: every pixel of the sprite falls, not BURST_DEATH of them
-const BURST_DEATH = 12;
-const BURST_DEATH_HP = 4; // more each time max health doubles over MONSTER_HP
 const BURST_DEATH_REACH = 0.6; // times the monster's size
 const BURST_DEATH_HIGH = 1.2;
 
@@ -86,10 +83,7 @@ function burstHit(o, damage) {
 }
 
 function burstDeath(m) {
-	const n = BURST_DEATH + BURST_DEATH_HP * max(0, Math.log2(m.maxHp / MONSTER_HP));
-	engineAdd(
-		new Burst(m, m.pal, BURST_DEATH_ALL ? 0 : Math.round(n), BURST_DEATH_REACH * m.size, BURST_DEATH_HIGH * m.size)
-	);
+	engineAdd(new Burst(m, m.pal, 0, BURST_DEATH_REACH * m.size, BURST_DEATH_HIGH * m.size));
 }
 
 class Sparkle extends Effect {

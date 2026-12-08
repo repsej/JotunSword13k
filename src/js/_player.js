@@ -17,7 +17,6 @@ const PLAYER_DEATH = 1.5; // seconds
 const PLAYER_MARK = 0.6; // sprite sizes, the walk target mark
 const PLAYER_FRAME = 0.3; // seconds per frame, swapping between SPRITE_PLAYER and SPRITE_PLAYER_STEP (not auto attacking)
 const PLAYER_STEP_UP = 5; // sprite pixels, the player and the sword on the second frame
-const PLAYER_BURST = 60;
 const PLAYER_BURST_REACH = 1.5;
 const PLAYER_BURST_HIGH = 3;
 
@@ -105,7 +104,7 @@ class Player extends Creature {
 			this.attackTime = 0; // update stops here while dying, so the swing would keep hitting
 			this.tile = SPRITE_PLAYER;
 			sound_explode.play();
-			engineAdd(new Burst(this, this.pal, BURST_DEATH_ALL ? 0 : PLAYER_BURST, PLAYER_BURST_REACH, PLAYER_BURST_HIGH));
+			engineAdd(new Burst(this, this.pal, 0, PLAYER_BURST_REACH, PLAYER_BURST_HIGH));
 			// hudSay("You died");
 		}
 		if (this.dying) {
