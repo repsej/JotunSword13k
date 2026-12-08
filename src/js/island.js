@@ -145,7 +145,7 @@ function islandZooming() {
 }
 
 function camZoomTime() {
-	return max(CAM_ZOOM_MIN, (CAM_ZOOM_TIME * STATS[STAT_AGILITY][1]) / playerStat(STAT_AGILITY));
+	return max(CAM_ZOOM_MIN, (CAM_ZOOM_TIME * STATS[STAT_MOVEMENT][1]) / playerStat(STAT_MOVEMENT));
 }
 
 /** Played faster with a faster zoom, so it's higher and shorter */

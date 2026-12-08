@@ -43,7 +43,7 @@ const STATS = [
 ];
 const STAT_STRENGTH = 0;
 const STAT_HEALTH = 1;
-const STAT_AGILITY = 2;
+const STAT_MOVEMENT = 2;
 const STAT_REACH = 3;
 const STAT_HASTE = 4;
 const STAT_LUCK = 5;
@@ -119,7 +119,7 @@ class Player extends Creature {
 		this.hp = min(this.maxHp, this.hp + (this.maxHp * playerStat(STAT_HEALING) * dt) / 100);
 
 		const zooming = islandZooming();
-		const step = zooming ? 0 : creatureStep(playerStat(STAT_AGILITY), dt);
+		const step = zooming ? 0 : creatureStep(playerStat(STAT_MOVEMENT), dt);
 		const fighting = this.place == PLACE_LAIR;
 		const autoAttack = this.place == PLACE_LAIR && camZoomedToLair() && monstersAlive();
 
