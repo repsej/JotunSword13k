@@ -6,7 +6,7 @@ const FLOAT_WHITE = 0.15;
 const FLOAT_SIZE = 0.5; // sprite sizes
 const FLOAT_GOLD_SIZE = 0.3;
 const FLOAT_GOLD_TIME = 1.2;
-const FLOAT_SPREAD = 0.3; // so numbers from quick hits don't land on top of each other
+const FLOAT_SPREAD = 0.5; // so numbers from quick hits don't land on top of each other
 
 const HUD_TEXT = 1.3;
 // hudText modes
@@ -67,7 +67,7 @@ class FloatText extends Effect {
 			ctx,
 			this.text,
 			sx + s * this.ox,
-			sy - s * (0.5 + this.oy),
+			sy + s * this.oy,
 			s * this.size * (1 - f / 2),
 			"center",
 			this.time < FLOAT_WHITE ? "#fff" : this.colour,

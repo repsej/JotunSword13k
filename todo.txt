@@ -7,7 +7,6 @@ MUST TODO:
  - Win: Player deaths count
  - Win:  Show stats per realm, not totals: time and gold earned per realm.
 
- - Numbers rand print in larger area ? ... or center on monster ?  They too often cover the face & eyes ... maybe put them on the hit ?  So the player can move what they cover ?  Or, halfway between hit point and center of monster?  So they down overlap when hitting many at once?
 
  - Monster types: normal, shooter, 3-shooter, fast, tank, seeker ?  Set type per monster.
 
@@ -54,6 +53,8 @@ MAYBE:
 ----------------------------------------------------------------------------------------
 
 DONE:
+
+ - Float texts on monsters and with greater sprad. 
 
  - NAH: First zone shall have all lairs found from the start.
  - NAH: Feedback text: Have a queue for showing many messages one after the other.  The feedback shall show each message at least 1 second before showing the next ... queuing up messages if neccesary
