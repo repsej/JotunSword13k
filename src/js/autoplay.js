@@ -111,12 +111,12 @@ function autoplayFast(dt) {
 }
 
 function autoplaySize() {
-	return spriteScale() * TILE_SIZE;
+	return spriteSize();
 }
 
 /** Feet to centre, in canvas pixels: a tap walks the feet to it, so the bot taps lower */
 function autoplayLift() {
-	return (TILE_SIZE / 2 + (engineTouch ? TOUCH_LIFT : 0)) * spriteScale();
+	return ((TILE_SIZE / 2 + (engineTouch ? TOUCH_LIFT : 0)) * spriteSize()) / TILE_SIZE;
 }
 
 /**
@@ -166,12 +166,12 @@ function autoplayTapPlayer() {
 function autoplayLeave() {
 	if (autoplayInput == 3) return autoplayPress(KEY_ESC);
 	const [px, py] = islandWorldToScreen(player.x, player.y),
-		e = (EDGE_CLICK * min(W, H)) / 2;
+		e = (EDGE_CLICK * screenShortSide) / 2;
 	engineClick = [
 		[e, py],
-		[W - e, py],
+		[screenWidth - e, py],
 		[px, e],
-		[px, H - e],
+		[px, screenHeight - e],
 	][autoplayEdge];
 }
 
@@ -187,7 +187,7 @@ function autoplayRoll() {
 	autoplayEdge = rng.int(4);
 	// Not in the Temple of Victory: a tap on its altar after the first would restart the game
 	if (!autoplayDetour && !player.lair.win && rng.float() < AUTOPLAY_DETOUR) {
-		autoplayDetour = [rng.float(W), rng.float(H)];
+		autoplayDetour = [rng.float(screenWidth), rng.float(screenHeight)];
 		autoplayDetourEnd = player.time + AUTOPLAY_DETOUR_TIME;
 		autoplayDetours++;
 	}
@@ -220,7 +220,7 @@ function autoplayTick() {
 	if (islandZooming()) {
 		// The player ignores taps while zooming
 		if (autoplayRng.float() < AUTOPLAY_ZOOM_TAP) {
-			engineClick = [autoplayRng.float(W), autoplayRng.float(H)];
+			engineClick = [autoplayRng.float(screenWidth), autoplayRng.float(screenHeight)];
 			autoplayZoomTaps++;
 		}
 		return;
@@ -361,8 +361,8 @@ function autoplayEnd(result) {
 }
 
 function autoplayDraw() {
-	const s = min(W, H) / 40;
+	const s = screenShortSide / 40;
 	(autoplayOn ? ["Autoplay x" + AUTOPLAY_SPEED + ": " + autoplayStatus] : autoplayReport).forEach((line, i) =>
-		hudText(line, s, H - s * (autoplayOn ? 5 : 19 - i * 1.2), s, "left", i ? "#fff" : "#ff0")
+		hudText(line, s, screenHeight - s * (autoplayOn ? 5 : 19 - i * 1.2), s, "left", i ? "#fff" : "#ff0")
 	);
 }

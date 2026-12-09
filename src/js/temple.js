@@ -34,7 +34,7 @@ let templeLog = [];
 
 /** Screen pixels from the temple's centre, so the altar stands on its bottom edge */
 function templeAltarDown() {
-	return (TEMPLE_SIZE * min(W, H) - ALTAR_SIZE * spriteScale() * TILE_SIZE) / 2;
+	return (TEMPLE_SIZE * screenShortSide - ALTAR_SIZE * spriteSize()) / 2;
 }
 
 /** step: the realm's place in REVEAL_ORDER. The last realm has the Temple of Victory. */
@@ -112,7 +112,7 @@ function templeButtons(t) {
 /** Screen position: on the temple's bottom edge */
 function templeButtonSpot(t, place) {
 	const [sx, sy] = islandWorldToScreen(t.x * widthInPixels, t.y * heightInPixels);
-	return [sx + place * TEMPLE_ARROW * min(W, H), sy + templeAltarDown()];
+	return [sx + place * TEMPLE_ARROW * screenShortSide, sy + templeAltarDown()];
 }
 
 function templeButtonsFind() {
@@ -120,7 +120,7 @@ function templeButtonsFind() {
 	templeLit =
 		templeButtons(player.lair).findIndex(([, place, usable]) => {
 			const [x, y] = templeButtonSpot(player.lair, place);
-			return usable && Math.hypot(x - px, y - py) / spriteScale() / TILE_SIZE < LAIR_NEAR;
+			return usable && Math.hypot(x - px, y - py) / spriteSize() < LAIR_NEAR;
 		}) + 1;
 }
 
@@ -167,7 +167,7 @@ function templeButtonsDraw() {
 						? PAL_YELLOW
 						: t.pal,
 				...templeButtonSpot(t, place),
-				ALTAR_SIZE * spriteScale() * TILE_SIZE,
+				ALTAR_SIZE * spriteSize(),
 				place || 1
 			)
 		);
@@ -177,22 +177,22 @@ function templeButtonsDraw() {
 function templeTextDraw(s) {
 	const t = player.lair;
 	if (player.place == PLACE_HOME && camZoomedToLair()) {
-		hudText("Home", W / 2, s * 2.5, s * 0.8);
+		hudText("Home", screenWidth / 2, s * 2.5, s * 0.8);
 		// Realms are revealed in order, so there are no gaps
 		// The font is monospaced, so padded lines make columns
 		STATS.forEach(([name, , , realm], i) => {
 			if (zones[REVEAL_ORDER[realm - 1]].revealed)
-				hudText(name.padEnd(9) + (player.lvl[i] + 1 + "").padStart(4), W / 2, s * (3.8 + i * 0.7), s / 2);
+				hudText(name.padEnd(9) + (player.lvl[i] + 1 + "").padStart(4), screenWidth / 2, s * (3.8 + i * 0.7), s / 2);
 		});
 		const [x, y] = templeButtonSpot(t, 0);
 		hudText("Music " + (musicOn ? "ON" : "OFF"), x, y - s * 1.2, s / 2);
 	} else if (player.place == PLACE_TEMPLE && camZoomedToLair()) {
 		if (t.win && !player.won) return; // until templeWin, after the zoom: no best time may exist yet
 		// Higher in the Temple of Knowledge, above its monster boxes
-		hudText("Temple of " + t.name, W / 2, s * (t.know ? 2.3 : 3), s * 0.8);
+		hudText("Temple of " + t.name, screenWidth / 2, s * (t.know ? 2.3 : 3), s * 0.8);
 		if (t.win) {
-			hudText("You won in " + templeTime(player.won), W / 2, s * 4, s / 2);
-			hudText("Best time " + templeTime(localStorage[BEST_KEY]), W / 2, s * 5, s / 2);
+			hudText("You won in " + templeTime(player.won), screenWidth / 2, s * 4, s / 2);
+			hudText("Best time " + templeTime(localStorage[BEST_KEY]), screenWidth / 2, s * 5, s / 2);
 			// Each realm's end: entering the next, the last's winning. Saves from before the log have nulls for the realms
 			// entered then.
 			templeLog
@@ -202,7 +202,7 @@ function templeTextDraw(s) {
 						e &&
 						hudText(
 							"Realm " + (i + 1) + " " + templeTime(e[0]) + (e[1] + "").padStart(7) + " gold",
-							W / 2,
+							screenWidth / 2,
 							s * (6 + i * 0.6),
 							s * 0.4
 						)
@@ -210,7 +210,7 @@ function templeTextDraw(s) {
 			// The levels on winning. Saves that won before they were logged show NaN.
 			hudText(
 				STATS.map(([name], i) => name + " " + (templeLog[GRID * GRID]?.[i + 2] + 1)).join(", "),
-				W / 2,
+				screenWidth / 2,
 				s * 11.5,
 				s * 0.3
 			);
@@ -220,7 +220,7 @@ function templeTextDraw(s) {
 					KNOWLEDGE.filter(([, type, version]) => (player.killed[type] >> version) & 1).length +
 					" / " +
 					KNOWLEDGE.length,
-				W / 2,
+				screenWidth / 2,
 				s * 3.1,
 				s * 0.4
 			);
@@ -229,7 +229,7 @@ function templeTextDraw(s) {
 			// One cell per monster, KNOWLEDGE_GAP square, its box near the top and its name below
 			engineCtx.fillStyle = "#333";
 			engineCtx.fillRect(
-				W / 2 - (s * KNOWLEDGE_GAP * KNOWLEDGE_COLUMNS) / 2,
+				screenWidth / 2 - (s * KNOWLEDGE_GAP * KNOWLEDGE_COLUMNS) / 2,
 				s * (KNOWLEDGE_TOP - KNOWLEDGE_BOX / 2 - KNOWLEDGE_MARGIN),
 				s * KNOWLEDGE_GAP * KNOWLEDGE_COLUMNS,
 				(s * KNOWLEDGE_GAP * KNOWLEDGE_PAGE) / KNOWLEDGE_COLUMNS
@@ -242,7 +242,7 @@ function templeTextDraw(s) {
 							tile,
 							floor((engineLast / 1000) * monsterDanceRate(tile, speed) + i) % 2 ? -1 : 1
 						),
-						x = W / 2 + s * KNOWLEDGE_GAP * ((i % KNOWLEDGE_COLUMNS) - (KNOWLEDGE_COLUMNS - 1) / 2),
+						x = screenWidth / 2 + s * KNOWLEDGE_GAP * ((i % KNOWLEDGE_COLUMNS) - (KNOWLEDGE_COLUMNS - 1) / 2),
 						y = s * (KNOWLEDGE_TOP + KNOWLEDGE_GAP * floor(i / KNOWLEDGE_COLUMNS)),
 						box = s * KNOWLEDGE_BOX;
 					engineCtx.fillStyle = "#666";
@@ -263,8 +263,8 @@ function templeTextDraw(s) {
 				}
 			);
 		} else {
-			hudText("Level " + (player.lvl[t.stat] + 1), W / 2, s * 4, s / 2);
-			hudText("Donate " + templePrice(t) + " gold to level up.", W / 2, s * 5, s / 2);
+			hudText("Level " + (player.lvl[t.stat] + 1), screenWidth / 2, s * 4, s / 2);
+			hudText("Donate " + templePrice(t) + " gold to level up.", screenWidth / 2, s * 5, s / 2);
 		}
 	}
 }

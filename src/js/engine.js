@@ -12,6 +12,8 @@ const TURN_DARK = 0.85; // the game dimmed behind "Turn screen"
 // WASD walk too, and ZQSD for French keyboards (keyCodes follow the letter, not the key's place): W Z, A Q, S, D
 const ENGINE_KEYS = { 87: KEY_UP, 90: KEY_UP, 65: KEY_LEFT, 81: KEY_LEFT, 83: KEY_DOWN, 68: KEY_RIGHT };
 
+let screenWidth, screenHeight, screenShortSide; // canvas pixels
+
 /** @type {HTMLCanvasElement} */
 let engineCanvas;
 /** @type {CanvasRenderingContext2D} */
@@ -73,8 +75,9 @@ function engineKeyWasPressed(key) {
 }
 
 function engineResize() {
-	engineCanvas.width = innerWidth;
-	engineCanvas.height = innerHeight;
+	screenWidth = engineCanvas.width = innerWidth;
+	screenHeight = engineCanvas.height = innerHeight;
+	screenShortSide = min(screenWidth, screenHeight);
 	engineCtx.imageSmoothingEnabled = false; // reset by every canvas resize
 }
 
@@ -96,7 +99,7 @@ function engineUpdate(dt) {
 function engineLoop(time) {
 	const dt = AUTOPLAY && autoplayOn ? AUTOPLAY_DT : min(time - engineLast, 50), // so slow frames don't skip tweens
 		// Portrait is too narrow to fight in: the sword only hits to the sides. Off in debug, for tall dev windows.
-		turn = !DEBUG && H > W,
+		turn = !DEBUG && screenHeight > screenWidth,
 		paused = turn || (DEBUG && debugPause());
 	// Paused, the clock stands still too, so blinking stops
 	if (!paused) {
@@ -113,21 +116,21 @@ function engineLoop(time) {
 	if (dark) {
 		engineCtx.globalAlpha = dark;
 		engineCtx.fillStyle = "#000";
-		engineCtx.fillRect(0, 0, engineCanvas.width, engineCanvas.height);
+		engineCtx.fillRect(0, 0, screenWidth, screenHeight);
 		engineCtx.globalAlpha = 1;
 	}
 
-	if (turn) hudText("Turn screen", W / 2, H / 2, W / 12);
+	if (turn) hudText("Turn screen", screenWidth / 2, screenHeight / 2, screenWidth / 12);
 	if (AUTOPLAY) autoplayDraw();
 	//if (DEBUG) debugFps();
 	if (DEBUG)
 		hudText(
-			"1 tables, 2 stats, 3 win, 4 log, 5 voices, 6 music, 7 autoplay on/off, P pause",
-			W / 2,
-			min(W, H) / 30,
-			min(W, H) / 60
+			"1 tables, 2 stats, 3 win, 4 log, 5 voices, 7 autoplay on/off, P pause",
+			screenWidth / 2,
+			screenShortSide / 30,
+			screenShortSide / 60
 		);
-	if (DEBUG && debugPaused) hudText("PAUSE", W / 2, H / 2, min(W, H) / 10);
+	if (DEBUG && debugPaused) hudText("PAUSE", screenWidth / 2, screenHeight / 2, screenShortSide / 10);
 
 	if (!paused) musicUpdate();
 

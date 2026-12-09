@@ -16,7 +16,7 @@ concatenate src/js/*.js → inline numeric constants → uglify-js (also renamin
 - **All source files are concatenated into one script.** No modules and no bundler: everything is a global in one
   scope, which is exactly what `uglify --mangle --toplevel` wants to rename.
 - **uglify** runs with `--compress unsafe,passes=3 --define DEBUG=false --mangle --toplevel`. `DEBUG=false` strips
-  every `if (DEBUG)` block, so the debug tools (cheats, music audition, balance tables) cost nothing in the zip.
+  every `if (DEBUG)` block, so the debug tools (cheats, balance tables) cost nothing in the zip.
 - **roadroller** (`-D -O2` normally, `-OO` with a 10-minute search for the final build) packs the JS far better than
   zip alone does.
 - **One file in the zip.** The roadrolled JS is pasted into a hand-minified `index.html` that ends with an open

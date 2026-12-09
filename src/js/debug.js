@@ -360,7 +360,7 @@ function debugStatsToggle() {
 
 /** On the map, found or not: the lairs that want no shooters (wild mode wants them everywhere) */
 function debugNoShootDraw(fade) {
-	const s = spriteScale() * TILE_SIZE;
+	const s = spriteSize();
 	engineCtx.globalAlpha = fade;
 	for (const l of lairs)
 		if (!l.temple && !l.shooters) {
@@ -499,7 +499,7 @@ function debugFps() {
 		debugFrames = 0;
 		debugFpsTime = now;
 	}
-	const h = min(W, H) / 20;
+	const h = screenShortSide / 20;
 	engineCtx.font = h * 0.8 + "px monospace";
 	engineCtx.textAlign = "left";
 	engineCtx.fillStyle = "#000a";

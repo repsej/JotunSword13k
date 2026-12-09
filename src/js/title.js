@@ -59,7 +59,6 @@ function titleStart() {
 }
 
 function titleDraw() {
-	// Sets W and H too, so the turn-screen check in engineLoop sees the title's size
 	islandSize();
 	const t = engineLast / 1000;
 
@@ -75,10 +74,10 @@ function titleDraw() {
 	drawPixels(img);
 	engineCtx.globalAlpha = 1;
 
-	const s = floor(min(W / 40, H / 30));
+	const s = floor(min(screenWidth / 40, screenHeight / 30));
 	const ls = s * (1 + titleAnim.boom / 2);
-	const x = W / 2,
-		y = H * 0.4,
+	const x = screenWidth / 2,
+		y = screenHeight * 0.4,
 		size = TILE_SIZE * ls;
 
 	drawTile(SPRITE_LOGO, PAL_BLACK, x + ls / 2, y + ls / 2, size, 1, 1, 2);
@@ -88,16 +87,17 @@ function titleDraw() {
 	drawTile(SPRITE_LOGO, PAL_HIT, x, y, size, 1, 1, 2);
 	engineCtx.globalAlpha = 1;
 
-	hudText("Js13kGames 2027 by Jesper Rasmussen", W / 2, H * 0.75, s * 0.9, "center", "#aab");
-	if (VERSION) hudText(VERSION, s * 3, H * 0.9, s * 2, "center");
+	hudText("Js13kGames 2027 by Jesper Rasmussen", screenWidth / 2, screenHeight * 0.75, s * 0.9, "center", "#aab");
+	if (VERSION) hudText(VERSION, s * 3, screenHeight * 0.9, s * 2, "center");
 
-	if (localStorage[BEST_KEY]) hudText("Best time " + templeTime(localStorage[BEST_KEY]), W / 2, H * 0.8, s);
+	if (localStorage[BEST_KEY])
+		hudText("Best time " + templeTime(localStorage[BEST_KEY]), screenWidth / 2, screenHeight * 0.8, s);
 
-	hudText("m - toggle music", W / 2, H - s * 1.2, s * 0.9, "center", "#aab");
+	hudText("m - toggle music", screenWidth / 2, screenHeight - s * 1.2, s * 0.9, "center", "#aab");
 	if (DEBUG) {
-		hudText(titleDebugClear, W / 2, H - s * 4, s * 0.9, "center", "#aab");
-		hudText(titleDebugOpenAll, W / 2, H - s * 2.6, s * 0.9, "center", "#aab");
+		hudText(titleDebugClear, screenWidth / 2, screenHeight - s * 4, s * 0.9, "center", "#aab");
+		hudText(titleDebugOpenAll, screenWidth / 2, screenHeight - s * 2.6, s * 0.9, "center", "#aab");
 	}
 
-	if (t % 1 < 0.7) hudText(titleText, W / 2, H * 0.88, s * 1.2);
+	if (t % 1 < 0.7) hudText(titleText, screenWidth / 2, screenHeight * 0.88, s * 1.2);
 }

@@ -60,9 +60,8 @@ class Burst extends Effect {
 
 	draw() {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y),
-			p = spriteScale(),
-			s = p * TILE_SIZE,
-			w = p * this.size; // as big as the sprite's pixels
+			s = spriteSize(),
+			w = (s * this.size) / TILE_SIZE; // as big as the sprite's pixels
 		for (const [x0, y0, x, y, colour, land, life] of this.parts) {
 			const t = min(1, this.time / life),
 				f = min(this.time, land),
@@ -99,7 +98,7 @@ class Sparkle extends Effect {
 	}
 
 	draw() {
-		const p = spriteScale();
+		const p = spriteSize() / TILE_SIZE;
 		engineCtx.fillStyle = "#fff";
 		for (const [x, y, start] of this.parts) {
 			const t = (this.time - start) / SPARKLE_LIFE;
@@ -113,6 +112,6 @@ class Sparkle extends Effect {
 }
 
 function sparkleLair(l) {
-	const s = (SPARKLE_LAIR * spriteScale() * TILE_SIZE) / pixelSize / cam.zoom;
+	const s = (SPARKLE_LAIR * spriteSize()) / pixelSize / cam.zoom;
 	engineAdd(new Sparkle(l.x * widthInPixels - s / 2, l.y * heightInPixels - s / 2, s, s, ZONE_FADE_MS / 1000));
 }

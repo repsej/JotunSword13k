@@ -52,9 +52,9 @@ function playerStat(i) {
 	return STATS[i][1] + STATS[i][2] * player.lvl[i];
 }
 
-/** Canvas pixels per sprite pixel. Stops growing at the realm view. */
-function spriteScale() {
-	return (PLAYER_SIZE * min(W, H) * (min(cam.zoom, GRID) + GRID)) / (2 * GRID) / TILE_SIZE;
+/** Canvas pixels per tile. Stops growing at the realm view. */
+function spriteSize() {
+	return (PLAYER_SIZE * screenShortSide * (min(cam.zoom, GRID) + GRID)) / (2 * GRID);
 }
 
 /** What's left and what the temples got, worked out from the levels so it survives a reload */
@@ -65,7 +65,7 @@ function playerGoldTotal() {
 /** Screen position of the player's feet: they walk to the click, and find lairs and temple buttons */
 function playerFeet() {
 	const [x, y] = islandWorldToScreen(player.x, player.y);
-	return [x, y + (spriteScale() * TILE_SIZE) / 2];
+	return [x, y + spriteSize() / 2];
 }
 
 class Player extends Creature {
@@ -128,13 +128,12 @@ class Player extends Creature {
 		if (AUTOPLAY) autoplayTick(); // before the keys are read
 		let action = !zooming && engineKeyWasPressed(KEY_SPACE);
 
-		// The keys 1-6
+		// The keys 1-5
 		if (DEBUG && engineKeyWasPressed(49)) debugTablesNext();
 		if (DEBUG && engineKeyWasPressed(50)) debugStatsToggle();
 		if (DEBUG && engineKeyWasPressed(51)) debugWin();
 		if (DEBUG && engineKeyWasPressed(52)) debugStatsLog();
 		if (DEBUG && engineKeyWasPressed(53)) debugVoicesToggle();
-		if (DEBUG && engineKeyWasPressed(54)) debugMusicToggle();
 
 		if (engineKeyWasPressed(KEY_M)) musicToggle();
 		const keys = engineKeys;
@@ -153,16 +152,17 @@ class Player extends Creature {
 			drag = engineDrag;
 		if (click || drag) {
 			const [cx, cy] = /** @type {number[]} */ (click || drag);
-			const m = EDGE_CLICK * min(W, H);
+			const m = EDGE_CLICK * screenShortSide;
 			// Only a click on the edge leaves. A drag keeps it, as a tap jitters a little.
-			const leave = (click || this.leave) && this.place && (cx < m || cy < m || cx > W - m || cy > H - m);
+			const leave =
+				(click || this.leave) && this.place && (cx < m || cy < m || cx > screenWidth - m || cy > screenHeight - m);
 			// A click acts on arrival: enters, or presses at the temple. A drag past half a tile cancels it, as a tap jitters.
 			const act = click
 				? !leave && !fighting && click
-				: this.act && Math.hypot(cx - this.act[0], cy - this.act[1]) < (spriteScale() * TILE_SIZE) / 2 && this.act;
+				: this.act && Math.hypot(cx - this.act[0], cy - this.act[1]) < spriteSize() / 2 && this.act;
 			// The feet walk to the click, but not when leaving
 			const lift = leave ? 0 : TILE_SIZE / 2 + (engineTouch ? TOUCH_LIFT : 0);
-			const ty = cy - lift * spriteScale();
+			const ty = cy - (lift * spriteSize()) / TILE_SIZE;
 			const target = islandScreenToWorld(cx, ty);
 
 			// The spot clicked, not the lifted target: near the top that's above the realm or the world
@@ -312,7 +312,7 @@ class Player extends Creature {
 		const mark = this.target || (engineHeld && this.mark);
 		if (mark) {
 			const [cx, cy] = islandWorldToScreen(...mark),
-				s = spriteScale() * TILE_SIZE;
+				s = spriteSize();
 			// Red: leave the realm
 			drawTile(
 				SPRITE_MARK,

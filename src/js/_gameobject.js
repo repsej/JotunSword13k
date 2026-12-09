@@ -28,7 +28,7 @@ class Creature {
 	distance(o, reach = 0) {
 		const [x1, y1] = islandWorldToScreen(this.x, this.y);
 		const [x2, y2] = islandWorldToScreen(o.x, o.y);
-		const s = spriteScale() * TILE_SIZE;
+		const s = spriteSize();
 		return Math.hypot(x2 - x1 - this.dir * reach * s, y2 - y1) / s;
 	}
 
@@ -61,7 +61,7 @@ class Creature {
 
 	draw() {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y);
-		const s = spriteScale() * this.size;
+		const s = (spriteSize() * this.size) / TILE_SIZE;
 
 		engineCtx.save();
 		engineCtx.translate(Math.round(sx), Math.round(sy));
@@ -97,5 +97,5 @@ function creatureGrow(size, max, first, value) {
 
 /** World pixels this frame. speed: screen sides per second, at every zoom. */
 function creatureStep(speed, dt) {
-	return (speed * min(W, H) * dt) / pixelSize / cam.zoom;
+	return (speed * screenShortSide * dt) / pixelSize / cam.zoom;
 }

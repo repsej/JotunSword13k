@@ -3,7 +3,6 @@
 const CAM_ZOOM_TIME = 1000; // ms at Movement level 1, shorter with more: it's the player moving
 const CAM_ZOOM_MIN = 200;
 
-let W, H;
 let widthInPixels, heightInPixels;
 let pixelSize; // screen pixels per island pixel, whole so they stay crisp
 
@@ -337,7 +336,7 @@ let lightMapKey = "";
 let lightMapW, lightMapH, lightMapMargin;
 
 function lightMapSettingsKey() {
-	return [W, H, seed].join(); // after tweaking a setting from the console, call buildLightMap()
+	return [screenWidth, screenHeight, seed].join(); // after tweaking a setting from the console, call buildLightMap()
 }
 
 function buildLightMap() {
@@ -423,13 +422,11 @@ function drawPixels(img) {
 	engineCtx.drawImage(islandCanvas, 0, 0, img.width * pixelSize, img.height * pixelSize);
 }
 
-/** From the canvas, also on the title screen */
+/** Also on the title screen, for its fog */
 function islandSize() {
-	W = engineCanvas.width;
-	H = engineCanvas.height;
-	pixelSize = max(1, Math.round(min(W, H) / ISLAND_PIXELS));
-	widthInPixels = W / pixelSize;
-	heightInPixels = H / pixelSize;
+	pixelSize = max(1, Math.round(screenShortSide / ISLAND_PIXELS));
+	widthInPixels = screenWidth / pixelSize;
+	heightInPixels = screenHeight / pixelSize;
 }
 
 // Called from the title screen too, so the first game frame isn't slow

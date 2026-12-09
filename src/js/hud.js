@@ -61,7 +61,7 @@ class FloatText extends Effect {
 
 	draw() {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y),
-			s = spriteScale() * TILE_SIZE,
+			s = spriteSize(),
 			f = clamp((2 * this.time) / this.life - 1);
 		engineCtx.globalAlpha = 1 - f;
 		hudText(
@@ -78,22 +78,22 @@ class FloatText extends Effect {
 }
 
 function hudDraw() {
-	const s = min(W, H) / 15; // icon size
+	const icon = screenShortSide / 15;
 	if (!musicOn) {
-		drawTile(SPRITE_MUSIC, PAL_BROWN, s, s, s);
-		drawTile(SPRITE_OFF, PAL_RED, s, s * 1.2, s);
+		drawTile(SPRITE_MUSIC, PAL_BROWN, icon, icon, icon);
+		drawTile(SPRITE_OFF, PAL_RED, icon, icon * 1.2, icon);
 	}
 	if (!player) return;
-	const dropShadow = s / 10;
+	const dropShadow = icon / 10;
 
-	drawTile(SPRITE_GOLD, PAL_BLACK, W - s + dropShadow, s + dropShadow, s);
-	drawTile(SPRITE_GOLD, PAL_GOLD, W - s, s, s);
+	drawTile(SPRITE_GOLD, PAL_BLACK, screenWidth - icon + dropShadow, icon + dropShadow, icon);
+	drawTile(SPRITE_GOLD, PAL_GOLD, screenWidth - icon, icon, icon);
 
-	hudText(player.gold, W - s * 1.7, s * 1.4, s * 0.8, "right");
-	if (player.won) hudText("WILD", s / 2, H - s / 2, s * 0.8, "left");
+	hudText(player.gold, screenWidth - icon * 1.7, icon * 1.4, icon * 0.8, "right");
+	if (player.won) hudText("WILD", icon / 2, screenHeight - icon / 2, icon * 0.8, "left");
 
 	templeButtonsDraw();
-	templeTextDraw(s);
+	templeTextDraw(icon);
 
-	hudText(hudMessage, W / 2, H - s * 0.8, s / 2);
+	hudText(hudMessage, screenWidth / 2, screenHeight - icon * 0.8, icon / 2);
 }

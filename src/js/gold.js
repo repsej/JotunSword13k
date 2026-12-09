@@ -22,7 +22,7 @@ class Gold extends Creature {
 	 * @param {number} i sack number: 0 lands where the monster died, later ones further out
 	 */
 	constructor(m, i) {
-		const s = (spriteScale() * TILE_SIZE * GOLD_SPREAD * Math.sqrt(i)) / pixelSize / cam.zoom;
+		const s = (spriteSize() * GOLD_SPREAD * Math.sqrt(i)) / pixelSize / cam.zoom;
 		super(m.x + (random() - 0.5) * s, m.y + (random() - 0.5) * s, SPRITE_GOLD, PAL_GOLD);
 		this.dir = -1; // unflipped
 		this.amount = goldAmount(m.level);

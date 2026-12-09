@@ -197,7 +197,7 @@ function lairsFind() {
 	let over = 0;
 	for (const l of lairs) {
 		const [sx, sy] = islandWorldToScreen(l.x * widthInPixels, l.y * heightInPixels);
-		const d = Math.hypot(sx - px, sy - py) / spriteScale() / TILE_SIZE;
+		const d = Math.hypot(sx - px, sy - py) / spriteSize();
 		if (d < LAIR_FIND) {
 			over = l;
 			if (!l.found) {
@@ -254,7 +254,7 @@ function lairLeave() {
 }
 
 function lairsDraw() {
-	const s = spriteScale() * TILE_SIZE,
+	const s = spriteSize(),
 		fade = clamp(1 - Math.abs(cam.zoom - GRID)); // only in the realm view
 	for (const l of lairs)
 		if (l.found) {
@@ -263,7 +263,7 @@ function lairsDraw() {
 			// fades out, a temple stays as the background.
 			const into = l == lairIn && cam.zoom > GRID,
 				grow = Math.log(cam.zoom / GRID) / Math.log(LAIR_ZOOM / GRID),
-				z = into ? s * (l.temple ? (TEMPLE_SIZE * min(W, H)) / s : LAIR_GROW) ** grow : s;
+				z = into ? s * (l.temple ? (TEMPLE_SIZE * screenShortSide) / s : LAIR_GROW) ** grow : s;
 			engineCtx.globalAlpha = into ? (l.temple ? 1 : clamp(2 - 2 * grow)) : fade;
 			drawTile(
 				l.home ? SPRITE_HOME : l.temple ? SPRITE_TEMPLE : SPRITE_LAIR,
