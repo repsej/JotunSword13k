@@ -103,17 +103,7 @@ function debugTable(name, heads, makeRows, sortCol, color = () => "#000", button
 }
 
 function debugSprite(type, version) {
-	const draw = (pal) => {
-		const c = document.createElement("canvas");
-		c.width = c.height = TILE_SIZE;
-		const ctx = /** @type {CanvasRenderingContext2D} */ (c.getContext("2d"));
-		drawTile(ctx, MONSTERS[type][0], pal, 0, 0);
-		// drawTile's overlap against seams leaves faint ghost pixels on the right and bottom edges
-		const img = ctx.getImageData(0, 0, TILE_SIZE, TILE_SIZE);
-		for (let i = 3; i < img.data.length; i += 4) if (img.data[i] < 255) img.data[i] = 0;
-		ctx.putImageData(img, 0, 0);
-		return c.toDataURL();
-	};
+	const draw = (pal) => tileCanvas(MONSTERS[type][0], pal).toDataURL();
 	const [tile, , , , speed] = MONSTERS[type],
 		ms = 1000 / (1 + speed * 2) / (tile == SPRITE_BAT ? 2 : 1),
 		dance = `${tile == SPRITE_BAT ? "fy" : tile == SPRITE_MISSILE ? "fg" : "fx"} ${ms}ms steps(1) infinite ${-random() * ms}ms`,
@@ -369,13 +359,13 @@ function debugStatsToggle() {
 }
 
 /** On the map, found or not: the lairs that want no shooters (wild mode wants them everywhere) */
-function debugNoShootDraw(ctx, fade) {
+function debugNoShootDraw(fade) {
 	const s = spriteScale() * TILE_SIZE;
 	ctx.globalAlpha = fade;
 	for (const l of lairs)
 		if (!l.temple && !l.shooters) {
 			const [sx, sy] = islandWorldToScreen(l.x * widthInPixels, l.y * heightInPixels);
-			hudText(ctx, "NO SHOOT " + l.level, sx, sy + s, s / 3);
+			hudText("NO SHOOT " + l.level, sx, sy + s, s / 3);
 		}
 	ctx.globalAlpha = 1;
 }
@@ -501,7 +491,7 @@ let debugFrames = 0;
 let debugFpsTime = 0;
 let debugFpsText = "";
 
-function debugFps(ctx) {
+function debugFps() {
 	const now = performance.now();
 	debugFrames++;
 	if (now - debugFpsTime > 500) {

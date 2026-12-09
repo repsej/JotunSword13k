@@ -253,7 +253,7 @@ function lairLeave() {
 	player.lair = /** @type {any} */ (0);
 }
 
-function lairsDraw(ctx) {
+function lairsDraw() {
 	const s = spriteScale() * TILE_SIZE,
 		fade = clamp(1 - Math.abs(cam.zoom - GRID)); // only in the realm view
 	for (const l of lairs)
@@ -266,7 +266,6 @@ function lairsDraw(ctx) {
 				z = into ? s * (l.temple ? (TEMPLE_SIZE * min(W, H)) / s : LAIR_GROW) ** grow : s;
 			ctx.globalAlpha = into ? (l.temple ? 1 : clamp(2 - 2 * grow)) : fade;
 			drawTile(
-				ctx,
 				l.home ? SPRITE_HOME : l.temple ? SPRITE_TEMPLE : SPRITE_LAIR,
 				l == lairLit && !into
 					? PAL_YELLOW
@@ -277,11 +276,11 @@ function lairsDraw(ctx) {
 						: l.cleared
 							? PAL_GREY
 							: PAL_RED,
-				sx - z / 2,
-				sy - z / 2,
-				z / TILE_SIZE
+				sx,
+				sy,
+				z
 			);
 			ctx.globalAlpha = 1;
 		}
-	if (DEBUG) debugNoShootDraw(ctx, fade);
+	if (DEBUG) debugNoShootDraw(fade);
 }

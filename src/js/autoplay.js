@@ -360,9 +360,9 @@ function autoplayEnd(result) {
 	console.log(autoplayReport.join("\n"));
 }
 
-function autoplayDraw(ctx) {
+function autoplayDraw() {
 	const s = min(W, H) / 40;
 	(autoplayOn ? ["Autoplay x" + AUTOPLAY_SPEED + ": " + autoplayStatus] : autoplayReport).forEach((line, i) =>
-		hudText(ctx, line, s, H - s * (autoplayOn ? 5 : 19 - i * 1.2), s, "left", i ? "#fff" : "#ff0")
+		hudText(line, s, H - s * (autoplayOn ? 5 : 19 - i * 1.2), s, "left", i ? "#fff" : "#ff0")
 	);
 }

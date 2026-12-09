@@ -58,7 +58,7 @@ class Burst extends Effect {
 		});
 	}
 
-	draw(ctx) {
+	draw() {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y),
 			p = spriteScale(),
 			s = p * TILE_SIZE,
@@ -98,7 +98,7 @@ class Sparkle extends Effect {
 		]);
 	}
 
-	draw(ctx) {
+	draw() {
 		const p = spriteScale();
 		ctx.fillStyle = "#fff";
 		for (const [x, y, start] of this.parts) {

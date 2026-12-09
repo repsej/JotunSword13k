@@ -155,12 +155,11 @@ function templeDonate(t) {
 }
 
 /** Drawn with the HUD, so they're in front of the player. Altars blink to draw the player there. */
-function templeButtonsDraw(ctx) {
+function templeButtonsDraw() {
 	const t = player.lair;
 	if (camZoomedToLair() && player.place >= PLACE_TEMPLE)
 		templeButtons(t).forEach(([tile, place, usable], i) =>
-			drawTileCentred(
-				ctx,
+			drawTile(
 				tile,
 				!usable
 					? PAL_GREY
@@ -175,25 +174,25 @@ function templeButtonsDraw(ctx) {
 }
 
 /** s: the HUD's icon size */
-function templeTextDraw(ctx, s) {
+function templeTextDraw(s) {
 	const t = player.lair;
 	if (player.place == PLACE_HOME && camZoomedToLair()) {
-		hudText(ctx, "Home", W / 2, s * 2.5, s * 0.8);
+		hudText("Home", W / 2, s * 2.5, s * 0.8);
 		// Realms are revealed in order, so there are no gaps
 		// The font is monospaced, so padded lines make columns
 		STATS.forEach(([name, , , realm], i) => {
 			if (zones[REVEAL_ORDER[realm - 1]].revealed)
-				hudText(ctx, name.padEnd(9) + (player.lvl[i] + 1 + "").padStart(4), W / 2, s * (3.8 + i * 0.7), s / 2);
+				hudText(name.padEnd(9) + (player.lvl[i] + 1 + "").padStart(4), W / 2, s * (3.8 + i * 0.7), s / 2);
 		});
 		const [x, y] = templeButtonSpot(t, 0);
-		hudText(ctx, "Music " + (musicOn ? "ON" : "OFF"), x, y - s * 1.2, s / 2);
+		hudText("Music " + (musicOn ? "ON" : "OFF"), x, y - s * 1.2, s / 2);
 	} else if (player.place == PLACE_TEMPLE && camZoomedToLair()) {
 		if (t.win && !player.won) return; // until templeWin, after the zoom: no best time may exist yet
 		// Higher in the Temple of Knowledge, above its monster boxes
-		hudText(ctx, "Temple of " + t.name, W / 2, s * (t.know ? 2.3 : 3), s * 0.8);
+		hudText("Temple of " + t.name, W / 2, s * (t.know ? 2.3 : 3), s * 0.8);
 		if (t.win) {
-			hudText(ctx, "You won in " + templeTime(player.won), W / 2, s * 4, s / 2);
-			hudText(ctx, "Best time " + templeTime(localStorage[BEST_KEY]), W / 2, s * 5, s / 2);
+			hudText("You won in " + templeTime(player.won), W / 2, s * 4, s / 2);
+			hudText("Best time " + templeTime(localStorage[BEST_KEY]), W / 2, s * 5, s / 2);
 			// Each realm's end: entering the next, the last's winning. Saves from before the log have nulls for the realms
 			// entered then.
 			templeLog
@@ -202,7 +201,6 @@ function templeTextDraw(ctx, s) {
 					(e, i) =>
 						e &&
 						hudText(
-							ctx,
 							"Realm " + (i + 1) + " " + templeTime(e[0]) + (e[1] + "").padStart(7) + " gold",
 							W / 2,
 							s * (6 + i * 0.6),
@@ -211,7 +209,6 @@ function templeTextDraw(ctx, s) {
 				);
 			// The levels on winning. Saves that won before they were logged show NaN.
 			hudText(
-				ctx,
 				STATS.map(([name], i) => name + " " + (templeLog[GRID * GRID]?.[i + 2] + 1)).join(", "),
 				W / 2,
 				s * 11.5,
@@ -219,7 +216,6 @@ function templeTextDraw(ctx, s) {
 			);
 		} else if (t.know) {
 			hudText(
-				ctx,
 				"Monsters killed " +
 					KNOWLEDGE.filter(([, type, version]) => (player.killed[type] >> version) & 1).length +
 					" / " +
@@ -229,7 +225,7 @@ function templeTextDraw(ctx, s) {
 				s * 0.4
 			);
 			const [px, py] = templeButtonSpot(t, 0);
-			hudText(ctx, templePage + 1 + " / " + Math.ceil(KNOWLEDGE.length / KNOWLEDGE_PAGE), px, py + s / 4, s / 2);
+			hudText(templePage + 1 + " / " + Math.ceil(KNOWLEDGE.length / KNOWLEDGE_PAGE), px, py + s / 4, s / 2);
 			// One cell per monster, KNOWLEDGE_GAP square, its box near the top and its name below
 			ctx.fillStyle = "#333";
 			ctx.fillRect(
@@ -252,8 +248,7 @@ function templeTextDraw(ctx, s) {
 					ctx.fillStyle = "#666";
 					ctx.fillRect(x - box / 2, y - box / 2, box, box);
 					if ((player.killed[type] >> version) & 1) {
-						drawTileCentred(
-							ctx,
+						drawTile(
 							tile,
 							version > 2 && engineLast % 500 < 250 ? PAL_GOLD_BRIGHT : monsterPal(MONSTERS[type], version),
 							x,
@@ -262,14 +257,14 @@ function templeTextDraw(ctx, s) {
 							-dir,
 							flipY
 						);
-						hudText(ctx, name, x, y + s, s * 0.3);
-						hudText(ctx, MONSTER_VERSION_NAMES[version], x, y + s * 1.35, s * 0.3);
+						hudText(name, x, y + s, s * 0.3);
+						hudText(MONSTER_VERSION_NAMES[version], x, y + s * 1.35, s * 0.3);
 					}
 				}
 			);
 		} else {
-			hudText(ctx, "Level " + (player.lvl[t.stat] + 1), W / 2, s * 4, s / 2);
-			hudText(ctx, "Donate " + templePrice(t) + " gold to level up.", W / 2, s * 5, s / 2);
+			hudText("Level " + (player.lvl[t.stat] + 1), W / 2, s * 4, s / 2);
+			hudText("Donate " + templePrice(t) + " gold to level up.", W / 2, s * 5, s / 2);
 		}
 	}
 }

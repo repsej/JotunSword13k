@@ -59,7 +59,6 @@ function titleStart() {
 }
 
 function titleDraw() {
-	const ctx = engineCtx;
 	// Sets W and H too, so the turn-screen check in engineLoop sees the title's size
 	islandSize();
 	const t = engineLast / 1000;
@@ -73,31 +72,32 @@ function titleDraw() {
 			img.data[i + 3] = 255;
 		}
 	ctx.globalAlpha = 0.1;
-	drawPixels(ctx, img);
+	drawPixels(img);
 	ctx.globalAlpha = 1;
 
 	const s = floor(min(W / 40, H / 30));
 	const ls = s * (1 + titleAnim.boom / 2);
-	const x = W / 2 - TILE_SIZE * ls; // 2 tiles wide
-	const y = H * 0.4 - (TILE_SIZE * ls) / 2;
+	const x = W / 2,
+		y = H * 0.4,
+		size = TILE_SIZE * ls;
 
-	drawTile(ctx, SPRITE_LOGO, PAL_BLACK, x + ls / 2, y + ls / 2, ls, 2);
-	drawTile(ctx, SPRITE_LOGO, PAL_GOLD_BRIGHT, x, y, ls, 2);
+	drawTile(SPRITE_LOGO, PAL_BLACK, x + ls / 2, y + ls / 2, size, 1, 1, 2);
+	drawTile(SPRITE_LOGO, PAL_GOLD_BRIGHT, x, y, size, 1, 1, 2);
 
 	ctx.globalAlpha = titleAnim.boom && 1 - titleAnim.boom;
-	drawTile(ctx, SPRITE_LOGO, PAL_HIT, x, y, ls, 2);
+	drawTile(SPRITE_LOGO, PAL_HIT, x, y, size, 1, 1, 2);
 	ctx.globalAlpha = 1;
 
-	hudText(ctx, "Js13kGames 2027 by Jesper Rasmussen", W / 2, H * 0.75, s * 0.9, "center", "#aab");
-	if (VERSION) hudText(ctx, VERSION, s * 3, H * 0.9, s * 2, "center");
+	hudText("Js13kGames 2027 by Jesper Rasmussen", W / 2, H * 0.75, s * 0.9, "center", "#aab");
+	if (VERSION) hudText(VERSION, s * 3, H * 0.9, s * 2, "center");
 
-	if (localStorage[BEST_KEY]) hudText(ctx, "Best time " + templeTime(localStorage[BEST_KEY]), W / 2, H * 0.8, s);
+	if (localStorage[BEST_KEY]) hudText("Best time " + templeTime(localStorage[BEST_KEY]), W / 2, H * 0.8, s);
 
-	hudText(ctx, "m - toggle music", W / 2, H - s * 1.2, s * 0.9, "center", "#aab");
+	hudText("m - toggle music", W / 2, H - s * 1.2, s * 0.9, "center", "#aab");
 	if (DEBUG) {
-		hudText(ctx, titleDebugClear, W / 2, H - s * 4, s * 0.9, "center", "#aab");
-		hudText(ctx, titleDebugOpenAll, W / 2, H - s * 2.6, s * 0.9, "center", "#aab");
+		hudText(titleDebugClear, W / 2, H - s * 4, s * 0.9, "center", "#aab");
+		hudText(titleDebugOpenAll, W / 2, H - s * 2.6, s * 0.9, "center", "#aab");
 	}
 
-	if (t % 1 < 0.7) hudText(ctx, titleText, W / 2, H * 0.88, s * 1.2);
+	if (t % 1 < 0.7) hudText(titleText, W / 2, H * 0.88, s * 1.2);
 }

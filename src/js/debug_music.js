@@ -152,12 +152,7 @@ function debugMusicToggle() {
 			"</select>",
 		number = (key, min, max, step = 1) =>
 			`<input type=number data-k=${key} min=${min} max=${max} step=${step} value=${s[key]} style=width:4em>`,
-		tileImage = (tile) => {
-			const c = document.createElement("canvas");
-			c.width = c.height = TILE_SIZE;
-			drawTile(/** @type {CanvasRenderingContext2D} */ (c.getContext("2d")), tile, pal(tile), 0, 0);
-			return c.toDataURL();
-		},
+		tileImage = (tile) => tileCanvas(tile, pal(tile)).toDataURL(),
 		draw = () => {
 			localStorage.debugMusic = JSON.stringify(s);
 			const p = PALETTES[pal(s.tile)],
@@ -245,7 +240,7 @@ function debugMusicToggle() {
 			ctx.fillStyle = "#888";
 			ctx.fillRect(0, 0, big.width, big.height);
 			ctx.imageSmoothingEnabled = false;
-			drawTile(ctx, s.tile, pal(s.tile), 0, 0, z);
+			ctx.drawImage(tileCanvas(s.tile, pal(s.tile)), 0, 0, TILE_SIZE * z, TILE_SIZE * z);
 			for (let l = 0; l < s.lines; l++) lineBox((s.first + l) % TILE_SIZE, "#ff0");
 			if (s.drum >= 0)
 				for (let l = 0; l < s.drumLines; l++)

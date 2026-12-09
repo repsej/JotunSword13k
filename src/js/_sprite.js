@@ -23,14 +23,8 @@ const SPRITE_OFF = 32; // a slash
 /** @type {Record<string, HTMLCanvasElement>} by tile and palette */
 const tileCanvases = {};
 
-/**
- * @param {CanvasRenderingContext2D} ctx
- * @param {number} tile
- * @param {number} pal
- * @param {number} s canvas pixels per sprite pixel
- * @param {number} tilesWide
- */
-function drawTile(ctx, tile, pal, x, y, s = 1, tilesWide = 1) {
+/** The tile in the palette, drawn once. A wide one is the tiles after it too. */
+function tileCanvas(tile, pal, tilesWide = 1) {
 	const w = TILE_SIZE * tilesWide,
 		key = [tile, pal, tilesWide].join();
 	let c = tileCanvases[key];
@@ -49,14 +43,14 @@ function drawTile(ctx, tile, pal, x, y, s = 1, tilesWide = 1) {
 				}
 			}
 	}
-	ctx.drawImage(c, x, y, w * s, TILE_SIZE * s);
+	return c;
 }
 
-/** Centred on (x, y), size canvas pixels wide. A negative fx or fy flips it. */
-function drawTileCentred(ctx, tile, pal, x, y, size, fx = 1, fy = 1) {
+/** Centred on (x, y), size canvas pixels high. A negative flipX or flipY mirrors it. */
+function drawTile(tile, pal, x, y, size, flipX = 1, flipY = 1, tilesWide = 1) {
 	ctx.save();
 	ctx.translate(x, y);
-	ctx.scale((fx * size) / TILE_SIZE, (fy * size) / TILE_SIZE);
-	drawTile(ctx, tile, pal, -TILE_SIZE / 2, -TILE_SIZE / 2);
+	ctx.scale((flipX * size) / TILE_SIZE, (flipY * size) / TILE_SIZE);
+	ctx.drawImage(tileCanvas(tile, pal, tilesWide), (-TILE_SIZE * tilesWide) / 2, -TILE_SIZE / 2);
 	ctx.restore();
 }

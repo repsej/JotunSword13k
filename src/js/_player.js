@@ -306,7 +306,7 @@ class Player extends Creature {
 		islandSetCam(...islandZoneCentre(this.camZone), GRID);
 	}
 
-	draw(ctx) {
+	draw() {
 		if (this.dying) return;
 		// Stays while the touch or click is held, also after arriving
 		const mark = this.target || (engineHeld && this.mark);
@@ -314,8 +314,7 @@ class Player extends Creature {
 			const [cx, cy] = islandWorldToScreen(...mark),
 				s = spriteScale() * TILE_SIZE;
 			// Red: leave the realm
-			drawTileCentred(
-				ctx,
+			drawTile(
 				SPRITE_MARK,
 				this.leave && this.place ? PAL_RED : PAL_GREY,
 				cx,
@@ -324,10 +323,10 @@ class Player extends Creature {
 			);
 		}
 
-		super.draw(ctx);
+		super.draw();
 	}
 
-	drawHeld(ctx) {
+	drawHeld() {
 		const attacking = this.attackTime > 0,
 			[x, y] = attacking ? SWORD_HAND : SWORD_HAND_IDLE;
 		ctx.translate(-x, y); // the sprite faces left

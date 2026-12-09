@@ -416,7 +416,7 @@ function islandPixels() {
 }
 
 /** Scaled up in one drawImage, much faster than a fillRect per pixel */
-function drawPixels(ctx, img) {
+function drawPixels(img) {
 	islandCanvas.width = img.width;
 	islandCanvas.height = img.height;
 	islandCtx.putImageData(img, 0, 0);
@@ -458,8 +458,6 @@ function islandPrepare() {
 }
 
 function islandDraw() {
-	let ctx = engineCtx;
-
 	islandPrepare();
 
 	// Each pixel mixed by hand as the layers would blend: terrain colour, hillshading, fog
@@ -523,7 +521,7 @@ function islandDraw() {
 		}
 	}
 
-	drawPixels(ctx, img);
+	drawPixels(img);
 
-	lairsDraw(ctx);
+	lairsDraw();
 }

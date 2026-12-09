@@ -15,7 +15,7 @@ const ENGINE_KEYS = { 87: KEY_UP, 90: KEY_UP, 65: KEY_LEFT, 81: KEY_LEFT, 83: KE
 /** @type {HTMLCanvasElement} */
 let engineCanvas;
 /** @type {CanvasRenderingContext2D} */
-let engineCtx;
+let ctx;
 let engineKeys = {};
 let engineKeysLast = {};
 // Canvas pixels. Kept until something uses it and sets it to 0.
@@ -40,7 +40,7 @@ function engineRemove(obj) {
 /** @param {HTMLCanvasElement} canvas */
 function engineInit(canvas) {
 	engineCanvas = canvas;
-	engineCtx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext("2d"));
+	ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext("2d"));
 
 	engineResize();
 	onresize = engineResize;
@@ -75,7 +75,7 @@ function engineKeyWasPressed(key) {
 function engineResize() {
 	engineCanvas.width = innerWidth;
 	engineCanvas.height = innerHeight;
-	engineCtx.imageSmoothingEnabled = false; // reset by every canvas resize
+	ctx.imageSmoothingEnabled = false; // reset by every canvas resize
 }
 
 function engineAdd(obj) {
@@ -94,8 +94,7 @@ function engineUpdate(dt) {
 }
 
 function engineLoop(time) {
-	const ctx = engineCtx,
-		dt = AUTOPLAY && autoplayOn ? AUTOPLAY_DT : min(time - engineLast, 50), // so slow frames don't skip tweens
+	const dt = AUTOPLAY && autoplayOn ? AUTOPLAY_DT : min(time - engineLast, 50), // so slow frames don't skip tweens
 		// Portrait is too narrow to fight in: the sword only hits to the sides. Off in debug, for tall dev windows.
 		turn = !DEBUG && H > W,
 		paused = turn || (DEBUG && debugPause());
@@ -107,8 +106,8 @@ function engineLoop(time) {
 	}
 
 	engineBgFunction?.();
-	for (const obj of engineObjects) obj.draw?.(ctx);
-	hudDraw(ctx);
+	for (const obj of engineObjects) obj.draw?.();
+	hudDraw();
 
 	const dark = max(engineFade.fade, turn ? TURN_DARK : 0);
 	if (dark) {
@@ -118,18 +117,17 @@ function engineLoop(time) {
 		ctx.globalAlpha = 1;
 	}
 
-	if (turn) hudText(ctx, "Turn screen", W / 2, H / 2, W / 12);
-	if (AUTOPLAY) autoplayDraw(ctx);
-	//if (DEBUG) debugFps(ctx);
+	if (turn) hudText("Turn screen", W / 2, H / 2, W / 12);
+	if (AUTOPLAY) autoplayDraw();
+	//if (DEBUG) debugFps();
 	if (DEBUG)
 		hudText(
-			ctx,
 			"1 tables, 2 stats, 3 win, 4 log, 5 voices, 6 music, 7 autoplay on/off, P pause",
 			W / 2,
 			min(W, H) / 30,
 			min(W, H) / 60
 		);
-	if (DEBUG && debugPaused) hudText(ctx, "PAUSE", W / 2, H / 2, min(W, H) / 10);
+	if (DEBUG && debugPaused) hudText("PAUSE", W / 2, H / 2, min(W, H) / 10);
 
 	if (!paused) musicUpdate();
 

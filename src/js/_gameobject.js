@@ -52,14 +52,14 @@ class Creature {
 	}
 
 	/** In flipped sprite pixels */
-	drawHeld(ctx) {}
+	drawHeld() {}
 
 	/** @returns {number | boolean} */
 	barShown() {
 		return this.hp > 0;
 	}
 
-	draw(ctx) {
+	draw() {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y);
 		const s = spriteScale() * this.size;
 
@@ -75,8 +75,8 @@ class Creature {
 		// (MONSTER_DEAD), its own colour again before it bursts.
 		const white = this.flash > this.flashStart - CREATURE_FLASH;
 
-		drawTile(ctx, this.tile, white ? PAL_HIT : this.pal, -7.5, -7.5);
-		this.drawHeld(ctx);
+		drawTile(this.tile, white ? PAL_HIT : this.pal, 0, 0, TILE_SIZE);
+		this.drawHeld();
 		ctx.restore();
 
 		if (this.barShown()) {

@@ -50,8 +50,8 @@ class Gold extends Creature {
 		}
 	}
 
-	draw(ctx) {
-		if (this.wait <= 0) super.draw(ctx);
+	draw() {
+		if (this.wait <= 0) super.draw();
 	}
 
 	barShown() {

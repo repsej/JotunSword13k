@@ -20,7 +20,8 @@ function hudSay(text) {
 	hudMessage = text;
 }
 
-function hudText(ctx, text, x, y, size, align = "center", colour = "#fff", mode = HUD_TEXT_SHADOW) {
+/** @param {CanvasTextAlign} [align] */
+function hudText(text, x, y, size, align = "center", colour = "#fff", mode = HUD_TEXT_SHADOW) {
 	size *= HUD_TEXT;
 	ctx.font = "bold " + size + "px Courier New,monospace";
 	ctx.textAlign = align;
@@ -58,13 +59,12 @@ class FloatText extends Effect {
 		this.oy = (random() - 0.5) * FLOAT_SPREAD;
 	}
 
-	draw(ctx) {
+	draw() {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y),
 			s = spriteScale() * TILE_SIZE,
 			f = clamp((2 * this.time) / this.life - 1);
 		ctx.globalAlpha = 1 - f;
 		hudText(
-			ctx,
 			this.text,
 			sx + s * this.ox,
 			sy + s * this.oy,
@@ -77,24 +77,23 @@ class FloatText extends Effect {
 	}
 }
 
-/** @param {CanvasRenderingContext2D} ctx */
-function hudDraw(ctx) {
+function hudDraw() {
 	const s = min(W, H) / 15; // icon size
 	if (!musicOn) {
-		drawTile(ctx, SPRITE_MUSIC, PAL_BROWN, s * 0.5, s * 0.5, s / TILE_SIZE);
-		drawTile(ctx, SPRITE_OFF, PAL_RED, s * 0.5, s * 0.7, s / TILE_SIZE);
+		drawTile(SPRITE_MUSIC, PAL_BROWN, s, s, s);
+		drawTile(SPRITE_OFF, PAL_RED, s, s * 1.2, s);
 	}
 	if (!player) return;
 	const dropShadow = s / 10;
 
-	drawTile(ctx, SPRITE_GOLD, PAL_BLACK, W - s * 1.5 + dropShadow, s / 2 + dropShadow, s / TILE_SIZE);
-	drawTile(ctx, SPRITE_GOLD, PAL_GOLD, W - s * 1.5, s / 2, s / TILE_SIZE);
+	drawTile(SPRITE_GOLD, PAL_BLACK, W - s + dropShadow, s + dropShadow, s);
+	drawTile(SPRITE_GOLD, PAL_GOLD, W - s, s, s);
 
-	hudText(ctx, player.gold, W - s * 1.7, s * 1.4, s * 0.8, "right");
-	if (player.won) hudText(ctx, "WILD", s / 2, H - s / 2, s * 0.8, "left");
+	hudText(player.gold, W - s * 1.7, s * 1.4, s * 0.8, "right");
+	if (player.won) hudText("WILD", s / 2, H - s / 2, s * 0.8, "left");
 
-	templeButtonsDraw(ctx);
-	templeTextDraw(ctx, s);
+	templeButtonsDraw();
+	templeTextDraw(s);
 
-	hudText(ctx, hudMessage, W / 2, H - s * 0.8, s / 2);
+	hudText(hudMessage, W / 2, H - s * 0.8, s / 2);
 }
