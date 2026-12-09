@@ -6,14 +6,6 @@ const HOME_REALM = 1;
 // By realm: Strength red, Health pink, Movement cyan, Length blue, Fury fire, Luck green, Healing purple, Knowledge ice,
 // Victory gold. Not grey (closed), yellow (lit) or brown (Home).
 const TEMPLE_PALETTES = [1, 14, 15, 2, 6, 0, 3, 8, 11];
-const KNOWLEDGE_REALM = 8;
-const KNOWLEDGE_COLUMNS = 4;
-const KNOWLEDGE_PAGE = 12; // monsters
-const KNOWLEDGE_TOP = 4.6; // HUD icon sizes: the first row's centre
-const KNOWLEDGE_GAP = 2.8;
-const KNOWLEDGE_SIZE = 1.5;
-const KNOWLEDGE_BOX = 1.8; // grey square for each monster
-const KNOWLEDGE_MARGIN = 0.4; // above the first boxes, in the dark area behind them all
 const TEMPLE_ARROW = 0.25; // of the screen's shorter side from the centre
 const TEMPLE_SIZE = 0.8; // of the screen's shorter side
 const ALTAR_SIZE = 0.6; // sprite sizes
@@ -24,11 +16,6 @@ const WIN_NOTES = [0, 4, 7, 12, 16, 19, 24]; // semitones
 const WIN_NOTE_TIME = 0.1; // seconds
 let templeReset = 0; // the first offering at the Temple of Victory only asks
 let templeLit = 0; // the button the player is at, plus 1
-let templePage = 0; // Temple of Knowledge
-/** [start level, MONSTERS index, version] of every monster, weakest first */
-const KNOWLEDGE = MONSTERS.flatMap(([, , level], type) =>
-	MONSTER_VERSIONS.map((times, version) => [level * times, type, version])
-).sort((a, b) => a[0] - b[0]);
 /** [time, all gold collected] on first entering each realm, in REVEAL_ORDER, then on winning with the stat levels after */
 let templeLog = [];
 
@@ -95,17 +82,10 @@ function templeEnter() {
  * @returns {[number, number, boolean, () => any][]}
  */
 function templeButtons(t) {
-	const turn = (step) => {
-		templePage += step;
-		sound_ping.play();
-	};
 	return t.home
 		? [[SPRITE_MUSIC, 0, true, musicToggle]]
 		: t.know
-			? [
-					[SPRITE_ARROW, -1, templePage > 0, () => turn(-1)],
-					[SPRITE_ARROW, 1, templePage < KNOWLEDGE.length / KNOWLEDGE_PAGE - 1, () => turn(1)],
-				]
+			? templeKnowledgeButtons()
 			: [[SPRITE_ALTAR, 0, player.gold >= templePrice(t), () => templeDonate(t)]];
 }
 
@@ -214,55 +194,8 @@ function templeTextDraw(s) {
 				s * 11.5,
 				s * 0.3
 			);
-		} else if (t.know) {
-			hudText(
-				"Monsters killed " +
-					KNOWLEDGE.filter(([, type, version]) => (player.killed[type] >> version) & 1).length +
-					" / " +
-					KNOWLEDGE.length,
-				screenWidth / 2,
-				s * 3.1,
-				s * 0.4
-			);
-			const [px, py] = templeButtonSpot(t, 0);
-			hudText(templePage + 1 + " / " + Math.ceil(KNOWLEDGE.length / KNOWLEDGE_PAGE), px, py + s / 4, s / 2);
-			// One cell per monster, KNOWLEDGE_GAP square, its box near the top and its name below
-			engineCtx.fillStyle = "#333";
-			engineCtx.fillRect(
-				screenWidth / 2 - (s * KNOWLEDGE_GAP * KNOWLEDGE_COLUMNS) / 2,
-				s * (KNOWLEDGE_TOP - KNOWLEDGE_BOX / 2 - KNOWLEDGE_MARGIN),
-				s * KNOWLEDGE_GAP * KNOWLEDGE_COLUMNS,
-				(s * KNOWLEDGE_GAP * KNOWLEDGE_PAGE) / KNOWLEDGE_COLUMNS
-			);
-			// The monsters killed dance as in the lairs, the others' boxes stay empty
-			KNOWLEDGE.slice(templePage * KNOWLEDGE_PAGE, (templePage + 1) * KNOWLEDGE_PAGE).forEach(
-				([, type, version], i) => {
-					const [tile, , , , speed, , , name] = MONSTERS[type],
-						[dir, flipY, grow] = monsterDance(
-							tile,
-							floor((engineLast / 1000) * monsterDanceRate(tile, speed) + i) % 2 ? -1 : 1
-						),
-						x = screenWidth / 2 + s * KNOWLEDGE_GAP * ((i % KNOWLEDGE_COLUMNS) - (KNOWLEDGE_COLUMNS - 1) / 2),
-						y = s * (KNOWLEDGE_TOP + KNOWLEDGE_GAP * floor(i / KNOWLEDGE_COLUMNS)),
-						box = s * KNOWLEDGE_BOX;
-					engineCtx.fillStyle = "#666";
-					engineCtx.fillRect(x - box / 2, y - box / 2, box, box);
-					if ((player.killed[type] >> version) & 1) {
-						drawTile(
-							tile,
-							version > 2 && engineLast % 500 < 250 ? PAL_GOLD_BRIGHT : monsterPal(MONSTERS[type], version),
-							x,
-							y,
-							s * KNOWLEDGE_SIZE * grow,
-							-dir,
-							flipY
-						);
-						hudText(name, x, y + s, s * 0.3);
-						hudText(MONSTER_VERSION_NAMES[version], x, y + s * 1.35, s * 0.3);
-					}
-				}
-			);
-		} else {
+		} else if (t.know) templeKnowledgeDraw(t, s);
+		else {
 			hudText("Level " + (player.lvl[t.stat] + 1), screenWidth / 2, s * 4, s / 2);
 			hudText("Donate " + templePrice(t) + " gold to level up.", screenWidth / 2, s * 5, s / 2);
 		}

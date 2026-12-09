@@ -279,10 +279,6 @@ function monsterDance(tile, step) {
 	return tile == SPRITE_BAT ? [1, step, 1] : tile == SPRITE_MISSILE ? [1, 1, 1 + step / 10] : [step, 1, 1];
 }
 
-function camZoomedToLair() {
-	return cam.zoom > LAIR_ZOOM * 0.9;
-}
-
 /** Dying ones don't count */
 function monstersAlive() {
 	return engineObjects.some((o) => o instanceof Monster && o.hp);

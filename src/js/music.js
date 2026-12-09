@@ -2,9 +2,9 @@
 
 // Nordic folk: a drone, a Dorian tune and a frame drum. Later realms are faster with busier drums.
 
-let patterns = [[]]; // [instrument, pan, semitone or undefined (rest) per step...]
+let musicChannels = []; // [instrument, pan, semitone or undefined (rest) per step...]
 
-let instrumentParamaters = [
+let instrumentParameters = [
 	[0.1, 0, 110, 0.2, 1, 0.5, 2, 1, , , , , , , , , , 1, , , -700], // drone, A2
 	[0.6, 0, 220, 0.002, 0, 0.3, 1, 1.5, , , , , , , , , , 0.4, 0.08, , -2500], // lead, A3
 	[0.75, 0, 120, 0.002, 0.03, 0.2, 0, 1, -0.5, , , , , 0.3], // frame drum
@@ -46,12 +46,12 @@ function createMusic(level) {
 	const beat = bar == 6 ? 3 : 2; // eighth notes per drum beat
 
 	// Flute, lyre or fiddle
-	const lead = instrumentParamaters[1].slice();
+	const lead = instrumentParameters[1].slice();
 	lead[6] = rng.int(3);
 	lead[3] = lead[6] == 1 ? 0.002 : 0.04;
-	const drone = instrumentParamaters[0].slice();
+	const drone = instrumentParameters[0].slice();
 	drone[4] = bar / musicTempo;
-	instrumentList = [new Sound(drone), new Sound(lead), new Sound(instrumentParamaters[2])];
+	instrumentList = [new Sound(drone), new Sound(lead), new Sound(instrumentParameters[2])];
 
 	// One bar, in scale degrees from its first note
 	let step = 0;
@@ -94,7 +94,7 @@ function createMusic(level) {
 		);
 	});
 
-	patterns = [[melody, droneRoot, droneFifth, drum]];
+	musicChannels = [melody, droneRoot, droneFifth, drum];
 }
 
 const MUSIC_VOLUME = 0.5;
@@ -139,12 +139,12 @@ function musicUpdate() {
 
 	if (!musicOn) return;
 
-	for (const pat of patterns[0]) {
+	for (const pat of musicChannels) {
 		let instrument = instrumentList[pat[0]];
 		let pan = pat[1];
 		let semitone = pat[(beat % (pat.length - 2)) + 2];
 
-		if (typeof semitone == "number" && !isNaN(semitone)) {
+		if (semitone != undefined) {
 			instrument.playNotePure(semitone, pan, musicFighting ? MUSIC_FIGHT_VOLUME : MUSIC_VOLUME, when);
 		}
 	}

@@ -99,3 +99,16 @@ function creatureGrow(size, max, first, value) {
 function creatureStep(speed, dt) {
 	return (speed * screenShortSide * dt) / pixelSize / cam.zoom;
 }
+
+class Effect {
+	constructor(o, life) {
+		this.x = o.x;
+		this.y = o.y;
+		this.life = life;
+		this.time = 0;
+	}
+
+	update(dt) {
+		if ((this.time += dt) > this.life) engineRemove(this);
+	}
+}

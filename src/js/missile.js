@@ -18,7 +18,6 @@ const MISSILE_SPEED = 0.5;
 const MISSILE_SPEED_MAX = 0.9;
 const MISSILE_WAIT = 0.3; // seconds before it flies, as a warning
 const MISSILE_HIT = 0.8; // of the distance a creature touches at, so they are easier to dodge
-const MISSILE_SPREAD = 0.35; // radians (20°) between the missiles of one volley
 
 /** Seconds to the monster's next shot */
 function missileWait(m) {

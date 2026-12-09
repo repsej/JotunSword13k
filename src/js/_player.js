@@ -52,11 +52,6 @@ function playerStat(i) {
 	return STATS[i][1] + STATS[i][2] * player.lvl[i];
 }
 
-/** Canvas pixels per tile. Stops growing at the realm view. */
-function spriteSize() {
-	return (PLAYER_SIZE * screenShortSide * (min(cam.zoom, GRID) + GRID)) / (2 * GRID);
-}
-
 /** What's left and what the temples got, worked out from the levels so it survives a reload */
 function playerGoldTotal() {
 	return STATS.reduce((sum, stat, i) => sum + (stat[4] * player.lvl[i] * (player.lvl[i] + 1)) / 2, player.gold);
@@ -105,7 +100,6 @@ class Player extends Creature {
 			this.tile = SPRITE_PLAYER;
 			sound_explode.play();
 			engineAdd(new Burst(this, this.pal, 0, PLAYER_BURST_REACH, PLAYER_BURST_HIGH));
-			// hudSay("You died");
 		}
 		if (this.dying) {
 			this.dying = max(0, this.dying - dt);

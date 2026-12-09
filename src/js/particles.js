@@ -115,3 +115,39 @@ function sparkleLair(l) {
 	const s = (SPARKLE_LAIR * spriteSize()) / pixelSize / cam.zoom;
 	engineAdd(new Sparkle(l.x * widthInPixels - s / 2, l.y * heightInPixels - s / 2, s, s, ZONE_FADE_MS / 1000));
 }
+
+// Floating numbers fade out and shrink in the second half of their time
+const FLOAT_TIME = 0.6; // seconds
+const FLOAT_WHITE = 0.15;
+const FLOAT_SIZE = 0.5; // sprite sizes
+const FLOAT_GOLD_SIZE = 0.3;
+const FLOAT_GOLD_TIME = 1.2;
+const FLOAT_SPREAD = 0.5; // so numbers from quick hits don't land on top of each other
+
+class FloatText extends Effect {
+	constructor(o, text, pal, size = FLOAT_SIZE, life = FLOAT_TIME) {
+		super(o, life);
+		this.text = text;
+		this.colour = PALETTES[pal][0];
+		this.size = size;
+		this.ox = (random() - 0.5) * FLOAT_SPREAD;
+		this.oy = (random() - 0.5) * FLOAT_SPREAD;
+	}
+
+	draw() {
+		const [sx, sy] = islandWorldToScreen(this.x, this.y),
+			s = spriteSize(),
+			f = clamp((2 * this.time) / this.life - 1);
+		engineCtx.globalAlpha = 1 - f;
+		hudText(
+			this.text,
+			sx + s * this.ox,
+			sy + s * this.oy,
+			s * this.size * (1 - f / 2),
+			"center",
+			this.time < FLOAT_WHITE ? "#fff" : this.colour,
+			HUD_TEXT_OUTLINE
+		);
+		engineCtx.globalAlpha = 1;
+	}
+}

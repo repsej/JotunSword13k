@@ -22,7 +22,6 @@ function gameStart() {
 }
 
 function gameSaveLoad() {
-	if (!player) player = new Player();
-
+	player = new Player();
 	saveLoad(player);
 }

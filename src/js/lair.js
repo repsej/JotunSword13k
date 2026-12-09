@@ -66,9 +66,8 @@ function lairsCreate() {
 				Object.assign(l, { temple: 1, home: 1, pal: PAL_BROWN, monsters: [], found: 1, cleared: 1 });
 			else {
 				// One lair per realm without shooters, in a different quarter in each realm. Home is in quarter 0 of realm 6.
-				var noShoot = q == zone % 4;
-
-				if (zone == 6 && !player?.won) noShoot = false; // noShoot makes lair more difficult, so not in the first realm of the game
+				// None in the first realm: it makes a lair harder
+				const noShoot = q == zone % 4 && zone != START_ZONE;
 
 				l.level = Math.round(
 					LAIR_LEVELS[step] * (1 + rng.float(LAIR_LEVEL_SPREAD)) * (noShoot ? LAIR_NO_SHOOT_LEVEL : 1)
