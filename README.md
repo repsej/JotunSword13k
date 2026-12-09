@@ -2,7 +2,7 @@
 
 ## Inspiration
 
-This is a modern remake of the classic Flash game "Ginormo Sword" by Babarageo [https://archive.org/details/ginormo-sword](Try it here).
+This is a modern remake of the classic Flash game "Ginormo Sword" by Babarageo [Try it here](https://archive.org/details/ginormo-sword).
 
 It is still one of the best games I've ever played on any platform.  
 
