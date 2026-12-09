@@ -195,7 +195,20 @@ class Monster extends Creature {
 		monsterHurtsPlayer(this);
 
 		if (this.shoot && (this.shoot -= dt) <= 0) {
-			engineAdd(new Missile(this));
+			const angle = Math.atan2(player.y - this.y, player.x - this.x),
+				damage = rand(1, this.damage / 2);
+
+			engineAdd(new Missile(this, angle, damage));
+
+			// if (random() < 0.5) {
+			// 	// single hard shot
+			// 	engineAdd(new Missile(this, angle, damage));
+			// } else {
+			// 	// three weaker shots
+			// 	for (let i = -1; i < 2; i++) engineAdd(new Missile(this, angle + i * MISSILE_SPREAD, damage / 3));
+			// }
+
+			sound_explode.playNotePure(12, 0, 0.3);
 			this.shoot = missileWait(this);
 			this.pause = MISSILE_STOP;
 			this.target = 0;
@@ -206,7 +219,13 @@ class Monster extends Creature {
 		this.pause -= dt;
 		if (this.pause > 0) return;
 		if ((this.danceTime += dt * monsterDanceRate(this.tile, this.speed)) > 1) this.danceNext();
-		if (!this.target) this.target = lairSpot(this.lair);
+		if (!this.target) {
+			this.target = lairSpot(this.lair);
+
+			// Attack player
+			if (random() < 0.3) this.target = [player.x, player.y];
+		}
+
 		const [dx, dy] = this.stepToTarget(creatureStep(this.speed, dt));
 		this.x += dx;
 		this.y += dy;

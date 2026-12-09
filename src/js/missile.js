@@ -18,6 +18,7 @@ const MISSILE_SPEED = 0.5;
 const MISSILE_SPEED_MAX = 0.9;
 const MISSILE_WAIT = 0.3; // seconds before it flies, as a warning
 const MISSILE_HIT = 0.8; // of the distance a creature touches at, so they are easier to dodge
+const MISSILE_SPREAD = 0.35; // radians (20°) between the missiles of one volley
 
 /** Seconds to the monster's next shot */
 function missileWait(m) {
@@ -27,22 +28,18 @@ function missileWait(m) {
 	);
 }
 
-/** Flies straight at where the player was */
+/** Flies straight on at the angle it was shot */
 class Missile extends Creature {
 	/** @param {Monster} m */
-	constructor(m) {
+	constructor(m, angle, damage) {
 		super(m.x, m.y, SPRITE_MISSILE, PAL_RED);
-		this.damage = m.damage / 7;
+		this.damage = damage;
 		this.size = creatureGrow(MISSILE_SIZE, MISSILE_SIZE_MAX, MISSILE_DAMAGE_FIRST, this.damage);
 		this.speed = creatureGrow(MISSILE_SPEED, MISSILE_SPEED_MAX, MISSILE_DAMAGE_FIRST, this.damage);
 		this.lair = m.lair;
-		const dx = player.x - m.x,
-			dy = player.y - m.y,
-			d = Math.hypot(dx, dy);
-		this.vx = dx / d;
-		this.vy = dy / d;
+		this.vx = Math.cos(angle);
+		this.vy = Math.sin(angle);
 		this.wait = MISSILE_WAIT;
-		sound_explode.playNotePure(12, 0, 0.3);
 	}
 
 	update(dt) {
