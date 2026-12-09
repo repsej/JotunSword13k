@@ -344,7 +344,7 @@ function autoplayEnd(result) {
 		"Lairs cleared " + fights.filter((l) => l.cleared).length + " / " + fights.length,
 		"Temples entered " + autoplayVisited.length + " / " + (lairs.length - fights.length),
 		"Levels " + player.lvl.map((n) => n + 1).join(" ") + ", gold " + player.gold,
-		"Monsters killed " + KNOWLEDGE.filter(([, type, version]) => (player.killed[type] >> version) & 1).length,
+		"Monsters killed " + KNOWLEDGE.filter(([level, kind, version]) => monsterKilled(kind, version)).length,
 		"Deaths " + autoplayDeaths,
 		"Seed " +
 			autoplaySeed +

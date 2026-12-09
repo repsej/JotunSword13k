@@ -109,6 +109,7 @@ class Effect {
 	}
 
 	update(dt) {
-		if ((this.time += dt) > this.life) engineRemove(this);
+		this.time += dt;
+		if (this.time > this.life) engineRemove(this);
 	}
 }

@@ -103,7 +103,9 @@ let musicOn = +(localStorage[MUSIC_KEY] ?? 1);
 
 /** Turned on, the song starts from the beginning */
 function musicToggle() {
-	if ((localStorage[MUSIC_KEY] = musicOn = +!musicOn)) musicRestart();
+	musicOn = +!musicOn;
+	localStorage[MUSIC_KEY] = musicOn;
+	if (musicOn) musicRestart();
 }
 
 // On the audio clock, not the frame rate: each frame schedules the beats starting within MUSIC_LOOKAHEAD

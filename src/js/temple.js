@@ -26,7 +26,7 @@ function templeAltarDown() {
 
 /** step: the realm's place in REVEAL_ORDER. The last realm has the Temple of Victory. */
 function templeCreate(zone, step) {
-	const stat = STATS.findIndex((s) => s[3] == step + 1),
+	const stat = STATS.findIndex((s) => s[STAT_COL_REALM] == step + 1),
 		win = +(step == GRID * GRID - 1),
 		know = +(step == KNOWLEDGE_REALM - 1);
 	if (stat >= 0 || win || know)
@@ -38,7 +38,7 @@ function templeCreate(zone, step) {
 			stat,
 			win,
 			know,
-			name: win ? "Victory" : know ? "Knowledge" : STATS[stat][0],
+			name: win ? "Victory" : know ? "Knowledge" : STATS[stat][STAT_COL_NAME],
 			pal: TEMPLE_PALETTES[step],
 			monsters: [],
 			found: 1,
@@ -57,16 +57,16 @@ function templeOf(zone) {
 
 /** Opens it once the player sees the cleared realm */
 function templeShow(zone) {
-	const z = zones[zone],
-		t = templeOf(zone);
-	if (z.cleared && !z.open && (z.open = 1) && t) {
+	const z = zones[zone];
+	if (z.cleared && !z.open) {
+		z.open = 1;
 		sound_appear.play();
-		sparkleLair(t);
+		sparkleLair(templeOf(zone));
 	}
 }
 
 function templePrice(t) {
-	return t.stat < 0 ? 0 : (player.lvl[t.stat] + 1) * STATS[t.stat][4];
+	return t.stat < 0 ? 0 : (player.lvl[t.stat] + 1) * STATS[t.stat][STAT_COL_GOLD];
 }
 
 function templeLogZone(zone) {
@@ -110,10 +110,11 @@ function templePress() {
 
 /** The first visit to the Temple of Victory stops the clock, once the camera is there */
 function templeWin() {
-	localStorage[BEST_KEY] = min(localStorage[BEST_KEY] || 1e9, (player.won = player.time));
+	player.won = player.time;
+	localStorage[BEST_KEY] = min(localStorage[BEST_KEY] || 1e9, player.won);
 	templeLog[GRID * GRID] = [player.won, playerGoldTotal(), ...player.lvl];
 	if (DEBUG) debugStatsLog();
-	WIN_NOTES.map((n, i) => sound_appear.playNotePure(n, 0, 1, audioContext.currentTime + i * WIN_NOTE_TIME));
+	WIN_NOTES.forEach((n, i) => sound_appear.playNotePure(n, 0, 1, audioContext.currentTime + i * WIN_NOTE_TIME));
 	const [x, y] = islandScreenToWorld(0, 0);
 	engineAdd(new Sparkle(x, y, widthInPixels / cam.zoom, heightInPixels / cam.zoom, WIN_SPARKLE, WIN_SPARKLE_DENSITY));
 }
@@ -126,7 +127,8 @@ function templeDonate(t) {
 			location.reload();
 		}
 		templeReset = 1;
-		return sound_appear.play();
+		sound_appear.play();
+		return;
 	}
 	player.gold -= templePrice(t);
 	player.lvl[t.stat]++;
@@ -160,7 +162,7 @@ function templeTextDraw(s) {
 		hudText("Home", screenWidth / 2, s * 2.5, s * 0.8);
 		// Realms are revealed in order, so there are no gaps
 		// The font is monospaced, so padded lines make columns
-		STATS.forEach(([name, , , realm], i) => {
+		STATS.forEach(([name, start, gain, realm], i) => {
 			if (zones[REVEAL_ORDER[realm - 1]].revealed)
 				hudText(name.padEnd(9) + (player.lvl[i] + 1 + "").padStart(4), screenWidth / 2, s * (3.8 + i * 0.7), s / 2);
 		});
@@ -175,18 +177,15 @@ function templeTextDraw(s) {
 			hudText("Best time " + templeTime(localStorage[BEST_KEY]), screenWidth / 2, s * 5, s / 2);
 			// Each realm's end: entering the next, the last's winning. Saves from before the log have nulls for the realms
 			// entered then.
-			templeLog
-				.slice(1)
-				.forEach(
-					(e, i) =>
-						e &&
-						hudText(
-							"Realm " + (i + 1) + " " + templeTime(e[0]) + (e[1] + "").padStart(7) + " gold",
-							screenWidth / 2,
-							s * (6 + i * 0.6),
-							s * 0.4
-						)
-				);
+			templeLog.slice(1).forEach((e, i) => {
+				if (e)
+					hudText(
+						"Realm " + (i + 1) + " " + templeTime(e[0]) + (e[1] + "").padStart(7) + " gold",
+						screenWidth / 2,
+						s * (6 + i * 0.6),
+						s * 0.4
+					);
+			});
 			// The levels on winning. Saves that won before they were logged show NaN.
 			hudText(
 				STATS.map(([name], i) => name + " " + (templeLog[GRID * GRID]?.[i + 2] + 1)).join(", "),

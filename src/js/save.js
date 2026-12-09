@@ -14,8 +14,8 @@ function saveLoad(p) {
 		templeLog = log || [];
 		p.killed = killed || [];
 		Object.assign(p.lvl, lvl); // or fewer stats
-		z.map((v, i) => Object.assign(zones[i], { revealed: v & 1, cleared: v >> 1, fade: v & 1, open: v >> 1 }));
-		l.map((v, i) => Object.assign(lairs[i], { found: v & 1, cleared: v >> 1 }));
+		z.forEach((v, i) => Object.assign(zones[i], { revealed: v & 1, cleared: v >> 1, fade: v & 1, open: v >> 1 }));
+		l.forEach((v, i) => Object.assign(lairs[i], { found: v & 1, cleared: v >> 1 }));
 		// Fractions of the world, so it survives a different screen size
 		p.x = x * widthInPixels;
 		p.y = y * heightInPixels;
@@ -23,14 +23,18 @@ function saveLoad(p) {
 		// save it again.
 		if (!islandZoneRevealed(islandZoneAt(p.x, p.y))) {
 			delete localStorage[SAVE_KEY];
-			return location.reload();
+			location.reload();
+			return;
 		}
-		if (place) islandZoomToZone((p.camZone = camZone));
+		if (place) {
+			p.camZone = camZone;
+			islandZoomToZone(camZone);
+		}
 		p.place = place;
 		if (place >= PLACE_LAIR) lairEnter(lairs[lair]); // sets the place from the lair, also for older saves
 	}
-	document.onvisibilitychange = () =>
-		(localStorage[SAVE_KEY] = JSON.stringify([
+	document.onvisibilitychange = () => {
+		localStorage[SAVE_KEY] = JSON.stringify([
 			zones.map((v) => v.revealed + 2 * v.cleared),
 			lairs.map((v) => v.found + 2 * v.cleared),
 			p.place,
@@ -44,5 +48,6 @@ function saveLoad(p) {
 			p.won,
 			templeLog,
 			p.killed,
-		]));
+		]);
+	};
 }

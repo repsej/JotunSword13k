@@ -32,7 +32,8 @@ class Gold extends Creature {
 
 	update(dt) {
 		if (this.wait > 0) {
-			if ((this.wait -= dt) <= 0) {
+			this.wait -= dt;
+			if (this.wait <= 0) {
 				sound_ping.play();
 				engineAdd(new Burst(this, PAL_GOLD, 6, 0.6));
 			}

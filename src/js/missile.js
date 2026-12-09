@@ -43,7 +43,8 @@ class Missile extends Creature {
 
 	update(dt) {
 		this.pal = engineLast % 100 < 50 ? PAL_YELLOW : PAL_FIRE;
-		if ((this.wait -= dt) > 0) return;
+		this.wait -= dt;
+		if (this.wait > 0) return;
 		const step = creatureStep(this.speed, dt);
 		this.x += this.vx * step;
 		this.y += this.vy * step;

@@ -28,10 +28,14 @@ const PLACE_TEMPLE = 3;
 const PLACE_HOME = 4;
 
 // Levels (player.lvl) start at 0 but are shown as 1. Temple realms are 1-9 in REVEAL_ORDER.
+const STAT_COL_NAME = 0;
+const STAT_COL_START = 1;
+const STAT_COL_GAIN = 2; // per level
+const STAT_COL_REALM = 3; // of its temple
+const STAT_COL_GOLD = 4; // per level
 /** @type {[string, number, number, number, number][]} */
 // prettier-ignore
 const STATS = [
-	// name, start value, gain per level, temple realm, gold per level
 	["Strength", 10, 5, 1, 100],
 	["Health", 50, 50, 2, 100],
 	["Movement", 0.3, 0.025, 3, 100], // screen sides per second
@@ -49,12 +53,15 @@ const STAT_LUCK = 5;
 const STAT_HEALING = 6;
 
 function playerStat(i) {
-	return STATS[i][1] + STATS[i][2] * player.lvl[i];
+	return STATS[i][STAT_COL_START] + STATS[i][STAT_COL_GAIN] * player.lvl[i];
 }
 
 /** What's left and what the temples got, worked out from the levels so it survives a reload */
 function playerGoldTotal() {
-	return STATS.reduce((sum, stat, i) => sum + (stat[4] * player.lvl[i] * (player.lvl[i] + 1)) / 2, player.gold);
+	return STATS.reduce(
+		(sum, stat, i) => sum + (stat[STAT_COL_GOLD] * player.lvl[i] * (player.lvl[i] + 1)) / 2,
+		player.gold
+	);
 }
 
 /** Screen position of the player's feet: they walk to the click, and find lairs and temple buttons */
@@ -134,7 +141,10 @@ class Player extends Creature {
 		let dx = step * ((keys[KEY_RIGHT] | 0) - (keys[KEY_LEFT] | 0)),
 			dy = step * ((keys[KEY_DOWN] | 0) - (keys[KEY_UP] | 0));
 		// Diagonals would be √2 faster. 0.7 is close enough to 1/√2.
-		if (dx && dy) ((dx *= 0.7), (dy *= 0.7));
+		if (dx && dy) {
+			dx *= 0.7;
+			dy *= 0.7;
+		}
 		// While fighting the arrows keep the facing and Space turns around, so you can back away while hitting what's in front
 		if (dx && !autoAttack) this.dir = Math.sign(dx);
 		if (action && autoAttack) this.dir = -this.dir;
@@ -152,8 +162,12 @@ class Player extends Creature {
 				(click || this.leave) && this.place && (cx < m || cy < m || cx > screenWidth - m || cy > screenHeight - m);
 			// A click acts on arrival: enters, or presses at the temple. A drag past half a tile cancels it, as a tap jitters.
 			const act = click
-				? !leave && !fighting && click
-				: this.act && Math.hypot(cx - this.act[0], cy - this.act[1]) < spriteSize() / 2 && this.act;
+				? leave || fighting
+					? 0
+					: click
+				: this.act && Math.hypot(cx - this.act[0], cy - this.act[1]) < spriteSize() / 2
+					? this.act
+					: 0;
 			// The feet walk to the click, but not when leaving
 			const lift = leave ? 0 : TILE_SIZE / 2 + (engineTouch ? TOUCH_LIFT : 0);
 			const ty = cy - (lift * spriteSize()) / TILE_SIZE;
@@ -170,7 +184,10 @@ class Player extends Creature {
 			engineClick = engineDrag = 0;
 		}
 
-		if (this.act && !this.target) ((action = true), (this.act = 0));
+		if (this.act && !this.target) {
+			action = true;
+			this.act = 0;
+		}
 		if (action) {
 			this.mark = 0;
 			if (!fighting && this.attackTime <= 0) this.attack();

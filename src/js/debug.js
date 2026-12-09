@@ -102,24 +102,23 @@ function debugTable(name, heads, makeRows, sortCol, color = () => "#000", button
 	document.body.append(debugDiv);
 }
 
-function debugSprite(type, version) {
-	const draw = (pal) => tileCanvas(MONSTERS[type][0], pal).toDataURL();
-	const [tile, , , , speed] = MONSTERS[type],
+function debugSprite(kind, version) {
+	const [tile, size, startLevel, hp, speed] = MONSTERS[kind],
+		draw = (pal) => tileCanvas(tile, pal).toDataURL(),
 		ms = 1000 / (1 + speed * 2) / (tile == SPRITE_BAT ? 2 : 1),
 		dance = `${tile == SPRITE_BAT ? "fy" : tile == SPRITE_MISSILE ? "fg" : "fx"} ${ms}ms steps(1) infinite ${-random() * ms}ms`,
 		img = (src, blink) =>
 			`<img ${blink ? "class=g " : ""}style="animation:${dance}${blink ? "," + DEBUG_BLINK : ""}" src=${src}>`,
 		// Legendaries: a bright copy on top blinks, as their palette does in the game
 		sprite =
-			img(draw(/** @type {number} */ (monsterPal(MONSTERS[type], version)))) +
-			(version > 2 ? img(draw(PAL_GOLD_BRIGHT), 1) : "");
+			img(draw(/** @type {number} */ (monsterPal(kind, version)))) + (version > 2 ? img(draw(PAL_GOLD_BRIGHT), 1) : "");
 	return `<span class=s>${sprite}<span class=big>${sprite}</span></span>`;
 }
 
 /** The same numbers as the Monster constructor */
 /** level: the version's start level if not given */
-function debugMonster(type, version, level = MONSTERS[type][2] * MONSTER_VERSIONS[version]) {
-	const [, size, , hp, speed, terrains, , name] = MONSTERS[type];
+function debugMonster(kind, version, level = MONSTERS[kind][MONSTER_COL_LEVEL] * MONSTER_VERSIONS[version]) {
+	const [tile, size, startLevel, hp, speed, terrains, pal, name] = MONSTERS[kind];
 	return {
 		level,
 		name,
@@ -127,9 +126,8 @@ function debugMonster(type, version, level = MONSTERS[type][2] * MONSTER_VERSION
 		damage: Math.round((MONSTER_DAMAGE * level) / hp),
 		speed,
 		size:
-			Math.round(
-				size * (level / MONSTERS[type][2]) ** MONSTER_GROW * (1 + min(version, 2) * MONSTER_VERSION_GROW) * 100
-			) / 100,
+			Math.round(size * (level / startLevel) ** MONSTER_GROW * (1 + min(version, 2) * MONSTER_VERSION_GROW) * 100) /
+			100,
 		terrains,
 	};
 }
@@ -148,17 +146,17 @@ function debugVariantsToggle() {
 		"variants",
 		["lvl", "name", ...DEBUG_VERSIONS, "palette"],
 		() =>
-			MONSTERS.map(([, , level, , , , pal, name], type) => [
+			MONSTERS.map(([tile, size, level, hp, speed, terrains, pal, name], kind) => [
 				level,
 				name,
-				...MONSTER_VERSIONS.map((_, version) => ({ v: version, html: debugSprite(type, version), type })),
+				...MONSTER_VERSIONS.map((_, version) => ({ v: version, html: debugSprite(kind, version), kind })),
 				pal,
 			]),
 		0,
 		undefined,
 		undefined,
 		(row) => {
-			monsterVoice(MONSTERS[row[2].type]).playNotePure(0, 0, 1);
+			monsterVoice(row[2].kind).playNotePure(0, 0, 1);
 		}
 	);
 }
@@ -178,10 +176,10 @@ function debugWin() {
 		for (const l of lairs)
 			if (l.zone == zone && !l.temple) {
 				l.found = 1;
-				for (const [type, version] of l.monsters) player.killed[type] |= 1 << version;
-				l.monsters.forEach(
-					([, , level], i) => (player.gold += monsterSacks(i == l.monsters.length - 1) * goldAmount(level))
-				);
+				for (const [kind, version] of l.monsters) player.killed[kind] |= 1 << version;
+				l.monsters.forEach(([kind, version, level], i) => {
+					player.gold += monsterSacks(i == l.monsters.length - 1) * goldAmount(level);
+				});
 				lairClear(l);
 			}
 	gold = player.gold - gold;
@@ -199,7 +197,7 @@ function debugWin() {
 		};
 		// Read top down: the gold, then what it bought
 		say("gold +" + gold, PAL_GOLD, 1.6);
-		if (t) say(STATS[t.stat][0] + " " + (player.lvl[t.stat] + 1) + " (+" + levels + ")", t.pal, 1);
+		if (t) say(STATS[t.stat][STAT_COL_NAME] + " " + (player.lvl[t.stat] + 1) + " (+" + levels + ")", t.pal, 1);
 	}
 }
 
@@ -208,11 +206,11 @@ function debugMonstersToggle() {
 		"monsters",
 		["", "lvl", "name", "version", "hp", "dmg", "speed", "size", ["terrain", DEBUG_TERRAINS.join(", ")]],
 		() =>
-			MONSTERS.flatMap((_, type) =>
+			MONSTERS.flatMap((monster, kind) =>
 				MONSTER_VERSIONS.map((_, version) => {
-					const m = debugMonster(type, version);
+					const m = debugMonster(kind, version);
 					return [
-						{ v: MONSTERS[type][0], html: debugSprite(type, version), type },
+						{ v: monster[MONSTER_COL_TILE], html: debugSprite(kind, version), kind },
 						m.level,
 						m.name,
 						{ v: version, html: DEBUG_VERSIONS[version] },
@@ -232,7 +230,7 @@ function debugMonstersToggle() {
 		(row) => DEBUG_VERSION_COLORS[row[3].v],
 		undefined,
 		(row) => {
-			monsterVoice(MONSTERS[row[0].type]).playNotePure(-MONSTER_VOICE_DOWN * row[3].v, 0, 1);
+			monsterVoice(row[0].kind).playNotePure(-MONSTER_VOICE_DOWN * row[3].v, 0, 1);
 		}
 	);
 }
@@ -261,8 +259,10 @@ function debugLairsToggle() {
 			lairs
 				.filter((l) => !l.temple && (!player.place || l.zone == player.camZone)) // the realm's, all on the map
 				.map((l) => {
-					const monsters = l.monsters.map(([type, version, level]) => debugMonster(type, version, level));
-					const names = l.monsters.map(([type, version]) => MONSTER_VERSION_NAMES[version] + MONSTERS[type][7]);
+					const monsters = l.monsters.map(([kind, version, level]) => debugMonster(kind, version, level));
+					const names = l.monsters.map(
+						([kind, version]) => MONSTER_VERSION_NAMES[version] + MONSTERS[kind][MONSTER_COL_NAME]
+					);
 					const sum = (key) => monsters.reduce((s, m) => s + m[key], 0);
 					const band = lairBand(l);
 					return [
@@ -277,12 +277,12 @@ function debugLairsToggle() {
 						l.choices.length,
 						{
 							v: l.choices.length,
-							html: l.choices.map(([type, low, high]) => debugSprite(type, 0) + low + "-" + high + " ").join(""),
+							html: l.choices.map(([kind, low, high]) => debugSprite(kind, 0) + low + "-" + high + " ").join(""),
 						},
 						{ v: l.found, html: l.found ? "yes" : "" },
 						{ v: l.cleared, html: l.cleared ? "yes" : "" },
 						{ v: l.shooters, html: l.shooters || "<b style=color:#c00>NO SHOOT</b>" },
-						{ v: monsters.length, html: l.monsters.map(([type, version]) => debugSprite(type, version)).join("") },
+						{ v: monsters.length, html: l.monsters.map(([kind, version]) => debugSprite(kind, version)).join("") },
 						[...new Set(names)]
 							.map((n) => {
 								const count = names.filter((m) => m == n).length;
@@ -328,7 +328,7 @@ function debugStatsLog() {
 
 /** The player's stat levels, with − and + buttons, and the gold they cost in all */
 function debugStatsToggle() {
-	const cost = (i, level = player.lvl[i]) => (STATS[i][4] * level * (level + 1)) / 2,
+	const cost = (i, level = player.lvl[i]) => (STATS[i][STAT_COL_GOLD] * level * (level + 1)) / 2,
 		button = (step, label) => `<button data-step=${step}>${label}</button>`;
 	debugTable(
 		"stats",
@@ -339,7 +339,7 @@ function debugStatsToggle() {
 				player.lvl[i] + 1,
 				{ v: 0, html: button(-10, "−10") + button(-1, "−") + button(1, "+") + button(10, "+10") },
 				round2(playerStat(i)),
-				(player.lvl[i] + 1) * STATS[i][4],
+				(player.lvl[i] + 1) * STATS[i][STAT_COL_GOLD],
 				cost(i),
 			]),
 			[{ v: 9, html: "All" }, "", "", "", "", STATS.reduce((s, _, i) => s + cost(i), 0)],
@@ -406,7 +406,8 @@ function debugVoicesToggle() {
 	if (debugVoiceDiv) return (debugVoiceDiv = debugVoiceDiv.remove());
 	let voice = 1;
 	const div = (debugVoiceDiv = document.createElement("div")),
-		users = (v) => MONSTERS.filter((type) => type[8] == v).map((type) => type[7]),
+		users = (v) =>
+			MONSTERS.filter((monster) => monster[MONSTER_COL_VOICE] == v).map((monster) => monster[MONSTER_COL_NAME]),
 		text = (p) =>
 			"[" +
 			p
@@ -431,11 +432,11 @@ function debugVoicesToggle() {
 						`<td><input type=number data-i=${i} step=${step} value=${p[i]} style=width:6em>`
 				).join("") +
 				"</table>" +
-				MONSTERS.map(([, , , , , , , name, v], type) =>
+				MONSTERS.map(([tile, size, level, hp, speed, terrains, pal, name, v], kind) =>
 					v == voice
 						? `<div>${name} ` +
 							DEBUG_VERSIONS.map(
-								(n, version) => `<button data-type=${type} data-version=${version}>${n}</button>`
+								(n, version) => `<button data-kind=${kind} data-version=${version}>${n}</button>`
 							).join("") +
 							"</div>"
 						: ""
@@ -464,9 +465,9 @@ function debugVoicesToggle() {
 		play();
 	};
 	div.onclick = (e) => {
-		const { play: playIt, type, version } = /** @type {HTMLElement} */ (e.target).dataset;
+		const { play: playIt, kind, version } = /** @type {HTMLElement} */ (e.target).dataset;
 		if (playIt) play();
-		if (type) monsterVoice(MONSTERS[+type]).playNotePure(-MONSTER_VOICE_DOWN * +version, 0, 1);
+		if (kind) monsterVoice(+kind).playNotePure(-MONSTER_VOICE_DOWN * +version, 0, 1);
 	};
 	draw();
 	document.body.append(div);

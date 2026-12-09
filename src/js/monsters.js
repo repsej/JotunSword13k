@@ -49,28 +49,35 @@ const MONSTER_VOICES = [
 /** @type {Sound[]} */
 const monsterVoices = [];
 
-function monsterVoice(type) {
-	const i = MONSTERS.indexOf(type),
-		size = type[1];
-	if (!monsterVoices[i]) {
-		const rng = new RandomGenerator(type[0] * 999 + 7),
-			p = MONSTER_VOICES[type[8]].slice();
+function monsterVoice(kind) {
+	const monster = MONSTERS[kind],
+		size = monster[MONSTER_COL_SIZE];
+	if (!monsterVoices[kind]) {
+		const rng = new RandomGenerator(monster[MONSTER_COL_TILE] * 999 + 7),
+			p = MONSTER_VOICES[monster[MONSTER_COL_VOICE]].slice();
 		p[2] *= rng.float(0.7, 1.4) / size ** 1.2; // pitch
 		p[4] = (p[4] || 0) * rng.float(0.7, 1.4) * size ** 0.5; // length
 		p[8] = (p[8] || 0) * rng.float(0.5, 1.5); // slide
-		monsterVoices[i] = new Sound(p);
+		monsterVoices[kind] = new Sound(p);
 	}
-	return monsterVoices[i];
+	return monsterVoices[kind];
 }
 
 // Start levels are spread so every terrain has versions near every lair level: a level 1 monster, and the next ones at
 // most about 4 times stronger
-/** @typedef {[number, number, number, number, number, number, number, string, number]} MonsterType */
-/** @type {MonsterType[]} */
+const MONSTER_COL_TILE = 0;
+const MONSTER_COL_SIZE = 1;
+const MONSTER_COL_LEVEL = 2; // start level
+const MONSTER_COL_HP = 3; // times MONSTER_HP, and damage is divided by it
+const MONSTER_COL_SPEED = 4;
+const MONSTER_COL_TERRAINS = 5;
+const MONSTER_COL_PAL = 6; // darkened for harder versions
+const MONSTER_COL_NAME = 7;
+const MONSTER_COL_VOICE = 8; // in MONSTER_VOICES
+
+/** @type {[number, number, number, number, number, number, number, string, number][]} */
 // prettier-ignore
 const MONSTERS = [
-	// tile, size, start level, hp × (damage is ÷ it), speed, terrains, palette (darkened for harder versions), name, voice
-
 	//t, s, lvl,  hpx, sp,  terrains,                        pal, name, voice
 	[21, 0.8, 1,  1,   0.25, T_WATER,                          2, "fish", 5],
 	[4,  1,   1,  1,   0.15, T_GRASS | T_JUNGLE,               0, "orc", 1],
@@ -116,17 +123,17 @@ const MONSTERS = [
 class Monster extends Creature {
 	/**
 	 * @param {Lair} lair
-	 * @param {MonsterType} type
+	 * @param {number} kind MONSTERS index
 	 * @param {number} version 0 normal, 1 hard, 2 elite, 3 legendary
 	 * @param {number} level
 	 */
-	constructor(lair, type, version, level) {
-		const [tile, size, , hp, speed, , , name] = type;
+	constructor(lair, kind, version, level) {
+		const [tile, size, startLevel, hp, speed, terrains, pal, name] = MONSTERS[kind];
 		super(
 			...lairSpot(lair, MONSTER_SPAWN_LEFT),
 			tile,
-			monsterPal(type, version),
-			size * (level / type[2]) ** MONSTER_GROW * (1 + min(version, 2) * MONSTER_VERSION_GROW),
+			monsterPal(kind, version),
+			size * (level / startLevel) ** MONSTER_GROW * (1 + min(version, 2) * MONSTER_VERSION_GROW),
 			MONSTER_HP * hp * level
 		);
 		this.level = level;
@@ -138,12 +145,12 @@ class Monster extends Creature {
 		this.speed = speed;
 		this.danceStep = 1;
 		this.danceTime = random(); // so they don't all step together
-		this.voice = monsterVoice(type);
+		this.voice = monsterVoice(kind);
 		this.pitch = -MONSTER_VOICE_DOWN * version;
 		this.legendary = version > 2;
-		this.type = MONSTERS.indexOf(type); // for the Temple of Knowledge
+		this.kind = kind; // for the Temple of Knowledge
 		this.version = version;
-		this.shoot = monsterShoots(type, version) && missileWait(this);
+		this.shoot = monsterShoots(kind, version) && missileWait(this);
 	}
 
 	update(dt) {
@@ -159,7 +166,7 @@ class Monster extends Creature {
 				engineRemove(this);
 				burstDeath(this);
 				sound_explode.play();
-				player.killed[this.type] |= 1 << this.version;
+				player.killed[this.kind] |= 1 << this.version;
 				const last = !engineObjects.some((o) => o instanceof Monster);
 				for (let i = monsterSacks(last); i--;) engineAdd(new Gold(this, i));
 
@@ -194,31 +201,26 @@ class Monster extends Creature {
 
 		monsterHurtsPlayer(this);
 
-		if (this.shoot && (this.shoot -= dt) <= 0) {
-			const angle = Math.atan2(player.y - this.y, player.x - this.x),
-				damage = rand(1, this.damage / 2);
-
-			engineAdd(new Missile(this, angle, damage));
-
-			// if (random() < 0.5) {
-			// 	// single hard shot
-			// 	engineAdd(new Missile(this, angle, damage));
-			// } else {
-			// 	// three weaker shots
-			// 	for (let i = -1; i < 2; i++) engineAdd(new Missile(this, angle + i * MISSILE_SPREAD, damage / 3));
-			// }
-
-			sound_explode.playNotePure(12, 0, 0.3);
-			this.shoot = missileWait(this);
-			this.pause = MISSILE_STOP;
-			this.target = 0;
+		// 0 for those that never shoot
+		if (this.shoot) {
+			this.shoot -= dt;
+			if (this.shoot <= 0) {
+				const angle = Math.atan2(player.y - this.y, player.x - this.x),
+					damage = rand(1, this.damage / 2);
+				engineAdd(new Missile(this, angle, damage));
+				sound_explode.playNotePure(12, 0, 0.3);
+				this.shoot = missileWait(this);
+				this.pause = MISSILE_STOP;
+				this.target = 0;
+			}
 		}
 
 		[this.dir, this.flipY, this.grow] = monsterDance(this.tile, this.danceStep);
 
 		this.pause -= dt;
 		if (this.pause > 0) return;
-		if ((this.danceTime += dt * monsterDanceRate(this.tile, this.speed)) > 1) this.danceNext();
+		this.danceTime += dt * monsterDanceRate(this.tile, this.speed);
+		if (this.danceTime > 1) this.danceNext();
 		if (!this.target) {
 			this.target = lairSpot(this.lair);
 
@@ -256,12 +258,16 @@ function monsterHurtsPlayer(c) {
 
 /** Only legendaries are gold */
 /** @returns {number} */
-function monsterShoots(type, version) {
-	return +(version > 2 || MISSILE_TILES.includes(type[0]));
+function monsterShoots(kind, version) {
+	return +(version > 2 || MISSILE_TILES.includes(MONSTERS[kind][MONSTER_COL_TILE]));
 }
 
-function monsterPal(type, version) {
-	return version > 2 ? PAL_GOLD : type[6] + version * PAL_COUNT;
+function monsterKilled(kind, version) {
+	return (player.killed[kind] >> version) & 1;
+}
+
+function monsterPal(kind, version) {
+	return version > 2 ? PAL_GOLD : MONSTERS[kind][MONSTER_COL_PAL] + version * PAL_COUNT;
 }
 
 function monsterSacks(last) {

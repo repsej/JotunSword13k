@@ -65,7 +65,9 @@ function engineInit(canvas) {
 	};
 	// On the window, as the title uses the canvas's, and a release outside the canvas counts too
 	onpointerup = () => (engineHeld = false);
-	canvas.onpointermove = (e) => e.buttons && (engineDrag = [e.x, e.y]);
+	canvas.onpointermove = (e) => {
+		if (e.buttons) engineDrag = [e.x, e.y];
+	};
 	canvas.oncontextmenu = (e) => e.preventDefault(); // a long press would open it
 	canvas.ontouchstart = (e) => e.preventDefault(); // no iOS text selection, loupe or double-tap zoom
 }

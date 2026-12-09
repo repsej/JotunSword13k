@@ -24,7 +24,7 @@ const LAIR_FIND = 1.2; // sprite sizes
 const LAIR_NEAR = 1.0;
 
 /**
- * x, y in fractions of the world, so they survive resizes. monsters: [MONSTERS index, version].
+ * x, y in fractions of the world, so they survive resizes. monsters: [MONSTERS index, version, level].
  * @typedef {{x: number, y: number, zone: number, level?: number, choices?: number[][], monsters?: number[][], found: number, cleared: number, temple?: number, home?: number, stat?: number, win?: number, know?: number, name?: string, shooters?: number, pal?: number}} Lair
  */
 /** @type {Lair[]} */
@@ -44,7 +44,7 @@ function lairsCreate() {
 		const step = REVEAL_ORDER.indexOf(zone);
 		for (let q = 0; q < 4; q++) {
 			// Best: well inside one land terrain, else well inside the sea, else land. Not on a border, as the name and
-			// the monsters follow the terrain. Sea is bands 0 and 1 (snow is -1, big unsigned).
+			// the monsters follow the terrain. Sea is bands 0 and 1, snow is -1.
 			/** @type {Lair} */
 			let l = /** @type {any} */ (0);
 			for (let t = LAIR_TRIES, best = -1; t-- && best < 3;) {
@@ -56,7 +56,8 @@ function lairsCreate() {
 					found: 0,
 					cleared: 0,
 				};
-				const score = (lairInside(c) ? 2 : 0) + (lairBand(c) >>> 0 > 1 ? 1 : 0);
+				const band = lairBand(c),
+					score = (lairInside(c) ? 2 : 0) + (band < 0 || band > 1 ? 1 : 0);
 				if (score > best) {
 					l = c;
 					best = score;
@@ -99,14 +100,16 @@ function lairChoices(l, rng, wild) {
 		high = wild ? 1e9 : l.level,
 		fit = [];
 	if (wild) l.shooters = LAIR_SHOOTERS;
-	MONSTERS.forEach((type, i) => {
-		const [, , base, , , terrains] = type,
-			top = min(high, base * (l.shooters ? MONSTER_TOP : MONSTER_VERSIONS[3]) - 1);
-		terrains & terrain &&
-			base <= high &&
+	MONSTERS.forEach((monster, kind) => {
+		const startLevel = monster[MONSTER_COL_LEVEL],
+			top = min(high, startLevel * (l.shooters ? MONSTER_TOP : MONSTER_VERSIONS[3]) - 1);
+		if (
+			monster[MONSTER_COL_TERRAINS] & terrain &&
+			startLevel <= high &&
 			top >= low &&
-			(l.shooters || !monsterShoots(type, 0)) &&
-			fit.push([i, max(base, low), top]);
+			(l.shooters || !monsterShoots(kind, 0))
+		)
+			fit.push([kind, max(startLevel, low), top]);
 	});
 	for (let i = fit.length; i > 1;) {
 		const j = rng.int(i--);
@@ -124,10 +127,11 @@ function lairChoices(l, rng, wild) {
  * @param {number} [level] sets the budget
  */
 function lairPick(l, rng, level = l.level) {
-	const monsters = (l.monsters = []),
+	l.monsters = [];
+	const monsters = l.monsters,
 		pick = (list) => list[rng.int(list.length)],
 		choice = () => pick(l.choices),
-		shooting = l.choices.filter(([type]) => monsterShoots(MONSTERS[type], 0));
+		shooting = l.choices.filter(([kind]) => monsterShoots(kind, 0));
 	let budget = LAIR_BUDGET * (level + 1),
 		legendary = 0,
 		shooters = 0;
@@ -135,9 +139,9 @@ function lairPick(l, rng, level = l.level) {
 	let group = rng.float() < LAIR_GROUP ? (l.shooters && shooting.length ? pick(shooting) : choice()) : 0;
 	for (let tries = 0; tries < 30 && monsters.length < LAIR_MAX; tries++) {
 		// Shooters first, until there are as many as the lair wants
-		const [type, low, high] = group || (shooters < l.shooters && shooting.length ? pick(shooting) : choice()),
-			base = MONSTERS[type][2],
-			top = min(high, budget, legendary ? base * MONSTER_VERSIONS[3] - 1 : high);
+		const [kind, low, high] = group || (shooters < l.shooters && shooting.length ? pick(shooting) : choice()),
+			startLevel = MONSTERS[kind][MONSTER_COL_LEVEL],
+			top = min(high, budget, legendary ? startLevel * MONSTER_VERSIONS[3] - 1 : high);
 		if (top < low) {
 			// A group's kind may be legendary at every level it can have here, so the rest gets mixed
 			if (legendary) group = 0;
@@ -146,16 +150,16 @@ function lairPick(l, rng, level = l.level) {
 		let level = low + rng.int(top - low + 1);
 		if (group && !monsters.length) level = min(2 * level, top);
 		let version = 3;
-		while (base * MONSTER_VERSIONS[version] > level) version--;
-		const shoots = monsterShoots(MONSTERS[type], version);
+		while (startLevel * MONSTER_VERSIONS[version] > level) version--;
+		const shoots = monsterShoots(kind, version);
 		// Unless all its choices shoot here, as legendaries do, or the lair stays empty
 		if (shoots && shooters >= l.shooters && (monsters.length || tries < LAIR_SHOOTERS_TRIES)) {
 			group = 0;
 			continue;
 		}
-		monsters.push([type, version, level]);
+		monsters.push([kind, version, level]);
 		budget -= level;
-		legendary ||= +(version > 2);
+		if (version > 2) legendary = 1;
 		shooters += shoots;
 	}
 }
@@ -173,7 +177,7 @@ function lairBand(l, dx = 0, dy = 0) {
 function lairInside(l) {
 	const d = PLAYER_SIZE / GRID / 4;
 	let same = 0;
-	for (const dx of [-d, d]) for (const dy of [-d, d]) same += +(lairBand(l, dx, dy) == lairBand(l));
+	for (const dx of [-d, d]) for (const dy of [-d, d]) if (lairBand(l, dx, dy) == lairBand(l)) same++;
 	return same > 3;
 }
 
@@ -233,9 +237,9 @@ function lairEnter(l) {
 		const rng = new RandomGenerator(random() * 1e9);
 		// Wild mode, after winning: new kinds each visit, and lairs grow with the player's levels
 		if (player.won) lairChoices(l, rng, 1);
-		lairPick(l, rng, l.level + (player.won && player.lvl.reduce((sum, n) => sum + n)));
+		lairPick(l, rng, l.level + (player.won ? player.lvl.reduce((sum, n) => sum + n) : 0));
 	}
-	for (const [type, version, level] of l.monsters) engineAdd(new Monster(l, MONSTERS[type], version, level));
+	for (const [kind, version, level] of l.monsters) engineAdd(new Monster(l, kind, version, level));
 }
 
 function lairClear(l) {
