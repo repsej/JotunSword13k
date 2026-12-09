@@ -15,7 +15,7 @@ const ENGINE_KEYS = { 87: KEY_UP, 90: KEY_UP, 65: KEY_LEFT, 81: KEY_LEFT, 83: KE
 /** @type {HTMLCanvasElement} */
 let engineCanvas;
 /** @type {CanvasRenderingContext2D} */
-let ctx;
+let engineCtx;
 let engineKeys = {};
 let engineKeysLast = {};
 // Canvas pixels. Kept until something uses it and sets it to 0.
@@ -40,7 +40,7 @@ function engineRemove(obj) {
 /** @param {HTMLCanvasElement} canvas */
 function engineInit(canvas) {
 	engineCanvas = canvas;
-	ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext("2d"));
+	engineCtx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext("2d"));
 
 	engineResize();
 	onresize = engineResize;
@@ -75,7 +75,7 @@ function engineKeyWasPressed(key) {
 function engineResize() {
 	engineCanvas.width = innerWidth;
 	engineCanvas.height = innerHeight;
-	ctx.imageSmoothingEnabled = false; // reset by every canvas resize
+	engineCtx.imageSmoothingEnabled = false; // reset by every canvas resize
 }
 
 function engineAdd(obj) {
@@ -111,10 +111,10 @@ function engineLoop(time) {
 
 	const dark = max(engineFade.fade, turn ? TURN_DARK : 0);
 	if (dark) {
-		ctx.globalAlpha = dark;
-		ctx.fillStyle = "#000";
-		ctx.fillRect(0, 0, engineCanvas.width, engineCanvas.height);
-		ctx.globalAlpha = 1;
+		engineCtx.globalAlpha = dark;
+		engineCtx.fillStyle = "#000";
+		engineCtx.fillRect(0, 0, engineCanvas.width, engineCanvas.height);
+		engineCtx.globalAlpha = 1;
 	}
 
 	if (turn) hudText("Turn screen", W / 2, H / 2, W / 12);

@@ -71,9 +71,9 @@ function titleDraw() {
 			img.data.set(fogColor(px + t, py - t / 2), i);
 			img.data[i + 3] = 255;
 		}
-	ctx.globalAlpha = 0.1;
+	engineCtx.globalAlpha = 0.1;
 	drawPixels(img);
-	ctx.globalAlpha = 1;
+	engineCtx.globalAlpha = 1;
 
 	const s = floor(min(W / 40, H / 30));
 	const ls = s * (1 + titleAnim.boom / 2);
@@ -84,9 +84,9 @@ function titleDraw() {
 	drawTile(SPRITE_LOGO, PAL_BLACK, x + ls / 2, y + ls / 2, size, 1, 1, 2);
 	drawTile(SPRITE_LOGO, PAL_GOLD_BRIGHT, x, y, size, 1, 1, 2);
 
-	ctx.globalAlpha = titleAnim.boom && 1 - titleAnim.boom;
+	engineCtx.globalAlpha = titleAnim.boom && 1 - titleAnim.boom;
 	drawTile(SPRITE_LOGO, PAL_HIT, x, y, size, 1, 1, 2);
-	ctx.globalAlpha = 1;
+	engineCtx.globalAlpha = 1;
 
 	hudText("Js13kGames 2027 by Jesper Rasmussen", W / 2, H * 0.75, s * 0.9, "center", "#aab");
 	if (VERSION) hudText(VERSION, s * 3, H * 0.9, s * 2, "center");

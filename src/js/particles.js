@@ -67,11 +67,11 @@ class Burst extends Effect {
 			const t = min(1, this.time / life),
 				f = min(this.time, land),
 				[dx, dy] = land ? [x * f, y * f + (BURST_GRAVITY * f * f) / 2] : [x * t * (2 - t), y * t * (2 - t)];
-			ctx.globalAlpha = clamp((1 - this.time / life) / BURST_FADE);
-			ctx.fillStyle = colour;
-			ctx.fillRect(sx + (x0 + dx) * s - w / 2, sy + (y0 + dy) * s - w / 2, w, w);
+			engineCtx.globalAlpha = clamp((1 - this.time / life) / BURST_FADE);
+			engineCtx.fillStyle = colour;
+			engineCtx.fillRect(sx + (x0 + dx) * s - w / 2, sy + (y0 + dy) * s - w / 2, w, w);
 		}
-		ctx.globalAlpha = 1;
+		engineCtx.globalAlpha = 1;
 	}
 }
 
@@ -100,13 +100,13 @@ class Sparkle extends Effect {
 
 	draw() {
 		const p = spriteScale();
-		ctx.fillStyle = "#fff";
+		engineCtx.fillStyle = "#fff";
 		for (const [x, y, start] of this.parts) {
 			const t = (this.time - start) / SPARKLE_LIFE;
 			if (t > 0 && t < 1) {
 				const [sx, sy] = islandWorldToScreen(x, y),
 					w = p * SPARKLE_PIXEL * Math.sin(t * Math.PI);
-				ctx.fillRect(sx - w / 2, sy - t * p * SPARKLE_RISE - w / 2, w, w);
+				engineCtx.fillRect(sx - w / 2, sy - t * p * SPARKLE_RISE - w / 2, w, w);
 			}
 		}
 	}

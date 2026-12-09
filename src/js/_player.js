@@ -329,14 +329,14 @@ class Player extends Creature {
 	drawHeld() {
 		const attacking = this.attackTime > 0,
 			[x, y] = attacking ? SWORD_HAND : SWORD_HAND_IDLE;
-		ctx.translate(-x, y); // the sprite faces left
-		if (attacking) ctx.rotate(-Math.PI / 2);
+		engineCtx.translate(-x, y); // the sprite faces left
+		if (attacking) engineCtx.rotate(-Math.PI / 2);
 		const reach = playerStat(STAT_REACH);
 		for (const [colour, x, y, w, h, growLong, growWide] of SWORD_SHAPES) {
 			const wide = reach ** growWide,
 				long = reach ** growLong;
-			ctx.fillStyle = colour;
-			ctx.fillRect(x * wide, (y + 1) * long - 1, w * wide, h * long); // the blade grows up from the crossguard
+			engineCtx.fillStyle = colour;
+			engineCtx.fillRect(x * wide, (y + 1) * long - 1, w * wide, h * long); // the blade grows up from the crossguard
 		}
 	}
 }

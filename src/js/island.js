@@ -420,7 +420,7 @@ function drawPixels(img) {
 	islandCanvas.width = img.width;
 	islandCanvas.height = img.height;
 	islandCtx.putImageData(img, 0, 0);
-	ctx.drawImage(islandCanvas, 0, 0, img.width * pixelSize, img.height * pixelSize);
+	engineCtx.drawImage(islandCanvas, 0, 0, img.width * pixelSize, img.height * pixelSize);
 }
 
 /** From the canvas, also on the title screen */

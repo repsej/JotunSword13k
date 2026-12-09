@@ -23,16 +23,16 @@ function hudSay(text) {
 /** @param {CanvasTextAlign} [align] */
 function hudText(text, x, y, size, align = "center", colour = "#fff", mode = HUD_TEXT_SHADOW) {
 	size *= HUD_TEXT;
-	ctx.font = "bold " + size + "px Courier New,monospace";
-	ctx.textAlign = align;
-	ctx.strokeStyle = "#000";
-	ctx.lineJoin = "round";
-	ctx.lineWidth = size / (mode == HUD_TEXT_OUTLINE ? 5 : 10);
+	engineCtx.font = "bold " + size + "px Courier New,monospace";
+	engineCtx.textAlign = align;
+	engineCtx.strokeStyle = "#000";
+	engineCtx.lineJoin = "round";
+	engineCtx.lineWidth = size / (mode == HUD_TEXT_OUTLINE ? 5 : 10);
 	// The shadow is outlined too, so it's as big as the text
 	for (const d of mode == HUD_TEXT_SHADOW ? [size / 8, 0] : [0]) {
-		ctx.fillStyle = d ? "#000" : colour;
-		if (mode) ctx.strokeText(text, x + d, y + d);
-		ctx.fillText(text, x + d, y + d);
+		engineCtx.fillStyle = d ? "#000" : colour;
+		if (mode) engineCtx.strokeText(text, x + d, y + d);
+		engineCtx.fillText(text, x + d, y + d);
 	}
 }
 
@@ -63,7 +63,7 @@ class FloatText extends Effect {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y),
 			s = spriteScale() * TILE_SIZE,
 			f = clamp((2 * this.time) / this.life - 1);
-		ctx.globalAlpha = 1 - f;
+		engineCtx.globalAlpha = 1 - f;
 		hudText(
 			this.text,
 			sx + s * this.ox,
@@ -73,7 +73,7 @@ class FloatText extends Effect {
 			this.time < FLOAT_WHITE ? "#fff" : this.colour,
 			HUD_TEXT_OUTLINE
 		);
-		ctx.globalAlpha = 1;
+		engineCtx.globalAlpha = 1;
 	}
 }
 

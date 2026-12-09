@@ -361,13 +361,13 @@ function debugStatsToggle() {
 /** On the map, found or not: the lairs that want no shooters (wild mode wants them everywhere) */
 function debugNoShootDraw(fade) {
 	const s = spriteScale() * TILE_SIZE;
-	ctx.globalAlpha = fade;
+	engineCtx.globalAlpha = fade;
 	for (const l of lairs)
 		if (!l.temple && !l.shooters) {
 			const [sx, sy] = islandWorldToScreen(l.x * widthInPixels, l.y * heightInPixels);
 			hudText("NO SHOOT " + l.level, sx, sy + s, s / 3);
 		}
-	ctx.globalAlpha = 1;
+	engineCtx.globalAlpha = 1;
 }
 
 // ---------- monster voice editor ----------
@@ -500,10 +500,10 @@ function debugFps() {
 		debugFpsTime = now;
 	}
 	const h = min(W, H) / 20;
-	ctx.font = h * 0.8 + "px monospace";
-	ctx.textAlign = "left";
-	ctx.fillStyle = "#000a";
-	ctx.fillRect(0, 0, ctx.measureText(debugFpsText).width + h / 2, h);
-	ctx.fillStyle = "#ff0";
-	ctx.fillText(debugFpsText, h / 4, h * 0.75);
+	engineCtx.font = h * 0.8 + "px monospace";
+	engineCtx.textAlign = "left";
+	engineCtx.fillStyle = "#000a";
+	engineCtx.fillRect(0, 0, engineCtx.measureText(debugFpsText).width + h / 2, h);
+	engineCtx.fillStyle = "#ff0";
+	engineCtx.fillText(debugFpsText, h / 4, h * 0.75);
 }

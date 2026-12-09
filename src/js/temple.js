@@ -227,8 +227,8 @@ function templeTextDraw(s) {
 			const [px, py] = templeButtonSpot(t, 0);
 			hudText(templePage + 1 + " / " + Math.ceil(KNOWLEDGE.length / KNOWLEDGE_PAGE), px, py + s / 4, s / 2);
 			// One cell per monster, KNOWLEDGE_GAP square, its box near the top and its name below
-			ctx.fillStyle = "#333";
-			ctx.fillRect(
+			engineCtx.fillStyle = "#333";
+			engineCtx.fillRect(
 				W / 2 - (s * KNOWLEDGE_GAP * KNOWLEDGE_COLUMNS) / 2,
 				s * (KNOWLEDGE_TOP - KNOWLEDGE_BOX / 2 - KNOWLEDGE_MARGIN),
 				s * KNOWLEDGE_GAP * KNOWLEDGE_COLUMNS,
@@ -245,8 +245,8 @@ function templeTextDraw(s) {
 						x = W / 2 + s * KNOWLEDGE_GAP * ((i % KNOWLEDGE_COLUMNS) - (KNOWLEDGE_COLUMNS - 1) / 2),
 						y = s * (KNOWLEDGE_TOP + KNOWLEDGE_GAP * floor(i / KNOWLEDGE_COLUMNS)),
 						box = s * KNOWLEDGE_BOX;
-					ctx.fillStyle = "#666";
-					ctx.fillRect(x - box / 2, y - box / 2, box, box);
+					engineCtx.fillStyle = "#666";
+					engineCtx.fillRect(x - box / 2, y - box / 2, box, box);
 					if ((player.killed[type] >> version) & 1) {
 						drawTile(
 							tile,

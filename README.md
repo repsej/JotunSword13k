@@ -29,7 +29,7 @@ Features:
  - Generated music per realm.
  - Nice sound effects
  - Particle effects
- - Moster voices
+ - Monster voices
 
 Stats, raised by donating gold at the temples (one temple per stat):
  - Strength (sword damage)
@@ -68,8 +68,8 @@ Stats, raised by donating gold at the temples (one temple per stat):
 	- See all monsters in the game that you've killed
 
  - Temple of Victory:
-    - You won in x:y:z time
-    - 
+    - Total time: x:y:z
+    - Stats per realm
 
 
 ## Tech

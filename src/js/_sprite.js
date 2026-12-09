@@ -48,9 +48,9 @@ function tileCanvas(tile, pal, tilesWide = 1) {
 
 /** Centred on (x, y), size canvas pixels high. A negative flipX or flipY mirrors it. */
 function drawTile(tile, pal, x, y, size, flipX = 1, flipY = 1, tilesWide = 1) {
-	ctx.save();
-	ctx.translate(x, y);
-	ctx.scale((flipX * size) / TILE_SIZE, (flipY * size) / TILE_SIZE);
-	ctx.drawImage(tileCanvas(tile, pal, tilesWide), (-TILE_SIZE * tilesWide) / 2, -TILE_SIZE / 2);
-	ctx.restore();
+	engineCtx.save();
+	engineCtx.translate(x, y);
+	engineCtx.scale((flipX * size) / TILE_SIZE, (flipY * size) / TILE_SIZE);
+	engineCtx.drawImage(tileCanvas(tile, pal, tilesWide), (-TILE_SIZE * tilesWide) / 2, -TILE_SIZE / 2);
+	engineCtx.restore();
 }

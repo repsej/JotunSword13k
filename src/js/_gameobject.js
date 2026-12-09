@@ -63,13 +63,13 @@ class Creature {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y);
 		const s = spriteScale() * this.size;
 
-		ctx.save();
-		ctx.translate(Math.round(sx), Math.round(sy));
-		ctx.scale(s, s);
+		engineCtx.save();
+		engineCtx.translate(Math.round(sx), Math.round(sy));
+		engineCtx.scale(s, s);
 
-		ctx.save();
-		ctx.scale(-this.dir * this.grow, this.flipY * this.grow); // the sprites face left
-		ctx.translate(0, this.tile == SPRITE_PLAYER_STEP && -PLAYER_STEP_UP);
+		engineCtx.save();
+		engineCtx.scale(-this.dir * this.grow, this.flipY * this.grow); // the sprites face left
+		engineCtx.translate(0, this.tile == SPRITE_PLAYER_STEP && -PLAYER_STEP_UP);
 
 		// White right after a hit, though the player's flash lasts longer (safe time). A killed monster pauses longer
 		// (MONSTER_DEAD), its own colour again before it bursts.
@@ -77,16 +77,16 @@ class Creature {
 
 		drawTile(this.tile, white ? PAL_HIT : this.pal, 0, 0, TILE_SIZE);
 		this.drawHeld();
-		ctx.restore();
+		engineCtx.restore();
 
 		if (this.barShown()) {
-			ctx.fillStyle = "#000a";
-			ctx.fillRect(-6, -10, 12, 1.5);
-			ctx.fillStyle = "#4d4";
-			ctx.fillRect(-6, -10, (12 * this.hp) / this.maxHp, 1.5);
+			engineCtx.fillStyle = "#000a";
+			engineCtx.fillRect(-6, -10, 12, 1.5);
+			engineCtx.fillStyle = "#4d4";
+			engineCtx.fillRect(-6, -10, (12 * this.hp) / this.maxHp, 1.5);
 		}
 
-		ctx.restore();
+		engineCtx.restore();
 	}
 }
 

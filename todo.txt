@@ -1,36 +1,47 @@
 MUST TODO:
 
+Cleanup steps (as seen by CC):
 
- - More monster variaty
- - More shooters in the high high end 
- - Why eg. always the same monster in the bottom right of last realm? Dat legendary sea demon
- - First pick random low level monsters ... then level them up randomly until the sum is good
- - Pick the shooters first! 
+1) Global ctx, one centred drawTile, and tileCanvas for the dev tools: about −80 bytes in one mechanical pass of about 100 lines. Positions should come out identical, but check the HUD icons, lair markers and title logo afterwards.
+2) shortSide and spriteSize(), with W and H set in engineResize: −15.
+3) Delete the dead code, then move files: 0 bytes.
+4) Write the golfed bits out plainly and name the row indexes as you touch each file.
+
+Before: zip: 13151 bytes, 161 left of 13312
+
+After 1: zip: 13070 bytes, 242 left of 13312
+
 
 
 ---
 
+ - Make sure there are always shooters in the last levels (except the no-shooter one).
+ - More shooters in the high high 
+ - Why eg. always the same monster in the bottom right of last realm? Dat legendary sea demon
+ - First pick random low level monsters ... then level them up randomly until the sum is good ?
+ - Pick shooters first!
+
+---
+
+ - Debug: load / save
+
+ - More monster variaty 
+ - Distribute the possible monsters for a realm amongst the lairs.
+
+ - Monster types: normal, shooter, 3-shooter, fast, tank, seeker ?  Set type per monster.
+ - Seeker: Always choose player when hit
+ - Knowledge: Show monster type
+
+ - Shadows
 
  - Player jump speed affected by movement.
-
-
  - Win: Player deaths count
  - Win:  Show stats per realm, not totals: time and gold earned per realm.
 
- - Monster types: normal, shooter, 3-shooter, fast, tank, seeker ?  Set type per monster.
-
-
-
-
 
  - Movement speed shall have a max that you never can reach ... you get closer and close ... but never.  So you can keep rising you level.
-
  - Maybe randomize the whole game?  Random seed?  After first playthru?
 
-
- - Maybe? drawTile should be centered ... would make a lot of positioning easier ... 
-
- - "const s = min(W, H) / 15;" ... why so many places?
 
  - The swing sound needs be played before the hit sound ... and then the ouch sound.  So you can hear all three ... 
  - Shot damage shall be randomized ... and gold ... and player dam.  50% - 150%
@@ -220,3 +231,21 @@ Better monster variaty (climates)
  - Terrain: water (deep & shallow), flat (beach & grass), hilly (grass & forest), mountains (bare & snow)
  - Temperature also goes down when you go up in terrain ?  Maybe? 
  - Rework island gfx ... 
+
+---
+
+Autoplay error after clearing last lair.  It just needed to enter the temple of winning.  Sigh.
+
+Autoplay: NO GOAL: no open temple or uncleared lair left
+Game time 0:20:57, 63 s
+Realms open 8 / 9
+Lairs cleared 35 / 35
+Temples entered 9 / 10
+Levels 13 7 20 24 10 44 18, gold 663
+Monsters killed 53
+Deaths 1
+Seed 144990, window 1920 x 929: #144990 in the URL replays it
+Detours 97, taps while zooming 309
+Inputs tap 364, touch 278, drag 277, keys 319
+Errors 0
+Run 1, passed 0: stopped

@@ -264,7 +264,7 @@ function lairsDraw() {
 			const into = l == lairIn && cam.zoom > GRID,
 				grow = Math.log(cam.zoom / GRID) / Math.log(LAIR_ZOOM / GRID),
 				z = into ? s * (l.temple ? (TEMPLE_SIZE * min(W, H)) / s : LAIR_GROW) ** grow : s;
-			ctx.globalAlpha = into ? (l.temple ? 1 : clamp(2 - 2 * grow)) : fade;
+			engineCtx.globalAlpha = into ? (l.temple ? 1 : clamp(2 - 2 * grow)) : fade;
 			drawTile(
 				l.home ? SPRITE_HOME : l.temple ? SPRITE_TEMPLE : SPRITE_LAIR,
 				l == lairLit && !into
@@ -280,7 +280,7 @@ function lairsDraw() {
 				sy,
 				z
 			);
-			ctx.globalAlpha = 1;
+			engineCtx.globalAlpha = 1;
 		}
 	if (DEBUG) debugNoShootDraw(fade);
 }
