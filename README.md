@@ -16,19 +16,20 @@ Controlled with arrow keys, mouse click or touch. Hero is auto attacking in comb
 
 A much shorter and simpler game - with more focus on having fun speed running after the first play thru (stats on the win screen). 
 
-I've chosen to stick to the Js13kGames game jam rules.  Everything must be zipped down to less that 13k.  I love that format.  
+I've chosen to stick to the Js13kGames game jam rules.  Everything must be zipped down to less than 13k.  I love that format.  
 
-I saw it as a nice challange to see if I could do it.
+I saw it as a nice challenge to see if I could do it.
 
 Features:
  - A fun simple action RPG with simple controls
- - Zoomable fractal map of an island with: shores, beaches, green hills, rivers, lakes, forests, mountains and snowey peaks. 
- - A lot of monsters: currently 37 different monster in 4 levels of difficulty (normal, hard, elite and legendary).
+ - Zoomable fractal map of an island with: shores, beaches, green hills, rivers, lakes, forests, mountains and snowy peaks. 
+ - A lot of monsters: currently 37 different monsters in 4 levels of difficulty (normal, hard, elite and legendary) = 148 :) 
  - Simple 2 bit graphics with palettes for monster variability.  Each palette is 3 colours as 0 is transparent.
- - All monsters are "dancing": Most flip horizontaly for animation.
- - Generated music.
+ - All monsters are "dancing": Most flip horizontally for animation.
+ - Generated music per realm.
  - Nice sound effects
  - Particle effects
+ - Moster voices
 
 Stats, raised by donating gold at the temples (one temple per stat):
  - Strength (sword damage)
@@ -50,9 +51,9 @@ Stats, raised by donating gold at the temples (one temple per stat):
 
   - Realm screen:
     - bg: Zoomed in realm of map.
-	- 4 hidden lairs, found by walking close (the first realm has the home in place of one). Maybe a boss.
-	- A temple in some realms, closed until all its lairs are cleared.
-	- Clearing all lairs opens the next realm.
+	- 4 hidden lairs, found by walking close (the first realm has the home in place of one). 
+	- A temple in all realms, closed until all its lairs are cleared.
+	- Clearing all lairs also opens the next realm.
  
  - Lair screen:
     - bg: Very zoomed in map.
@@ -67,17 +68,17 @@ Stats, raised by donating gold at the temples (one temple per stat):
 	- See all monsters in the game that you've killed
 
  - Temple of Victory:
-   - You won in x minutes
-
+    - You won in x:y:z time
+    - 
 
 
 ## Tech
 
 Pure JS and html. 
 
-In one file: index.html, with the JS and the tile data inlined, after minify + roadroller + zip/advzip.
+All build into one file: index.html, with the JS and the tile data inlined, after minify + const inlining + roadroller + zip/advzip.
 
-Claude Code helped my experiment and test out ideas much faster that I could have done it myself alone.
+Claude Code helped me experiment and test out ideas much faster than I could have done it myself alone.
 
 Build with gnu make.
 
@@ -86,5 +87,5 @@ Only external code used:
 - A few littlejs helper functions
 - My music player from "The Way of the Dodo".
 
-For all my compression trics see [TRICKS.md]
+For all my compression tricks see [this](TRICKS.md).
 
