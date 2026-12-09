@@ -5,7 +5,7 @@
 // entering, fighting, picking up gold, donating, leaving. It walks into the monsters until it's hurt, dies on the next
 // hit and then can't be hurt. After that it kills one monster properly, then everything with one hit.
 // To find more bugs it plays a bit randomly: taps, touches, drags or keys, taps a little off, leaves by a random edge,
-// takes detours to random spots and taps during zooms.
+// takes detours to random spots and taps during zooms. Less of it as realms are cleared, so it gets to the end.
 // Replays: #seed in the URL, in a window of the same size, plays the same game again. The seed drives the bot's choices
 // and the game's Math.random (seedRandom, tools/autoplay_random.js), and every update is AUTOPLAY_DT long.
 // It plays over and over, each run on a freshly loaded page with a new seed, until a run fails or 7 stops
@@ -119,6 +119,17 @@ function autoplayLift() {
 	return ((TILE_SIZE / 2 + (engineTouch ? TOUCH_LIFT : 0)) * spriteSize()) / TILE_SIZE;
 }
 
+/** 1 at the start, down to 1/9 in the last realm */
+function autoplayRandomness() {
+	return 1 - zones.filter((z) => z.cleared).length / zones.length;
+}
+
+/** Never on the screen edge, where a click leaves: a lair or altar low on the screen would make it walk out */
+function autoplayInside(x, y) {
+	const m = EDGE_CLICK * screenShortSide;
+	return [clamp(x, m, screenWidth - m), clamp(y, m, screenHeight - m)];
+}
+
 /**
  * A key goes down if it was up: held, it wouldn't press again
  * @returns {boolean} pressed
@@ -141,8 +152,8 @@ function autoplayWalk(x, y) {
 	if (autoplayInput == 3) {
 		if (Math.abs(dx) > near) engineKeys[dx < 0 ? KEY_LEFT : KEY_RIGHT] = true;
 		if (Math.abs(dy) > near) engineKeys[dy < 0 ? KEY_UP : KEY_DOWN] = true;
-	} else if (autoplayInput == 2) engineDrag = [px + dx, py + dy + autoplayLift()];
-	else engineClick = [px + dx, py + dy + autoplayLift()];
+	} else if (autoplayInput == 2) engineDrag = autoplayInside(px + dx, py + dy + autoplayLift());
+	else engineClick = autoplayInside(px + dx, py + dy + autoplayLift());
 	return false;
 }
 
@@ -158,7 +169,7 @@ function autoplayTapPlayer() {
 	if (autoplayInput == 3) return autoplayPress(KEY_SPACE);
 	const [px, py] = islandWorldToScreen(player.x, player.y),
 		s = autoplaySize() / 2; // the tap must stay on the player
-	engineClick = [px + autoplayJitter[0] * s, py + autoplayJitter[1] * s + autoplayLift()];
+	engineClick = autoplayInside(px + autoplayJitter[0] * s, py + autoplayJitter[1] * s + autoplayLift());
 	return true;
 }
 
@@ -183,10 +194,11 @@ function autoplayRoll() {
 	autoplayInputCounts[(autoplayInput = rng.int(4))]++;
 	engineTouch = autoplayInput == 1;
 	engineKeyboard = autoplayInput == 3;
-	autoplayJitter = [rng.float(-1, 1) * AUTOPLAY_JITTER, rng.float(-1, 1) * AUTOPLAY_JITTER];
+	const jitter = AUTOPLAY_JITTER * autoplayRandomness();
+	autoplayJitter = [rng.float(-1, 1) * jitter, rng.float(-1, 1) * jitter];
 	autoplayEdge = rng.int(4);
 	// Not in the Temple of Victory: a tap on its altar after the first would restart the game
-	if (!autoplayDetour && !player.lair.win && rng.float() < AUTOPLAY_DETOUR) {
+	if (!autoplayDetour && !player.lair.win && rng.float() < AUTOPLAY_DETOUR * autoplayRandomness()) {
 		autoplayDetour = [rng.float(screenWidth), rng.float(screenHeight)];
 		autoplayDetourEnd = player.time + AUTOPLAY_DETOUR_TIME;
 		autoplayDetours++;
@@ -205,7 +217,8 @@ function autoplayGoal() {
 			? stats[0]
 			: 0) ||
 		REVEAL_ORDER.flatMap((z) => (zones[z].revealed ? lairs.filter((l) => l.zone == z && !l.cleared) : []))[0] ||
-		open.find((l) => l.win)
+		// Also before it opens: that waits until the player sees the cleared realm, and the bot is still in its last lair
+		lairs.find((l) => l.win && zones[l.zone].cleared)
 	);
 }
 
@@ -219,7 +232,7 @@ function autoplayTick() {
 	autoplayRoll();
 	if (islandZooming()) {
 		// The player ignores taps while zooming
-		if (autoplayRng.float() < AUTOPLAY_ZOOM_TAP) {
+		if (autoplayRng.float() < AUTOPLAY_ZOOM_TAP * autoplayRandomness()) {
 			engineClick = [autoplayRng.float(screenWidth), autoplayRng.float(screenHeight)];
 			autoplayZoomTaps++;
 		}
