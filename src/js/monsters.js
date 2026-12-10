@@ -206,7 +206,8 @@ class Monster extends Creature {
 			this.shoot -= dt;
 			if (this.shoot <= 0) {
 				const angle = Math.atan2(player.y - this.y, player.x - this.x),
-					damage = rand(1, this.damage / 2);
+					damage = this.damage / 7;
+
 				engineAdd(new Missile(this, angle, damage));
 				sound_explode.playNotePure(12, 0, 0.3);
 				this.shoot = missileWait(this);
