@@ -87,7 +87,7 @@ function titleDraw() {
 	drawTile(SPRITE_LOGO, PAL_HIT, x, y, size, 1, 1, 2);
 	engineCtx.globalAlpha = 1;
 
-	hudText("Js13kGames 2027 by Jesper Rasmussen", screenWidth / 2, screenHeight * 0.75, s * 0.9, "center", "#aab");
+	hudText("A 13k JS Game by Jesper Rasmussen", screenWidth / 2, screenHeight * 0.75, s * 0.9, "center", "#aab");
 	if (VERSION) hudText(VERSION, s * 3, screenHeight * 0.9, s * 2, "center");
 
 	if (localStorage[BEST_KEY])

@@ -24,7 +24,7 @@ TILES := src/js/_tiles_GEN.js
 JS := $(sort $(shell find src/js -name '*.js') $(TILES))
 P := dist/prod
 LIMIT := 13312
-ITCH ?= onelifeleft/rpg
+ITCH ?= onelifeleft/jotunsword
 BUTLER ?= /Applications/butler-darwin-amd64/butler
 ITCH_LOG := itch-builds.txt
 

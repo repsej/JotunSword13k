@@ -2,7 +2,7 @@
 
 ## Inspiration
 
-This is a modern remake of the classic Flash game "Ginormo Sword" by Babarageo [Try it here](https://archive.org/details/ginormo-sword).
+This is a modern 13k remake of the classic Flash game "Ginormo Sword" by Babarageo [Try it here](https://archive.org/details/ginormo-sword).
 
 It is still one of the best games I've ever played on any platform.  
 
@@ -78,9 +78,9 @@ Pure JS and html.
 
 All build into one file: index.html, with the JS and the tile data inlined, after minify + const inlining + roadroller + zip/advzip.
 
-Claude Code helped me experiment and test out ideas much faster than I could have done it myself alone.
+Claude Code helped me experiment and test out ideas much faster than I could have done alone.
 
-Build with gnu make.
+Build with GNU Make.
 
 Only external code used:
 - The nice simple synth ZzFX (from littlejs)
