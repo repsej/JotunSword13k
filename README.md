@@ -2,7 +2,7 @@
 
 ## Inspiration
 
-This is a modern 13k remake of the classic Flash game "Ginormo Sword" by Babarageo [Try it here](https://archive.org/details/ginormo-sword).
+A modern 13k tribute to the classic 2008 Flash game "Ginormo Sword" by Babarageo 
 
 It is still one of the best games I've ever played on any platform.  
 
@@ -10,17 +10,20 @@ The way it starts out so very deceptively simple ... and then slowly opens up in
 
 So hypnotic and addictive.
 
-## My take
+[Try it here](https://archive.org/details/ginormo-sword).
 
-Controlled with arrow keys, mouse click or touch. Hero is auto attacking in combat.
+## My take
 
 A much shorter and simpler game - with more focus on having fun speed running after the first play thru (stats on the win screen). 
 
+Controlled with arrow keys, mouse click or touch. Hero is auto attacking in combat.
+
 I've chosen to stick to the Js13kGames game jam rules.  Everything must be zipped down to less than 13k.  I love that format.  
 
-I saw it as a nice challenge to see if I could do it.
+I saw it as a nice challenge to see how much I could fit into 13k.
 
-Features:
+## Features
+
  - A fun simple action RPG with simple controls
  - Zoomable fractal map of an island with: shores, beaches, green hills, rivers, lakes, forests, mountains and snowy peaks. 
  - A lot of monsters: currently 37 different monsters in 4 levels of difficulty (normal, hard, elite and legendary) = 148 :) 
@@ -85,7 +88,7 @@ Build with GNU Make.
 Only external code used:
 - The nice simple synth ZzFX (from littlejs)
 - A few littlejs helper functions
-- My music player from "The Way of the Dodo".
+- The music player from my old Js13kGames entry "The Way of the Dodo".
 
-For all my compression tricks see [this](TRICKS.md).
+For all used compression tricks see [this](TRICKS.md).
 
