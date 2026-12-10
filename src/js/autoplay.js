@@ -53,7 +53,7 @@ let autoplayRollTime = 0;
 let autoplayInput = 0; // in AUTOPLAY_INPUTS
 let autoplayInputCounts = [0, 0, 0, 0];
 let autoplayJitter = [0, 0]; // sprite sizes
-let autoplayEdge = 0; // left, right, top, bottom
+let autoplayEdge = 0; // left, right, top, bottom, or -1 for the nearest
 /** @type {number[] | 0} screen position */
 let autoplayDetour = 0;
 let autoplayDetourEnd = 0;
@@ -167,6 +167,8 @@ function autoplayWalkWorld(x, y) {
  */
 function autoplayTapPlayer() {
 	if (autoplayInput == 3) return autoplayPress(KEY_SPACE);
+	// Still walking to the last tap. A new one would be off the feet again, ahead of them, so it would never arrive.
+	if (player.act) return false;
 	const [px, py] = islandWorldToScreen(player.x, player.y),
 		s = autoplaySize() / 2; // the tap must stay on the player
 	engineClick = autoplayInside(px + autoplayJitter[0] * s, py + autoplayJitter[1] * s + autoplayLift());
@@ -177,13 +179,15 @@ function autoplayTapPlayer() {
 function autoplayLeave() {
 	if (autoplayInput == 3) return autoplayPress(KEY_ESC);
 	const [px, py] = islandWorldToScreen(player.x, player.y),
-		e = (EDGE_CLICK * screenShortSide) / 2;
-	engineClick = [
-		[e, py],
-		[screenWidth - e, py],
-		[px, e],
-		[px, screenHeight - e],
-	][autoplayEdge];
+		e = (EDGE_CLICK * screenShortSide) / 2,
+		edges = [
+			[e, py],
+			[screenWidth - e, py],
+			[px, e],
+			[px, screenHeight - e],
+		],
+		away = [px, screenWidth - px, py, screenHeight - py];
+	engineClick = edges[autoplayEdge < 0 ? away.indexOf(min(...away)) : autoplayEdge];
 }
 
 /** New random choices every AUTOPLAY_ROLL game seconds */
@@ -196,7 +200,7 @@ function autoplayRoll() {
 	engineKeyboard = autoplayInput == 3;
 	const jitter = AUTOPLAY_JITTER * autoplayRandomness();
 	autoplayJitter = [rng.float(-1, 1) * jitter, rng.float(-1, 1) * jitter];
-	autoplayEdge = rng.int(4);
+	autoplayEdge = rng.float() < autoplayRandomness() ? rng.int(4) : -1;
 	// Not in the Temple of Victory: a tap on its altar after the first would restart the game
 	if (!autoplayDetour && !player.lair.win && rng.float() < AUTOPLAY_DETOUR * autoplayRandomness()) {
 		autoplayDetour = [rng.float(screenWidth), rng.float(screenHeight)];
