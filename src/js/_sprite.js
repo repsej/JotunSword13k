@@ -10,7 +10,6 @@ const SPRITE_PLAYER = 17;
 const SPRITE_PLAYER_ATTACK = 18;
 const SPRITE_PLAYER_STEP = 31; // the player's second frame
 const SPRITE_BAT = 13;
-const SPRITE_DODO = 23;
 const SPRITE_TEMPLE = 24;
 const SPRITE_ALTAR = 25;
 const SPRITE_HOME = 26;

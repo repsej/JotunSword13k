@@ -194,13 +194,18 @@ function lairsHint(zone) {
 	return here.some((l) => !l.found) ? "Find the hidden lairs" : here.some((l) => !l.cleared) ? "Clear the lairs" : "";
 }
 
-function lairsFind() {
+/** In sprite sizes, from screen pixels */
+function playerFeetDistance(x, y) {
 	const [px, py] = playerFeet();
+	return Math.hypot(x - px, y - py) / spriteSize();
+}
+
+function lairsFind() {
 	/** @type {Lair | 0} */
 	let over = 0;
 	for (const l of lairs) {
 		const [sx, sy] = islandWorldToScreen(l.x * widthInPixels, l.y * heightInPixels);
-		const d = Math.hypot(sx - px, sy - py) / spriteSize();
+		const d = playerFeetDistance(sx, sy);
 		if (d < LAIR_FIND) {
 			over = l;
 			if (!l.found) {

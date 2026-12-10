@@ -96,11 +96,9 @@ function templeButtonSpot(t, place) {
 }
 
 function templeButtonsFind() {
-	const [px, py] = playerFeet();
 	templeLit =
 		templeButtons(player.lair).findIndex(([, place, usable]) => {
-			const [x, y] = templeButtonSpot(player.lair, place);
-			return usable && Math.hypot(x - px, y - py) / spriteSize() < LAIR_NEAR;
+			return usable && playerFeetDistance(...templeButtonSpot(player.lair, place)) < LAIR_NEAR;
 		}) + 1;
 }
 
