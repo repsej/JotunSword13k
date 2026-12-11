@@ -1,5 +1,9 @@
 MUST TODO:
 
+
+ - Half the shooting monster shall shoot three small shots instead of one big.
+
+
  - Make sure there are always shooters in the last levels (except the no-shooter one).
  - More shooters in the high high 
  - Why eg. always the same monster in the bottom right of last realm? Dat legendary sea demon
@@ -9,6 +13,9 @@ MUST TODO:
 ---
 
  - Debug: load / save
+
+
+ - Bug: when fury gets over 300 (ish) the player stops dealing damage
 
  - More monster variaty 
  - Distribute the possible monsters for a realm amongst the lairs.

@@ -128,7 +128,7 @@ class Monster extends Creature {
 	 * @param {number} level
 	 */
 	constructor(lair, kind, version, level) {
-		const [tile, size, startLevel, hp, speed, terrains, pal, name] = MONSTERS[kind];
+		const [tile, size, startLevel, hp, speed, name] = MONSTERS[kind];
 		super(
 			...lairSpot(lair, MONSTER_SPAWN_LEFT),
 			tile,
@@ -208,7 +208,16 @@ class Monster extends Creature {
 				const angle = Math.atan2(player.y - this.y, player.x - this.x),
 					damage = this.damage / 7;
 
-				engineAdd(new Missile(this, angle, damage));
+				if (this.legendary || THREESHOT_TILES.includes(this.tile)) {
+					const MISSILE_SPREAD = 0.3;
+					// three weaker shots
+					for (let i = -1; i < 2; i++) engineAdd(new Missile(this, angle + i * MISSILE_SPREAD, damage / 3));
+				} else {
+					// single hard shot
+					engineAdd(new Missile(this, angle, damage));
+				}
+
+				//engineAdd(new Missile(this, angle, damage));
 				sound_explode.playNotePure(12, 0, 0.3);
 				this.shoot = missileWait(this);
 				this.pause = MISSILE_STOP;

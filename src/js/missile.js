@@ -3,7 +3,11 @@
 // Shooting monsters' missiles
 
 // imp, eel, demons, dodo, mists. Also all legendaries.
-const MISSILE_TILES = [10, 20, 22, 23, 27];
+const MISSILE_TILES = [10, 14, 20, 22, 23, 27];
+
+// imp, eel and demon
+const THREESHOT_TILES = [10, 20, 22];
+
 const MISSILE_EVERY = 4; // seconds, plus up to MISSILE_EVERY_MORE
 const MISSILE_EVERY_MORE = 4;
 const MISSILE_RATE_MAX = 9; // times more often, growing with the damage like the speed
