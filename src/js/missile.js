@@ -5,7 +5,7 @@
 // imp, eel, demons, dodo, mists. Also all legendaries.
 const MISSILE_TILES = [10, 14, 20, 22, 23, 27];
 
-// imp, eel and demon
+// imp, eel and demon. Legendaries do the opposite of their kind.
 const THREESHOT_TILES = [10, 20, 22];
 
 const MISSILE_EVERY = 4; // seconds, plus up to MISSILE_EVERY_MORE
