@@ -4,17 +4,17 @@
 
 A modern 13k tribute to the classic 2008 Flash game "Ginormo Sword" by Babarageo 
 
-It is still one of the best games I've ever played on any platform.  
+Ginormo Sword is still one of the very best games I've ever played on any platform.  
 
-The way it starts out so very deceptively simple ... and then slowly opens up in complexity (and time demand) is just brilliant game design.
-
-So hypnotic and addictive.
+The way it starts out so very deceptively simple ... and then slowly opens up in complexity (and time demand) is just brilliant hypnotic and addictive game design.
 
 [Try it here](https://archive.org/details/ginormo-sword).
 
 ## My take
 
-A much shorter and simpler game - with more focus on having fun speed running after the first play thru (stats on the win screen). 
+A much shorter and simpler game - aiming for about one hour of play for a beginners first run.  
+
+With more focus on having fun speed running after the first play thru (stats on the win screen). 
 
 Controlled with arrow keys, mouse click or touch. Hero is auto attacking in combat.
 
@@ -27,7 +27,7 @@ I saw it as a nice challenge to see how much I could fit into 13k.
  - A fun simple action RPG with simple controls
  - Zoomable fractal map of an island with: shores, beaches, green hills, rivers, lakes, forests, mountains and snowy peaks. 
  - A lot of monsters: currently 37 different monsters in 4 levels of difficulty (normal, hard, elite and legendary) = 148 :) 
- - Simple 2 bit graphics with palettes for monster variability.  Each palette is 3 colours as 0 is transparent.
+ - Simple 2 bit graphics with palettes for monster variability.  Each palette is 3 colours (0 is transparent).
  - All monsters are "dancing": Most flip horizontally for animation.
  - Generated music per realm.
  - Nice sound effects
