@@ -55,7 +55,7 @@ function templeKnowledgeDraw(t, s) {
 	// The monsters killed dance as in the lairs, the others' boxes stay empty
 	KNOWLEDGE.slice(templePage * KNOWLEDGE_PAGE, (templePage + 1) * KNOWLEDGE_PAGE).forEach(
 		([level, kind, version], i) => {
-			const [tile, size, startLevel, hp, speed, terrains, pal, name] = MONSTERS[kind],
+			const [tile, _size, _startLevel, _hp, speed, _terrains, _pal, name] = MONSTERS[kind],
 				[dir, flipY, grow] = monsterDance(
 					tile,
 					floor((engineLast / 1000) * monsterDanceRate(tile, speed) + i) % 2 ? -1 : 1

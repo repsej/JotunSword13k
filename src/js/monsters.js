@@ -128,7 +128,7 @@ class Monster extends Creature {
 	 * @param {number} level
 	 */
 	constructor(lair, kind, version, level) {
-		const [tile, size, startLevel, hp, speed, name] = MONSTERS[kind];
+		const [tile, size, startLevel, hp, speed, _terrains, _pal, name] = MONSTERS[kind];
 		super(
 			...lairSpot(lair, MONSTER_SPAWN_LEFT),
 			tile,
