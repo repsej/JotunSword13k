@@ -21,7 +21,9 @@ const MISSILE_DAMAGE_FIRST = 6; // about the first ones' damage (a level 2 dodo)
 const MISSILE_SPEED = 0.5;
 const MISSILE_SPEED_MAX = 0.9;
 const MISSILE_WAIT = 0.3; // seconds before it flies, as a warning
-const MISSILE_HIT = 0.8; // of the distance a creature touches at, so they are easier to dodge
+const MISSILE_HIT = 0.7; // of the distance a creature touches at, so they are easier to dodge
+const MISSILE_BURST = 6; // player pixels, as burstHit alone gives about one for a shot's low damage
+const MISSILE_BURST_REACH = 0.5; // sprite sizes
 
 /** Seconds to the monster's next shot */
 function missileWait(m) {
@@ -53,7 +55,10 @@ class Missile extends Creature {
 		this.x += this.vx * step;
 		this.y += this.vy * step;
 		const hit = monsterHurtsPlayer(this);
-		if (hit) sound_explode.play();
+		if (hit) {
+			sound_explode.play();
+			engineAdd(new Burst(player, player.pal, MISSILE_BURST, MISSILE_BURST_REACH, MISSILE_BURST_REACH));
+		}
 		if (hit || lairOutside(this.lair, this.x, this.y)) engineRemove(this);
 	}
 

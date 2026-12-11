@@ -137,7 +137,7 @@ class Monster extends Creature {
 			MONSTER_HP * hp * level
 		);
 		this.level = level;
-		this.name = MONSTER_VERSION_NAMES[version] + name;
+		this.name = (MONSTER_VERSION_NAMES[version] + name).toUpperCase();
 		this.damage = (MONSTER_DAMAGE * level) / hp; // tough ones hit softer
 		this.swing = 0; // the player's last swing that hit it
 		this.pause = 0;
