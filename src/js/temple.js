@@ -158,10 +158,10 @@ function templeTextDraw(s) {
 	const t = player.lair;
 	if (player.place == PLACE_HOME && camZoomedToLair()) {
 		hudText("Home", screenWidth / 2, s * 2.5, s * 0.8);
-		// Realms are revealed in order, so there are no gaps
+		// Temples open in order, so there are no gaps
 		// The font is monospaced, so padded lines make columns
 		STATS.forEach(([name, start, gain, realm], i) => {
-			if (zones[REVEAL_ORDER[realm - 1]].revealed)
+			if (zones[REVEAL_ORDER[realm - 1]].open)
 				hudText(name.padEnd(9) + (player.lvl[i] + 1 + "").padStart(4), screenWidth / 2, s * (3.8 + i * 0.7), s / 2);
 		});
 		const [x, y] = templeButtonSpot(t, 0);
