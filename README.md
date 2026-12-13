@@ -54,7 +54,7 @@ Stats, raised by donating gold at the temples (one temple per stat):
 
   - Realm screen:
     - bg: Zoomed in realm of map.
-	- 4 hidden lairs, found by walking close (the first realm has the home in place of one). 
+	- 4 hidden lairs, found by walking close (the first realm has the home in place of one, and its lairs are shown from the start). 
 	- A temple in all realms, closed until all its lairs are cleared.
 	- Clearing all lairs also opens the next realm.
  

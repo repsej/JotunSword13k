@@ -1,11 +1,24 @@
 MUST TODO:
 
 
+There are a few problems with the current monster distribution:
+
+ - Some realms have too many similar lairs (eg often the south easteren one) is all eels in the three water lairs.
+ - The last two realms too often have no shooters in the shooter lairs (making them too easy and boring).
+ - Always the same monster in the bottom right of last realm. A legendary sea demon
 
 
+My ideas:
+ - Distribute the possible monsters for a realm amongst the lairs.  So no two similar lairs have the same palette of monsters.
+ - Pick monsters at a lower level that needed first (and pick shooters if needed).  Then level them up randomly until the budget is met.
+
+
+
+ - I
+
+ - More monster variaty 
  - Make sure there are always shooters in the last levels (except the no-shooter one).
  - More shooters in the high high 
- - Why eg. always the same monster in the bottom right of last realm? Dat legendary sea demon
  - First pick random low level monsters ... then level them up randomly until the sum is good ?
  - Pick shooters first!
 
@@ -16,8 +29,6 @@ MUST TODO:
 
  - Bug: when fury gets over 300 (ish) the player stops dealing damage
 
- - More monster variaty 
- - Distribute the possible monsters for a realm amongst the lairs.
 
  - Monster types: normal, shooter, 3-shooter, fast, tank, seeker ?  Set type per monster.
  - Seeker: Always choose player when hit

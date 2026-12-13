@@ -53,7 +53,7 @@ function lairsCreate() {
 					x: ((zone % GRID) + (q % 2) / 2 + 0.175 + rng.float(0.15)) / GRID,
 					y: (floor(zone / GRID) + (q >> 1) / 2 + 0.175 + rng.float(0.15)) / GRID,
 					zone,
-					found: 0,
+					found: step ? 0 : 1,
 					cleared: 0,
 				};
 				const band = lairBand(c),
