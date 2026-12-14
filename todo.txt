@@ -14,7 +14,6 @@ My ideas:
 
 
 
- - I
 
  - More monster variaty 
  - Make sure there are always shooters in the last levels (except the no-shooter one).
@@ -69,6 +68,8 @@ MAYBE:
 ----------------------------------------------------------------------------------------
 
 DONE:
+
+ - Lute instead of radio
 
  - Shot size scale to the size of the max health of the player.  Ok, ish ... 
  - Half the shooting monster shall shoot three small shots instead of one big.

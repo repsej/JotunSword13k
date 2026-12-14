@@ -31,7 +31,7 @@ function hudDraw() {
 	const icon = screenShortSide / 15;
 	if (!musicOn) {
 		drawTile(SPRITE_MUSIC, PAL_BROWN, icon, icon, icon);
-		drawTile(SPRITE_OFF, PAL_RED, icon, icon * 1.2, icon);
+		drawTile(SPRITE_OFF, PAL_RED, icon, icon, icon);
 	}
 	if (!player) return;
 	const dropShadow = icon / 10;
