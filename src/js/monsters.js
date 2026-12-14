@@ -206,13 +206,13 @@ class Monster extends Creature {
 			this.shoot -= dt;
 			if (this.shoot <= 0) {
 				const angle = Math.atan2(player.y - this.y, player.x - this.x),
-					damage = this.damage / 7;
+					damage = this.damage / 7 + MISSILE_DAMAGE_ADD;
 
 				// legendary monster have the oposite shooting behaviour of their kind: if the kind shoots three, the legendary shoots one, and vice versa
 				if (this.legendary != THREESHOT_TILES.includes(this.tile)) {
 					const MISSILE_SPREAD = 0.3;
 					// three weaker shots
-					for (let i = -1; i < 2; i++) engineAdd(new Missile(this, angle + i * MISSILE_SPREAD, damage / 3));
+					for (let i = -1; i < 2; i++) engineAdd(new Missile(this, angle + i * MISSILE_SPREAD, damage / 2));
 				} else {
 					// single hard shot
 					engineAdd(new Missile(this, angle, damage));

@@ -15,7 +15,8 @@ const MISSILE_RATE_MAX = 9; // times more often, growing with the damage like th
 const MISSILE_STOP = 0.5; // seconds the monster stands still after shooting
 const MISSILE_SIZE = 0.3; // up to MISSILE_DAMAGE_FIRST
 const MISSILE_SIZE_DOUBLE = 0.08; // added each time the damage doubles, so late shots still differ. About 1 in the last realm.
-const MISSILE_DAMAGE_FIRST = 6; // about the first ones' damage (a level 2 dodo), so they start at the lowest size, speed and rate
+const MISSILE_DAMAGE_FIRST = 12; // about the first ones' damage (a level 2 dodo), so they start at the lowest size, speed and rate
+const MISSILE_DAMAGE_ADD = 8; // to a monster's shots, before splitting in three: early ones hurt, late ones hardly change
 
 // Screen sides per second, growing with the damage: early on the player is close to the monsters
 const MISSILE_SPEED = 0.5;
@@ -29,7 +30,7 @@ const MISSILE_BURST_REACH = 0.5; // sprite sizes
 function missileWait(m) {
 	return (
 		(MISSILE_EVERY + random() * MISSILE_EVERY_MORE) /
-		creatureGrow(1, MISSILE_RATE_MAX, MISSILE_DAMAGE_FIRST, m.damage / 10)
+		creatureGrow(1, MISSILE_RATE_MAX, MISSILE_DAMAGE_FIRST, m.damage / 5)
 	);
 }
 
