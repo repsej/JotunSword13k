@@ -1,30 +1,8 @@
 MUST TODO:
 
 
-There are a few problems with the current monster distribution:
-
- - Some realms have too many similar lairs (eg often the south easteren one) is all eels in the three water lairs.
- - The last two realms too often have no shooters in the shooter lairs (making them too easy and boring).
- - Always the same monster in the bottom right of last realm. A legendary sea demon
-
-
-My ideas:
- - Distribute the possible monsters for a realm amongst the lairs.  So no two similar lairs have the same palette of monsters.
- - Pick monsters at a lower level that needed first (and pick shooters if needed).  Then level them up randomly until the budget is met.
-
-
-
-
- - More monster variaty 
- - Make sure there are always shooters in the last levels (except the no-shooter one).
- - More shooters in the high high 
- - First pick random low level monsters ... then level them up randomly until the sum is good ?
- - Pick shooters first!
-
----
 
  - Debug: load / save
-
 
  - Bug: when fury gets over 300 (ish) the player stops dealing damage
 
@@ -36,8 +14,6 @@ My ideas:
  - Shadows
 
  - Player jump speed affected by movement.
- - Win: Player deaths count
- - Win:  Show stats per realm, not totals: time and gold earned per realm.
 
 
  - Movement speed shall have a max that you never can reach ... you get closer and close ... but never.  So you can keep rising you level.
@@ -68,6 +44,15 @@ MAYBE:
 ----------------------------------------------------------------------------------------
 
 DONE:
+
+ - Early missiles more dangerous
+ - Too many monsters are the same level ... boring
+   Maybe when adding levels to mosnters make it +rand(budget_left) ?
+ - More monster variaty 
+ - Make sure there are always shooters in the last levels (except the no-shooter one).
+
+ - Win: Player deaths count
+ - Win:  Show stats per realm, not totals: time and gold earned per realm.
 
  - Lute instead of radio
 
