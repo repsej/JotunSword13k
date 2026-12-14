@@ -44,7 +44,7 @@ function islandZonesShow() {
 	zones.forEach((z, i) => {
 		if (z.revealed && !z.fade) {
 			tween(z, "fade", 0, 1, ZONE_FADE_MS, easeInOut);
-			templeLog[REVEAL_ORDER.indexOf(i)] = [player.time, playerGoldTotal()];
+			templeLog[REVEAL_ORDER.indexOf(i)] = [player.time, playerGoldTotal(), 0];
 			sound_appear.play();
 			const w = widthInPixels / GRID,
 				h = heightInPixels / GRID;

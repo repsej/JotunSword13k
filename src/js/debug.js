@@ -311,10 +311,10 @@ function debugRealmTarget(i) {
 /** For copying to Claude: also on winning, and with "3" */
 function debugStatsLog() {
 	const text = [
-		"realm, entered (s), gold collected, minutes / target",
+		"realm, opened (s), gold collected, deaths, minutes / target",
 		...templeLog
 			.slice(0, GRID * GRID)
-			.map((e, i) => e && [i + 1, Math.round(e[0]), e[1], debugRealmTarget(i)].join(", ")),
+			.map((e, i) => e && [i + 1, Math.round(e[0]), e[1], e[2], debugRealmTarget(i)].join(", ")),
 		"won (s): " + Math.round(player.won) + ", played (s): " + Math.round(player.time) + ", gold: " + player.gold,
 		"levels: " + STATS.map(([name], i) => name + " " + (player.lvl[i] + 1)).join(", "),
 		"LAIR_LEVELS: " + LAIR_LEVELS.join(", ") + ", GOLD_SOFT: " + GOLD_SOFT,

@@ -16,8 +16,12 @@ const WIN_NOTES = [0, 4, 7, 12, 16, 19, 24]; // semitones
 const WIN_NOTE_TIME = 0.1; // seconds
 let templeReset = 0; // the first offering at the Temple of Victory only asks
 let templeLit = 0; // the button the player is at, plus 1
-/** [time, all gold collected] when each realm's fog lifts, in REVEAL_ORDER, then on winning with the stat levels after */
-let templeLog = [[0, 0]];
+const DEATHS = "\u2020"; // a dagger, after the number of deaths. In Courier New, so as wide as the other letters.
+/**
+ * [time, all gold collected, deaths] when each realm's fog lifts, in REVEAL_ORDER, the deaths counting until the next
+ * realm's. Then [time, all gold collected, ...stat levels] on winning.
+ */
+let templeLog = [[0, 0, 0]];
 
 /** Screen pixels from the temple's centre, so the altar stands on its bottom edge */
 function templeAltarDown() {
@@ -170,16 +174,24 @@ function templeTextDraw(s) {
 			hudText("You won in " + templeTime(player.won), screenWidth / 2, s * 4, s / 2);
 			hudText("Best time " + templeTime(localStorage[BEST_KEY]), screenWidth / 2, s * 5, s / 2);
 			// From a realm opening to the next opening, the last's to winning. Saves from before the log have nulls for the
-			// realms opened then.
+			// realms opened then, and no deaths.
 			templeLog.slice(1).forEach((end, i) => {
 				const start = templeLog[i];
-				if (end && start)
+				if (end && start) {
+					const died = start[2] || 0;
 					hudText(
-						"Realm " + (i + 1) + " " + templeTime(end[0] - start[0]) + (end[1] - start[1] + "").padStart(7) + " gold",
+						"Realm " +
+							(i + 1) +
+							" " +
+							templeTime(end[0] - start[0]) +
+							(end[1] - start[1] + "").padStart(9) +
+							" gold" +
+							(died ? died + DEATHS : "").padStart(6),
 						screenWidth / 2,
 						s * (6 + i * 0.6),
 						s * 0.4
 					);
+				}
 			});
 			// The levels on winning. Saves that won before they were logged show NaN.
 			hudText(

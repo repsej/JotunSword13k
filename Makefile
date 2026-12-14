@@ -75,12 +75,13 @@ dev: all
 # Our property names are renamed too (DOM names are kept). Names only reached as strings must be reserved: the
 # tween() keys.
 # index_prod.html ends with an open <script>, so the roadrolled js goes right after it.
+# The page declares no charset, so uglify writes any non-ASCII character as a \u escape.
 # $(call PROD,dir,autoplay 0/1,version,roadroller seconds or empty,roadroller -O level): the steps up to dir/index.html.
 # With seconds, roadroller searches with -OO for that long instead.
 define PROD
 	rm -rf $(1) && mkdir -p $(1)
 	node tools/inline.cjs dist/index.js > $(1)/i.inline.js
-	$(BIN)/uglifyjs $(1)/i.inline.js --compress unsafe,passes=3 --define DEBUG=false --define AUTOPLAY=$(2) --define 'VERSION="$(3)"' --mangle --toplevel --mangle-props "reserved=[x,y,zoom,fade,boom]" > $(1)/i.ugly.js
+	$(BIN)/uglifyjs $(1)/i.inline.js --compress unsafe,passes=3 --define DEBUG=false --define AUTOPLAY=$(2) --define 'VERSION="$(3)"' --mangle --toplevel -O ascii_only=true --mangle-props "reserved=[x,y,zoom,fade,boom]" > $(1)/i.ugly.js
 	if [ -n "$(4)" ]; then \
 		$(BIN)/roadroller -D -OO $(1)/i.ugly.js -o $(1)/i.js & pid=$$!; sleep $(4); kill -INT $$pid; wait $$pid; \
 	else $(BIN)/roadroller -D $(5) $(1)/i.ugly.js -o $(1)/i.js; fi
