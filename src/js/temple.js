@@ -16,8 +16,8 @@ const WIN_NOTES = [0, 4, 7, 12, 16, 19, 24]; // semitones
 const WIN_NOTE_TIME = 0.1; // seconds
 let templeReset = 0; // the first offering at the Temple of Victory only asks
 let templeLit = 0; // the button the player is at, plus 1
-/** [time, all gold collected] on first entering each realm, in REVEAL_ORDER, then on winning with the stat levels after */
-let templeLog = [];
+/** [time, all gold collected] when each realm's fog lifts, in REVEAL_ORDER, then on winning with the stat levels after */
+let templeLog = [[0, 0]];
 
 /** Screen pixels from the temple's centre, so the altar stands on its bottom edge */
 function templeAltarDown() {
@@ -67,10 +67,6 @@ function templeShow(zone) {
 
 function templePrice(t) {
 	return t.stat < 0 ? 0 : (player.lvl[t.stat] + 1) * STATS[t.stat][STAT_COL_GOLD];
-}
-
-function templeLogZone(zone) {
-	templeLog[REVEAL_ORDER.indexOf(zone)] ||= [player.time, playerGoldTotal()];
 }
 
 function templeEnter() {
@@ -173,12 +169,13 @@ function templeTextDraw(s) {
 		if (t.win) {
 			hudText("You won in " + templeTime(player.won), screenWidth / 2, s * 4, s / 2);
 			hudText("Best time " + templeTime(localStorage[BEST_KEY]), screenWidth / 2, s * 5, s / 2);
-			// Each realm's end: entering the next, the last's winning. Saves from before the log have nulls for the realms
-			// entered then.
-			templeLog.slice(1).forEach((e, i) => {
-				if (e)
+			// From a realm opening to the next opening, the last's to winning. Saves from before the log have nulls for the
+			// realms opened then.
+			templeLog.slice(1).forEach((end, i) => {
+				const start = templeLog[i];
+				if (end && start)
 					hudText(
-						"Realm " + (i + 1) + " " + templeTime(e[0]) + (e[1] + "").padStart(7) + " gold",
+						"Realm " + (i + 1) + " " + templeTime(end[0] - start[0]) + (end[1] - start[1] + "").padStart(7) + " gold",
 						screenWidth / 2,
 						s * (6 + i * 0.6),
 						s * 0.4

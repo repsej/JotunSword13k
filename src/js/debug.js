@@ -169,7 +169,6 @@ function debugWin() {
 	const zone = player.place ? player.camZone : islandZoneAt(player.x, player.y);
 	let gold = player.gold,
 		levels = 0;
-	templeLogZone(zone);
 	if (player.place == PLACE_LAIR)
 		for (const o of engineObjects) if (o instanceof Monster && o.hp) o.hit(o.hp, MONSTER_DEAD);
 	if (player.place < PLACE_LAIR)
@@ -299,7 +298,7 @@ function debugLairsToggle() {
 
 // ---------- tuning ----------
 
-// Minutes from first entering each realm to first entering the next, the last to the Temple of Victory: 30 for an expert
+// Minutes from each realm opening to the next opening, the last to the Temple of Victory: 30 for an expert
 const DEBUG_TARGET = [1.4, 1.7, 2.1, 2.5, 3, 3.6, 4.3, 5.2, 6.2];
 
 /** Minutes in realm i against its target, from the realm log */

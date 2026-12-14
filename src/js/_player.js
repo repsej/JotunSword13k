@@ -195,7 +195,6 @@ class Player extends Creature {
 				this.place = PLACE_ZONE;
 				this.camZone = islandZoneAt(this.x, this.y);
 				islandZoomToZone(this.camZone);
-				templeLogZone(this.camZone);
 				camSwoosh(sound_enter);
 			} else if (this.place >= PLACE_TEMPLE) {
 				templePress();
