@@ -9,12 +9,14 @@ const LAIR_LEVEL_SPREAD = 0.3;
 const LAIR_BUDGET = 2;
 const LAIR_RANGE = 4; // monster levels down to the lair level / this
 const LAIR_GROUP = 0.5; // chance of one kind of monster with a leader
-const LAIR_MAX = 8;
+// Monsters on a visit, if the budget allows
+const LAIR_MIN = 2;
+const LAIR_MAX = 5;
 // Different monsters a lair picks from: few, so it has a personality
 const LAIR_KINDS_MIN = 2;
 const LAIR_KINDS_MAX = 4;
 const LAIR_SHOOTERS = 4; // most shooting monsters a lair wants on each visit
-const LAIR_SHOOTERS_TRIES = 20; // then the first monster may shoot anyway
+const LAIR_LEVEL_UPS = 30; // tries to spend the budget
 // The lair without shooters has no legendaries (they shoot), but a higher level: slow, but a way into a new realm
 const LAIR_NO_SHOOT_LEVEL = 1.5;
 const LAIR_TRIES = 30;
@@ -77,7 +79,8 @@ function lairsCreate() {
 				// From its place, not rng, so the lairs after it stay where they were
 				l.shooters = noShoot ? 0 : 1 + (Math.round(l.x * 1e4) % LAIR_SHOOTERS);
 				lairChoices(l, rng);
-				lairPick(l, rng);
+				// Not from rng: the next lairs stay where they are, whatever lairPick draws. Picked again on entering.
+				lairPick(l, new RandomGenerator(random() * 1e9));
 			}
 			lairs.push(l);
 		}
@@ -119,49 +122,60 @@ function lairChoices(l, rng, wild) {
 }
 
 /**
- * Monsters [MONSTERS index, version, level] for a visit: random levels from the choices, adding up to about the budget.
+ * Monsters [MONSTERS index, version, level] for a visit. First LAIR_MIN to LAIR_MAX of the choices at their lowest
+ * levels, but below legendary, so the shooters the lair wants fit: they come first. Then random level-ups spend the
+ * budget. Where the monsters can't go higher, as in the first realms, more come instead, up to LAIR_MAX.
  * The level decides the version. At most one legendary.
- * A group is one kind of monster, its leader at up to twice the level.
+ * A group is one kind of monster, its leader at twice the level. A shooting group stops at the shooters wanted.
  * @param {Lair} l
  * @param {RandomGenerator} rng
  * @param {number} [level] sets the budget
  */
 function lairPick(l, rng, level = l.level) {
-	l.monsters = [];
-	const monsters = l.monsters,
-		pick = (list) => list[rng.int(list.length)],
-		choice = () => pick(l.choices),
-		shooting = l.choices.filter(([kind]) => monsterShoots(kind, 0));
-	let budget = LAIR_BUDGET * (level + 1),
-		legendary = 0,
-		shooters = 0;
-	/** @type {number[] | 0} */
-	let group = rng.float() < LAIR_GROUP ? (l.shooters && shooting.length ? pick(shooting) : choice()) : 0;
-	for (let tries = 0; tries < 30 && monsters.length < LAIR_MAX; tries++) {
-		// Shooters first, until there are as many as the lair wants
-		const [kind, low, high] = group || (shooters < l.shooters && shooting.length ? pick(shooting) : choice()),
-			startLevel = MONSTERS[kind][MONSTER_COL_LEVEL],
-			top = min(high, budget, legendary ? startLevel * MONSTER_VERSIONS[3] - 1 : high);
-		if (top < low) {
-			// A group's kind may be legendary at every level it can have here, so the rest gets mixed
-			if (legendary) group = 0;
-			continue;
-		}
-		let level = low + rng.int(top - low + 1);
-		if (group && !monsters.length) level = min(2 * level, top);
+	const pick = (list) => list[rng.int(list.length)],
+		shooting = l.choices.filter(([kind]) => monsterShoots(kind, 0)),
+		melee = l.choices.filter(([kind]) => !monsterShoots(kind, 0)),
+		count = LAIR_MIN + rng.int(LAIR_MAX - LAIR_MIN + 1),
+		// Room for one that doesn't shoot. If all its kinds shoot, all are shooters.
+		shooters = melee.length ? min(l.shooters, count - 1) : LAIR_MAX,
+		/** @type {number[][]} [MONSTERS index, level, highest level here, highest below legendary] */
+		picked = [];
+	let group = rng.float() < LAIR_GROUP && pick(shooters && shooting.length ? shooting : l.choices),
+		budget = LAIR_BUDGET * (level + 1),
+		/** @type {number[] | 0} */
+		legendary = 0;
+	/** @returns {number} 0 if over the budget */
+	const add = () => {
+		const shoot = picked.length < shooters && shooting.length;
+		if (!shoot && group && monsterShoots(group[0], 0)) group = 0;
+		const [kind, low, high] = group || pick(shoot ? shooting : melee),
+			top = MONSTERS[kind][MONSTER_COL_LEVEL] * MONSTER_VERSIONS[3] - 1;
+		let start = min(low, top);
+		if (group && !picked.length) start = min(2 * start, high, top);
+		if (start > budget) return 0;
+		picked.push([kind, start, high, top]);
+		budget -= start;
+		return 1;
+	};
+	while (picked.length < count) {
+		if (!add()) break;
+	}
+	for (let tries = 0; tries < LAIR_LEVEL_UPS && budget >= 1; tries++) {
+		const m = pick(picked),
+			[, now, high, top] = m,
+			raised = min(now + 1 + rng.int(budget), high, legendary && legendary != m ? top : high);
+		if (raised > now) {
+			budget -= raised - now;
+			m[1] = raised;
+			if (raised > top) legendary = m;
+		} else if (picked.length < LAIR_MAX) add();
+	}
+	l.monsters = picked.map(([kind, level]) => {
+		const startLevel = MONSTERS[kind][MONSTER_COL_LEVEL];
 		let version = 3;
 		while (startLevel * MONSTER_VERSIONS[version] > level) version--;
-		const shoots = monsterShoots(kind, version);
-		// Unless all its choices shoot here, as legendaries do, or the lair stays empty
-		if (shoots && shooters >= l.shooters && (monsters.length || tries < LAIR_SHOOTERS_TRIES)) {
-			group = 0;
-			continue;
-		}
-		monsters.push([kind, version, level]);
-		budget -= level;
-		if (version > 2) legendary = 1;
-		shooters += shoots;
-	}
+		return [kind, version, level];
+	});
 }
 
 const LAIR_NAMES = ["Sea", "Sea", "Beach", "Plains", "Jungle", "Mountain", "Snow"];
