@@ -25,8 +25,8 @@ JS := $(sort $(shell find src/js -name '*.js') $(TILES))
 P := dist/prod
 LIMIT := 13312
 # Where roadroller's search starts: each number is a bit mask of how far back to look, bit 0 = the last character. Its
-# own search stops at 9 back. 16384 and 24577 look 15 back, where a tile's neighbouring pixel is, as tiles are 15 high.
-RRCONTEXTS := -S0,1,2,3,6,7,13,21,25,50,16384,24577
+# own search stops at 9 back. 16384 and 24579 look 15 back, where a tile's neighbouring pixel is, as tiles are 15 high.
+RRCONTEXTS := -S0,1,2,3,6,7,13,21,25,42,16384,24579
 ITCH ?= onelifeleft/jotunsword
 BUTLER ?= /Applications/butler-darwin-amd64/butler
 ITCH_LOG := itch-builds.txt
@@ -85,7 +85,7 @@ dev: all
 define PROD
 	rm -rf $(1) && mkdir -p $(1)
 	node tools/inline.cjs dist/index.js > $(1)/i.inline.js
-	$(BIN)/uglifyjs $(1)/i.inline.js --compress unsafe,passes=3,hoist_funs --define DEBUG=false --define AUTOPLAY=$(2) --define 'VERSION="$(3)"' --mangle --toplevel -O ascii_only=true --mangle-props "reserved=[x,y,Z,F,B]" > $(1)/i.ugly.js
+	$(BIN)/uglifyjs $(1)/i.inline.js --compress unsafe,unsafe_comps,passes=3,hoist_funs --define DEBUG=false --define AUTOPLAY=$(2) --define 'VERSION="$(3)"' --mangle --toplevel -O ascii_only=true --mangle-props "reserved=[x,y,Z,F,B]" > $(1)/i.ugly.js
 	if [ -n "$(4)" ]; then \
 		$(BIN)/roadroller -D $(RRCONTEXTS) -OO $(1)/i.ugly.js -o $(1)/i.js & pid=$$!; sleep $(4); kill -INT $$pid; wait $$pid; \
 	else $(BIN)/roadroller -D $(RRCONTEXTS) $(5) $(1)/i.ugly.js -o $(1)/i.js; fi

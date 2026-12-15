@@ -5,6 +5,8 @@
 //
 // Also renames our own properties that a DOM API has too (OWN), as uglify --mangle-props leaves every DOM name alone.
 // Add new ones here. Never a name we also use on a browser object, like width or e.key.
+//
+// And true and false become 1 and 0, as uglify would write !0 and !1. So never compare with === true.
 
 const OWN =
 	"target size play time update float level dir seed wait touches speed pause grow open name attack mark flipY version voice pitch hint from done kind text ms pan";
@@ -40,8 +42,9 @@ ast.walk(
 );
 
 const inlined = ast.transform(
-	new U.TreeTransformer((node) =>
-		node instanceof U.AST_SymbolRef && numbers.has(node.definition()) ? numbers.get(node.definition()).clone(true) : undefined
-	)
+	new U.TreeTransformer((node) => {
+		if (node instanceof U.AST_SymbolRef && numbers.has(node.definition())) return numbers.get(node.definition()).clone(true);
+		if (node instanceof U.AST_Boolean) return new U.AST_Number({ value: +(node instanceof U.AST_True) });
+	})
 );
 process.stdout.write(inlined.print_to_string());
