@@ -24,7 +24,7 @@ const LAIR_NEAR = 1.0;
 
 /**
  * x, y in fractions of the world, so they survive resizes. monsters: [MONSTERS index, version, level].
- * @typedef {{x: number, y: number, zone: number, level?: number, choices?: number[][], monsters?: number[][], found: number, cleared: number, temple?: number, home?: number, stat?: number, win?: number, know?: number, name?: string, shooters?: number, pal?: number}} Lair
+ * @typedef {{x: number, y: number, zone: number, level?: number, choices?: number[][], monsters?: number[][], found: number, cleared: number, temple?: number, home?: number, stat?: number, win?: number, know?: number, name?: string, shooters?: number, wild?: number, pal?: number}} Lair
  */
 /** @type {Lair[]} */
 let lairs = [];
@@ -91,7 +91,7 @@ function lairsCreate() {
  * Wild: any of its terrain at any of their levels, and shooters allowed. A lair without shooters gets no kinds that
  * shoot, nor legendary levels (they shoot too). With the fixed seed, every lair still gets some.
  * @param {Lair} l
- * @param {RandomGenerator} rng
+ * @param {Pick<RandomGenerator, "float" | "int">} rng
  * @param {number} [wild]
  */
 function lairChoices(l, rng, wild) {
@@ -99,6 +99,7 @@ function lairChoices(l, rng, wild) {
 		low = wild ? 0 : Math.ceil(l.level / LAIR_RANGE),
 		high = wild ? 1e9 : l.level,
 		fit = [];
+	l.wild = wild;
 	if (wild) l.shooters = LAIR_SHOOTERS;
 	MONSTERS.forEach((monster, kind) => {
 		const startLevel = monster[MONSTER_COL_LEVEL],
@@ -124,7 +125,7 @@ function lairChoices(l, rng, wild) {
  * below legendary if they must, so they fit. The level decides the version. At most one legendary.
  * A group is one kind of monster, its leader at twice the level. A shooting group stops at the shooters wanted.
  * @param {Lair} l
- * @param {RandomGenerator} rng
+ * @param {Pick<RandomGenerator, "float" | "int">} rng
  * @param {number} [level] sets the budget
  */
 function lairPick(l, rng, level = l.level) {
@@ -243,9 +244,10 @@ function lairEnter(l) {
 	islandSetCam(l.x * widthInPixels, l.y * heightInPixels, LAIR_ZOOM);
 	if (!l.temple) {
 		musicFighting = 1;
-		const rng = new RandomGenerator(random() * 1e9);
-		// Wild mode, after winning: new kinds each visit, and the budget soon fills the lair
-		if (player.won) lairChoices(l, rng, 1);
+		// Not RandomGenerator: it favours low numbers, so the shuffle would rarely pick the first kinds, e.g. skeletons
+		const rng = { float: random, int: (n) => floor(random() * n) };
+		// Wild mode, after winning: new kinds each time it's cleared, and the budget soon fills the lair
+		if (player.won && !l.wild) lairChoices(l, rng, 1);
 		lairPick(l, rng, l.level + 2 ** lairWildLevels() - 1);
 	}
 	// Multiplied after the pick, so every version can still be found
@@ -254,6 +256,7 @@ function lairEnter(l) {
 
 function lairClear(l) {
 	l.cleared = 1;
+	l.wild = 0;
 	hudSay("Lair cleared");
 	musicFighting = 0;
 	if (!zones[l.zone].cleared && lairs.every((m) => m.zone != l.zone || m.cleared)) {
