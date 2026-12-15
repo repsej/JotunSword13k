@@ -210,11 +210,12 @@ class Player extends Creature {
 			}
 		}
 		this.attackWait -= dt;
+		// Before the attack: with a lot of Fury a swing is shorter than a frame, and would end before it hits anything
+		this.attackTime -= dt;
 		if (autoAttack && this.attackWait <= 0) {
 			this.attack();
 			this.attackWait = 1 / playerStat(STAT_HASTE);
 		}
-		this.attackTime -= dt;
 		this.tile =
 			this.attackTime > 0
 				? SPRITE_PLAYER_ATTACK
