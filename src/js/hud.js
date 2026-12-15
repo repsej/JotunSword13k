@@ -40,7 +40,14 @@ function hudDraw() {
 	drawTile(SPRITE_GOLD, PAL_GOLD, screenWidth - icon, icon, icon);
 
 	hudText(player.gold, screenWidth - icon * 1.7, icon * 1.4, icon * 0.8, "right");
-	if (player.won) hudText("WILD", icon / 2, screenHeight - icon / 2, icon * 0.8, "left");
+	if (player.won)
+		hudText(
+			"WILD" + (DEBUG ? " " + lairWildLevels() + " x" + lairWildTimes() : ""),
+			icon / 2,
+			screenHeight - icon / 2,
+			icon * 0.8,
+			"left"
+		);
 
 	templeButtonsDraw();
 	templeTextDraw(icon);

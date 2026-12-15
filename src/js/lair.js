@@ -225,6 +225,16 @@ function lairSpot(l, left = -0.35) {
 	];
 }
 
+/** The player's levels added up, 0 before winning */
+function lairWildLevels() {
+	return player.won ? player.lvl.reduce((sum, n) => sum + n) : 0;
+}
+
+/** Wild monsters' levels are multiplied by this. The square root, so levelling up still pays off late in the game. */
+function lairWildTimes() {
+	return 1 + floor(lairWildLevels() ** 0.5);
+}
+
 function lairEnter(l) {
 	lairIn = player.lair = l;
 	player.place = l.home ? PLACE_HOME : l.temple ? PLACE_TEMPLE : PLACE_LAIR;
@@ -234,11 +244,12 @@ function lairEnter(l) {
 	if (!l.temple) {
 		musicFighting = 1;
 		const rng = new RandomGenerator(random() * 1e9);
-		// Wild mode, after winning: new kinds each visit, and lairs grow with the player's levels
+		// Wild mode, after winning: new kinds each visit, and the budget soon fills the lair
 		if (player.won) lairChoices(l, rng, 1);
-		lairPick(l, rng, l.level + (player.won ? player.lvl.reduce((sum, n) => sum + n) : 0));
+		lairPick(l, rng, l.level + 2 ** lairWildLevels() - 1);
 	}
-	for (const [kind, version, level] of l.monsters) engineAdd(new Monster(l, kind, version, level));
+	// Multiplied after the pick, so every version can still be found
+	for (const [kind, version, level] of l.monsters) engineAdd(new Monster(l, kind, version, level * lairWildTimes()));
 }
 
 function lairClear(l) {
