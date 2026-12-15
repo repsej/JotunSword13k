@@ -15,10 +15,15 @@ concatenate src/js/*.js → inline numeric constants → uglify-js (also renamin
 
 - **All source files are concatenated into one script.** No modules and no bundler: everything is a global in one
   scope, which is exactly what `uglify --mangle --toplevel` wants to rename.
-- **uglify** runs with `--compress unsafe,passes=3 --define DEBUG=false --mangle --toplevel`. `DEBUG=false` strips
+- **uglify** runs with `--compress unsafe,passes=3,hoist_funs --define DEBUG=false --mangle --toplevel`. `DEBUG=false` strips
   every `if (DEBUG)` block, so the debug tools (cheats, balance tables) cost nothing in the zip.
+- **`hoist_funs`** puts every function first in the script. Like code next to like code packs better: about 50 bytes.
 - **roadroller** (`-D -O2` normally, `-OO` with a 10-minute search for the final build) packs the JS far better than
   zip alone does.
+- **Roadroller looks 15 characters back.** It predicts each character from the ones before it, and its search only tries
+  up to 9 back. The tiles are 15 pixels high and stored column by column, so 15 back is the neighbouring pixel. Starting
+  the search with two such contexts (`-S…,16384,24577`, each number a bit mask of positions) saved about 120 bytes, all
+  of it on the tiles.
 - **One file in the zip.** The roadrolled JS is pasted into a hand-minified `index.html` that ends with an open
   `<script>`. Each file in a zip costs its name twice plus about 76 bytes of headers, and deflate can't share patterns
   between files. Moving the JS inline saved 130 bytes.
@@ -57,12 +62,17 @@ comment.
 this game. It keeps names in its list of DOM properties, so `fillStyle` and `onpointerdown` still work.
 
 The catch is a property reached through a string. Uglify renames `cam.zoom` but can't see the `"zoom"` in
-`tween(cam, "zoom", …)`, so those names must be reserved: `--mangle-props "reserved=[x,y,zoom,fade,boom]"`. Check for
+`tween(cam, "zoom", …)`, so those names must be reserved. Here [tools/inline.cjs](tools/inline.cjs) first
+renames both the property and the string to one letter, and those are reserved: `--mangle-props "reserved=[x,y,Z,F,B]"`. Check for
 anything else that turns names into strings, like `Object.keys`, `for…in`, `JSON.stringify` of an object or `o[name]`.
 Here the save is a plain array, so only the `tween()` keys needed reserving. A missed name only breaks the packed build,
 so play the real zip once after adding it.
 
-The zip went from 13,206 to 12,923 bytes. Renaming by hand would cost readability for a few dozen more bytes at most:
+Keeping every DOM name has a cost: `size`, `target`, `level`, `update` and about 25 more of our own names are also DOM
+properties somewhere, so uglify left them long. `tools/inline.cjs` has a list of them and adds a `_` to each, and then
+uglify renames them too: about 125 more bytes, and about 17 for the `tween()` keys.
+
+The zip went from 13,206 to 12,923 bytes with the flag alone. Renaming by hand would cost readability for a few dozen more bytes at most:
 uglify already gives the most used properties the shortest names.
 
 **A class with one instance is still a cost.** Even renamed, every `engine.add(o)` is `E.a(o)`, and the class needs its

@@ -24,6 +24,9 @@ TILES := src/js/_tiles_GEN.js
 JS := $(sort $(shell find src/js -name '*.js') $(TILES))
 P := dist/prod
 LIMIT := 13312
+# Where roadroller's search starts: each number is a bit mask of how far back to look, bit 0 = the last character. Its
+# own search stops at 9 back. 16384 and 24577 look 15 back, where a tile's neighbouring pixel is, as tiles are 15 high.
+RRCONTEXTS := -S0,1,2,3,6,7,13,21,25,50,16384,24577
 ITCH ?= onelifeleft/jotunsword
 BUTLER ?= /Applications/butler-darwin-amd64/butler
 ITCH_LOG := itch-builds.txt
@@ -72,8 +75,9 @@ dev: all
 # Debug code (if (DEBUG) ...) and autoplay (if (AUTOPLAY) ...) are stripped: the dev page sets them, uglify defines
 # them as false.
 # Numeric constants inlined (tools/inline.cjs) -> uglify -> roadroller -> js inlined in index.html -> zip + advzip.
-# Our property names are renamed too (DOM names are kept). Names only reached as strings must be reserved: the
-# tween() keys.
+# Our property names are renamed too. Uglify keeps the DOM's names, so inline.cjs first renames ours that clash, and the
+# tween() keys, as they are also strings: to Z, F and B, reserved here with x and y. hoist_funs puts all functions
+# first, which packs better.
 # index_prod.html ends with an open <script>, so the roadrolled js goes right after it.
 # The page declares no charset, so uglify writes any non-ASCII character as a \u escape.
 # $(call PROD,dir,autoplay 0/1,version,roadroller seconds or empty,roadroller -O level): the steps up to dir/index.html.
@@ -81,10 +85,10 @@ dev: all
 define PROD
 	rm -rf $(1) && mkdir -p $(1)
 	node tools/inline.cjs dist/index.js > $(1)/i.inline.js
-	$(BIN)/uglifyjs $(1)/i.inline.js --compress unsafe,passes=3 --define DEBUG=false --define AUTOPLAY=$(2) --define 'VERSION="$(3)"' --mangle --toplevel -O ascii_only=true --mangle-props "reserved=[x,y,zoom,fade,boom]" > $(1)/i.ugly.js
+	$(BIN)/uglifyjs $(1)/i.inline.js --compress unsafe,passes=3,hoist_funs --define DEBUG=false --define AUTOPLAY=$(2) --define 'VERSION="$(3)"' --mangle --toplevel -O ascii_only=true --mangle-props "reserved=[x,y,Z,F,B]" > $(1)/i.ugly.js
 	if [ -n "$(4)" ]; then \
-		$(BIN)/roadroller -D -OO $(1)/i.ugly.js -o $(1)/i.js & pid=$$!; sleep $(4); kill -INT $$pid; wait $$pid; \
-	else $(BIN)/roadroller -D $(5) $(1)/i.ugly.js -o $(1)/i.js; fi
+		$(BIN)/roadroller -D $(RRCONTEXTS) -OO $(1)/i.ugly.js -o $(1)/i.js & pid=$$!; sleep $(4); kill -INT $$pid; wait $$pid; \
+	else $(BIN)/roadroller -D $(RRCONTEXTS) $(5) $(1)/i.ugly.js -o $(1)/i.js; fi
 	{ tr -d '\n' < src/html/index_prod.html; cat $(1)/i.js; printf '</script>'; } > $(1)/index.html
 endef
 
