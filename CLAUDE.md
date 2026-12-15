@@ -20,6 +20,18 @@
 - **No caches or optimisations "just in case".** Only a handful of objects are on screen, so simple beats clever unless something is measurably slow.
 - When a change adds a noticeable amount of code, mention the rough size cost. If a cheaper alternative exists, say so.
 
+## Names the zip build renames
+
+The zip build renames our properties, and a mistake only breaks the packed game, not the dev build. [tools/names.cjs](tools/names.cjs) has the lists and checks them against the code in `make check` and `make zip`: "BREAKS THE ZIP" stops the build, "costs bytes" only warns. Run `make check` after adding or renaming a property.
+
+- **A new property** best has a name no browser API uses (`maxHp`, not `total`). If it does clash (`size`, `level`), add it to `OWN`.
+- **Renaming or removing a property in `OWN` or `TWEENED`:** change the list too.
+- **Never put a name in `OWN` that we also use on a browser object** (canvas, context, audio nodes, events), nor an option name passed to one, like `pan`.
+- **A new `tween()` key** goes in `TWEENED` with an unused capital letter, and that letter in `reserved=[…]` in the Makefile. Always write the key as a plain string in the `tween()` call.
+- **Reach our properties only as `o.name`,** never by a string or a variable (`o["name"]`, `Object.keys`, `for…in`, saving an object as JSON): the packed names are different. Saves are plain arrays for this reason.
+- **Never compare with `=== true` or `=== false`:** they are 1 and 0 in the zip.
+- **The tiles' height (15) is also in `RRCONTEXTS`** in the Makefile. The check can't see that one, but a mismatch only costs bytes.
+
 ## Code structure
 
 - All `src/js/**/*.js` files are **concatenated alphabetically into one script** (by the [Makefile](Makefile), into `dist/index.js`). No modules, imports or exports: everything is a global in one shared scope.
@@ -40,10 +52,10 @@
 
 - All builds go through the [Makefile](Makefile). Setup: `npm install` once.
 - `make dev` for the dev build + http-server on **http://localhost:3216** + a watcher that rebuilds `dist/` from `src/` every second. Plain `make` does the dev build only.
-- `make zip` for the production build (in `dist/prod/`, zip at `dist/a.zip`): numeric constants inlined ([tools/inline.cjs](tools/inline.cjs): top-level `const UPPER_CASE = number`, so uglify can fold them; keep such tuning values `const` and named) and our properties that share a DOM name renamed (the `OWN` list there, as uglify skips those: add new ones), `true`/`false` written as 1/0 (so no `=== true`) → uglifyjs → roadroller `-D -O2` (`RRCONTEXTS` depends on the tile height) → JS inlined in index.html → zip + advzip. It prints the zip size against the 13,312 target and fails if over. `make zip RRSECS=600` lets roadroller search with `-OO` for 600 s instead (for the final build). **Don't run it as part of normal work.** It's slow, and the developer checks the size themselves now and then. To test a change, use the dev build (`make`, served from `dist/`). Only run `make zip` when asked.
+- `make zip` for the production build (in `dist/prod/`, zip at `dist/a.zip`): numeric constants inlined ([tools/inline.cjs](tools/inline.cjs): top-level `const UPPER_CASE = number`, so uglify can fold them; keep such tuning values `const` and named) and our properties that share a DOM name renamed (see "Names the zip build renames"), `true`/`false` written as 1/0 → uglifyjs → roadroller `-D -O2` (`RRCONTEXTS` depends on the tile height) → JS inlined in index.html → zip + advzip. It prints the zip size against the 13,312 target and fails if over. `make zip RRSECS=600` lets roadroller search with `-OO` for 600 s instead (for the final build). **Don't run it as part of normal work.** It's slow, and the developer checks the size themselves now and then. To test a change, use the dev build (`make`, served from `dist/`). Only run `make zip` when asked.
 - `make zip-autoplay` builds the zip pipeline with autoplay in and serves it on http://localhost:3218/autoplay.html, to test the minified, renamed code. There the bot starts by itself after a second on the title.
 - `./ziptest.sh` unzips `dist/a.zip` into `tmp/` and serves it, to test the real packaged build.
-- `make check` type-checks the whole project with tsc (tsconfig.json), and `make format` formats the sources with Prettier. Run both after editing `src/js`: the build does neither. There are no tests or linter; otherwise check by running the game in the browser.
+- `make check` type-checks the whole project with tsc (tsconfig.json) and checks the property names (`tools/names.cjs`), and `make format` formats the sources with Prettier. Run both after editing `src/js`: the build does neither. There are no tests or linter; otherwise check by running the game in the browser.
 
 Prod page is [src/html/index_prod.html](src/html/index_prod.html): one hand-minified line ending in an open `<script>`; `make zip` appends the roadrolled JS and `</script>`. Keep it minimal. The dev page is `index_dev.html` and loads the unminified `index.js`.
 

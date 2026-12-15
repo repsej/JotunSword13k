@@ -71,8 +71,8 @@ Here the save is a plain array, so only the `tween()` keys needed reserving. A m
 so play the real zip once after adding it.
 
 Keeping every DOM name has a cost: `size`, `target`, `level`, `update` and about 25 more of our own names are also DOM
-properties somewhere, so uglify left them long. `tools/inline.cjs` has a list of them and adds a `_` to each, and then
-uglify renames them too: about 125 more bytes, and about 17 for the `tween()` keys.
+properties somewhere, so uglify left them long. [tools/names.cjs](tools/names.cjs) has a list of them,
+`tools/inline.cjs` adds a `_` to each, and then uglify renames them too: about 125 more bytes, and about 17 for the `tween()` keys.
 
 The zip went from 13,206 to 12,923 bytes with the flag alone. Renaming by hand would cost readability for a few dozen more bytes at most:
 uglify already gives the most used properties the shortest names.
