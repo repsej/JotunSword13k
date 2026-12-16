@@ -18,48 +18,68 @@ realm 5 and snow from realm 7.
 
 ## Wild mode (after the first visit to the Temple of Victory)
 
-Each visit picks 2–4 kinds from all monsters of the lair's terrain, each at any level in its own range, shooters
-allowed. The lair's budget level is its realm level plus the player's total stat levels, so a sea lair can give a
-fish but the big water monsters need levels.
+Updated December 2026, with 37 kinds (148 versions), 35 lairs and the fixed seed.
 
-Filling the book from empty, visiting all 32 lairs in turn (every monster met counted as killed):
+**Which monsters:** each lair picks 2–4 kinds from all that live on its terrain, at any of their levels, shooters
+allowed. It keeps those kinds until it's cleared, but picks new versions on every visit. Every visit has 8 monsters, and
+nearly always one legendary. The player's levels don't matter, so all 148 versions can turn up right after winning.
 
-| Total stat levels | Visits to 100 | to 130 | to 139 | to 140 |
-|---|---|---|---|---|
-| 150 (about a winning run) | ~70 | ~280 | 530–1,830 | never: the legendary kraken needs ~230 levels |
-| 230 | ~70 | ~280 | 990–1,940 | 3,500–16,000 |
+**How strong:** the picked levels are then scaled, keeping their proportions, so together they are about
 
-Low-level monsters still come early: normal and hard versions turn up within the first ~70 visits.
+`LAIR_WILD * LAIR_WILD_GROW ** wild lairs cleared * lair level ** LAIR_WILD_SPREAD`
+
+- **360** (`LAIR_WILD`) is the difficulty at the win: about 2 minutes for a lair in the last realm with 20 levels in
+  each stat, if every swing hits one monster.
+- **1.03** (`LAIR_WILD_GROW`): 3% harder for each wild lair cleared. It must not follow the player's stats. That was
+  tried, and levelling up only made the monsters stronger.
+- **0.2** (`LAIR_WILD_SPREAD`): the first realm's monsters are about a quarter as strong as the last realm's.
+
+The player should pull ahead first and be caught somewhere between 100 and 200 clears (simulated with only last realm
+lairs, and the gold spent evenly on the stats). The count of cleared lairs is saved, and shown after WILD in the dev
+build only.
+
+### Filling the book
+
+From empty, clearing all 35 lairs in turn, with every monster met counted as killed (200 runs):
+
+| Versions | Visits, median | 10–90% of runs |
+|---|---|---|
+| 100 | 42 | 36–49 |
+| 130 | 99 | 80–116 |
+| 140 | 160 | 125–196 |
+| 147 | 360 | 254–567 |
+| 148 | 480 | 319–879 |
+
+So the last few versions are out of reach by clearing alone, as the monsters get too strong before that. A kill also
+counts in a lair that isn't cleared, and leaving without clearing doesn't make wild mode harder.
 
 ### The hardest to find
 
-Visits on average to meet each one, from 60,000 wild visits at 230 total stat levels:
+Visits on average to meet each one, from 140,000 wild visits spread evenly over the lairs:
 
-| Monster | Start level | Visits |
+| Monster | Terrain | Visits |
 |---|---|---|
-| legendary kraken | 600 | ~3,300 |
-| legendary elder treant | 660 | ~500 |
-| legendary titan | 720 | ~410 |
-| legendary ice bear | 108 | ~380 |
-| legendary frost giant | 204 | ~350 |
-| legendary skeleton | 12 | ~305 |
-| legendary lich | 540 | ~305 |
-| legendary ogre | 144 | ~290 |
-| elite ice bear | 45 | ~250 |
-| legendary fish | 12 | ~250 |
-| elite ice giant | 85 | ~250 |
+| ice giant | snow | ~230 |
+| ice bear | snow | ~225 |
+| fire demon | mountain | ~220 |
+| gold demon | grass | ~200 |
+| legendary ice bear | snow | ~190 |
+| legendary ice giant | snow | ~185 |
+| ogre | grass | ~185 |
+| legendary ogre | grass | ~165 |
+| imp | mountain, snow | ~110 |
 
 Why:
 
-- **Legendary kraken:** water lairs only go up to level 72, so the budget barely reaches 600 at 230 levels, and the
-  level roll must land in a narrow window. More levels make it much easier.
-- **Snow and mountain kinds** (ice bear, frost giant, titan, skeleton, lich): few lairs have those terrains, and each
-  visit picks only 2–4 of the kinds living there.
-- **Legendaries:** at most one per visit, and only in a shooter slot, which ordinary shooters compete for.
-- **Legendary fish and skeleton:** the kind must come up, the level roll must land in 12–24, and they need the visit's
-  single legendary slot.
+- **Few lairs have their terrain:** 4 each for snow and grass and 5 for mountain, against 13 for sea and 9 for jungle.
+  The top kinds live on only one of these.
+- **Normal versions are the rarest:** a kind's level is picked evenly from 1 to 24 times its start level, and only the
+  lowest part of that (below 2 times) is normal.
+- **Legendaries:** at most one per visit, so a kind's legendary competes with those of the lair's other kinds.
 
 ## Ideas tried, not built
+
+From November 2026, when the monsters found in wild mode still depended on the player's levels.
 
 - **Target missing versions** (about 40–60 bytes): in wild mode each kind only appears as a version not killed yet,
   at a level in that version's range, and finished kinds stop appearing. The whole book then takes about 115 visits
