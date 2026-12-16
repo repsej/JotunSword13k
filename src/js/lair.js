@@ -16,10 +16,11 @@ const LAIR_KINDS_MAX = 4;
 const LAIR_SHOOTERS = 4; // most shooting monsters a lair wants on each visit
 // The lair without shooters has no legendaries (they shoot), but a higher level: slow, but a way into a new realm
 const LAIR_NO_SHOOT_LEVEL = 1.5;
-// Wild mode: the monsters' levels add up to LAIR_WILD * lair level ** LAIR_WILD_SPREAD * lairWildPower()
-const LAIR_WILD = 0.4; // difficulty: at this, the last realm's lairs take about 2 minutes
+// Wild mode: the monsters' levels add up to LAIR_WILD * LAIR_WILD_GROW ** wild lairs cleared * lair level ** LAIR_WILD_SPREAD.
+// Not from the player's levels, or levelling up would be pointless.
+const LAIR_WILD = 360; // difficulty at the win: the last realm's lairs take about 2 minutes with 20 levels in each stat
+const LAIR_WILD_GROW = 1.03;
 const LAIR_WILD_SPREAD = 0.2; // 0: all lairs are as hard, higher: the early ones are easier
-const LAIR_WILD_HEAL = 10; // seconds of healing that count as extra health
 const LAIR_WILD_BUDGET = 1e9; // for the pick: fills the lair, with any kind and version
 const LAIR_TRIES = 30;
 const LAIR_ZOOM = GRID * 10;
@@ -231,20 +232,6 @@ function lairSpot(l, left = -0.35) {
 	];
 }
 
-/**
- * The monster levels the player can handle grow with this. The square root, as higher levels both hit harder and take
- * longer to kill. Movement, Length and Luck don't count, so they always make wild mode easier.
- */
-function lairWildPower() {
-	return (
-		(playerStat(STAT_STRENGTH) *
-			playerStat(STAT_HASTE) *
-			playerStat(STAT_HEALTH) *
-			(1 + (playerStat(STAT_HEALING) * LAIR_WILD_HEAL) / 100)) **
-		0.5
-	);
-}
-
 function lairEnter(l) {
 	lairIn = player.lair = l;
 	player.place = l.home ? PLACE_HOME : l.temple ? PLACE_TEMPLE : PLACE_LAIR;
@@ -261,13 +248,14 @@ function lairEnter(l) {
 	}
 	// Scaled after the pick, so every version can still be found
 	const picked = l.monsters.reduce((sum, monster) => sum + monster[2], 0),
-		scale = player.won ? (LAIR_WILD * l.level ** LAIR_WILD_SPREAD * lairWildPower()) / picked : 1;
+		scale = player.won ? (LAIR_WILD * LAIR_WILD_GROW ** player.wild * l.level ** LAIR_WILD_SPREAD) / picked : 1;
 	for (const [kind, version, level] of l.monsters) engineAdd(new Monster(l, kind, version, Math.ceil(level * scale)));
 }
 
 function lairClear(l) {
 	l.cleared = 1;
 	l.wild = 0;
+	if (player.won) player.wild++;
 	hudSay("Lair cleared");
 	musicFighting = 0;
 	if (!zones[l.zone].cleared && lairs.every((m) => m.zone != l.zone || m.cleared)) {

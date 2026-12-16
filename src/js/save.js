@@ -7,10 +7,11 @@ const SAVE_KEY = "jotun13k";
 function saveLoad(p) {
 	const s = localStorage[SAVE_KEY];
 	if (s) {
-		const [z, l, place, x, y, camZone, lair, gold, lvl, time, won, log, killed] = JSON.parse(s);
+		const [z, l, place, x, y, camZone, lair, gold, lvl, time, won, log, killed, wild] = JSON.parse(s);
 		p.gold = gold || 0; // older saves have no gold
 		p.time = time || 0;
 		p.won = won || 0;
+		p.wild = wild || 0;
 		templeLog = log || [];
 		p.killed = killed || [];
 		Object.assign(p.lvl, lvl); // or fewer stats
@@ -48,6 +49,7 @@ function saveLoad(p) {
 			p.won,
 			templeLog,
 			p.killed,
+			p.wild,
 		]);
 	};
 }
