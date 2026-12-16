@@ -88,16 +88,17 @@ function lairsCreate() {
 /**
  * The lair's own choice of monsters, from the seed: LAIR_KINDS_MIN to LAIR_KINDS_MAX of those that live on its terrain
  * and can have a level that fits it. Each: [MONSTERS index, lowest level, highest level] in this lair.
- * Wild: any of its terrain at any of their levels, and shooters allowed. A lair without shooters gets no kinds that
- * shoot, nor legendary levels (they shoot too). With the fixed seed, every lair still gets some.
+ * Wild: any of its terrain that start at or below the budget (else the lair can end up empty), and shooters allowed.
+ * A lair without shooters gets no kinds that shoot, nor legendary levels (they shoot too). With the fixed seed, every
+ * lair still gets some.
  * @param {Lair} l
  * @param {Pick<RandomGenerator, "float" | "int">} rng
- * @param {number} [wild]
+ * @param {number} [wild] highest level, the budget
  */
 function lairChoices(l, rng, wild) {
 	const terrain = TERRAIN_BITS.at(lairBand(l)),
 		low = wild ? 0 : Math.ceil(l.level / LAIR_RANGE),
-		high = wild ? 1e9 : l.level,
+		high = wild || l.level,
 		fit = [];
 	l.wild = wild;
 	if (wild) l.shooters = LAIR_SHOOTERS;
@@ -246,9 +247,10 @@ function lairEnter(l) {
 		musicFighting = 1;
 		// Not RandomGenerator: it favours low numbers, so the shuffle would rarely pick the first kinds, e.g. skeletons
 		const rng = { float: random, int: (n) => floor(random() * n) };
-		// Wild mode, after winning: new kinds each time it's cleared, and the budget soon fills the lair
-		if (player.won && !l.wild) lairChoices(l, rng, 1);
-		lairPick(l, rng, l.level + 2 ** lairWildLevels() - 1);
+		const level = l.level + floor(lairWildLevels() ** 0.5);
+		// Wild mode, after winning: new kinds each time it's cleared
+		if (player.won && !l.wild) lairChoices(l, rng, LAIR_BUDGET * (level + 1));
+		lairPick(l, rng, level);
 	}
 	// Multiplied after the pick, so every version can still be found
 	for (const [kind, version, level] of l.monsters) engineAdd(new Monster(l, kind, version, level * lairWildTimes()));

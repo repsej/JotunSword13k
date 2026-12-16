@@ -1,5 +1,7 @@
 MUST TODO:
 
+ - Wild is too wild now.  Cannot complete a single lair after winning the game.
+
  - Debug: load / save
 
  - Monster types: normal, shooter, 3-shooter, fast, tank, seeker ?  Set type per monster.
