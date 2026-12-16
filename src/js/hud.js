@@ -42,7 +42,7 @@ function hudDraw() {
 	hudText(player.gold, screenWidth - icon * 1.7, icon * 1.4, icon * 0.8, "right");
 	if (player.won)
 		hudText(
-			"WILD" + (DEBUG ? " " + lairWildLevels() + " x" + lairWildTimes() : ""),
+			"WILD" + (DEBUG ? " " + Math.round(lairWildPower()) : ""),
 			icon / 2,
 			screenHeight - icon / 2,
 			icon * 0.8,
