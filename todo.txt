@@ -1,6 +1,5 @@
 MUST TODO:
 
- - Wild is too wild now.  Cannot complete a single lair after winning the game.
 
  - Debug: load / save
 
@@ -41,6 +40,8 @@ MAYBE:
 ----------------------------------------------------------------------------------------
 
 DONE:
+
+ - Wild is better.
 
  - Bug: when fury gets over 300 (ish) the player stops dealing damage
 

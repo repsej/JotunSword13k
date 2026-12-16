@@ -132,12 +132,14 @@ class Player extends Creature {
 		if (AUTOPLAY) autoplayTick(); // before the keys are read
 		let action = !zooming && engineKeyWasPressed(KEY_SPACE);
 
-		// The keys 1-5
+		// The keys 1-6 and 8
 		if (DEBUG && engineKeyWasPressed(49)) debugTablesNext();
 		if (DEBUG && engineKeyWasPressed(50)) debugStatsToggle();
 		if (DEBUG && engineKeyWasPressed(51)) debugWin();
 		if (DEBUG && engineKeyWasPressed(52)) debugStatsLog();
 		if (DEBUG && engineKeyWasPressed(53)) debugVoicesToggle();
+		if (DEBUG && engineKeyWasPressed(54)) debugSavesToggle();
+		if (DEBUG && engineKeyWasPressed(56)) debugSave(); // 7 is autoplay
 
 		if (engineKeyWasPressed(KEY_M)) musicToggle();
 		const keys = engineKeys;

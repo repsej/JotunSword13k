@@ -132,6 +132,20 @@ function debugMonster(kind, version, level = MONSTERS[kind][MONSTER_COL_LEVEL] *
 	};
 }
 
+// Capturing: before the voice editor stops the key, and so the game doesn't also leave the lair or realm
+if (DEBUG)
+	addEventListener(
+		"keydown",
+		(e) => {
+			if (e.keyCode != KEY_ESC || !(debugDiv || debugVoiceDiv)) return;
+			e.stopPropagation();
+			debugDiv?.remove();
+			debugVoiceDiv?.remove();
+			debugOpen = debugDiv = debugVoiceDiv = null;
+		},
+		true
+	);
+
 /** Variants, then lairs, monsters, then off */
 function debugTablesNext() {
 	(
@@ -353,6 +367,72 @@ function debugStatsToggle() {
 			player.lvl[i] = max(0, player.lvl[i] + step);
 			player.hp = player.maxHp = playerStat(STAT_HEALTH);
 			return true;
+		}
+	);
+}
+
+// ---------- saves ----------
+
+const DEBUG_SAVES_KEY = "jotun13kDebugSaves";
+const DEBUG_PLACES = ["map", "realm", "lair", "temple", "home"]; // by PLACE_
+
+/** @returns {[number, string][]} each: [when (ms), the text in SAVE_KEY] */
+function debugSaves() {
+	return JSON.parse(localStorage[DEBUG_SAVES_KEY] || "[]");
+}
+
+/** "8", or the button in the table: a new slot each time */
+function debugSave() {
+	document.onvisibilitychange(/** @type {any} */ (0)); // the game's own save
+	localStorage[DEBUG_SAVES_KEY] = JSON.stringify([...debugSaves(), [Date.now(), localStorage[SAVE_KEY]]]);
+	engineAdd(new FloatText(player, "game saved", PAL_GOLD, FLOAT_SIZE, 2));
+}
+
+/** "6": the saved games, newest first */
+function debugSavesToggle() {
+	debugTable(
+		"saves",
+		[
+			"saved",
+			"",
+			"place",
+			"played",
+			["realms", "Cleared"],
+			["lairs", "Cleared"],
+			"gold",
+			["levels", STATS.map(([name]) => name).join(", ")],
+			["wild", "Lairs cleared since winning"],
+		],
+		() =>
+			debugSaves().map(([when, save]) => {
+				const [z, l, place, x, y, camZone, lair, gold, lvl, time, won, log, killed, wild] = JSON.parse(save),
+					cleared = (list) => list.filter((v) => v >> 1).length;
+				return [
+					{ v: -when, html: new Date(when).toLocaleString(), when, save },
+					{ v: 0, html: "<button data-act=load>load</button> <button data-act=delete>delete</button>" },
+					DEBUG_PLACES[place],
+					{ v: time, html: templeTime(time) },
+					cleared(z),
+					cleared(l.filter((_, i) => !lairs[i].temple)),
+					gold,
+					lvl.map((n) => n + 1).join(" "),
+					won ? wild || 0 : "",
+				];
+			}),
+		0,
+		undefined,
+		["Save now", debugSave],
+		([{ when, save }], target) => {
+			const { act } = target.dataset;
+			if (act == "load") {
+				document.onvisibilitychange = null; // or it saves again while reloading
+				localStorage[SAVE_KEY] = save;
+				location.reload();
+			}
+			if (act == "delete") {
+				localStorage[DEBUG_SAVES_KEY] = JSON.stringify(debugSaves().filter((s) => s[0] != when));
+				return true;
+			}
 		}
 	);
 }

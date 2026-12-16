@@ -127,7 +127,7 @@ function engineLoop(time) {
 	//if (DEBUG) debugFps();
 	if (DEBUG)
 		hudText(
-			"1 tables, 2 stats, 3 win, 4 log, 5 voices, 7 autoplay on/off, P pause",
+			"1 tables, 2 stats, 3 win, 4 log, 5 voices, 6 saves, 7 autoplay on/off, 8 save, P pause",
 			screenWidth / 2,
 			screenShortSide / 30,
 			screenShortSide / 60
