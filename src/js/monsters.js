@@ -128,12 +128,12 @@ class Monster extends Creature {
 	 * @param {number} level
 	 */
 	constructor(lair, kind, version, level) {
-		const [tile, size, startLevel, hp, speed, _terrains, _pal, name] = MONSTERS[kind];
+		const [tile, _size, _startLevel, hp, speed, _terrains, _pal, name] = MONSTERS[kind];
 		super(
 			...lairSpot(lair, MONSTER_SPAWN_LEFT),
 			tile,
 			monsterPal(kind, version),
-			size * (level / startLevel) ** MONSTER_GROW * (1 + min(version, 2) * MONSTER_VERSION_GROW),
+			monsterSize(kind, version, level),
 			MONSTER_HP * hp * level
 		);
 		this.level = level;
@@ -252,6 +252,11 @@ class Monster extends Creature {
 	draw() {
 		if (camZoomedToLair()) super.draw();
 	}
+}
+
+function monsterSize(kind, version, level) {
+	const [_tile, size, startLevel] = MONSTERS[kind];
+	return size * (level / startLevel) ** MONSTER_GROW * (1 + min(version, 2) * MONSTER_VERSION_GROW);
 }
 
 /** @param {Monster | Missile} c */

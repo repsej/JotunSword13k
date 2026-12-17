@@ -9,7 +9,7 @@ const KNOWLEDGE_PAGE = 10; // monsters
 const KNOWLEDGE_TOP = 4.9; // the first row's centre
 const KNOWLEDGE_GAP = 2.8; // between columns, wide enough for the long names
 const KNOWLEDGE_ROW = 4;
-const KNOWLEDGE_SIZE = 2;
+const KNOWLEDGE_SIZE = 0.75; // of a size 1 monster. The biggest, 3.9, stands out of its box.
 const KNOWLEDGE_BOX = 2.4; // grey square for each monster
 const KNOWLEDGE_MARGIN = 0.4; // above the first boxes, in the dark area behind them all
 let templePage = 0;
@@ -72,7 +72,7 @@ function templeKnowledgeDraw(t, s) {
 					version > 2 && engineLast % 500 < 250 ? PAL_GOLD_BRIGHT : monsterPal(kind, version),
 					x,
 					y,
-					s * KNOWLEDGE_SIZE * grow,
+					s * KNOWLEDGE_SIZE * monsterSize(kind, version, level) * grow,
 					-dir,
 					flipY
 				);
