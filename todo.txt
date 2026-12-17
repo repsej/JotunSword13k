@@ -1,5 +1,7 @@
 MUST TODO:
 
+ - Blink hero when invulnerable
+
  - Only blink one color on hit?
 
  - Tell no shoot dungeon apart ...

@@ -19,7 +19,7 @@ class Creature {
 
 	hit(damage, time = CREATURE_FLASH) {
 		this.hp = max(0, this.hp - damage);
-		this.flash = this.flashStart = time;
+		this.flash = time;
 	}
 
 	/**
@@ -71,9 +71,8 @@ class Creature {
 		engineCtx.scale(-this.dir * this.grow, this.flipY * this.grow); // the sprites face left
 		engineCtx.translate(0, this.tile == SPRITE_PLAYER_STEP && -PLAYER_STEP_UP);
 
-		// White right after a hit, though the player's flash lasts longer (safe time). A killed monster pauses longer
-		// (MONSTER_DEAD), its own colour again before it bursts.
-		const white = this.flash > this.flashStart - CREATURE_FLASH;
+		// The player is white for as long as nothing can hurt it. A killed monster gets its own colour back before it bursts.
+		const white = this.flash > (this.hp ? 0 : MONSTER_DEAD - CREATURE_FLASH);
 
 		drawTile(this.tile, white ? PAL_HIT : this.pal, 0, 0, TILE_SIZE);
 		this.drawHeld();
