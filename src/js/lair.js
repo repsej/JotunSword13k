@@ -28,11 +28,11 @@ const LAIR_ZOOM = GRID * 10;
 const LAIR_GROW = 30;
 const LAIR_FIND = 1.2; // sprite sizes
 const LAIR_NEAR = 1.0;
-// The no shot sign, on a lair that never has shooters
-const LAIR_NO_SHOT_SIZE = 0.1; // sprite sizes
-const LAIR_NO_SHOT_Y = 0.1; // sprite sizes below the lair's centre
-const LAIR_NO_SHOT_X = -0.3; // sprite sizes to the right of the lair's centre
-const LAIR_NO_SHOT_ALPHA = 0.4;
+// The shot sign, on a lair that can have shooters
+const LAIR_SHOT_SIZE = 0.1; // sprite sizes
+const LAIR_SHOT_Y = 0.1; // sprite sizes below the lair's centre
+const LAIR_SHOT_X = -0.3; // sprite sizes to the right of the lair's centre
+const LAIR_SHOT_ALPHA = 0.4;
 
 /**
  * x, y in fractions of the world, so they survive resizes. monsters: [MONSTERS index, version, level].
@@ -129,7 +129,7 @@ function lairChoices(l, rng, wild) {
 		[fit[i], fit[j]] = [fit[j], fit[i]];
 	}
 	l.choices = fit.slice(0, LAIR_KINDS_MIN + rng.int(LAIR_KINDS_MAX - LAIR_KINDS_MIN + 1));
-	// For the no shot sign: it may want shooters, but have none to pick
+	// For the shot sign: it may want shooters, but have none to pick
 	if (
 		!l.choices.some(
 			([kind, _low, top]) => monsterShoots(kind, 0) || top >= MONSTERS[kind][MONSTER_COL_LEVEL] * MONSTER_VERSIONS[3]
@@ -317,10 +317,9 @@ function lairsDraw() {
 				z
 			);
 			// Wild mode has shooters everywhere
-			if (l.shooters == 0 && !player.won) {
-				engineCtx.globalAlpha = fade * LAIR_NO_SHOT_ALPHA;
-				for (const tile of [SPRITE_MISSILE, SPRITE_OFF])
-					drawTile(tile, PAL_GREY, sx + s * LAIR_NO_SHOT_X, sy + s * LAIR_NO_SHOT_Y, s * LAIR_NO_SHOT_SIZE);
+			if (!l.temple && (l.shooters || player.won)) {
+				engineCtx.globalAlpha = fade * LAIR_SHOT_ALPHA;
+				drawTile(SPRITE_MISSILE, PAL_GREY, sx + s * LAIR_SHOT_X, sy + s * LAIR_SHOT_Y, s * LAIR_SHOT_SIZE);
 			}
 			engineCtx.globalAlpha = 1;
 		}
