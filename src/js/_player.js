@@ -348,6 +348,7 @@ class Player extends Creature {
 		}
 
 		super.draw();
+		lairsDraw(1);
 	}
 
 	drawHeld() {

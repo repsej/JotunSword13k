@@ -292,7 +292,11 @@ function lairLeave() {
 	player.lair = /** @type {any} */ (0);
 }
 
-function lairsDraw() {
+/**
+ * front 0: all the shadows, and those behind the player. 1: those in front of the player, only in the realm view, as a
+ * temple is the background once inside.
+ */
+function lairsDraw(front) {
 	const s = spriteSize(),
 		fade = clamp(1 - Math.abs(cam.zoom - GRID)); // only in the realm view
 	for (const l of lairs)
@@ -304,7 +308,9 @@ function lairsDraw() {
 				grow = Math.log(cam.zoom / GRID) / Math.log(LAIR_ZOOM / GRID),
 				z = into ? s * (l.temple ? (TEMPLE_SIZE * screenShortSide) / s : LAIR_GROW) ** grow : s,
 				alpha = into ? (l.temple ? 1 : clamp(2 - 2 * grow)) : fade;
-			drawShadow(sx, sy + z / 2, l.temple ? z * TEMPLE_SHADOW : z, alpha);
+			if (!front) drawShadow(sx, sy + z / 2, l.temple ? z * TEMPLE_SHADOW : z, alpha);
+			// The same size as the player there, so comparing the centres compares the feet
+			if (front != +(cam.zoom <= GRID && l.y * heightInPixels > player.y)) continue;
 			engineCtx.globalAlpha = alpha;
 			drawTile(
 				l.home ? SPRITE_HOME : l.temple ? SPRITE_TEMPLE : SPRITE_LAIR,

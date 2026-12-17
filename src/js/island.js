@@ -388,5 +388,5 @@ function islandDraw() {
 
 	drawPixels(img);
 
-	lairsDraw();
+	lairsDraw(0);
 }

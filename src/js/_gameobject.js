@@ -54,7 +54,7 @@ class Creature {
 
 	/** Sprite sizes down to the ground, for the shadow and who is in front */
 	feet() {
-		return this.size / 2;
+		return this.size * (SHADOW_DOWN[this.tile] || 0.5);
 	}
 
 	/** forward: sprite sizes, for sprites that aren't in the middle of their tile */

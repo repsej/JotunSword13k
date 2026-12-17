@@ -32,7 +32,7 @@ const PALETTES = PALETTE_DARK.flatMap(([a, b, o]) => (
 	"bff 59d 137," + // 15 cyan
 	"fff ff9 db5,"  + // 16 bright gold, legendaries blink to it
 	"fdb f3d 517," + // 17 player only: strong magenta, unlike any monster
-	"0002 0004 0006" // 18 shadow: black, the fourth digit is how solid, so it fades out at the edge
+	"0001 0003 0004" // 18 shadow: black, the fourth digit is how solid, so it fades out at the edge
 )
 	.split(",")
 	.map((p) => p.split(" ").map((c, i) => {
