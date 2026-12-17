@@ -1,8 +1,6 @@
 MUST TODO:
 
 
- - Debug: load / save
-
  - Monster types: normal, shooter, 3-shooter, fast, tank, seeker ?  Set type per monster.
  - Seeker: Always choose player when hit
  - Knowledge: Show monster type
@@ -40,6 +38,8 @@ MAYBE:
 ----------------------------------------------------------------------------------------
 
 DONE:
+
+ - Debug: load / save
 
  - Wild is better.
 

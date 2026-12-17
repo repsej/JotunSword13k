@@ -189,6 +189,7 @@ function debugWin() {
 		for (const l of lairs)
 			if (l.zone == zone && !l.temple) {
 				l.found = 1;
+				lairFill(l); // as on entering, so wild lairs pay their real gold
 				for (const [kind, version] of l.monsters) player.killed[kind] |= 1 << version;
 				l.monsters.forEach(([kind, version, level], i) => {
 					player.gold += monsterSacks(i == l.monsters.length - 1) * goldAmount(level);

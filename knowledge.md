@@ -26,17 +26,38 @@ nearly always one legendary. The player's levels don't matter, so all 148 versio
 
 **How strong:** the picked levels are then scaled, keeping their proportions, so together they are about
 
-`LAIR_WILD * LAIR_WILD_GROW ** wild lairs cleared * lair level ** LAIR_WILD_SPREAD`
+`LAIR_WILD * (1 + wild lairs cleared / LAIR_WILD_SLOW) ** 2 * lair level ** LAIR_WILD_SPREAD`
 
-- **360** (`LAIR_WILD`) is the difficulty at the win: about 2 minutes for a lair in the last realm with 20 levels in
+- **540** (`LAIR_WILD`) is the difficulty at the win: about 3 minutes for a lair in the last realm with 20 levels in
   each stat, if every swing hits one monster.
-- **1.03** (`LAIR_WILD_GROW`): 3% harder for each wild lair cleared. It must not follow the player's stats. That was
-  tried, and levelling up only made the monsters stronger.
+- **40** (`LAIR_WILD_SLOW`): higher gets harder more slowly. At 40 clears the monsters are 4 times as strong as at the
+  win, at 100 about 12 times and at 200 36 times.
 - **0.2** (`LAIR_WILD_SPREAD`): the first realm's monsters are about a quarter as strong as the last realm's.
 
-The player should pull ahead first and be caught somewhere between 100 and 200 clears (simulated with only last realm
-lairs, and the gold spent evenly on the stats). The count of cleared lairs is saved, and shown after WILD in the dev
-build only.
+Tried before:
+
+- **Following the player's stats:** levelling up only made the monsters stronger.
+- **360, and 3% harder per lair cleared:** too easy at 0, fair to a little hard at 100, impossible at 200. It
+  compounds, but health only grows evenly with its level, so in the end every shot kills.
+
+Simulated from 20 levels in each stat, clearing all lairs in turn and spending the gold evenly. The last monster killed
+drops several sacks, so the order matters a lot: the first number is for killing the strongest last, the second for any
+order (debug key 3 pays like that). Kill time and shots are for a lair in the last realm; a big shot is a single one, not
+one of three, from a typical monster there:
+
+| Cleared | Levels in each stat | Kill time | A big shot takes |
+|---|---|---|---|
+| 0 | 20 | 188 s | 33% of max health |
+| 50 | 107 / 68 | 55 / 126 s | 33 / 51% |
+| 100 | 212 / 122 | 36 / 105 s | 41 / 71% |
+| 200 | 535 / 284 | 18 / 61 s | 47 / 89% |
+| 300 | 1004 / 497 | 10 / 41 s | 51 / 100% |
+
+The strongest monster's big shot kills from full health at every count, so it must be dodged. The count of cleared lairs
+is saved, and shown after WILD in the dev build only.
+
+The feedback on 360 and 3% above came from saves made with debug key 3 while it paid too little gold in wild mode, so it
+was harder than in real play.
 
 ### Filling the book
 
@@ -50,8 +71,7 @@ From empty, clearing all 35 lairs in turn, with every monster met counted as kil
 | 147 | 360 | 254–567 |
 | 148 | 480 | 319–879 |
 
-So the last few versions are out of reach by clearing alone, as the monsters get too strong before that. A kill also
-counts in a lair that isn't cleared, and leaving without clearing doesn't make wild mode harder.
+A kill also counts in a lair that isn't cleared, and leaving without clearing doesn't make wild mode harder.
 
 ### The hardest to find
 

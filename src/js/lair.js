@@ -16,10 +16,11 @@ const LAIR_KINDS_MAX = 4;
 const LAIR_SHOOTERS = 4; // most shooting monsters a lair wants on each visit
 // The lair without shooters has no legendaries (they shoot), but a higher level: slow, but a way into a new realm
 const LAIR_NO_SHOOT_LEVEL = 1.5;
-// Wild mode: the monsters' levels add up to LAIR_WILD * LAIR_WILD_GROW ** wild lairs cleared * lair level ** LAIR_WILD_SPREAD.
-// Not from the player's levels, or levelling up would be pointless.
-const LAIR_WILD = 360; // difficulty at the win: the last realm's lairs take about 2 minutes with 20 levels in each stat
-const LAIR_WILD_GROW = 1.03;
+// Wild mode: the monsters' levels add up to LAIR_WILD * (1 + wild lairs cleared / LAIR_WILD_SLOW) ** 2 * lair level **
+// LAIR_WILD_SPREAD. Not from the player's levels, or levelling up would be pointless. Not a percentage per lair either:
+// that outgrows the player's health, and every shot kills.
+const LAIR_WILD = 540; // difficulty at the win
+const LAIR_WILD_SLOW = 40; // higher: gets harder more slowly
 const LAIR_WILD_SPREAD = 0.2; // 0: all lairs are as hard, higher: the early ones are easier
 const LAIR_WILD_BUDGET = 1e9; // for the pick: fills the lair, with any kind and version
 const LAIR_TRIES = 30;
@@ -232,6 +233,21 @@ function lairSpot(l, left = -0.35) {
 	];
 }
 
+/** New monsters for a visit */
+function lairFill(l) {
+	// Not RandomGenerator: it favours low numbers, so the shuffle would rarely pick the first kinds, e.g. skeletons
+	const rng = { float: random, int: (n) => floor(random() * n) };
+	// Wild mode, after winning: new kinds each time it's cleared
+	if (player.won && !l.wild) lairChoices(l, rng, LAIR_WILD_BUDGET);
+	lairPick(l, rng, player.won ? LAIR_WILD_BUDGET : l.level);
+	// Scaled after the pick, so every version can still be found
+	const picked = l.monsters.reduce((sum, monster) => sum + monster[2], 0),
+		scale = player.won
+			? (LAIR_WILD * (1 + player.wild / LAIR_WILD_SLOW) ** 2 * l.level ** LAIR_WILD_SPREAD) / picked
+			: 1;
+	for (const monster of l.monsters) monster[2] = Math.ceil(monster[2] * scale);
+}
+
 function lairEnter(l) {
 	lairIn = player.lair = l;
 	player.place = l.home ? PLACE_HOME : l.temple ? PLACE_TEMPLE : PLACE_LAIR;
@@ -240,16 +256,9 @@ function lairEnter(l) {
 	islandSetCam(l.x * widthInPixels, l.y * heightInPixels, LAIR_ZOOM);
 	if (!l.temple) {
 		musicFighting = 1;
-		// Not RandomGenerator: it favours low numbers, so the shuffle would rarely pick the first kinds, e.g. skeletons
-		const rng = { float: random, int: (n) => floor(random() * n) };
-		// Wild mode, after winning: new kinds each time it's cleared
-		if (player.won && !l.wild) lairChoices(l, rng, LAIR_WILD_BUDGET);
-		lairPick(l, rng, player.won ? LAIR_WILD_BUDGET : l.level);
+		lairFill(l);
 	}
-	// Scaled after the pick, so every version can still be found
-	const picked = l.monsters.reduce((sum, monster) => sum + monster[2], 0),
-		scale = player.won ? (LAIR_WILD * LAIR_WILD_GROW ** player.wild * l.level ** LAIR_WILD_SPREAD) / picked : 1;
-	for (const [kind, version, level] of l.monsters) engineAdd(new Monster(l, kind, version, Math.ceil(level * scale)));
+	for (const [kind, version, level] of l.monsters) engineAdd(new Monster(l, kind, version, level));
 }
 
 function lairClear(l) {
