@@ -28,6 +28,12 @@ const LAIR_ZOOM = GRID * 10;
 const LAIR_GROW = 30;
 const LAIR_FIND = 1.2; // sprite sizes
 const LAIR_NEAR = 1.0;
+// The no shot sign, on the post of a lair without shooters
+
+const LAIR_NO_SHOT_SIZE = 0.1; // sprite sizes
+const LAIR_NO_SHOT_Y = 0.1; // sprite sizes below the lair's centre
+const LAIR_NO_SHOT_X = -0.3; // sprite sizes to the right of the lair's centre
+const LAIR_NO_SHOT_ALPHA = 0.4;
 
 /**
  * x, y in fractions of the world, so they survive resizes. monsters: [MONSTERS index, version, level].
@@ -304,7 +310,13 @@ function lairsDraw() {
 				sy,
 				z
 			);
+			// Wild mode has shooters everywhere
+			if (l.shooters == 0 && !player.won) {
+				engineCtx.globalAlpha = fade * LAIR_NO_SHOT_ALPHA;
+				for (const tile of [SPRITE_MISSILE, SPRITE_OFF])
+					drawTile(tile, PAL_GREY, sx + s * LAIR_NO_SHOT_X, sy + s * LAIR_NO_SHOT_Y, s * LAIR_NO_SHOT_SIZE);
+			}
 			engineCtx.globalAlpha = 1;
 		}
-	if (DEBUG) debugNoShootDraw(fade);
+	//if (DEBUG) debugNoShootDraw(fade);
 }
