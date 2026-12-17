@@ -28,8 +28,7 @@ const LAIR_ZOOM = GRID * 10;
 const LAIR_GROW = 30;
 const LAIR_FIND = 1.2; // sprite sizes
 const LAIR_NEAR = 1.0;
-// The no shot sign, on the post of a lair without shooters
-
+// The no shot sign, on a lair that never has shooters
 const LAIR_NO_SHOT_SIZE = 0.1; // sprite sizes
 const LAIR_NO_SHOT_Y = 0.1; // sprite sizes below the lair's centre
 const LAIR_NO_SHOT_X = -0.3; // sprite sizes to the right of the lair's centre
@@ -130,6 +129,13 @@ function lairChoices(l, rng, wild) {
 		[fit[i], fit[j]] = [fit[j], fit[i]];
 	}
 	l.choices = fit.slice(0, LAIR_KINDS_MIN + rng.int(LAIR_KINDS_MAX - LAIR_KINDS_MIN + 1));
+	// For the no shot sign: it may want shooters, but have none to pick
+	if (
+		!l.choices.some(
+			([kind, _low, top]) => monsterShoots(kind, 0) || top >= MONSTERS[kind][MONSTER_COL_LEVEL] * MONSTER_VERSIONS[3]
+		)
+	)
+		l.shooters = 0;
 }
 
 /**
