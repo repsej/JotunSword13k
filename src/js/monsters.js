@@ -81,7 +81,7 @@ const MONSTERS = [
 	//t, s, lvl,  hpx, sp,  terrains,                        pal, name, voice
 	[21, 0.8, 1,  1,   0.25, T_WATER,                          2, "FISH", 5],
 	[4,  1,   1,  1,   0.15, T_GRASS | T_JUNGLE,               0, "ORC", 1],
-	[8,  1,   1,  0.8, 0.2,  T_MOUNTAIN | T_SNOW,              9, "SKELETON", 5],
+	[8,  1,   1,  0.8, 0.2,  T_GRASS | T_MOUNTAIN | T_SNOW,    9, "SKELETON", 5],
 	[11, 0.8, 1,  1,   0.2,  T_WATER,                          1, "CRAB", 2],
 	[12, 0.8, 1,  1.4, 0.1,  T_GRASS | T_JUNGLE,              15, "SLIME", 6],
 	[23, 1.3, 2,  0.7, 0.1,  T_GRASS | T_JUNGLE | T_MOUNTAIN,  3, "DODO", 0],

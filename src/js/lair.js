@@ -13,6 +13,7 @@ const LAIR_MAX = 8; // monsters on a visit
 // Different monsters a lair picks from: few, so it has a personality
 const LAIR_KINDS_MIN = 2;
 const LAIR_KINDS_MAX = 4;
+const LAIR_MIX = 0; // another number spreads the monsters differently over the same lairs
 const LAIR_SHOOTERS = 4; // most shooting monsters a lair wants on each visit
 // The lair without shooters has no legendaries (they shoot), but a higher level: slow, but a way into a new realm
 const LAIR_NO_SHOOT_LEVEL = 1.5;
@@ -22,7 +23,7 @@ const LAIR_NO_SHOOT_LEVEL = 1.5;
 const LAIR_WILD = 1100; // difficulty at the win
 const LAIR_WILD_SLOW = 80; // higher: gets harder more slowly
 const LAIR_WILD_SPREAD = 0.2; // 0: all lairs are as hard, higher: the early ones are easier
-const LAIR_WILD_BUDGET = 1e9; // for the pick: fills the lair, with any kind and version
+const LAIR_WILD_BUDGET = 1e9; // for the pick: fills the lair, with any version
 const LAIR_TRIES = 30;
 const LAIR_ZOOM = GRID * 10;
 const LAIR_GROW = 30;
@@ -36,7 +37,7 @@ const LAIR_SHOT_ALPHA = 0.4;
 
 /**
  * x, y in fractions of the world, so they survive resizes. monsters: [MONSTERS index, version, level].
- * @typedef {{x: number, y: number, zone: number, level?: number, choices?: number[][], monsters?: number[][], found: number, cleared: number, temple?: number, home?: number, stat?: number, win?: number, know?: number, name?: string, shooters?: number, wild?: number, pal?: number}} Lair
+ * @typedef {{x: number, y: number, zone: number, level?: number, choices?: number[][], monsters?: number[][], fits?: number[][], found: number, cleared: number, temple?: number, home?: number, stat?: number, win?: number, know?: number, name?: string, shooters?: number, pal?: number}} Lair
  */
 /** @type {Lair[]} */
 let lairs = [];
@@ -87,55 +88,79 @@ function lairsCreate() {
 
 				// From its place, not rng, so the lairs after it stay where they were
 				l.shooters = noShoot ? 0 : 1 + (Math.round(l.x * 1e4) % LAIR_SHOOTERS);
-				lairChoices(l, rng);
-				// Not from rng: the next lairs stay where they are, whatever lairPick draws. Picked again on entering.
-				lairPick(l, new RandomGenerator(random() * 1e9));
 			}
 			lairs.push(l);
 		}
 		templeCreate(zone, step);
 	}
+	lairsChoose();
 }
 
 /**
- * The lair's own choice of monsters, from the seed: LAIR_KINDS_MIN to LAIR_KINDS_MAX of those that live on its terrain
- * and can have a level that fits it. Each: [MONSTERS index, lowest level, highest level] in this lair.
- * Wild: any of its terrain at any of their levels, and shooters allowed. A lair without shooters gets no kinds that
- * shoot, nor legendary levels (they shoot too). With the fixed seed, every lair still gets some.
- * @param {Lair} l
- * @param {Pick<RandomGenerator, "float" | "int">} rng
- * @param {number} [wild] highest level
+ * Each lair's own choice of monsters, from the seed, for the whole game. Every monster gets a lair, so all can be found,
+ * and the lairs are then filled up to LAIR_KINDS_MIN to LAIR_KINDS_MAX, or fewer if no more fit.
  */
-function lairChoices(l, rng, wild) {
+function lairsChoose() {
+	const rng = new RandomGenerator(seed + LAIR_MIX),
+		shuffle = (list) => {
+			for (let i = list.length; i > 1;) {
+				const j = rng.int(i--);
+				[list[i], list[j]] = [list[j], list[i]];
+			}
+			return list;
+		},
+		open = shuffle(lairs.filter((l) => !l.temple)),
+		/** @type {[Lair, number[]][][]} by kind */
+		homes = MONSTERS.map(() => []);
+	for (const l of open) {
+		l.choices = [];
+		l.fits = shuffle(lairFits(l));
+		for (const choice of l.fits) homes[choice[0]].push([l, choice]);
+	}
+	if (DEBUG)
+		homes.forEach((home, kind) => {
+			if (!home.length) console.warn(MONSTERS[kind][MONSTER_COL_NAME] + " fits no lair");
+		});
+	// Those that fit the fewest lairs first, each in the lair with the fewest so far
+	for (const home of homes.filter((home) => home.length).sort((a, b) => a.length - b.length)) {
+		const [l, choice] = home.sort(([a], [b]) => a.choices.length - b.choices.length)[0];
+		l.choices.push(choice);
+	}
+	for (const l of open) {
+		const count = LAIR_KINDS_MIN + rng.int(LAIR_KINDS_MAX - LAIR_KINDS_MIN + 1);
+		for (const choice of l.fits) if (l.choices.length < count && !l.choices.includes(choice)) l.choices.push(choice);
+		// For the shot sign: it may want shooters, but have none to pick
+		if (
+			!l.choices.some(
+				([kind, _low, top]) => monsterShoots(kind, 0) || top >= MONSTERS[kind][MONSTER_COL_LEVEL] * MONSTER_VERSIONS[3]
+			)
+		)
+			l.shooters = 0;
+		if (DEBUG) lairPick(l, new RandomGenerator(random() * 1e9)); // for the lairs table, the game picks on entering
+	}
+}
+
+/**
+ * The monsters that live on the lair's terrain and can have a level that fits it. Each: [MONSTERS index, lowest level,
+ * highest level] in this lair. A lair without shooters gets no kinds that shoot, nor legendary levels (they shoot too).
+ * @param {Lair} l
+ */
+function lairFits(l) {
 	const terrain = TERRAIN_BITS.at(lairBand(l)),
-		low = wild ? 0 : Math.ceil(l.level / LAIR_RANGE),
-		high = wild || l.level,
-		fit = [];
-	l.wild = wild;
-	if (wild) l.shooters = LAIR_SHOOTERS;
+		low = Math.ceil(l.level / LAIR_RANGE),
+		fits = [];
 	MONSTERS.forEach((monster, kind) => {
 		const startLevel = monster[MONSTER_COL_LEVEL],
-			top = min(high, startLevel * (l.shooters ? MONSTER_TOP : MONSTER_VERSIONS[3]) - 1);
+			top = min(l.level, startLevel * (l.shooters ? MONSTER_TOP : MONSTER_VERSIONS[3]) - 1);
 		if (
 			monster[MONSTER_COL_TERRAINS] & terrain &&
-			startLevel <= high &&
+			startLevel <= l.level &&
 			top >= low &&
 			(l.shooters || !monsterShoots(kind, 0))
 		)
-			fit.push([kind, max(startLevel, low), top]);
+			fits.push([kind, max(startLevel, low), top]);
 	});
-	for (let i = fit.length; i > 1;) {
-		const j = rng.int(i--);
-		[fit[i], fit[j]] = [fit[j], fit[i]];
-	}
-	l.choices = fit.slice(0, LAIR_KINDS_MIN + rng.int(LAIR_KINDS_MAX - LAIR_KINDS_MIN + 1));
-	// For the shot sign: it may want shooters, but have none to pick
-	if (
-		!l.choices.some(
-			([kind, _low, top]) => monsterShoots(kind, 0) || top >= MONSTERS[kind][MONSTER_COL_LEVEL] * MONSTER_VERSIONS[3]
-		)
-	)
-		l.shooters = 0;
+	return fits;
 }
 
 /**
@@ -249,8 +274,14 @@ function lairSpot(l, left = -0.35) {
 function lairFill(l) {
 	// Not RandomGenerator: it favours low numbers, so the shuffle would rarely pick the first kinds, e.g. skeletons
 	const rng = { float: random, int: (n) => floor(random() * n) };
-	// Wild mode, after winning: new kinds each time it's cleared
-	if (player.won && !l.wild) lairChoices(l, rng, LAIR_WILD_BUDGET);
+	// Wild mode, after winning: the same kinds, so the player knows where to look, but in every version
+	if (player.won) {
+		l.shooters = LAIR_SHOOTERS;
+		l.choices = l.choices.map(([kind]) => {
+			const startLevel = MONSTERS[kind][MONSTER_COL_LEVEL];
+			return [kind, startLevel, startLevel * MONSTER_TOP - 1];
+		});
+	}
 	lairPick(l, rng, player.won ? LAIR_WILD_BUDGET : l.level);
 	// Scaled after the pick, so every version can still be found
 	const picked = l.monsters.reduce((sum, monster) => sum + monster[2], 0),
@@ -275,7 +306,6 @@ function lairEnter(l) {
 
 function lairClear(l) {
 	l.cleared = 1;
-	l.wild = 0;
 	if (player.won) player.wild++;
 	hudSay("Lair cleared");
 	musicFighting = 0;

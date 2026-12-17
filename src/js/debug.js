@@ -262,7 +262,7 @@ function debugLairsToggle() {
 			"hp",
 			"dmg",
 			["", "Number of monster versions it picks from"],
-			["choices", "The monsters it picks from on every visit, and their levels here (lairChoices)"],
+			["choices", "The monsters it picks from on every visit, and their levels here (lairsChoose)"],
 			"found",
 			"cleared",
 			["shoot", "Shooters it wants on each visit. 0: none, nor legendaries, in its choices"],
