@@ -1,24 +1,9 @@
 MUST TODO:
 
-
-We need make sure that all monsters can be found. 
-
-Plan:
-
-At the start of the game all 37 unique monsters need be distributes amongst all the 35 lairs randomly (seeded).  Terrain rules must be met.
-
-The rest of the possible picks for each lair can then be found randomly (seedet)
-
-Can this be done currently?
-
-With this we can keep the possible picks for the lair when wild starts.  
-
-So if you want to find that legendary ice bear you need find where the ice bears spawn.
+ - Shadow, offset per sprite and z order stuff on screen.
 
 
-
-
-
+ - Colored pixels on monstes for their terrains.  Use colors from island.
 
 
  - Only blink one color on hit?
@@ -29,7 +14,6 @@ So if you want to find that legendary ice bear you need find where the ice bears
  - Seeker: Always choose player when hit
  - Knowledge: Show monster type
 
- - Shadows
 
  - Player jump speed affected by movement.
 
@@ -38,7 +22,6 @@ So if you want to find that legendary ice bear you need find where the ice bears
  - Maybe randomize the whole game?  Random seed?  After first playthru?
 
 
- - The swing sound needs be played before the hit sound ... and then the ouch sound.  So you can hear all three ... 
  - Shot damage shall be randomized ... and gold ... and player dam.  50% - 150%
 
  - Investigate: Are monsters also invulnerable for some time?  Should they be?  Does it hinder the effect of fury?
@@ -63,6 +46,7 @@ MAYBE:
 
 DONE:
 
+ - NAH: The swing sound needs be played before the hit sound ... and then the ouch sound.  So you can hear all three ... 
  - Tell no shoot dungeon apart ... 
  - Shot mark on lairs with shooters insted of reeverse
  - White hero when invulnerable

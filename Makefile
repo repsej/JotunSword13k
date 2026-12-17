@@ -9,7 +9,7 @@
 #   make itch-login      log butler in to itch.io, once
 #   make zip-cheat      the zip build (rebuilt if the source changed) with an all-open save (tools/cheat.html), served on http://localhost:3217/cheat.html
 #   make zip-autoplay    the zip build's pipeline with autoplay in (starts by itself), served on http://localhost:3218/autoplay.html
-#   make check           type-check src/js (tsconfig.json) with tsc
+#   make check           type-check src/js (tsconfig.json) with tsc, check the property names and that every monster has a lair
 #   make format          format the sources with Prettier (.prettierrc.json: only files starting with /** @format */)
 #   make clean
 #
@@ -60,10 +60,12 @@ src/gfx/rpg-tileset.png: src/gfx/rpg-tileset.xcf
 	Gimp.file_save(Gimp.RunMode.NONINTERACTIVE, img, Gio.File.new_for_path("$@"), None); img.delete()' >/dev/null 2>&1
 	test $@ -nt $<
 
-# Type-check (no output files; the build itself never type-checks), and the property names the zip build renames
+# Type-check (no output files; the build itself never type-checks), the property names the zip build renames, and that
+# every monster has a lair
 check: $(TILES) dist/index.js
 	$(BIN)/tsc -p .
 	node tools/names.cjs dist/index.js
+	node tools/lairs.cjs dist/index.js
 
 # Only files with the /** @format */ pragma are touched (requirePragma), so generated files stay as they are
 format:
@@ -86,6 +88,7 @@ dev: all
 define PROD
 	rm -rf $(1) && mkdir -p $(1)
 	node tools/names.cjs dist/index.js
+	node tools/lairs.cjs dist/index.js
 	node tools/inline.cjs dist/index.js > $(1)/i.inline.js
 	$(BIN)/uglifyjs $(1)/i.inline.js --compress unsafe,unsafe_comps,passes=3,hoist_funs --define DEBUG=false --define AUTOPLAY=$(2) --define 'VERSION="$(3)"' --mangle --toplevel -O ascii_only=true --mangle-props "reserved=[x,y,Z,F,B]" > $(1)/i.ugly.js
 	if [ -n "$(4)" ]; then \

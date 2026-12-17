@@ -13,7 +13,7 @@ const LAIR_MAX = 8; // monsters on a visit
 // Different monsters a lair picks from: few, so it has a personality
 const LAIR_KINDS_MIN = 2;
 const LAIR_KINDS_MAX = 4;
-const LAIR_MIX = 0; // another number spreads the monsters differently over the same lairs
+const LAIR_SEED = 2; // which monsters live in which lairs. Not every number has room for them all: the dev build warns.
 const LAIR_SHOOTERS = 4; // most shooting monsters a lair wants on each visit
 // The lair without shooters has no legendaries (they shoot), but a higher level: slow, but a way into a new realm
 const LAIR_NO_SHOOT_LEVEL = 1.5;
@@ -37,7 +37,7 @@ const LAIR_SHOT_ALPHA = 0.4;
 
 /**
  * x, y in fractions of the world, so they survive resizes. monsters: [MONSTERS index, version, level].
- * @typedef {{x: number, y: number, zone: number, level?: number, choices?: number[][], monsters?: number[][], fits?: number[][], found: number, cleared: number, temple?: number, home?: number, stat?: number, win?: number, know?: number, name?: string, shooters?: number, pal?: number}} Lair
+ * @typedef {{x: number, y: number, zone: number, level?: number, choices?: number[][], monsters?: number[][], found: number, cleared: number, temple?: number, home?: number, stat?: number, win?: number, know?: number, name?: string, shooters?: number, pal?: number}} Lair
  */
 /** @type {Lair[]} */
 let lairs = [];
@@ -97,38 +97,29 @@ function lairsCreate() {
 }
 
 /**
- * Each lair's own choice of monsters, from the seed, for the whole game. Every monster gets a lair, so all can be found,
- * and the lairs are then filled up to LAIR_KINDS_MIN to LAIR_KINDS_MAX, or fewer if no more fit.
+ * Each lair's own choice of monsters, from the seed, for the whole game. Each: [MONSTERS index, lowest level, highest
+ * level] in this lair: those that live on its terrain and can have a level that fits it. The ones without a lair yet go
+ * first, so all can be found, and among them those that live on only one terrain, as they fit the fewest lairs.
+ * A lair without shooters gets no kinds that shoot, nor legendary levels (they shoot too).
  */
 function lairsChoose() {
-	const rng = new RandomGenerator(seed + LAIR_MIX),
-		shuffle = (list) => {
-			for (let i = list.length; i > 1;) {
-				const j = rng.int(i--);
-				[list[i], list[j]] = [list[j], list[i]];
-			}
-			return list;
-		},
-		open = shuffle(lairs.filter((l) => !l.temple)),
-		/** @type {[Lair, number[]][][]} by kind */
-		homes = MONSTERS.map(() => []);
-	for (const l of open) {
-		l.choices = [];
-		l.fits = shuffle(lairFits(l));
-		for (const choice of l.fits) homes[choice[0]].push([l, choice]);
-	}
-	if (DEBUG)
-		homes.forEach((home, kind) => {
-			if (!home.length) console.warn(MONSTERS[kind][MONSTER_COL_NAME] + " fits no lair");
+	const rng = new RandomGenerator(seed + LAIR_SEED),
+		placed = MONSTERS.map(() => 0);
+	for (const l of lairs.filter((l) => !l.temple)) {
+		const terrain = TERRAIN_BITS.at(lairBand(l)),
+			low = Math.ceil(l.level / LAIR_RANGE),
+			fits = [];
+		MONSTERS.forEach((monster, kind) => {
+			const startLevel = monster[MONSTER_COL_LEVEL],
+				terrains = monster[MONSTER_COL_TERRAINS],
+				top = min(l.level, startLevel * (l.shooters ? MONSTER_TOP : MONSTER_VERSIONS[3]) - 1);
+			if (terrains & terrain && startLevel <= l.level && top >= low && (l.shooters || !monsterShoots(kind, 0)))
+				fits.push([kind, max(startLevel, low), top, placed[kind] * 2 + +(terrains != terrain) + rng.float()]);
 		});
-	// Those that fit the fewest lairs first, each in the lair with the fewest so far
-	for (const home of homes.filter((home) => home.length).sort((a, b) => a.length - b.length)) {
-		const [l, choice] = home.sort(([a], [b]) => a.choices.length - b.choices.length)[0];
-		l.choices.push(choice);
-	}
-	for (const l of open) {
-		const count = LAIR_KINDS_MIN + rng.int(LAIR_KINDS_MAX - LAIR_KINDS_MIN + 1);
-		for (const choice of l.fits) if (l.choices.length < count && !l.choices.includes(choice)) l.choices.push(choice);
+		l.choices = fits
+			.sort((a, b) => a[3] - b[3])
+			.slice(0, LAIR_KINDS_MIN + rng.int(LAIR_KINDS_MAX - LAIR_KINDS_MIN + 1));
+		for (const [kind] of l.choices) placed[kind] = 1;
 		// For the shot sign: it may want shooters, but have none to pick
 		if (
 			!l.choices.some(
@@ -138,29 +129,10 @@ function lairsChoose() {
 			l.shooters = 0;
 		if (DEBUG) lairPick(l, new RandomGenerator(random() * 1e9)); // for the lairs table, the game picks on entering
 	}
-}
-
-/**
- * The monsters that live on the lair's terrain and can have a level that fits it. Each: [MONSTERS index, lowest level,
- * highest level] in this lair. A lair without shooters gets no kinds that shoot, nor legendary levels (they shoot too).
- * @param {Lair} l
- */
-function lairFits(l) {
-	const terrain = TERRAIN_BITS.at(lairBand(l)),
-		low = Math.ceil(l.level / LAIR_RANGE),
-		fits = [];
-	MONSTERS.forEach((monster, kind) => {
-		const startLevel = monster[MONSTER_COL_LEVEL],
-			top = min(l.level, startLevel * (l.shooters ? MONSTER_TOP : MONSTER_VERSIONS[3]) - 1);
-		if (
-			monster[MONSTER_COL_TERRAINS] & terrain &&
-			startLevel <= l.level &&
-			top >= low &&
-			(l.shooters || !monsterShoots(kind, 0))
-		)
-			fits.push([kind, max(startLevel, low), top]);
-	});
-	return fits;
+	if (DEBUG)
+		placed.forEach((found, kind) => {
+			if (!found) console.warn(MONSTERS[kind][MONSTER_COL_NAME] + " has no lair: try another LAIR_SEED");
+		});
 }
 
 /**
