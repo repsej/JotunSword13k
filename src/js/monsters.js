@@ -14,7 +14,7 @@ const TERRAIN_BITS = [T_WATER, T_WATER, T_GRASS, T_GRASS, T_JUNGLE, T_MOUNTAIN, 
 
 // Level multipliers of normal, hard and elite. An elite war pig (4 x 5) is as strong as a normal demon (20).
 const MONSTER_VERSIONS = [1, 2, 5, 12];
-const MONSTER_VERSION_NAMES = ["", "hard ", "elite ", "legendary "];
+const MONSTER_VERSION_NAMES = ["", "HARD ", "ELITE ", "LEGENDARY "];
 // Highest level, times the start level: each version reaches up to the next, legendaries to twice their own
 const MONSTER_TOP = 24;
 const MONSTER_HP = 30; // at level 1
@@ -79,43 +79,43 @@ const MONSTER_COL_VOICE = 8; // in MONSTER_VOICES
 // prettier-ignore
 const MONSTERS = [
 	//t, s, lvl,  hpx, sp,  terrains,                        pal, name, voice
-	[21, 0.8, 1,  1,   0.25, T_WATER,                          2, "fish", 5],
-	[4,  1,   1,  1,   0.15, T_GRASS | T_JUNGLE,               0, "orc", 1],
-	[8,  1,   1,  0.8, 0.2,  T_MOUNTAIN | T_SNOW,              9, "skeleton", 5],
-	[11, 0.8, 1,  1,   0.2,  T_WATER,                          1, "crab", 2],
-	[12, 0.8, 1,  1.4, 0.1,  T_GRASS | T_JUNGLE,              15, "slime", 6],
-	[23, 1.3, 2,  0.7, 0.1,  T_GRASS | T_JUNGLE | T_MOUNTAIN,  3, "dodo", 0],
-	[13, 0.8, 2,  0.7, 0.42, T_JUNGLE | T_MOUNTAIN | T_SNOW,   5, "bat", 4],
-	[14, 0.9, 2,  0.8, 0.26, T_JUNGLE,                         9, "spider", 2],
-	[20, 1,   3,  0.9, 0.2,  T_WATER,                         15, "eel", 2],
-	[19, 1,   4,  1,   0.25, T_GRASS | T_JUNGLE,              14, "war pig", 4],
-	[10, 0.8, 4,  0.7, 0.3,  T_MOUNTAIN | T_SNOW,              1, "imp", 4],
-	[7,  1.3, 5,  1.2, 0.1,  T_GRASS | T_JUNGLE,               7, "bear", 1],
-	[6,  1.2, 6,  1.2, 0.12, T_WATER,                          3, "octopus", 6],
-	[16, 1.1, 7,  0.9, 0.35, T_MOUNTAIN | T_SNOW,              5, "wolf", 1],
-	[15, 1.4, 8,  0.9, 0.3,  T_WATER,                          2, "shark", 3],
-	[7,  1.3, 9,  1.2, 0.15, T_SNOW,                           8, "ice bear", 1],
-	[13, 1.3, 9,  0.6, 0.35, T_JUNGLE | T_MOUNTAIN | T_SNOW,   3, "giant bat", 4],
-	[9,  1.6, 10, 1.7, 0.08, T_JUNGLE,                         0, "treant", 3],
-	[5,  1.4, 11, 1.3, 0.1,  T_MOUNTAIN | T_SNOW,              0, "troll", 1],
-	[5,  1.5, 12, 1.3, 0.1,  T_GRASS,                          0, "ogre", 1],
-	[20, 1.8, 13, 0.9, 0.25, T_WATER,                          0, "serpent", 2],
-	[27, 1.2, 14, 0.9, 0.1,  T_JUNGLE,                         8, "mist", 2],
-	[10, 1,   16, 0.5, 0.3,  T_GRASS | T_MOUNTAIN | T_SNOW,   10, "mage", 3],
-	[5,  1.8, 17, 1.2, 0.08, T_SNOW,                          15, "ice giant", 1],
-	[22, 2,   18, 1,   0.12, T_WATER,                         10, "sea demon", 5],
-	[22, 2,   20, 1,   0.12, T_JUNGLE,                        10, "wood demon", 4],
-	[22, 2,   22, 1,   0.12, T_GRASS,                          9, "gold demon", 5],
-	[22, 2,   25, 0.9, 0.15, T_MOUNTAIN,                       6, "fire demon", 2],
-	[27, 1.8, 36, 0.9, 0.15, T_WATER | T_MOUNTAIN | T_SNOW,    2, "storm", 3],
-	[8,  1.4, 45, 0.7, 0.2,  T_GRASS | T_MOUNTAIN | T_SNOW,    3, "lich", 3],
-	[6,  2.2, 50, 1.4, 0.1,  T_WATER,                          3, "kraken", 6],
-	[9,  2.2, 55, 1.6, 0.06, T_JUNGLE,                         7, "elder treant", 3],
-	[5,  2.2, 60, 1.3, 0.08, T_MOUNTAIN | T_SNOW,              5, "titan", 1],
-	[22, 2.4, 70, 0.9, 0.2,  T_GRASS | T_JUNGLE | T_MOUNTAIN | T_SNOW,  9, "elder demon", 4],
-	[12, 2.4, 150, 1.6, 0.08, T_GRASS | T_JUNGLE | T_MOUNTAIN | T_SNOW, 13, "shoggoth", 6],
-	[21, 2.4, 150, 1.2, 0.2,  T_WATER,                         10, "deep one", 5],
-	[22, 2.6, 150, 1.2, 0.12,T_GRASS | T_MOUNTAIN | T_SNOW,  8, "jotun", 1],
+	[21, 0.8, 1,  1,   0.25, T_WATER,                          2, "FISH", 5],
+	[4,  1,   1,  1,   0.15, T_GRASS | T_JUNGLE,               0, "ORC", 1],
+	[8,  1,   1,  0.8, 0.2,  T_MOUNTAIN | T_SNOW,              9, "SKELETON", 5],
+	[11, 0.8, 1,  1,   0.2,  T_WATER,                          1, "CRAB", 2],
+	[12, 0.8, 1,  1.4, 0.1,  T_GRASS | T_JUNGLE,              15, "SLIME", 6],
+	[23, 1.3, 2,  0.7, 0.1,  T_GRASS | T_JUNGLE | T_MOUNTAIN,  3, "DODO", 0],
+	[13, 0.8, 2,  0.7, 0.42, T_JUNGLE | T_MOUNTAIN | T_SNOW,   5, "BAT", 4],
+	[14, 0.9, 2,  0.8, 0.26, T_JUNGLE,                         9, "SPIDER", 2],
+	[20, 1,   3,  0.9, 0.2,  T_WATER,                         15, "EEL", 2],
+	[19, 1,   4,  1,   0.25, T_GRASS | T_JUNGLE,              14, "WAR PIG", 4],
+	[10, 0.8, 4,  0.7, 0.3,  T_MOUNTAIN | T_SNOW,              1, "IMP", 4],
+	[7,  1.3, 5,  1.2, 0.1,  T_GRASS | T_JUNGLE,               7, "BEAR", 1],
+	[6,  1.2, 6,  1.2, 0.12, T_WATER,                          3, "OCTOPUS", 6],
+	[16, 1.1, 7,  0.9, 0.35, T_MOUNTAIN | T_SNOW,              5, "WOLF", 1],
+	[15, 1.4, 8,  0.9, 0.3,  T_WATER,                          2, "SHARK", 3],
+	[7,  1.3, 9,  1.2, 0.15, T_SNOW,                           8, "ICE BEAR", 1],
+	[13, 1.3, 9,  0.6, 0.35, T_JUNGLE | T_MOUNTAIN | T_SNOW,   3, "GIANT BAT", 4],
+	[9,  1.6, 10, 1.7, 0.08, T_JUNGLE,                         0, "TREANT", 3],
+	[5,  1.4, 11, 1.3, 0.1,  T_MOUNTAIN | T_SNOW,              0, "TROLL", 1],
+	[5,  1.5, 12, 1.3, 0.1,  T_GRASS,                          0, "OGRE", 1],
+	[20, 1.8, 13, 0.9, 0.25, T_WATER,                          0, "SERPENT", 2],
+	[27, 1.2, 14, 0.9, 0.1,  T_JUNGLE,                         8, "MIST", 2],
+	[10, 1,   16, 0.5, 0.3,  T_GRASS | T_MOUNTAIN | T_SNOW,   10, "MAGE", 3],
+	[5,  1.8, 17, 1.2, 0.08, T_SNOW,                          15, "ICE GIANT", 1],
+	[22, 2,   18, 1,   0.12, T_WATER,                         10, "SEA DEMON", 5],
+	[22, 2,   20, 1,   0.12, T_JUNGLE,                        10, "WOOD DEMON", 4],
+	[22, 2,   22, 1,   0.12, T_GRASS,                          9, "GOLD DEMON", 5],
+	[22, 2,   25, 0.9, 0.15, T_MOUNTAIN,                       6, "FIRE DEMON", 2],
+	[27, 1.8, 36, 0.9, 0.15, T_WATER | T_MOUNTAIN | T_SNOW,    2, "STORM", 3],
+	[8,  1.4, 45, 0.7, 0.2,  T_GRASS | T_MOUNTAIN | T_SNOW,    3, "LICH", 3],
+	[6,  2.2, 50, 1.4, 0.1,  T_WATER,                          3, "KRAKEN", 6],
+	[9,  2.2, 55, 1.6, 0.06, T_JUNGLE,                         7, "ELDER TREANT", 3],
+	[5,  2.2, 60, 1.3, 0.08, T_MOUNTAIN | T_SNOW,              5, "TITAN", 1],
+	[22, 2.4, 70, 0.9, 0.2,  T_GRASS | T_JUNGLE | T_MOUNTAIN | T_SNOW,  9, "ELDER DEMON", 4],
+	[12, 2.4, 150, 1.6, 0.08, T_GRASS | T_JUNGLE | T_MOUNTAIN | T_SNOW, 13, "SHOGGOTH", 6],
+	[21, 2.4, 150, 1.2, 0.2,  T_WATER,                         10, "DEEP ONE", 5],
+	[22, 2.6, 150, 1.2, 0.12,T_GRASS | T_MOUNTAIN | T_SNOW,  8, "JOTUN", 1],
 ];
 
 // ---------- monster ----------
@@ -137,7 +137,7 @@ class Monster extends Creature {
 			MONSTER_HP * hp * level
 		);
 		this.level = level;
-		this.name = (MONSTER_VERSION_NAMES[version] + name).toUpperCase();
+		this.name = MONSTER_VERSION_NAMES[version] + name;
 		this.damage = (MONSTER_DAMAGE * level) / hp; // tough ones hit softer
 		this.swing = 0; // the player's last swing that hit it
 		this.pause = 0;

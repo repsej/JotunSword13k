@@ -53,7 +53,7 @@ function templeKnowledgeDraw(t, s) {
 		s * KNOWLEDGE_GAP * KNOWLEDGE_COLUMNS,
 		(s * KNOWLEDGE_ROW * KNOWLEDGE_PAGE) / KNOWLEDGE_COLUMNS
 	);
-	// The monsters killed dance as in the lairs, the others' boxes stay empty
+	// The monsters killed dance as in the lairs, the others' boxes stay empty with only the level
 	KNOWLEDGE.slice(templePage * KNOWLEDGE_PAGE, (templePage + 1) * KNOWLEDGE_PAGE).forEach(
 		([level, kind, version], i) => {
 			const [tile, _size, _startLevel, _hp, speed, _terrains, _pal, name] = MONSTERS[kind],
@@ -76,9 +76,10 @@ function templeKnowledgeDraw(t, s) {
 					-dir,
 					flipY
 				);
-				hudText(name, x, y + s * 1.55, s * 0.3);
-				hudText(MONSTER_VERSION_NAMES[version], x, y + s * 1.9, s * 0.3);
+				hudText(MONSTER_VERSION_NAMES[version].trim(), x, y + s * 1.9, s * 0.3);
+				hudText(name, x, y + s * (version ? 2.25 : 1.9), s * 0.3);
 			}
+			hudText("Level " + level, x, y + s * 1.55, s * 0.3);
 		}
 	);
 }
