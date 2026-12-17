@@ -10,6 +10,8 @@
 #   make zip-cheat      the zip build (rebuilt if the source changed) with an all-open save (tools/cheat.html), served on http://localhost:3217/cheat.html
 #   make zip-autoplay    the zip build's pipeline with autoplay in (starts by itself), served on http://localhost:3218/autoplay.html
 #   make check           type-check src/js (tsconfig.json) with tsc, check the property names and that every monster has a lair
+#   make play            the autoplay bot plays two games in a hidden Chrome and fails if it gets stuck or hits an error
+#   make play SEEDS="1 2"  same, with these seeds, e.g. to replay a failed one
 #   make format          format the sources with Prettier (.prettierrc.json: only files starting with /** @format */)
 #   make clean
 #
@@ -19,6 +21,7 @@
 
 BIN := node_modules/.bin
 GIMP ?= /Applications/GIMP.app/Contents/MacOS/gimp-console
+CHROME ?= /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
 # The tileset data is generated, so it may not exist yet: added by name. $(sort) also drops the duplicate.
 TILES := src/js/_tiles_GEN.js
 JS := $(sort $(shell find src/js -name '*.js') $(TILES))
@@ -66,6 +69,10 @@ check: $(TILES) dist/index.js
 	$(BIN)/tsc -p .
 	node tools/names.cjs dist/index.js
 	node tools/lairs.cjs dist/index.js
+
+# The dev build, so not the renamed code: that's make zip-autoplay. Two random seeds, or SEEDS.
+play: all
+	node tools/play.cjs "$(CHROME)" $(SEEDS)
 
 # Only files with the /** @format */ pragma are touched (requirePragma), so generated files stay as they are
 format:
@@ -145,4 +152,4 @@ zip-autoplay: dist/index.js src/html/index_prod.html tools/autoplay_random.js
 clean:
 	rm -rf dist/index.html dist/index.js dist/stamp dist/a.zip $(TILES) $(P) dist/cheat dist/cheat-NOT-FOR-UPLOAD.zip dist/autoplay
 
-.PHONY: all dev zip itch itch-login zip-cheat zip-autoplay check format clean
+.PHONY: all dev zip itch itch-login zip-cheat zip-autoplay check play format clean
