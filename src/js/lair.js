@@ -3,7 +3,7 @@
 // 4 lairs per realm, seeded. A lair's monsters live in its terrain, and their levels add up to about LAIR_BUDGET times
 // its level. Temples and the home are in the same list.
 // Per realm, in reveal order. A lair gets up to LAIR_LEVEL_SPREAD more.
-const LAIR_LEVELS = [1, 2, 4, 7, 20, 40, 85, 400, 1400];
+const LAIR_LEVELS = [1, 2, 6, 14, 35, 85, 220, 800, 2200];
 
 const LAIR_LEVEL_SPREAD = 0.3;
 const LAIR_BUDGET = 2;
