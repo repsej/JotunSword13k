@@ -16,6 +16,7 @@ const SWORD_RADIUS = 0.15; // sprite sizes
 const PLAYER_DEATH = 1.5; // seconds
 const PLAYER_MARK = 0.6; // sprite sizes, the walk target mark
 const PLAYER_FRAME = 0.3; // seconds per frame, swapping between SPRITE_PLAYER and SPRITE_PLAYER_STEP (not auto attacking)
+const PLAYER_SHADOW = -0.1; // sprite sizes forward. Attacking he stands in the middle of his tile, else a bit back.
 const PLAYER_STEP_UP = 5; // sprite pixels, the player and the sword on the second frame
 const PLAYER_BURST_REACH = 1.5;
 const PLAYER_BURST_HIGH = 3;
@@ -322,8 +323,15 @@ class Player extends Creature {
 		islandSetCam(...islandZoneCentre(this.camZone), GRID);
 	}
 
+	shadow() {
+		super.shadow(this.attackTime > 0 ? 0 : PLAYER_SHADOW);
+	}
+
+	isHidden() {
+		return this.dying;
+	}
+
 	draw() {
-		if (this.dying) return;
 		// Stays while the touch or click is held, also after arriving
 		const mark = this.target || (engineHeld && this.mark);
 		if (mark) {

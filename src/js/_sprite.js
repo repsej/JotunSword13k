@@ -18,6 +18,9 @@ const SPRITE_ARROW = 28; // points right
 const SPRITE_MUSIC = 29;
 const SPRITE_MARK = 30;
 const SPRITE_OFF = 32; // a slash
+const SPRITE_SHADOW = 33;
+
+const SHADOW_SIZE = 0.75; // times the size of what casts it
 
 /** @type {Record<string, HTMLCanvasElement>} by tile and palette */
 const tileCanvases = {};
@@ -52,4 +55,11 @@ function drawTile(tile, pal, x, y, size, flipX = 1, flipY = 1, tilesWide = 1) {
 	engineCtx.scale((flipX * size) / TILE_SIZE, (flipY * size) / TILE_SIZE);
 	engineCtx.drawImage(tileCanvas(tile, pal, tilesWide), (-TILE_SIZE * tilesWide) / 2, -TILE_SIZE / 2);
 	engineCtx.restore();
+}
+
+/** (x, y) is where it touches the ground, size how big the thing is, in canvas pixels */
+function drawShadow(x, y, size, alpha = 1) {
+	engineCtx.globalAlpha = alpha;
+	drawTile(SPRITE_SHADOW, PAL_SHADOW, x, y, SHADOW_SIZE * size);
+	engineCtx.globalAlpha = 1;
 }

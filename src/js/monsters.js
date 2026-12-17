@@ -248,8 +248,8 @@ class Monster extends Creature {
 		this.danceTime = 0;
 	}
 
-	draw() {
-		if (camZoomedToLair()) super.draw();
+	isHidden() {
+		return !camZoomedToLair();
 	}
 }
 

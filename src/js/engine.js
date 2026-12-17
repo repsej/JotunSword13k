@@ -111,7 +111,11 @@ function engineLoop(time) {
 	}
 
 	engineBgFunction?.();
-	for (const obj of engineObjects) obj.draw?.();
+	// All shadows first, then the creatures by their feet, the lowest in front. Effects stay on top.
+	const depth = (o) => (o.feet ? o.y + (o.feet() * spriteSize()) / pixelSize / cam.zoom : 1e9);
+	const shown = engineObjects.filter((o) => !o.isHidden?.());
+	for (const obj of shown) obj.shadow?.();
+	for (const obj of shown.sort((a, b) => depth(a) - depth(b))) obj.draw?.();
 	hudDraw();
 
 	const dark = max(engineFade.fade, turn ? TURN_DARK : 0);

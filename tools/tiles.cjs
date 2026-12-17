@@ -19,6 +19,7 @@ const USED = [
 	12, // 30 walk target mark
 	35, // 31 player, second frame
 	14, // 32 slash over the music icon: music off
+	15, // 33 shadow
 ];
 
 const fs = require("fs");

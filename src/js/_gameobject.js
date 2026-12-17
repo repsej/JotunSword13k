@@ -2,6 +2,7 @@
 
 const CREATURE_FLASH = 0.2; // seconds
 const CREATURE_RADIUS = 0.3; // sprite sizes
+
 class Creature {
 	constructor(x, y, tile, palette, size = 1, hp = 100) {
 		this.x = x;
@@ -49,6 +50,18 @@ class Creature {
 
 	update(dt) {
 		this.flash -= dt;
+	}
+
+	/** Sprite sizes down to the ground, for the shadow and who is in front */
+	feet() {
+		return this.size / 2;
+	}
+
+	/** forward: sprite sizes, for sprites that aren't in the middle of their tile */
+	shadow(forward = 0) {
+		const [sx, sy] = islandWorldToScreen(this.x, this.y),
+			s = spriteSize();
+		drawShadow(sx + this.dir * forward * s, sy + this.feet() * s, s * this.size);
 	}
 
 	/** In flipped sprite pixels */

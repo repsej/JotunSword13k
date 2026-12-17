@@ -34,6 +34,7 @@ const LAIR_SHOT_SIZE = 0.1; // sprite sizes
 const LAIR_SHOT_Y = 0.1; // sprite sizes below the lair's centre
 const LAIR_SHOT_X = -0.3; // sprite sizes to the right of the lair's centre
 const LAIR_SHOT_ALPHA = 0.4;
+const TEMPLE_SHADOW = 1.3; // times its size, as it's as wide as its tile at the ground
 
 /**
  * x, y in fractions of the world, so they survive resizes. monsters: [MONSTERS index, version, level].
@@ -301,8 +302,10 @@ function lairsDraw() {
 			// fades out, a temple stays as the background.
 			const into = l == lairIn && cam.zoom > GRID,
 				grow = Math.log(cam.zoom / GRID) / Math.log(LAIR_ZOOM / GRID),
-				z = into ? s * (l.temple ? (TEMPLE_SIZE * screenShortSide) / s : LAIR_GROW) ** grow : s;
-			engineCtx.globalAlpha = into ? (l.temple ? 1 : clamp(2 - 2 * grow)) : fade;
+				z = into ? s * (l.temple ? (TEMPLE_SIZE * screenShortSide) / s : LAIR_GROW) ** grow : s,
+				alpha = into ? (l.temple ? 1 : clamp(2 - 2 * grow)) : fade;
+			drawShadow(sx, sy + z / 2, l.temple ? z * TEMPLE_SHADOW : z, alpha);
+			engineCtx.globalAlpha = alpha;
 			drawTile(
 				l.home ? SPRITE_HOME : l.temple ? SPRITE_TEMPLE : SPRITE_LAIR,
 				l == lairLit && !into

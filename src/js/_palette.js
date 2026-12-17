@@ -9,7 +9,7 @@ const PALETTE_DARK = [
 	[0.64, 0.27, -1.6],
 	[0.29, 0.43, -2],
 ];
-const PAL_COUNT = 18; // in the string. Darkened copies follow, PAL_COUNT apart.
+const PAL_COUNT = 19; // in the string. Darkened copies follow, PAL_COUNT apart.
 
 // [light, mid, dark] for tileset colours 1, 2 and 3. One string, as that's fewer bytes.
 // prettier-ignore
@@ -31,7 +31,8 @@ const PALETTES = PALETTE_DARK.flatMap(([a, b, o]) => (
 	"fdd b7b 735," + // 14 pink, soft: the player is the strong one
 	"bff 59d 137," + // 15 cyan
 	"fff ff9 db5,"  + // 16 bright gold, legendaries blink to it
-	"fdb f3d 517" // 17 player only: strong magenta, unlike any monster
+	"fdb f3d 517," + // 17 player only: strong magenta, unlike any monster
+	"0002 0004 0006" // 18 shadow: black, the fourth digit is how solid, so it fades out at the edge
 )
 	.split(",")
 	.map((p) => p.split(" ").map((c, i) => {
@@ -50,3 +51,4 @@ const PAL_GOLD_BRIGHT = 16;
 const PAL_HIT = 12;
 const PAL_BLACK = 13;
 const PAL_PLAYER = 17;
+const PAL_SHADOW = 18;
