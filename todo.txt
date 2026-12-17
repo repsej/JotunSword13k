@@ -1,5 +1,9 @@
 MUST TODO:
 
+ - Only blink one color on hit?
+
+ - Tell no shoot dungeon apart ...
+
 
  - Monster types: normal, shooter, 3-shooter, fast, tank, seeker ?  Set type per monster.
  - Seeker: Always choose player when hit
