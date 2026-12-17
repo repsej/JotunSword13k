@@ -218,7 +218,6 @@ class Monster extends Creature {
 					engineAdd(new Missile(this, angle, damage));
 				}
 
-				//engineAdd(new Missile(this, angle, damage));
 				sound_explode.playNotePure(12, 0, 0.3);
 				this.shoot = missileWait(this);
 				this.pause = MISSILE_STOP;

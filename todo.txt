@@ -1,14 +1,12 @@
 MUST TODO:
 
 
- - Shot mark on lairs with shooters insted of reeverse
 
 
 
 
  - Only blink one color on hit?
 
- - Tell no shoot dungeon apart ... 
 
 
  - Monster types: normal, shooter, 3-shooter, fast, tank, seeker ?  Set type per monster.
@@ -49,6 +47,8 @@ MAYBE:
 
 DONE:
 
+ - Tell no shoot dungeon apart ... 
+ - Shot mark on lairs with shooters insted of reeverse
  - White hero when invulnerable
  - Debug: load / save
  - Wild is better.

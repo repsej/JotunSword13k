@@ -323,5 +323,4 @@ function lairsDraw() {
 			}
 			engineCtx.globalAlpha = 1;
 		}
-	//if (DEBUG) debugNoShootDraw(fade);
 }

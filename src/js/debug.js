@@ -438,18 +438,6 @@ function debugSavesToggle() {
 	);
 }
 
-/** On the map, found or not: the lairs that want no shooters (wild mode wants them everywhere) */
-// function debugNoShootDraw(fade) {
-// 	const s = spriteSize();
-// 	engineCtx.globalAlpha = fade;
-// 	for (const l of lairs)
-// 		if (!l.temple && !l.shooters) {
-// 			const [sx, sy] = islandWorldToScreen(l.x * widthInPixels, l.y * heightInPixels);
-// 			hudText("NO SHOOT " + l.level, sx, sy + s, s / 3);
-// 		}
-// 	engineCtx.globalAlpha = 1;
-// }
-
 // ---------- monster voice editor ----------
 
 // The ZzFX parameters: name, slider min, max, step, default. Index 1 is the Sound class's pitch randomness.
