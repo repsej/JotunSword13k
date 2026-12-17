@@ -3,12 +3,14 @@
 // The Temple of Knowledge: a book of every monster version, the ones killed shown dancing
 
 const KNOWLEDGE_REALM = 8;
-const KNOWLEDGE_COLUMNS = 4;
-const KNOWLEDGE_PAGE = 12; // monsters
-const KNOWLEDGE_TOP = 4.6; // HUD icon sizes: the first row's centre
-const KNOWLEDGE_GAP = 2.8;
-const KNOWLEDGE_SIZE = 1.5;
-const KNOWLEDGE_BOX = 1.8; // grey square for each monster
+const KNOWLEDGE_COLUMNS = 5;
+const KNOWLEDGE_PAGE = 10; // monsters
+// In HUD icon sizes, the screen's shorter side is 15
+const KNOWLEDGE_TOP = 4.9; // the first row's centre
+const KNOWLEDGE_GAP = 2.8; // between columns, wide enough for the long names
+const KNOWLEDGE_ROW = 4;
+const KNOWLEDGE_SIZE = 2;
+const KNOWLEDGE_BOX = 2.4; // grey square for each monster
 const KNOWLEDGE_MARGIN = 0.4; // above the first boxes, in the dark area behind them all
 let templePage = 0;
 /** [start level, MONSTERS index, version] of every monster, weakest first */
@@ -44,13 +46,12 @@ function templeKnowledgeDraw(t, s) {
 	);
 	const [px, py] = templeButtonSpot(t, 0);
 	hudText(templePage + 1 + " / " + Math.ceil(KNOWLEDGE.length / KNOWLEDGE_PAGE), px, py + s / 4, s / 2);
-	// One cell per monster, KNOWLEDGE_GAP square, its box near the top and its name below
 	engineCtx.fillStyle = "#333";
 	engineCtx.fillRect(
 		screenWidth / 2 - (s * KNOWLEDGE_GAP * KNOWLEDGE_COLUMNS) / 2,
 		s * (KNOWLEDGE_TOP - KNOWLEDGE_BOX / 2 - KNOWLEDGE_MARGIN),
 		s * KNOWLEDGE_GAP * KNOWLEDGE_COLUMNS,
-		(s * KNOWLEDGE_GAP * KNOWLEDGE_PAGE) / KNOWLEDGE_COLUMNS
+		(s * KNOWLEDGE_ROW * KNOWLEDGE_PAGE) / KNOWLEDGE_COLUMNS
 	);
 	// The monsters killed dance as in the lairs, the others' boxes stay empty
 	KNOWLEDGE.slice(templePage * KNOWLEDGE_PAGE, (templePage + 1) * KNOWLEDGE_PAGE).forEach(
@@ -61,7 +62,7 @@ function templeKnowledgeDraw(t, s) {
 					floor((engineLast / 1000) * monsterDanceRate(tile, speed) + i) % 2 ? -1 : 1
 				),
 				x = screenWidth / 2 + s * KNOWLEDGE_GAP * ((i % KNOWLEDGE_COLUMNS) - (KNOWLEDGE_COLUMNS - 1) / 2),
-				y = s * (KNOWLEDGE_TOP + KNOWLEDGE_GAP * floor(i / KNOWLEDGE_COLUMNS)),
+				y = s * (KNOWLEDGE_TOP + KNOWLEDGE_ROW * floor(i / KNOWLEDGE_COLUMNS)),
 				box = s * KNOWLEDGE_BOX;
 			engineCtx.fillStyle = "#666";
 			engineCtx.fillRect(x - box / 2, y - box / 2, box, box);
@@ -75,8 +76,8 @@ function templeKnowledgeDraw(t, s) {
 					-dir,
 					flipY
 				);
-				hudText(name, x, y + s, s * 0.3);
-				hudText(MONSTER_VERSION_NAMES[version], x, y + s * 1.35, s * 0.3);
+				hudText(name, x, y + s * 1.55, s * 0.3);
+				hudText(MONSTER_VERSION_NAMES[version], x, y + s * 1.9, s * 0.3);
 			}
 		}
 	);

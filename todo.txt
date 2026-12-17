@@ -1,10 +1,8 @@
 MUST TODO:
 
- - Blink hero when invulnerable
-
  - Only blink one color on hit?
 
- - Tell no shoot dungeon apart ...
+ - Tell no shoot dungeon apart ... 
 
 
  - Monster types: normal, shooter, 3-shooter, fast, tank, seeker ?  Set type per monster.
@@ -45,12 +43,10 @@ MAYBE:
 
 DONE:
 
+ - White hero when invulnerable
  - Debug: load / save
-
  - Wild is better.
-
  - Bug: when fury gets over 300 (ish) the player stops dealing damage
-
  - Early missiles more dangerous
  - Too many monsters are the same level ... boring
    Maybe when adding levels to mosnters make it +rand(budget_left) ?
