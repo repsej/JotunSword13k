@@ -19,8 +19,8 @@ const LAIR_NO_SHOOT_LEVEL = 1.5;
 // Wild mode: the monsters' levels add up to LAIR_WILD * (1 + wild lairs cleared / LAIR_WILD_SLOW) ** 2 * lair level **
 // LAIR_WILD_SPREAD. Not from the player's levels, or levelling up would be pointless. Not a percentage per lair either:
 // that outgrows the player's health, and every shot kills.
-const LAIR_WILD = 540; // difficulty at the win
-const LAIR_WILD_SLOW = 40; // higher: gets harder more slowly
+const LAIR_WILD = 1100; // difficulty at the win
+const LAIR_WILD_SLOW = 80; // higher: gets harder more slowly
 const LAIR_WILD_SPREAD = 0.2; // 0: all lairs are as hard, higher: the early ones are easier
 const LAIR_WILD_BUDGET = 1e9; // for the pick: fills the lair, with any kind and version
 const LAIR_TRIES = 30;
