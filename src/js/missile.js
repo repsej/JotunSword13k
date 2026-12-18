@@ -68,9 +68,14 @@ class Missile extends Creature {
 		return this.distance(o) < (this.size + o.size) * CREATURE_RADIUS * MISSILE_HIT;
 	}
 
-	/** They fly, at the height of a size 1 creature's centre */
+	/** Far down, so they are drawn above all creatures: seeing them matters more */
 	feet() {
-		return 0.5;
+		return 1e4;
+	}
+
+	/** They fly, at the height of a size 1 creature's centre */
+	shadow() {
+		super.shadow(0, 0.5);
 	}
 
 	barShown() {

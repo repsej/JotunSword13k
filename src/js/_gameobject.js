@@ -58,10 +58,10 @@ class Creature {
 	}
 
 	/** forward: sprite sizes, for sprites that aren't in the middle of their tile */
-	shadow(forward = 0) {
+	shadow(forward = 0, down = this.feet()) {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y),
 			s = spriteSize();
-		drawShadow(sx + this.dir * forward * s, sy + this.feet() * s, s * this.size);
+		drawShadow(sx + this.dir * forward * s, sy + down * s, s * this.size);
 	}
 
 	/** In flipped sprite pixels */
