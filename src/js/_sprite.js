@@ -6,6 +6,10 @@ const TILE_SIZE = 15;
 const SPRITE_LOGO = 0; // 2 tiles wide
 const SPRITE_GOLD = 2;
 const SPRITE_LAIR = 3;
+const SPRITE_ORC = 4;
+const SPRITE_CRAB = 11;
+const SPRITE_SLIME = 12;
+
 const SPRITE_PLAYER = 17;
 const SPRITE_PLAYER_ATTACK = 18;
 const SPRITE_PLAYER_STEP = 31; // the player's second frame
@@ -21,9 +25,10 @@ const SPRITE_MARK = 30;
 const SPRITE_OFF = 32; // a slash
 const SPRITE_SHADOW = 33;
 
-const SHADOW_SIZE = 0.75; // times the size of what casts it
 // By tile: from its centre down to its shadow, times its size. The others' 0.5 is the bottom of the tile.
-const SHADOW_DOWN = { [SPRITE_SPIDER]: 0.3 };
+const SHADOW_DOWN = { [SPRITE_SPIDER]: 0.2, [SPRITE_SLIME]: 0.35, [SPRITE_CRAB]: 0.3 };
+
+const SHADOW_SIZE = 0.75; // times the size of what casts it
 
 /** @type {Record<string, HTMLCanvasElement>} by tile and palette */
 const tileCanvases = {};
