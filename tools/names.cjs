@@ -97,7 +97,8 @@ for (const name of [...OWN, ...TWEENED.keys()]) {
 	else if (!ours.has(name)) warnings.push(`"${name}" isn't a property of ours any more: take it out of OWN or TWEENED`);
 }
 for (const name of ours)
-	if (name.length > 1 && name != "constructor" && domNames.has(name) && !OWN.includes(name) && !TWEENED.has(name))
+	// Number keys, like tile numbers, are never renamed
+	if (name.length > 1 && !/^\d+$/.test(name) && name != "constructor" && domNames.has(name) && !OWN.includes(name) && !TWEENED.has(name))
 		warnings.push(
 			`"${name}" is a DOM name too, so it isn't shortened: ` +
 				(browsers.has(name) ? "call ours something else, as we use the browser's too" : "add it to OWN, or call it something else")
