@@ -1,14 +1,6 @@
 MUST TODO:
 
- - Shadow, offset per sprite and z order stuff on screen.
-
-
  - Colored pixels on monstes for their terrains.  Use colors from island.
-
-
- - Only blink one color on hit?
-
-
 
  - Monster types: normal, shooter, 3-shooter, fast, tank, seeker ?  Set type per monster.
  - Seeker: Always choose player when hit
@@ -46,6 +38,7 @@ MAYBE:
 
 DONE:
 
+ - Shadow, offset per sprite and z order stuff on screen.
  - NAH: The swing sound needs be played before the hit sound ... and then the ouch sound.  So you can hear all three ... 
  - Tell no shoot dungeon apart ... 
  - Shot mark on lairs with shooters insted of reeverse

@@ -270,7 +270,8 @@ function autoplayTick() {
 		autoplayWalkWorld(goal.x * widthInPixels, goal.y * heightInPixels);
 	} else if (player.place == PLACE_LAIR) {
 		const monsters = engineObjects.filter((o) => o instanceof Monster && o.hp),
-			sacks = engineObjects.filter((o) => o instanceof Gold);
+			// Only those on screen, which is the lair: one dropped past its edge can't be seen or reached
+			sacks = engineObjects.filter((o) => o instanceof Gold && !lairOutside(player.lair, o.x, o.y));
 		const [px, py] = islandWorldToScreen(player.x, player.y);
 		const near = (list) =>
 			list
