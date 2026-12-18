@@ -226,7 +226,8 @@ function lairsFind() {
 			}
 			l.found = 1;
 		}
-		if (d < LAIR_NEAR && (!l.temple || templeOpen(l))) lairLit = l;
+		// Only in this realm: at its edge the feet reach past it, to a lair that's off the screen
+		if (d < LAIR_NEAR && l.zone == player.camZone && (!l.temple || templeOpen(l))) lairLit = l;
 	}
 	lairOver = over;
 }
