@@ -11,6 +11,7 @@ const PALETTE_DARK = [
 ];
 const PAL_COUNT = 19; // in the string. pal + version * PAL_COUNT is its darkened version.
 const PAL_BRIGHT = 3 * PAL_COUNT; // pal + PAL_BRIGHT is its hit flash
+const HIT_BRIGHT = 0.75; // of the way to white
 
 // [light, mid, dark] for tileset colours 1, 2 and 3. One string, as that's fewer bytes.
 // prettier-ignore
@@ -48,7 +49,7 @@ function palColour(pal, k) {
 		v
 			.map((d) => {
 				const dark = k ? clamp(a * d + b * grey + o, 0, 15) : d;
-				return ((pal < PAL_BRIGHT ? dark : (dark + 15) / 2) | 0).toString(16);
+				return ((pal < PAL_BRIGHT ? dark : dark + (15 - dark) * HIT_BRIGHT) | 0).toString(16);
 			})
 			.join("")
 	);
