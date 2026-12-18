@@ -6,6 +6,7 @@ const EDGE_CLICK = 0.1;
 const TOUCH_LIFT = 5; // sprite pixels, so the finger doesn't cover the player
 const PLAYER_SAFE = 1; // seconds
 const PLAYER_LAIR_START = 0.3; // left of the lair's centre, away from the monsters. 0.5 = the screen edge.
+const PLAYER_START_DOWN = 0.1; // realms below the centre, where the first temple stands, so it isn't lit at the start
 const SWING_TIME = 0.5; // seconds
 // Top of the grip, in sprite pixels from the sprite's centre: [in front, down]
 const SWORD_HAND_IDLE = [2.5, -5];
@@ -75,7 +76,8 @@ function playerFeet() {
 
 class Player extends Creature {
 	constructor() {
-		super(...islandZoneCentre(START_ZONE), SPRITE_PLAYER, PAL_PLAYER);
+		const [x, y] = islandZoneCentre(START_ZONE);
+		super(x, y + (PLAYER_START_DOWN * heightInPixels) / GRID, SPRITE_PLAYER, PAL_PLAYER);
 		this.place = PLACE_OVERWORLD;
 		this.camZone = -1;
 		/** @type {Lair} 0 outside. Typed without the 0, so its properties can be read. */

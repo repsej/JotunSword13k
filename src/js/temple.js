@@ -36,7 +36,7 @@ function templeCreate(zone, step) {
 	if (stat >= 0 || win || know)
 		lairs.push({
 			x: ((zone % GRID) + 0.5) / GRID,
-			y: (floor(zone / GRID) + 0.4) / GRID, // where the player starts in the first realm
+			y: (floor(zone / GRID) + 0.5) / GRID,
 			zone,
 			temple: 1,
 			stat,
