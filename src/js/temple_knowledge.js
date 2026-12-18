@@ -67,12 +67,14 @@ function templeKnowledgeDraw(t, s) {
 			engineCtx.fillStyle = "#666";
 			engineCtx.fillRect(x - box / 2, y - box / 2, box, box);
 			if (monsterKilled(kind, version)) {
+				const size = s * KNOWLEDGE_SIZE * monsterSize(kind, version, level);
+				drawShadow(x, y + size * (SHADOW_DOWN[tile] || 0.5), size);
 				drawTile(
 					tile,
 					version > 2 && engineLast % 500 < 250 ? PAL_GOLD_BRIGHT : monsterPal(kind, version),
 					x,
 					y,
-					s * KNOWLEDGE_SIZE * monsterSize(kind, version, level) * grow,
+					size * grow,
 					-dir,
 					flipY
 				);
