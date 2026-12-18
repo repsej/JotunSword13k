@@ -167,6 +167,7 @@ class Monster extends Creature {
 				burstDeath(this);
 				sound_explode.play();
 				player.killed[this.kind] |= 1 << this.version;
+				if (AUTOPLAY) autoplayKills++;
 				const last = !engineObjects.some((o) => o instanceof Monster);
 				for (let i = monsterSacks(last); i--;) engineAdd(new Gold(this, i));
 

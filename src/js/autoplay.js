@@ -39,6 +39,8 @@ let autoplayOneHit = 0;
 /** @type {Lair[]} temples entered */
 let autoplayVisited = [];
 let autoplayHomePresses = 0;
+let autoplayKills = 0;
+let autoplayShopped = 0; // realms cleared when it last bought: it spends all its gold in one temple per realm
 let autoplayDeaths = 0; // counted at the hit: the player's update, and so autoplayTick, stops while dying
 /** @type {string[]} */
 let autoplayErrors = [];
@@ -218,11 +220,16 @@ function autoplayRoll() {
 function autoplayGoal() {
 	const open = lairs.filter((l) => l.temple && templeOpen(l)),
 		here = islandZoneAt(player.x, player.y),
+		cleared = zones.filter((z) => z.cleared).length,
 		stats = open.filter((l) => l.stat >= 0).sort((a, b) => player.lvl[a.stat] - player.lvl[b.stat]);
 	return (
 		open.find((l) => !l.win && !autoplayVisited.includes(l)) ||
-		// Between realms: back to the temple of the lowest stat, if there's gold for it
-		(!lairs.some((l) => l.zone == here && !l.cleared) && stats[0] && player.gold >= templePrice(stats[0])
+		// Between realms: back to the temple of the lowest stat, if there's gold for it and it hasn't bought since the
+		// last realm was cleared
+		(autoplayShopped != cleared &&
+		!lairs.some((l) => l.zone == here && !l.cleared) &&
+		stats[0] &&
+		player.gold >= templePrice(stats[0])
 			? stats[0]
 			: 0) ||
 		REVEAL_ORDER.flatMap((z) => (zones[z].revealed ? lairs.filter((l) => l.zone == z && !l.cleared) : []))[0] ||
@@ -306,7 +313,10 @@ function autoplayTemple(t) {
 	} else if (t.home)
 		place = autoplayHomePresses < 2 ? 0 : undefined; // music off and on again
 	else if (t.know) place = templePage < KNOWLEDGE.length / KNOWLEDGE_PAGE - 1 ? 1 : undefined;
-	else place = player.gold >= templePrice(t) ? 0 : undefined;
+	else if (player.gold >= templePrice(t)) {
+		place = 0;
+		autoplayShopped = zones.filter((z) => z.cleared).length;
+	}
 
 	if (place == undefined) return autoplayLeave();
 	const i = templeButtons(t).findIndex((b) => b[1] == place);
@@ -353,8 +363,11 @@ function autoplayEnd(result) {
 		"Realms open " + zones.filter((z) => z.open).length + " / " + zones.length,
 		"Lairs cleared " + fights.filter((l) => l.cleared).length + " / " + fights.length,
 		"Temples entered " + autoplayVisited.length + " / " + (lairs.length - fights.length),
-		"Levels " + player.lvl.map((n) => n + 1).join(" ") + ", gold " + player.gold,
-		"Unique monsters killed " +
+		"Levels " + player.lvl.map((n) => n + 1).join(" ") + ", total " + player.lvl.reduce((sum, n) => sum + n + 1, 0),
+		"Gold collected " + playerGoldTotal() + ", left " + player.gold,
+		"Monsters killed " +
+			autoplayKills +
+			", unique " +
 			KNOWLEDGE.filter(([level, kind, version]) => monsterKilled(kind, version)).length +
 			" / " +
 			KNOWLEDGE.length,
@@ -375,7 +388,9 @@ function autoplayEnd(result) {
 	if (loop) {
 		const [runs, wins] = loop.split(" ").map(Number);
 		autoplayReport.push("Run " + (runs + 1) + ", passed " + (wins + +passed) + (passed ? "" : ": stopped"));
-		if (passed) {
+		// One game per page under ?fast (tools/play.cjs): on a busy machine the next game's report could replace this one
+		// before it's read, under the wrong seed
+		if (passed && location.search != "?fast") {
 			sessionStorage[AUTOPLAY_LOOP_KEY] = runs + 1 + " " + (wins + 1);
 			setTimeout(() => {
 				location.hash = "" + (1 + (Date.now() % 999999));
