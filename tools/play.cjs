@@ -19,7 +19,8 @@ const os = require("os");
 const path = require("path");
 
 const [chromePath, ...seeds] = process.argv.slice(2);
-while (seeds.length < COUNT && !process.argv[3]) seeds.push(1 + Math.floor(Math.random() * 1e6));
+// Up to 2^31 - 3: the bot's generators are 32-bit, and seedRandom takes the seed modulo 2147483646
+while (seeds.length < COUNT && !process.argv[3]) seeds.push(1 + Math.floor(Math.random() * 2147483645));
 
 const files = new Map([
 	["/", ["text/html", fs.readFileSync("dist/index.html")]],
