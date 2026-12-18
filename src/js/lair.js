@@ -307,10 +307,12 @@ function lairsDraw(front) {
 			const into = l == lairIn && cam.zoom > GRID,
 				grow = Math.log(cam.zoom / GRID) / Math.log(LAIR_ZOOM / GRID),
 				z = into ? s * (l.temple ? (TEMPLE_SIZE * screenShortSide) / s : LAIR_GROW) ** grow : s,
-				alpha = into ? (l.temple ? 1 : clamp(2 - 2 * grow)) : fade;
-			if (!front) drawShadow(sx, sy + z / 2, l.temple ? z * TEMPLE_SHADOW : z, alpha);
+				alpha = into ? (l.temple ? 1 : clamp(2 - 2 * grow)) : fade,
+				// It stands on the lair, where the feet find it
+				y = sy - s / 2;
+			if (!front) drawShadow(sx, y + z / 2, l.temple ? z * TEMPLE_SHADOW : z, alpha);
 			// The same size as the player there, so comparing the centres compares the feet
-			if (front != +(cam.zoom <= GRID && l.y * heightInPixels > player.y)) continue;
+			if (front != +(cam.zoom <= GRID && y > islandWorldToScreen(player.x, player.y)[1])) continue;
 			engineCtx.globalAlpha = alpha;
 			drawTile(
 				l.home ? SPRITE_HOME : l.temple ? SPRITE_TEMPLE : SPRITE_LAIR,
@@ -324,13 +326,13 @@ function lairsDraw(front) {
 							? PAL_GREY
 							: PAL_RED,
 				sx,
-				sy,
+				y,
 				z
 			);
 			// Wild mode has shooters everywhere
 			if (!l.temple && (l.shooters || player.won)) {
 				engineCtx.globalAlpha = fade * LAIR_SHOT_ALPHA;
-				drawTile(SPRITE_MISSILE, PAL_GREY, sx + s * LAIR_SHOT_X, sy + s * LAIR_SHOT_Y, s * LAIR_SHOT_SIZE);
+				drawTile(SPRITE_MISSILE, PAL_GREY, sx + s * LAIR_SHOT_X, y + s * LAIR_SHOT_Y, s * LAIR_SHOT_SIZE);
 			}
 			engineCtx.globalAlpha = 1;
 		}

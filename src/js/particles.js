@@ -113,7 +113,8 @@ class Sparkle extends Effect {
 
 function sparkleLair(l) {
 	const s = (SPARKLE_LAIR * spriteSize()) / pixelSize / cam.zoom;
-	engineAdd(new Sparkle(l.x * widthInPixels - s / 2, l.y * heightInPixels - s / 2, s, s, ZONE_FADE_MS / 1000));
+	// Up from the lair, around its sign
+	engineAdd(new Sparkle(l.x * widthInPixels - s / 2, l.y * heightInPixels - s, s, s, ZONE_FADE_MS / 1000));
 }
 
 // Floating numbers fade out and shrink in the second half of their time
