@@ -6,6 +6,9 @@
 const WIDTH = 1200; // part of the replay: another size plays another game
 const HEIGHT = 800;
 const TIMEOUT = 120; // seconds of real time, if the page hangs. The bot itself reports when it's stuck.
+// Seconds for Chrome to answer one message. Headless Chrome once stopped answering, at 0% CPU, and the run waited
+// forever: desktop Chrome had been started from the same app at the same time.
+const ANSWER_TIMEOUT = 30;
 const { spawn } = require("child_process");
 const fs = require("fs");
 const http = require("http");
@@ -21,7 +24,7 @@ const files = new Map([
 	["/autoplay_random.js", ["text/javascript", fs.readFileSync("dist/autoplay_random.js")]],
 ]);
 const server = http.createServer((request, response) => {
-	const [type, body] = files.get(request.url) || ["text/plain", ""];
+	const [type, body] = files.get(request.url.split("?")[0]) || ["text/plain", ""];
 	response.writeHead(200, { "Content-Type": type });
 	response.end(body);
 });
@@ -53,6 +56,7 @@ function end(code) {
 		process.exit(code);
 	});
 	chrome.kill();
+	setTimeout(() => chrome.kill("SIGKILL"), 5000).unref(); // a hung Chrome ignores the first
 }
 chrome.on("error", () => {
 	removeProfile();
@@ -78,15 +82,32 @@ chrome.stdio[4].setEncoding("utf8").on("data", (data) => {
 	}
 });
 function send(method, params = {}, sessionId = undefined) {
-	return new Promise((resolve) => {
+	return new Promise((resolve, reject) => {
 		const id = answers.push(resolve) - 1;
 		chrome.stdio[3].write(JSON.stringify({ id, method, params, sessionId }) + "\0");
+		const fail = () => reject(new Error(`Chrome didn't answer ${method} in ${ANSWER_TIMEOUT} s`));
+		setTimeout(fail, ANSWER_TIMEOUT * 1000).unref();
 	});
 }
 answers.push(null); // ids start at 1
 
 /** @returns {Promise<boolean>} passed */
 async function play(seed) {
+	let report = "",
+		thrown;
+	try {
+		[report, thrown] = await playGame(seed);
+	} catch (e) {
+		thrown = [e.message];
+	}
+	const passed = /^Autoplay: Done$/m.test(report) && /^Errors 0$/m.test(report) && !thrown.length;
+	console.log((report || (thrown.length ? "Autoplay: error" : `Autoplay: no report in ${TIMEOUT} s`)) + "\n" + thrown.slice(0, 3).join("\n"));
+	console.log((passed ? "PASSED " : "FAILED ") + seed + (passed ? "" : `, again: make play SEEDS=${seed}`) + "\n");
+	return passed;
+}
+
+/** @returns {Promise<[string, string[]]>} the bot's report, empty if none came, and the page's errors */
+async function playGame(seed) {
 	const { browserContextId } = await send("Target.createBrowserContext"), // its own save
 		{ targetId } = await send("Target.createTarget", { url: "about:blank", browserContextId }),
 		{ sessionId } = await send("Target.attachToTarget", { targetId, flatten: true }),
@@ -98,7 +119,8 @@ async function play(seed) {
 		{ width: WIDTH, height: HEIGHT, deviceScaleFactor: 1, mobile: false },
 		sessionId
 	);
-	await send("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/#${seed}` }, sessionId);
+	// ?fast: more updates per frame, see AUTOPLAY_SPEED
+	await send("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/?fast#${seed}` }, sessionId);
 
 	let report = "";
 	const timeout = Date.now() + TIMEOUT * 1000;
@@ -108,11 +130,7 @@ async function play(seed) {
 		// Does nothing until the title is up, and once it plays
 		report = await run(`autoplayReport.length || autoplayStart(), autoplayReport.join("\\n")`);
 	}
-	const thrown = errors[sessionId] || [],
-		passed = /^Autoplay: Done$/m.test(report) && /^Errors 0$/m.test(report) && !thrown.length;
-	console.log((report || (thrown.length ? "Autoplay: error" : `Autoplay: no report in ${TIMEOUT} s`)) + "\n" + thrown.slice(0, 3).join("\n"));
-	console.log((passed ? "PASSED " : "FAILED ") + seed + (passed ? "" : `, again: make play SEEDS=${seed}`) + "\n");
-	return passed;
+	return [report, errors[sessionId] || []];
 }
 
 server.listen(0, "127.0.0.1", async () => {

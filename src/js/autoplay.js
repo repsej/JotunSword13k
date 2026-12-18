@@ -13,6 +13,8 @@
 // Only called behind `if (AUTOPLAY)`: on in the dev build and make zip-autoplay, stripped from make zip.
 
 const AUTOPLAY_SPEED = 20; // updates per frame
+// With ?fast in the URL (tools/play.cjs): drawing is most of the time, and a game plays the same at any speed
+const AUTOPLAY_SPEED_FAST = 100;
 const AUTOPLAY_DT = 1000 / 60; // ms per update, not the frame's real time, so a replay does the same
 const AUTOPLAY_WAIT = 1000; // ms on the title before it starts by itself (make zip-autoplay)
 // Game seconds without a step forward. Steps are lairs found and cleared, kills, deaths, temples, levels and button
@@ -31,6 +33,7 @@ const AUTOPLAY_LOOP_KEY = "jotun13kAutoplay"; // sessionStorage, so per tab: "ru
 const AUTOPLAY_NEXT = 2000; // ms the report shows before the next run
 
 let autoplayOn = 0;
+let autoplaySpeed = AUTOPLAY_SPEED;
 let autoplayHurt = 0; // the next hit kills, then it can't be hurt (autoplayDeaths)
 let autoplayOneHit = 0;
 /** @type {Lair[]} temples entered */
@@ -83,6 +86,7 @@ function autoplayStart() {
 	delete localStorage[SAVE_KEY];
 	autoplayBest = localStorage[BEST_KEY];
 	autoplayOn = 1;
+	autoplaySpeed = location.search == "?fast" ? AUTOPLAY_SPEED_FAST : AUTOPLAY_SPEED;
 	autoplaySeed = +location.hash.slice(1) || (1 + random() * 1e6) | 0;
 	autoplayRng = new RandomGenerator(autoplaySeed);
 	seedRandom(autoplaySeed);
@@ -107,7 +111,7 @@ function autoplayTakeOver() {
 
 /** The rest of the frame's updates, after the normal one */
 function autoplayFast(dt) {
-	if (autoplayOn) for (let i = AUTOPLAY_SPEED; --i;) engineUpdate(dt);
+	if (autoplayOn) for (let i = autoplaySpeed; --i;) engineUpdate(dt);
 }
 
 function autoplaySize() {
@@ -166,9 +170,10 @@ function autoplayWalkWorld(x, y) {
  * @returns {boolean} pressed
  */
 function autoplayTapPlayer() {
-	if (autoplayInput == 3) return autoplayPress(KEY_SPACE);
-	// Still walking to the last tap. A new one would be off the feet again, ahead of them, so it would never arrive.
+	// Still walking to the last tap. A new one would be off the feet again, ahead of them, so it would never arrive. Space
+	// now would act twice, as the tap acts on arrival.
 	if (player.act) return false;
+	if (autoplayInput == 3) return autoplayPress(KEY_SPACE);
 	const [px, py] = islandWorldToScreen(player.x, player.y),
 		s = autoplaySize() / 2; // the tap must stay on the player
 	engineClick = autoplayInside(px + autoplayJitter[0] * s, py + autoplayJitter[1] * s + autoplayLift());
@@ -380,7 +385,7 @@ function autoplayEnd(result) {
 
 function autoplayDraw() {
 	const s = screenShortSide / 40;
-	(autoplayOn ? ["Autoplay x" + AUTOPLAY_SPEED + ": " + autoplayStatus] : autoplayReport).forEach((line, i) =>
+	(autoplayOn ? ["Autoplay x" + autoplaySpeed + ": " + autoplayStatus] : autoplayReport).forEach((line, i) =>
 		hudText(line, s, screenHeight - s * (autoplayOn ? 5 : 19 - i * 1.2), s, "left", i ? "#fff" : "#ff0")
 	);
 }
