@@ -10,9 +10,11 @@ const SWING_TIME = 0.5; // seconds
 // Top of the grip, in sprite pixels from the sprite's centre: [in front, down]
 const SWORD_HAND_IDLE = [2.5, -5];
 const SWORD_HAND = [8, 0.5]; // attack
-// Hit circles along the blade, in sprite pixels from the hand. Both scale with Reach, so the hit area follows the drawn sword.
-const SWORD_HITS = [2, 4, 6, 8];
-const SWORD_RADIUS = 0.15; // sprite sizes
+// In sprite pixels. The blade grows with Length, the hit area follows it: points every SWORD_STEP from the tip, as wide
+// as the blade plus SWORD_MARGIN, so a long sword doesn't reach further past its edges than a short one.
+const SWORD_LENGTH = 8; // at Length 1
+const SWORD_STEP = 5;
+const SWORD_MARGIN = 1.75;
 const PLAYER_DEATH = 1.5; // seconds
 const PLAYER_MARK = 0.6; // sprite sizes, the walk target mark
 const PLAYER_FRAME = 0.3; // seconds per frame, swapping between SPRITE_PLAYER and SPRITE_PLAYER_STEP (not auto attacking)
@@ -310,6 +312,13 @@ class Player extends Creature {
 		sound_swing.play();
 	}
 
+	swordTouches(o) {
+		const reach = playerStat(STAT_REACH),
+			radius = o.size * CREATURE_RADIUS + (SWORD_MARGIN + reach / 2) / TILE_SIZE;
+		for (let p = SWORD_LENGTH * reach + 1; p > 0; p -= SWORD_STEP)
+			if (this.distance(o, (SWORD_HAND[0] + p) / TILE_SIZE) < radius) return true;
+	}
+
 	barShown() {
 		return this.place == PLACE_LAIR;
 	}
@@ -369,8 +378,8 @@ class Player extends Creature {
 // In sprite pixels from the hand, pointing up. Then how they grow with Reach, as powers of it: longer, wider.
 /** @type {[string, number, number, number, number, number, number][]} */
 const SWORD_SHAPES = [
-	["#ddf", -0.5, -9, 1, 8, 1, 1], // blade
-	["#bbf", -0.5, -9, 0.5, 8, 1, 1], // blade highlight
+	["#ddf", -0.5, -1 - SWORD_LENGTH, 1, SWORD_LENGTH, 1, 1], // blade
+	["#bbf", -0.5, -1 - SWORD_LENGTH, 0.5, SWORD_LENGTH, 1, 1], // blade highlight
 	["#b84", -2, -1, 4, 1, 0, 0.5], // crossguard
 	["#642", -0.5, 0, 1, 2, 0, 0], // grip
 ];

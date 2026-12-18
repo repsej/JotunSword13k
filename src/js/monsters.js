@@ -175,15 +175,7 @@ class Monster extends Creature {
 			return;
 		}
 
-		if (
-			player.attackTime > 0 &&
-			player.swing != this.swing &&
-			SWORD_HITS.some(
-				(p) =>
-					player.distance(this, (SWORD_HAND[0] + p * playerStat(STAT_REACH)) / TILE_SIZE) <
-					this.size * CREATURE_RADIUS + SWORD_RADIUS * playerStat(STAT_REACH)
-			)
-		) {
+		if (player.attackTime > 0 && player.swing != this.swing && player.swordTouches(this)) {
 			const damage = AUTOPLAY && autoplayOn && autoplayOneHit ? this.hp : playerStat(STAT_STRENGTH);
 			this.swing = player.swing;
 			this.hit(damage, this.hp > damage ? CREATURE_FLASH : MONSTER_DEAD);
