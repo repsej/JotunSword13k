@@ -9,12 +9,10 @@ const SPRITE_LAIR = 3;
 const SPRITE_ORC = 4;
 const SPRITE_CRAB = 11;
 const SPRITE_SLIME = 12;
-
-const SPRITE_PLAYER = 17;
-const SPRITE_PLAYER_ATTACK = 18;
-const SPRITE_PLAYER_STEP = 31; // the player's second frame
 const SPRITE_BAT = 13;
 const SPRITE_SPIDER = 14;
+const SPRITE_PLAYER = 17;
+const SPRITE_PLAYER_ATTACK = 18;
 const SPRITE_TEMPLE = 24;
 const SPRITE_ALTAR = 25;
 const SPRITE_HOME = 26;
@@ -22,6 +20,7 @@ const SPRITE_MISSILE = 27;
 const SPRITE_ARROW = 28; // points right
 const SPRITE_MUSIC = 29;
 const SPRITE_MARK = 30;
+const SPRITE_PLAYER_STEP = 31; // the player's second frame
 const SPRITE_OFF = 32; // a slash
 const SPRITE_SHADOW = 33;
 
