@@ -104,7 +104,7 @@ const MONSTERS = [
 	[10, 1,   16, 0.5, 0.3,  T_GRASS | T_MOUNTAIN | T_SNOW,   10, "MAGE", 3],
 	[5,  1.8, 17, 1.2, 0.08, T_SNOW,                          15, "ICE GIANT", 1],
 	[22, 2,   18, 1,   0.12, T_WATER,                         10, "SEA DEMON", 5],
-	[22, 2,   20, 1,   0.12, T_JUNGLE,                        10, "WOOD DEMON", 4],
+	[22, 2,   20, 1,   0.12, T_JUNGLE,                         0, "WOOD DEMON", 4],
 	[22, 2,   22, 1,   0.12, T_GRASS,                          9, "GOLD DEMON", 5],
 	[22, 2,   25, 0.9, 0.15, T_MOUNTAIN,                       6, "FIRE DEMON", 2],
 	[27, 1.8, 36, 0.9, 0.15, T_WATER | T_MOUNTAIN | T_SNOW,    2, "STORM", 3],

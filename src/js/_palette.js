@@ -1,8 +1,8 @@
 /** @format */
 
-// Hard and elite monsters have their palette darkened and greyer, with more contrast so it stays recognisable. The
-// light colour stays as it is. By version: each digit becomes a * digit + b * the colour's grey + c. Brightness f,
-// contrast k (around 7.5) and saturation s give a = f k s, b = f k (1 - s), c = 7.5 f (1 - k).
+// Hard and elite monsters have their palette darkened and greyer, with more contrast so it stays recognisable. By
+// version: each digit becomes a * digit + b * the colour's grey + c. Brightness f, contrast k (around 7.5) and
+// saturation s give a = f k s, b = f k (1 - s), c = 7.5 f (1 - k).
 // Hard: f .7, k 1.3, s .7. Elite: f .45, k 1.6, s .4.
 const PALETTE_DARK = [
 	[1, 0, 0],
@@ -12,6 +12,7 @@ const PALETTE_DARK = [
 const PAL_COUNT = 19; // in the string. pal + version * PAL_COUNT is its darkened version.
 const PAL_BRIGHT = 3 * PAL_COUNT; // pal + PAL_BRIGHT is its hit flash
 const HIT_BRIGHT = 0.75; // of the way to white
+const LIGHT_DARKEN = 0.5; // the light colour goes this much of the way, so harder monsters keep a highlight
 
 // [light, mid, dark] for tileset colours 1, 2 and 3. One string, as that's fewer bytes.
 // prettier-ignore
@@ -48,7 +49,8 @@ function palColour(pal, k) {
 		"#" +
 		v
 			.map((d) => {
-				const dark = k ? clamp(a * d + b * grey + o, 0, 15) : d;
+				const full = clamp(a * d + b * grey + o, 0, 15),
+					dark = k ? full : d + (full - d) * LIGHT_DARKEN;
 				// 0-15 out as 00-ff, so darkening keeps its in-between steps. The 256 keeps the leading zero.
 				return (((pal < PAL_BRIGHT ? dark : dark + (15 - dark) * HIT_BRIGHT) * 17 + 256) | 0).toString(16).slice(1);
 			})
