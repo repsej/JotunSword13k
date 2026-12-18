@@ -12,6 +12,7 @@
 #   make check           type-check src/js (tsconfig.json) with tsc, check the property names and that every monster has a lair
 #   make play            the autoplay bot plays two games in a hidden Chrome and fails if it gets stuck or hits an error
 #   make play SEEDS="1 2"  same, with these seeds, e.g. to replay a failed one
+#   make play COUNT=1000 STOP=1  1000 random games, 4 at a time (PARALLEL=4), stopping at the first failure
 #   make format          format the sources with Prettier (.prettierrc.json: only files starting with /** @format */)
 #   make clean
 #
@@ -70,9 +71,9 @@ check: $(TILES) dist/index.js
 	node tools/names.cjs dist/index.js
 	node tools/lairs.cjs dist/index.js
 
-# The dev build, so not the renamed code: that's make zip-autoplay. Two random seeds, or SEEDS.
+# The dev build, so not the renamed code: that's make zip-autoplay. Two random seeds, or SEEDS, or COUNT random ones.
 play: all
-	node tools/play.cjs "$(CHROME)" $(SEEDS)
+	PARALLEL="$(PARALLEL)" COUNT="$(COUNT)" STOP="$(STOP)" node tools/play.cjs "$(CHROME)" $(SEEDS)
 
 # Only files with the /** @format */ pragma are touched (requirePragma), so generated files stay as they are
 format:
