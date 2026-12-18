@@ -47,7 +47,7 @@ function tileCanvas(tile, pal, tilesWide = 1) {
 				// Column by column, so the next tile of a wide one follows on
 				const i = +TILESET[(tile * TILE_SIZE + px) * TILE_SIZE + py];
 				if (i) {
-					cx.fillStyle = PALETTES[pal][i - 1];
+					cx.fillStyle = palColour(pal, i - 1);
 					cx.fillRect(px, py, 1, 1);
 				}
 			}

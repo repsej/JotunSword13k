@@ -84,10 +84,10 @@ class Creature {
 		engineCtx.scale(-this.dir * this.grow, this.flipY * this.grow); // the sprites face left
 		engineCtx.translate(0, this.tile == SPRITE_PLAYER_STEP && -PLAYER_STEP_UP);
 
-		// The player is white for as long as nothing can hurt it. A killed monster gets its own colour back before it bursts.
-		const white = this.flash > (this.hp ? 0 : MONSTER_DEAD - CREATURE_FLASH);
+		// The player is bright for as long as nothing can hurt it. A killed monster gets its own colour back before it bursts.
+		const bright = this.flash > (this.hp ? 0 : MONSTER_DEAD - CREATURE_FLASH);
 
-		drawTile(this.tile, white ? PAL_HIT : this.pal, 0, 0, TILE_SIZE);
+		drawTile(this.tile, bright ? this.pal + PAL_BRIGHT : this.pal, 0, 0, TILE_SIZE);
 		this.drawHeld();
 		engineCtx.restore();
 

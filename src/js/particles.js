@@ -44,7 +44,7 @@ class Burst extends Effect {
 					((7 - floor(i / TILE_SIZE)) * o.dir * o.size) / TILE_SIZE,
 					(((i % TILE_SIZE) - 7) * o.size) / TILE_SIZE,
 				],
-				colour = PALETTES[pal][+TILESET[tile + i] - 1],
+				colour = palColour(pal, +TILESET[tile + i] - 1),
 				life = rand(BURST_TIME_MIN, BURST_TIME_MAX);
 
 			if (!fall) return [...start, Math.cos(a) * r, Math.sin(a) * r, colour, 0, life];
@@ -128,7 +128,7 @@ class FloatText extends Effect {
 	constructor(o, text, pal, size = FLOAT_SIZE, life = FLOAT_TIME) {
 		super(o, life);
 		this.text = text;
-		this.colour = PALETTES[pal][0];
+		this.colour = palColour(pal, 0);
 		this.size = size;
 		this.ox = (random() - 0.5) * FLOAT_SPREAD;
 		this.oy = (random() - 0.5) * FLOAT_SPREAD;

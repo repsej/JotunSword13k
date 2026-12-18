@@ -84,7 +84,7 @@ function titleDraw() {
 	drawTile(SPRITE_LOGO, PAL_GOLD_BRIGHT, x, y, size, 1, 1, 2);
 
 	engineCtx.globalAlpha = titleAnim.boom && 1 - titleAnim.boom;
-	drawTile(SPRITE_LOGO, PAL_HIT, x, y, size, 1, 1, 2);
+	drawTile(SPRITE_LOGO, PAL_LOGO, x, y, size, 1, 1, 2);
 	engineCtx.globalAlpha = 1;
 
 	hudText("A 13k JS Game by Jesper Rasmussen", screenWidth / 2, screenHeight * 0.75, s * 0.9, "center", "#aab");

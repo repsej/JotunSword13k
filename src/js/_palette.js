@@ -9,11 +9,12 @@ const PALETTE_DARK = [
 	[0.64, 0.27, -1.6],
 	[0.29, 0.43, -2],
 ];
-const PAL_COUNT = 19; // in the string. Darkened copies follow, PAL_COUNT apart.
+const PAL_COUNT = 19; // in the string. pal + version * PAL_COUNT is its darkened version.
+const PAL_BRIGHT = 3 * PAL_COUNT; // pal + PAL_BRIGHT is its hit flash
 
 // [light, mid, dark] for tileset colours 1, 2 and 3. One string, as that's fewer bytes.
 // prettier-ignore
-const PALETTES = PALETTE_DARK.flatMap(([a, b, o]) => (
+const PALETTES = (
 	"df9 9b5 351," + // 0 green
 	"fdd d55 511," + // 1 red
 	"bbf 35b 007," + // 2 blue
@@ -26,7 +27,7 @@ const PALETTES = PALETTE_DARK.flatMap(([a, b, o]) => (
 	"ffd dd9 775," + // 9 bone
 	"9fd 399 133," + // 10 sea
 	"ff9 d93 750," + // 11 gold
-	"ddd ddd ddd," + // 12 hit
+	"ddd ddd ddd," + // 12 logo
 	"000 000 000," + // 13 black
 	"fdd b7b 735," + // 14 pink, soft: the player is the strong one
 	"bff 59d 137," + // 15 cyan
@@ -35,11 +36,23 @@ const PALETTES = PALETTE_DARK.flatMap(([a, b, o]) => (
 	"0001 0003 0004" // 18 shadow: black, the fourth digit is how solid, so it fades out at the edge
 )
 	.split(",")
-	.map((p) => p.split(" ").map((c, i) => {
-		const v = [...c].map((d) => parseInt(d, 16)),
-			grey = (v[0] + v[1] + v[2]) / 3;
-		return "#" + (i ? v.map((d) => (clamp(a * d + b * grey + o, 0, 15) | 0).toString(16)).join("") : c);
-	})));
+	.map((p) => p.split(" "));
+
+/** Colour k of palette pal: the base palette darkened by its version, past PAL_BRIGHT also halfway to white */
+function palColour(pal, k) {
+	const [a, b, o] = PALETTE_DARK[floor(pal / PAL_COUNT) % 3],
+		v = [...PALETTES[pal % PAL_COUNT][k]].map((d) => parseInt(d, 16)),
+		grey = (v[0] + v[1] + v[2]) / 3;
+	return (
+		"#" +
+		v
+			.map((d) => {
+				const dark = k ? clamp(a * d + b * grey + o, 0, 15) : d;
+				return ((pal < PAL_BRIGHT ? dark : (dark + 15) / 2) | 0).toString(16);
+			})
+			.join("")
+	);
+}
 
 const PAL_RED = 1;
 const PAL_YELLOW = 4;
@@ -48,7 +61,7 @@ const PAL_FIRE = 6;
 const PAL_BROWN = 7; // home
 const PAL_GOLD = 11;
 const PAL_GOLD_BRIGHT = 16;
-const PAL_HIT = 12;
+const PAL_LOGO = 12;
 const PAL_BLACK = 13;
 const PAL_PLAYER = 17;
 const PAL_SHADOW = 18;
