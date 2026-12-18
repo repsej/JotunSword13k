@@ -37,19 +37,20 @@ const PALETTES = (
 	"0002 0004 0005" // 18 shadow: black, the fourth digit is how solid, so it fades out at the edge
 )
 	.split(",")
-	.map((p) => p.split(" "));
+	.map((p) => p.split(" ").map((c) => [...c].map((d) => parseInt(d, 16))));
 
-/** Colour k of palette pal: the base palette darkened by its version, past PAL_BRIGHT also halfway to white */
+/** Colour k of palette pal: the base palette darkened by its version, past PAL_BRIGHT also brightened by HIT_BRIGHT */
 function palColour(pal, k) {
 	const [a, b, o] = PALETTE_DARK[floor(pal / PAL_COUNT) % 3],
-		v = [...PALETTES[pal % PAL_COUNT][k]].map((d) => parseInt(d, 16)),
+		v = PALETTES[pal % PAL_COUNT][k],
 		grey = (v[0] + v[1] + v[2]) / 3;
 	return (
 		"#" +
 		v
 			.map((d) => {
 				const dark = k ? clamp(a * d + b * grey + o, 0, 15) : d;
-				return ((pal < PAL_BRIGHT ? dark : dark + (15 - dark) * HIT_BRIGHT) | 0).toString(16);
+				// 0-15 out as 00-ff, so darkening keeps its in-between steps. The 256 keeps the leading zero.
+				return (((pal < PAL_BRIGHT ? dark : dark + (15 - dark) * HIT_BRIGHT) * 17 + 256) | 0).toString(16).slice(1);
 			})
 			.join("")
 	);
