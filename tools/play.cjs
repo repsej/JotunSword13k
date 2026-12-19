@@ -115,7 +115,8 @@ async function play(seed) {
 	console.log((report || (thrown.length ? "Autoplay: error" : `Autoplay: no report in ${TIMEOUT} s`)) + "\n" + thrown.slice(0, 3).join("\n"));
 	const count = ` (${++finished}/${seeds.length})`;
 	const again = passed ? "" : `, again: make play SEEDS=${seed}`;
-	console.log((passed ? "PASSED " : "FAILED ") + seed + count + again + "\n");
+	const time = new Date().toTimeString().slice(0, 8);
+	console.log(time + (passed ? " PASSED " : " FAILED ") + seed + count + again + "\n");
 	return passed;
 }
 

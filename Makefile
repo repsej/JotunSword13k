@@ -72,8 +72,9 @@ check: $(TILES) dist/index.js
 	node tools/lairs.cjs dist/index.js
 
 # The dev build, so not the renamed code: that's make zip-autoplay. Two random seeds, or SEEDS, or COUNT random ones.
+# caffeinate (macOS only, left out elsewhere) keeps the Mac from sleeping with the screen off, which fails the games in play
 play: all
-	PARALLEL="$(PARALLEL)" COUNT="$(COUNT)" STOP="$(STOP)" node tools/play.cjs "$(CHROME)" $(SEEDS)
+	PARALLEL="$(PARALLEL)" COUNT="$(COUNT)" STOP="$(STOP)" $(shell command -v caffeinate >/dev/null && echo caffeinate -i) node tools/play.cjs "$(CHROME)" $(SEEDS)
 
 # Only files with the /** @format */ pragma are touched (requirePragma), so generated files stay as they are
 format:
