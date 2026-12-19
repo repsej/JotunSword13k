@@ -18,6 +18,8 @@ const http = require("http");
 const os = require("os");
 const path = require("path");
 
+const started = new Date();
+const clock = (date) => date.toTimeString().slice(0, 8);
 const [chromePath, ...seeds] = process.argv.slice(2);
 // Up to 2^31 - 3: the bot's generators are 32-bit, and seedRandom takes the seed modulo 2147483646
 while (seeds.length < COUNT && !process.argv[3]) seeds.push(1 + Math.floor(Math.random() * 2147483645));
@@ -115,8 +117,7 @@ async function play(seed) {
 	console.log((report || (thrown.length ? "Autoplay: error" : `Autoplay: no report in ${TIMEOUT} s`)) + "\n" + thrown.slice(0, 3).join("\n"));
 	const count = ` (${++finished}/${seeds.length})`;
 	const again = passed ? "" : `, again: make play SEEDS=${seed}`;
-	const time = new Date().toTimeString().slice(0, 8);
-	console.log(time + (passed ? " PASSED " : " FAILED ") + seed + count + again + "\n");
+	console.log(clock(new Date()) + (passed ? " PASSED " : " FAILED ") + seed + count + again + "\n");
 	return passed;
 }
 
@@ -157,6 +158,9 @@ server.listen(0, "127.0.0.1", async () => {
 		stopped = true;
 		const result = failed.length ? ", failed: " + failed.join(" ") : "";
 		console.log(`Played ${played}, passed ${played - failed.length}` + result);
+		const now = new Date(),
+			took = new Date(now - started).toISOString().slice(11, 19);
+		console.log(`Started ${clock(started)}, ended ${clock(now)}, took ${took}`);
 		end(failed.length ? 1 : 0);
 	}
 	// Each takes the next seed when its game ends. A lost Chrome fails every game after it, so none start then.
