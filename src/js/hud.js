@@ -35,6 +35,12 @@ function hudDraw() {
 	}
 	if (!player) return;
 	const dropShadow = icon / 10;
+	const drag = engineDrag;
+	if (drag) {
+		const [hx, hy] = /** @type {number[]} */ (engineHeld);
+		drawTile(SPRITE_MARK, PAL_GREY, hx, hy, JOYSTICK_FULL * 2 * screenShortSide);
+		drawTile(SPRITE_MARK, PAL_GREY, drag[0], drag[1], icon);
+	}
 
 	drawTile(SPRITE_GOLD, PAL_BLACK, screenWidth - icon + dropShadow, icon + dropShadow, icon);
 	drawTile(SPRITE_GOLD, PAL_GOLD, screenWidth - icon, icon, icon);

@@ -4,6 +4,8 @@
 const PLAYER_SIZE = 0.15; // zoomed in on a realm
 const EDGE_CLICK = 0.1;
 const TOUCH_LIFT = 5; // sprite pixels, so the finger doesn't cover the player
+const JOYSTICK_DEAD = 0.03; // of the short side: less is a tap that jitters
+const JOYSTICK_FULL = 0.13; // of the short side: full speed from here out, the ring's radius
 const PLAYER_SAFE = 1; // seconds
 const PLAYER_LAIR_START = 0.3; // left of the lair's centre, away from the monsters. 0.5 = the screen edge.
 const PLAYER_START_DOWN = 0.1; // realms below the centre, where the first temple stands, so it isn't lit at the start
@@ -155,29 +157,31 @@ class Player extends Creature {
 			dx *= 0.7;
 			dy *= 0.7;
 		}
-		// While fighting the arrows keep the facing and Space turns around, so you can back away while hitting what's in front
+		const drag = engineDrag;
+		if (drag) {
+			const [hx, hy] = /** @type {number[]} */ (engineHeld),
+				jx = drag[0] - hx,
+				jy = drag[1] - hy,
+				far = Math.hypot(jx, jy);
+			const dead = JOYSTICK_DEAD * screenShortSide,
+				speed = (step * min(1, (far - dead) / (JOYSTICK_FULL * screenShortSide - dead))) / far;
+			if (far > dead) {
+				dx = speed * jx;
+				dy = speed * jy;
+			}
+		}
+		// Fighting, moving keeps the facing and Space turns around, so you can back away while hitting what's in front
 		if (dx && !autoAttack) this.dir = Math.sign(dx);
 		if (action && autoAttack) this.dir = -this.dir;
-		if (dx || dy) this.target = this.act = 0;
+		// The joystick cancels a tap's walk too, as the press that starts it is also a tap
+		if (dx || dy) this.target = this.act = this.mark = 0;
 
-		// Dragging keeps the facing, so you can walk around while hacking at a group of monsters
-		if (zooming) engineClick = engineDrag = 0;
-		const click = engineClick,
-			drag = engineDrag;
-		if (click || drag) {
-			const [cx, cy] = /** @type {number[]} */ (click || drag);
+		if (zooming) engineClick = 0;
+		const click = engineClick;
+		if (click) {
+			const [cx, cy] = click;
 			const m = EDGE_CLICK * screenShortSide;
-			// Only a click on the edge leaves. A drag keeps it, as a tap jitters a little.
-			const leave =
-				(click || this.leave) && this.place && (cx < m || cy < m || cx > screenWidth - m || cy > screenHeight - m);
-			// A click acts on arrival: enters, or presses at the temple. A drag past half a tile cancels it, as a tap jitters.
-			const act = click
-				? leave || fighting
-					? 0
-					: click
-				: this.act && Math.hypot(cx - this.act[0], cy - this.act[1]) < spriteSize() / 2
-					? this.act
-					: 0;
+			const leave = this.place && (cx < m || cy < m || cx > screenWidth - m || cy > screenHeight - m);
 			// The feet walk to the click, but not when leaving
 			const lift = leave ? 0 : TILE_SIZE / 2 + (engineTouch ? TOUCH_LIFT : 0);
 			const ty = cy - (lift * spriteSize()) / TILE_SIZE;
@@ -186,12 +190,13 @@ class Player extends Creature {
 			// The spot clicked, not the lifted target: near the top that's above the realm or the world
 			if (islandZoneRevealed(islandZoneAt(...islandScreenToWorld(cx, cy)))) {
 				this.target = this.mark = target;
-				if (click) this.dir = target[0] < this.x ? -1 : 1;
+				this.dir = target[0] < this.x ? -1 : 1;
 				this.leave = leave;
-				this.act = act;
+				// Acts on arrival: enters, or presses at the temple
+				this.act = leave || fighting ? 0 : click;
 				this.lift = lift;
 			}
-			engineClick = engineDrag = 0;
+			engineClick = 0;
 		}
 
 		if (this.act && !this.target) {

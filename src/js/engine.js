@@ -23,11 +23,14 @@ let engineKeysLast = {};
 // Canvas pixels. Kept until something uses it and sets it to 0.
 /** @type {number[] | 0} */
 let engineClick = 0;
+// The joystick: where the press started, and where the pointer is. Both kept until released, as a finger held still
+// sends no moves.
+/** @type {number[] | 0} */
+let engineHeld = 0;
 /** @type {number[] | 0} */
 let engineDrag = 0;
 let engineTouch = false;
 let engineKeyboard = false; // the last input was a key, not a click or tap
-let engineHeld = false;
 let engineObjects = [];
 let engineLast = 0;
 /** Set by the title and the game @type {(() => void) | undefined} */
@@ -58,15 +61,18 @@ function engineInit(canvas) {
 	window.onblur = () => (engineKeys = {}); // no keyup comes while another window has focus
 
 	canvas.onpointerdown = (e) => {
-		engineClick = [e.x, e.y];
+		engineClick = engineHeld = [e.x, e.y];
 		engineTouch = e.pointerType == "touch";
-		engineHeld = true;
 		engineKeyboard = false;
 	};
 	// On the window, as the title uses the canvas's, and a release outside the canvas counts too
-	onpointerup = () => (engineHeld = false);
+	onpointerup = () => (engineHeld = engineDrag = 0);
 	canvas.onpointermove = (e) => {
-		if (e.buttons) engineDrag = [e.x, e.y];
+		if (e.buttons) {
+			engineDrag = [e.x, e.y];
+			// Held with no press since the last release, like a finger still down when another lifts
+			if (!engineHeld) engineHeld = engineDrag;
+		}
 	};
 	canvas.oncontextmenu = (e) => e.preventDefault(); // a long press would open it
 	canvas.ontouchstart = (e) => e.preventDefault(); // no iOS text selection, loupe or double-tap zoom

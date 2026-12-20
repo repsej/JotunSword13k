@@ -158,8 +158,10 @@ function autoplayWalk(x, y) {
 	if (autoplayInput == 3) {
 		if (Math.abs(dx) > near) engineKeys[dx < 0 ? KEY_LEFT : KEY_RIGHT] = true;
 		if (Math.abs(dy) > near) engineKeys[dy < 0 ? KEY_UP : KEY_DOWN] = true;
-	} else if (autoplayInput == 2) engineDrag = autoplayInside(px + dx, py + dy + autoplayLift());
-	else engineClick = autoplayInside(px + dx, py + dy + autoplayLift());
+	} else if (autoplayInput == 2) {
+		engineHeld = [px, py];
+		engineDrag = [px + dx, py + dy];
+	} else engineClick = autoplayInside(px + dx, py + dy + autoplayLift());
 	return false;
 }
 
@@ -245,6 +247,7 @@ function autoplayTick() {
 	if (player.hp < player.maxHp) autoplayHurt = 1;
 	if (autoplayDeaths && player.killed.some((k) => k)) autoplayOneHit = 1;
 	engineKeys = {}; // only what the bot presses now
+	engineHeld = engineDrag = 0;
 	autoplayRoll();
 	if (islandZooming()) {
 		// The player ignores taps while zooming
