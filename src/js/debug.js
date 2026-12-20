@@ -196,6 +196,8 @@ function debugWin() {
 				});
 				lairClear(l);
 			}
+	// Now, not once the camera is in the realm: that starts the next realm's log, and on the map it would wait
+	if (player.place < PLACE_LAIR) templeShow(zone);
 	gold = player.gold - gold;
 	const t = lairs.find((t) => t.temple && t.stat >= 0 && t.zone == zone);
 	while (!player.place && t && player.gold >= templePrice(t)) {

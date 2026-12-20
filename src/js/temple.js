@@ -18,8 +18,9 @@ let templeReset = 0; // the first offering at the Temple of Victory only asks
 let templeLit = 0; // the button the player is at, plus 1
 const DEATHS = "\u2020"; // a dagger, after the number of deaths. In Courier New, so as wide as the other letters.
 /**
- * [time, all gold collected, deaths] when each realm's fog lifts, in REVEAL_ORDER, the deaths counting until the next
- * realm's. Then [time, all gold collected, ...stat levels] on winning.
+ * [time, all gold collected, deaths] when each realm can be reached, in REVEAL_ORDER: when the temple of the realm before
+ * opens, after its last lair's gold is picked up. The deaths count until the next realm's. Then [time, all gold
+ * collected, ...stat levels] on winning.
  */
 let templeLog = [[0, 0, 0]];
 
@@ -64,6 +65,7 @@ function templeShow(zone) {
 	const z = zones[zone];
 	if (z.cleared && !z.open) {
 		z.open = 1;
+		templeLog[REVEAL_ORDER.indexOf(zone) + 1] = [player.time, playerGoldTotal(), 0];
 		sound_appear.play();
 		sparkleLair(templeOf(zone));
 	}
