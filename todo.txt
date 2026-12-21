@@ -1,4 +1,4 @@
-MUST TODO:
+TODO:
 
  - Colored pixels on monstes for their terrains.  Use colors from island.
 
@@ -6,19 +6,15 @@ MUST TODO:
  - Seeker: Always choose player when hit
  - Knowledge: Show monster type
 
-
  - Player jump speed affected by movement.
-
 
  - Movement speed shall have a max that you never can reach ... you get closer and close ... but never.  So you can keep rising you level.
  - Maybe randomize the whole game?  Random seed?  After first playthru?
 
+ - Shot damage shall be randomized? ... and gold ... and player dam.  50% - 150%
 
- - Shot damage shall be randomized ... and gold ... and player dam.  50% - 150%
+ - Improve wild mode.
 
- - Investigate: Are monsters also invulnerable for some time?  Should they be?  Does it hinder the effect of fury?
-
- - Make wild mode better.  Your level matters more ... so everything is dangerous again ... maybe add a 1% chance of finding a monster to each lair where it can be ...
 
 ----------------------------------------------------------------------------------------
 
@@ -216,7 +212,7 @@ DONE:
  - Same goes for zones.
  - Generally don't save and load anything that is generated.
 
-  - Monster time
+ - Monster time
  - Make player smaller on overland map ... and make speed and size be independent of screen size
  - Fade to black and back when going from title to game ... might use it later for other screen changes
  - Make build work
@@ -232,27 +228,9 @@ DONE:
  - Copy over rpg stuff
 
 ----------------------------------------------------------------------------------------
-Better monster variaty (climates)
+Better monster variaty (climates idea)
 
  - Climate/temperature: warm, temperate and cold.  Bottom to top.  For more variaty in monster placements ... and more fun hunting for mosnters in WILD mode.
  - Terrain: water (deep & shallow), flat (beach & grass), hilly (grass & forest), mountains (bare & snow)
  - Temperature also goes down when you go up in terrain ?  Maybe? 
  - Rework island gfx ... 
-
----
-
-Autoplay error after clearing last lair.  It just needed to enter the temple of winning.  Sigh.
-
-Autoplay: NO GOAL: no open temple or uncleared lair left
-Game time 0:20:57, 63 s
-Realms open 8 / 9
-Lairs cleared 35 / 35
-Temples entered 9 / 10
-Levels 13 7 20 24 10 44 18, gold 663
-Monsters killed 53
-Deaths 1
-Seed 144990, window 1920 x 929: #144990 in the URL replays it
-Detours 97, taps while zooming 309
-Inputs tap 364, touch 278, drag 277, keys 319
-Errors 0
-Run 1, passed 0: stopped

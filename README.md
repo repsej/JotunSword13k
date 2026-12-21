@@ -1,38 +1,44 @@
 # Jotun Sword 13k
 
+A small action RPG in 13 KB of plain JavaScript: the whole game, with graphics, music and sound, is one zip of at most 13,312 bytes.
+
+**[Play it on itch.io](https://onelifeleft.itch.io/jotunsword)**
+
+<!-- Picture or GIF of the game goes here: ![Jotun Sword](path/to/picture.png) -->
+
 ## Inspiration
 
 A modern 13k tribute to the classic 2008 Flash game "Ginormo Sword" by Babarageo 
 
 Ginormo Sword is still one of the very best games I've ever played on any platform.  
 
-The way it starts out so very deceptively simple ... and then slowly opens up in complexity (and time demand) is just brilliant hypnotic and addictive game design.
+The way it starts out so very deceptively simple ... and then slowly opens up in complexity (and time demand) is just brilliant, hypnotic and addictive game design.
 
 [Try it here](https://archive.org/details/ginormo-sword).
 
 ## My take
 
-A much shorter and simpler game - aiming for about one hour of play for a beginners first run.  
+A much shorter and simpler game - aiming for about two hours of play for a beginner.
 
-With more focus on having fun speed running after the first play thru (stats on the win screen). 
+With more focus on having fun speedrunning after the first play thru (stats on the win screen). 
 
 Controlled with arrow keys, mouse click or touch. Hero is auto attacking in combat.
 
 I've chosen to stick to the Js13kGames game jam rules.  Everything must be zipped down to less than 13k.  I love that format.  
 
-I saw it as a nice challenge to see how much I could fit into 13k.
+I saw it as a nice challenge to see how much I could fit into 13k ... and a concrete project for getting better at using gen AI.
 
 ## Features
 
- - A fun simple action RPG with simple controls
- - Zoomable fractal map of an island with: shores, beaches, green hills, rivers, lakes, forests, mountains and snowy peaks. 
- - A lot of monsters: currently 37 different monsters in 4 levels of difficulty (normal, hard, elite and legendary) = 148 :) 
+ - A fun simple action RPG
+ - About two hours of play for a beginner
+ - Zoomable procedurally generated map of an island, built from fractal noise, with shores, beaches, green hills, rivers, lakes, forests, mountains and snowy peaks. 
+ - 37 different monsters in 4 levels of difficulty (normal, hard, elite and legendary). 148 monsters in all. 
  - Simple 2 bit graphics with palettes for monster variability.  Each palette is 3 colours (0 is transparent).
- - All monsters are "dancing": Most flip horizontally for animation.
- - Generated music per realm.
- - Nice sound effects
- - Particle effects
- - Monster voices
+ - Hand drawn monsters that animate by simple flipping.
+ - Procedurally generated music per realm.
+ - Synthesized sound effects.
+ - Particle effects.
 
 Stats, raised by donating gold at the temples (one temple per stat):
  - Strength (sword damage)
@@ -81,14 +87,51 @@ Pure JS and html.
 
 All build into one file: index.html, with the JS and the tile data inlined, after minify + const inlining + roadroller + zip/advzip.
 
-Claude Code helped me experiment and test out ideas much faster than I could have done alone.
+Build with GNU Make: `npm install` once, then `make dev`.
 
-Build with GNU Make.
+For all used compression tricks see [this](TRICKS.md).
+
+## Made with AI
+
+Getting better at working with AI was one of my main goals for this project. 
+
+Most of the code was written by/together with Claude Code, and it also wrote most of the commit messages.
+
+I decided which ways to go, what the game should be and look like, what tricks to try, and reviewed the code Claude wrote.
+
+At times I felt more like a director than a programmer :)
+
+To ensure a tight product the game was made in the same development sequence that I would have done without AI: 
+ 1) Copy project structure and build files from my old "The Way of the Dodo" game.
+ 1) Get the foundational tech working: The zooming procedurally generated island and the 2 bit palettized sprites.
+ 1) Copy in the ZzFX synth .
+ 1) Make a simple version of the game.
+ 1) While zip is less than 13k:
+    1) Add content: draw monsters, make sounds, invent stats, particle effects, etc.
+    1) Polish and tweak the game.
+    1) Compress the project as much as possible.
+
+Claude Code helped me experiment and test out game play and optimization ideas much faster than I could have done alone.
+
+Examples:
+
+- I got the interesting idea that maybe the sprite graphics could be reused for generating music.  In just two hours we tried out a couple of different ways ... and they all sounded much worse than the nice generative music I already had.  So I could safely scrap that idea.
+
+- When I started applying harder compression tricks, it often broke the game. So I had Claude make a debug-only bot that quickly plays through the packed game (with some cheats enabled). Run it with make zip-autoplay. That build is over 13k, because of the bot.
+
+- I made Claude make debug overlays with monster and lair stats to help me fine tune the overall game.
+
+But I also had to keep Claude Code on a tight leash.  It all too easily makes messy and unmaintainable code.  So I wrote rules for it, reviewed its changes and had it clean up.
+
+Also, I quickly realised that I needed to prevent it from trying to judge how things looks, sounds or plays.  I need to do that :)  
+
+Claude is very fast, but it has very poor taste - and it is totally unaware of it (a bit human in a way?).
+
+The rules it works by are in [CLAUDE.md](CLAUDE.md).
+
+## External code
 
 Only external code used:
 - The nice simple synth ZzFX (from littlejs)
 - A few littlejs helper functions
 - The music player from my old Js13kGames entry "The Way of the Dodo".
-
-For all used compression tricks see [this](TRICKS.md).
-

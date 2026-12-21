@@ -1,7 +1,18 @@
 {
-  "name": "we13d",
+  "name": "jotun-sword-13k",
   "version": "0.1.0",
   "private": true,
+  "description": "A small action RPG in 13 KB of plain JavaScript",
+  "author": "Jesper Rasmussen",
+  "license": "MIT",
+  "homepage": "https://github.com/repsej/rpg#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/repsej/rpg.git"
+  },
+  "bugs": {
+    "url": "https://github.com/repsej/rpg/issues"
+  },
   "devDependencies": {
     "http-server": "^14.1.1",
     "prettier": "^3.10.1",
@@ -11,22 +22,5 @@
   },
   "dependencies": {
     "advzip-bin": "^2.0.0"
-  },
-  "description": "",
-  "directories": {
-    "doc": "docs"
-  },
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/repsej/rpg.git"
-  },
-  "author": "",
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/repsej/rpg/issues"
-  },
-  "homepage": "https://github.com/repsej/rpg#readme"
+  }
 }
