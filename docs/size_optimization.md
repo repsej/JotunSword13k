@@ -14,7 +14,8 @@ ADVANCED mode. Autoplay passes. It needs the tile string hidden behind a call (C
 
 - **One blur for the island's lighting** (no fine blur, peak keeping or valley darkening): about 43 bytes. Softer shading.
 - **Simpler sounds** (measured 2026-12-21): no echo (`delay`) 34, no pitch jump 26, no stereo 25.
-- **Drop the hp × column in `MONSTERS`** and derive it from size or level: about 30 bytes (half of an old measure for two columns; the damage column is already derived from it). Loses per-monster balance.
+- **Round the monsters' speed to 0.1, 0.2 or 0.3 and their health to 0.7, 1 or 1.4:** about 25 bytes and no new code (measured 2026-12-21, with roadroller). Values end up typically 12-20% off, and fast monsters stay fast.
+- **Calculate the monsters' health from their speed** (`0.46 / speed ** 0.4`), so slow ones are tough: about 16 bytes, or 34 with the speeds rounded as above. Loses the per-monster balance.
 - **Fewer digits in tuning constants**, like `0.175` (lair placement) or `0.65`/`0.2` (the island's noisy alpha). A few bytes each, and some values were picked on purpose.
 
 Measured and too small to bother: no domain warp (27, and it makes a new island), flat terrain alpha (23), plain camera easing (19), one fog noise layer (6).
@@ -37,6 +38,24 @@ Measured and too small to bother: no domain warp (27, and it makes a new island)
 - **Mirroring symmetric tiles:** only 5 of 28 tiles are symmetric.
 - **Dropping the duplicate "Sea" in `LAIR_NAMES`:** bigger.
 - **`easeLinear` as `tween`'s default:** no change.
+
+### Monsters from a lucky seed (2026-12-21)
+
+A fun one. It hardly matters if a monster has 37 or 38 hp, so keep its name, level and sprite, and let a seeded random generator roll the rest. Then try as many seeds as possible, and ship the one that lands closest to the hand-made table. The savings are estimated with roadroller, so close to real zip bytes.
+
+| Rolled from the seed | Saves | The catch |
+|---|---|---|
+| health, speed | 47 bytes | see below |
+| + size | 72 | only loosely follows the level |
+| + voice | 92 | random hurt sounds |
+| + palette | 116 | gold demons that aren't gold |
+| + terrain | 145 | sharks on the mountains |
+
+I tried 900 million seeds for health and speed. With the best one a typical value is still 37% off, and 13 of the 37 monsters have a value that is off by more than half: the bat gets half its speed, and the octopus twice.
+
+**Why it can't work:** the generator's seed is 32 bits, and those bits have to steer 74 numbers, less than half a bit each. Getting them all within 20% would take very roughly 2^130 seeds. A longer seed could do it, but would then cost as much as the table. A seed can't hold more information than its own digits.
+
+The good half of the idea is that the exact numbers don't matter. Rounding uses that directly, see "Lossy, only if needed". And where any roll will do, like the island, the lairs and the music, a seed is still the best trick in the game.
 
 ## Already done
 

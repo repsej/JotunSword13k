@@ -153,4 +153,5 @@ Every size trick above changes the code after you've tested it: constants get in
 - **A `rand(from, to)` helper:** about 23 bytes alone, but nothing on top of the Math aliases.
 - **Mirroring symmetric tiles:** only 5 of 28 tiles were symmetric.
 - **Generated monster palettes**, 30–50 bytes: the hand-picked ones look much better.
+- **Monster stats from a lucky seed:** the best of 900 million seeds was still far from the hand-made table. The whole story is in [size_optimization.md](size_optimization.md#monsters-from-a-lucky-seed-2026-12-21).
 - **Tile pixels played as music:** tried, never sounded as good as the generator.
