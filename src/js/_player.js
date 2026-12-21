@@ -106,16 +106,7 @@ class Player extends Creature {
 		super.update(dt);
 		this.time += dt;
 
-		// The flash also keeps the monsters from hurting it while dying
-		if (!this.hp && !this.dying) {
-			this.dying = this.flash = PLAYER_DEATH;
-			this.attackTime = 0; // update stops here while dying, so the swing would keep hitting
-			this.tile = SPRITE_PLAYER;
-			sound_explode.play();
-			engineAdd(new Burst(this, this.pal, 0, PLAYER_BURST_REACH, PLAYER_BURST_HIGH));
-			// For the realm being worked on: the last to open. The win's entry holds the levels instead.
-			if (!this.won) templeLog[templeLog.length - 1][2]++;
-		}
+		if (!this.hp && !this.dying) this.updateDie();
 		if (this.dying) {
 			this.dying = max(0, this.dying - dt);
 			if (!this.dying) {
@@ -128,7 +119,6 @@ class Player extends Creature {
 
 		const zooming = islandZooming();
 		const step = zooming ? 0 : creatureStep(playerStat(STAT_MOVEMENT), dt);
-		const fighting = this.place == PLACE_LAIR;
 		const autoAttack = this.place == PLACE_LAIR && camZoomedToLair() && monstersAlive();
 
 		// A cleared realm's temple opens once the camera is there, so the player sees it. Before the keys and taps: leaving
@@ -136,16 +126,7 @@ class Player extends Creature {
 		if (this.place == PLACE_ZONE && cam.zoom == GRID) templeShow(this.camZone);
 		if (AUTOPLAY) autoplayTick(); // before the keys are read
 		let action = !zooming && engineKeyWasPressed(KEY_SPACE);
-
-		// The keys 1-6 and 8
-		if (DEBUG && engineKeyWasPressed(49)) debugTablesNext();
-		if (DEBUG && engineKeyWasPressed(50)) debugStatsToggle();
-		if (DEBUG && engineKeyWasPressed(51)) debugWin();
-		if (DEBUG && engineKeyWasPressed(52)) debugStatsLog();
-		if (DEBUG && engineKeyWasPressed(53)) debugVoicesToggle();
-		if (DEBUG && engineKeyWasPressed(54)) debugSavesToggle();
-		if (DEBUG && engineKeyWasPressed(56)) debugSave(); // 7 is autoplay
-
+		if (DEBUG) debugKeys();
 		if (engineKeyWasPressed(KEY_M)) musicToggle();
 		const keys = engineKeys;
 		let dx = step * ((keys[KEY_RIGHT] | 0) - (keys[KEY_LEFT] | 0)),
@@ -160,47 +141,17 @@ class Player extends Creature {
 		if (action && autoAttack) this.dir = -this.dir;
 		if (dx || dy) this.target = this.act = 0;
 
-		// Dragging keeps the facing, so you can walk around while hacking at a group of monsters
-		if (zooming) engineClick = engineDrag = 0;
-		const click = engineClick,
-			drag = engineDrag;
-		if (click || drag) {
-			const [cx, cy] = /** @type {number[]} */ (click || drag);
-			const m = EDGE_CLICK * screenShortSide;
-			// Only a click on the edge leaves. A drag keeps it, as a tap jitters a little.
-			const leave =
-				(click || this.leave) && this.place && (cx < m || cy < m || cx > screenWidth - m || cy > screenHeight - m);
-			// A click acts on arrival: enters, or presses at the temple. A drag past half a tile cancels it, as a tap jitters.
-			const act = click
-				? leave || fighting
-					? 0
-					: click
-				: this.act && Math.hypot(cx - this.act[0], cy - this.act[1]) < spriteSize() / 2
-					? this.act
-					: 0;
-			// The feet walk to the click, but not when leaving
-			const lift = leave ? 0 : TILE_SIZE / 2 + (engineTouch ? TOUCH_LIFT : 0);
-			const ty = cy - (lift * spriteSize()) / TILE_SIZE;
-			const target = islandScreenToWorld(cx, ty);
-
-			// The spot clicked, not the lifted target: near the top that's above the realm or the world
-			if (islandZoneRevealed(islandZoneAt(...islandScreenToWorld(cx, cy)))) {
-				this.target = this.mark = target;
-				if (click) this.dir = target[0] < this.x ? -1 : 1;
-				this.leave = leave;
-				this.act = act;
-				this.lift = lift;
-			}
-			engineClick = engineDrag = 0;
-		}
+		if (!zooming && (engineClick || engineDrag)) this.updateClickDrag(engineClick, engineDrag);
+		engineClick = engineDrag = 0;
 
 		if (this.act && !this.target) {
 			action = true;
 			this.act = 0;
 		}
+		// Space, or a tap on arrival: enters what's here, or presses the temple button
 		if (action) {
 			this.mark = 0;
-			if (!fighting && this.attackTime <= 0) this.attack();
+			if (this.place != PLACE_LAIR && this.attackTime <= 0) this.attack();
 			if (this.place == PLACE_OVERWORLD) {
 				this.place = PLACE_ZONE;
 				this.camZone = islandZoneAt(this.x, this.y);
@@ -217,6 +168,7 @@ class Player extends Creature {
 				this.target = 0;
 			}
 		}
+
 		this.attackWait -= dt;
 		// Before the attack: with a lot of Fury a swing is shorter than a frame, and would end before it hits anything
 		this.attackTime -= dt;
@@ -239,15 +191,72 @@ class Player extends Creature {
 		}
 		if (!zooming && engineKeyWasPressed(KEY_ESC)) leave = true;
 
-		if (leave) {
-			if (this.place >= PLACE_LAIR) this.leaveLair();
-			else if (this.place == PLACE_ZONE) {
-				this.place = PLACE_OVERWORLD;
-				islandZoomOut();
-				camSwoosh(sound_leave);
-			}
-		}
+		if (leave) this.updateLeave();
 
+		this.updateWalk(dx, dy);
+
+		// Waits for the camera, so the player sees it. The zoom tween ends exactly on GRID.
+		lairLit = 0;
+		if (this.lair.win && !this.won && !islandZooming()) templeWin();
+		if (!this.place && cam.zoom == 1) islandZonesShow();
+		if (this.place >= PLACE_TEMPLE && camZoomedToLair()) templeButtonsFind();
+		if (this.place == PLACE_ZONE && cam.zoom == GRID) lairsFind();
+
+		this.updateHint();
+	}
+
+	updateDie() {
+		// The flash also keeps the monsters from hurting it while dying
+		this.dying = this.flash = PLAYER_DEATH;
+		this.attackTime = 0; // update stops here while dying, so the swing would keep hitting
+		this.tile = SPRITE_PLAYER;
+		sound_explode.play();
+		engineAdd(new Burst(this, this.pal, 0, PLAYER_BURST_REACH, PLAYER_BURST_HIGH));
+		// For the realm being worked on: the last to open. The win's entry holds the levels instead.
+		if (!this.won) templeLog[templeLog.length - 1][2]++;
+	}
+
+	/** Where to walk, from a click or drag, and what to do on arrival (leave, act) */
+	updateClickDrag(click, drag) {
+		const [cx, cy] = /** @type {number[]} */ (click || drag);
+		const m = EDGE_CLICK * screenShortSide;
+		// Only a click on the edge leaves. A drag keeps it, as a tap jitters a little.
+		const leave =
+			(click || this.leave) && this.place && (cx < m || cy < m || cx > screenWidth - m || cy > screenHeight - m);
+		// A click acts on arrival: enters, or presses at the temple. A drag past half a tile cancels it, as a tap jitters.
+		const act = click
+			? leave || this.place == PLACE_LAIR
+				? 0
+				: click
+			: this.act && Math.hypot(cx - this.act[0], cy - this.act[1]) < spriteSize() / 2
+				? this.act
+				: 0;
+		// The feet walk to the click, but not when leaving
+		const lift = leave ? 0 : TILE_SIZE / 2 + (engineTouch ? TOUCH_LIFT : 0);
+		const ty = cy - (lift * spriteSize()) / TILE_SIZE;
+		const target = islandScreenToWorld(cx, ty);
+
+		// The spot clicked, not the lifted target: near the top that's above the realm or the world
+		if (islandZoneRevealed(islandZoneAt(...islandScreenToWorld(cx, cy)))) {
+			this.target = this.mark = target;
+			// Dragging keeps the facing, so you can walk around while hacking at a group of monsters
+			if (click) this.dir = target[0] < this.x ? -1 : 1;
+			this.leave = leave;
+			this.act = act;
+			this.lift = lift;
+		}
+	}
+
+	updateLeave() {
+		if (this.place >= PLACE_LAIR) this.leaveLair();
+		else if (this.place == PLACE_ZONE) {
+			this.place = PLACE_OVERWORLD;
+			islandZoomOut();
+			camSwoosh(sound_leave);
+		}
+	}
+
+	updateWalk(dx, dy) {
 		const oldX = this.x;
 		const oldY = this.y;
 		// Walking never leaves: only Esc or a click on the screen edge does
@@ -262,18 +271,9 @@ class Player extends Creature {
 		if (free(this.x + dx, this.y)) this.x += dx;
 		if (free(this.x, this.y + dy)) this.y += dy;
 		if (this.x == oldX && this.y == oldY) this.target = 0;
-
-		// Waits for the camera, so the player sees it. The zoom tween ends exactly on GRID.
-		lairLit = 0;
-		if (this.lair.win && !this.won && !islandZooming()) templeWin();
-		if (!this.place && cam.zoom == 1) islandZonesShow();
-		if (this.place >= PLACE_TEMPLE && camZoomedToLair()) templeButtonsFind();
-		if (this.place == PLACE_ZONE && cam.zoom == GRID) lairsFind();
-
-		this.hint();
 	}
 
-	hint() {
+	updateHint() {
 		if (islandZooming()) return;
 		const leave = engineKeyboard ? "Press Esc to leave" : (engineTouch ? "Tap" : "Click") + " screen edge to leave",
 			price = this.place == PLACE_TEMPLE && templePrice(this.lair);

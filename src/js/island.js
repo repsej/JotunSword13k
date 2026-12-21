@@ -157,11 +157,12 @@ function keepPeaks(blurred, original) {
 }
 
 /** Lambert lighting relative to flat ground: positive = lit, negative = shadowed */
-function lightAt(field, i, stride, scale, lx, ly, lz) {
+function lightAt(field, i, stride) {
+	const scale = HEIGHT_EXAGGERATION * SHADE_MAP_RES;
 	let dx = (field[i + 1] - field[i - 1]) * 0.5 * scale;
 	let dy = (field[i + stride] - field[i - stride]) * 0.5 * scale;
-	let lambert = (-dx * lx - dy * ly + lz) / Math.sqrt(dx * dx + dy * dy + 1);
-	return lambert - lz;
+	let lambert = (SUN_Z - (dx + dy) * SUN_XY) / Math.sqrt(dx * dx + dy * dy + 1);
+	return lambert - SUN_Z;
 }
 
 // ---------- terrain ----------
@@ -229,17 +230,11 @@ function buildLightMap() {
 	let fine = blurHeights(heights, w, h, SHADE_BLUR_FINE * R);
 	let coarse = keepPeaks(blurHeights(heights, w, h, SHADE_BLUR_COARSE * R), fine);
 
-	let lx = SUN_XY;
-	let ly = SUN_XY;
-	let lz = SUN_Z;
-
-	let slopeScale = HEIGHT_EXAGGERATION * R;
-
 	let light = new Float32Array(w * h);
 	for (let my = 1; my < h - 1; my++) {
 		for (let mx = 1; mx < w - 1; mx++) {
 			let i = my * w + mx;
-			light[i] = lightAt(coarse, i, w, slopeScale, lx, ly, lz) + (fine[i] - coarse[i]) * VALLEY_DARKEN;
+			light[i] = lightAt(coarse, i, w) + (fine[i] - coarse[i]) * VALLEY_DARKEN;
 		}
 	}
 

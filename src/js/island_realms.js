@@ -35,11 +35,6 @@ function islandZoneRevealed(i) {
 	return i >= 0 && zones[i].revealed;
 }
 
-/** The fog lifts later, when the player sees it on the overview map (islandZonesShow) */
-function islandZoneOpen(i) {
-	zones[i].revealed = 1;
-}
-
 function islandZonesShow() {
 	zones.forEach((z, i) => {
 		if (z.revealed && !z.fade) {
@@ -52,16 +47,11 @@ function islandZonesShow() {
 	});
 }
 
-/** @returns {number} the newly revealed realm, or -1 */
+/** Reveals the next realm. Its fog lifts later, when the player sees it on the overview map (islandZonesShow). */
 function islandClearZone(i) {
-	if (zones[i].cleared) return -1;
 	zones[i].cleared = 1;
-
-	let next = REVEAL_ORDER.find((j) => !zones[j].revealed);
-	if (next === undefined) return -1;
-
-	islandZoneOpen(next);
-	return next;
+	const next = zones[REVEAL_ORDER.find((j) => !zones[j].revealed)];
+	if (next) next.revealed = 1;
 }
 
 function islandZoomToZone(i) {

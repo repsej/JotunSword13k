@@ -146,6 +146,17 @@ if (DEBUG)
 		true
 	);
 
+/** 1-6 and 8. 7 is autoplay, P is in debugPause. */
+function debugKeys() {
+	if (engineKeyWasPressed(49)) debugTablesNext();
+	if (engineKeyWasPressed(50)) debugStatsToggle();
+	if (engineKeyWasPressed(51)) debugWin();
+	if (engineKeyWasPressed(52)) debugStatsLog();
+	if (engineKeyWasPressed(53)) debugVoicesToggle();
+	if (engineKeyWasPressed(54)) debugSavesToggle();
+	if (engineKeyWasPressed(56)) debugSave();
+}
+
 /** Variants, then lairs, monsters, then off */
 function debugTablesNext() {
 	(

@@ -8,12 +8,12 @@ function saveLoad(p) {
 	const s = localStorage[SAVE_KEY];
 	if (s) {
 		const [z, l, place, x, y, camZone, lair, gold, lvl, time, won, log, killed, wild] = JSON.parse(s);
-		p.gold = gold || 0; // older saves have no gold
-		p.time = time || 0;
-		p.won = won || 0;
+		p.gold = gold;
+		p.time = time;
+		p.won = won;
 		p.wild = wild || 0;
-		templeLog = log || [];
-		p.killed = killed || [];
+		templeLog = log;
+		p.killed = killed;
 		Object.assign(p.lvl, lvl); // or fewer stats
 		z.forEach((v, i) => Object.assign(zones[i], { revealed: v & 1, cleared: v >> 1, fade: v & 1, open: v >> 1 }));
 		l.forEach((v, i) => Object.assign(lairs[i], { found: v & 1, cleared: v >> 1 }));

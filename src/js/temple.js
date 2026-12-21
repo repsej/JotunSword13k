@@ -175,8 +175,8 @@ function templeTextDraw(s) {
 		if (t.win) {
 			hudText("You won in " + templeTime(player.won), screenWidth / 2, s * 4, s / 2);
 			hudText("Best time " + templeTime(localStorage[BEST_KEY]), screenWidth / 2, s * 5, s / 2);
-			// From a realm opening to the next opening, the last's to winning. Saves from before the log have nulls for the
-			// realms opened then, and no deaths.
+			// From a realm opening to the next opening, the last's to winning. A realm is missing if the game was closed
+			// after clearing the one before, but before its temple opened. Older saves have no deaths.
 			templeLog.slice(1).forEach((end, i) => {
 				const start = templeLog[i];
 				if (end && start) {

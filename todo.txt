@@ -1,11 +1,6 @@
 TODO:
 
 
-Now check that the md files still match the code.
-
-And, make a thorough code review of the whole project.  Look especially for messy code.  I suspect there is still room for improvement.
-
-
 ---
 
 The repo is ready to go public whenever you are. On GitHub, open the repo's Settings, scroll down to "Danger Zone" and choose "Change visibility".
