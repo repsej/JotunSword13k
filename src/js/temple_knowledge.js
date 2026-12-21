@@ -25,7 +25,7 @@ const KNOWLEDGE = MONSTERS.flatMap((monster, kind) =>
 function templeKnowledgeButtons() {
 	const turn = (step) => {
 		templePage += step;
-		sound_ping.play();
+		sound_ping();
 	};
 	return [
 		[SPRITE_ARROW, -1, templePage > 0, () => turn(-1)],

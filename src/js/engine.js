@@ -39,6 +39,14 @@ function engineRemove(obj) {
 	engineObjects = engineObjects.filter((o) => o != obj);
 }
 
+/** The window's onkeydown once the game starts: until then the title has its own */
+function engineKeyDown(e) {
+	const key = ENGINE_KEYS[e.keyCode] || e.keyCode;
+	// Only arrows: Cmd + arrow goes back or forward in the browser. Other keys stay the browser's (F12, Cmd+R).
+	if (key >= KEY_LEFT && key <= KEY_DOWN) e.preventDefault();
+	engineKeys[key] = engineKeyboard = true;
+}
+
 /** @param {HTMLCanvasElement} canvas */
 function engineInit(canvas) {
 	engineCanvas = canvas;
@@ -46,13 +54,6 @@ function engineInit(canvas) {
 
 	engineResize();
 	onresize = engineResize;
-
-	window.addEventListener("keydown", (e) => {
-		const key = ENGINE_KEYS[e.keyCode] || e.keyCode;
-		// Only arrows: Cmd + arrow goes back or forward in the browser. Other keys stay the browser's (F12, Cmd+R).
-		if (key >= KEY_LEFT && key <= KEY_DOWN) e.preventDefault();
-		engineKeys[key] = engineKeyboard = true;
-	});
 
 	onkeyup = (e) => (engineKeys[ENGINE_KEYS[e.keyCode] || e.keyCode] = false);
 	window.onblur = () => (engineKeys = {}); // no keyup comes while another window has focus

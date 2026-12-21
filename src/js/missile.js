@@ -57,7 +57,7 @@ class Missile extends Creature {
 		this.y += this.vy * step;
 		const hit = monsterHurtsPlayer(this);
 		if (hit) {
-			sound_explode.play();
+			sound_explode();
 			burstDeath(this);
 			engineAdd(new Burst(player, player.pal, MISSILE_BURST, MISSILE_BURST_REACH, MISSILE_BURST_REACH));
 		}

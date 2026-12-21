@@ -52,7 +52,7 @@ let autoplayStatus = "";
 /** @type {string[]} shown when it's done */
 let autoplayReport = [];
 let autoplaySeed = 0;
-/** @type {RandomGenerator} */
+/** @type {typeof rand} */
 let autoplayRng;
 let autoplayRollTime = 0;
 let autoplayInput = 0; // in AUTOPLAY_INPUTS
@@ -84,13 +84,14 @@ function autoplayListen() {
 
 function autoplayStart() {
 	if (autoplayOn || engineBgFunction != titleDraw) return;
-	onkeydown = engineCanvas.onpointerup = null;
+	engineCanvas.onpointerup = null;
+	onkeydown = engineKeyDown;
 	delete localStorage[SAVE_KEY];
 	autoplayBest = localStorage[BEST_KEY];
 	autoplayOn = 1;
 	autoplaySpeed = location.search == "?fast" ? AUTOPLAY_SPEED_FAST : AUTOPLAY_SPEED;
 	autoplaySeed = +location.hash.slice(1) || (1 + random() * 1e6) | 0;
-	autoplayRng = new RandomGenerator(autoplaySeed);
+	autoplayRng = randomGenerator(autoplaySeed);
 	seedRandom(autoplaySeed);
 	location.hash = "" + autoplaySeed; // so a reload replays it
 	sessionStorage[AUTOPLAY_LOOP_KEY] ||= "0 0";
@@ -106,7 +107,7 @@ function autoplayStart() {
 function autoplayTakeOver() {
 	autoplayOn = autoplayDeaths = autoplayOneHit = 1;
 	autoplayBest = localStorage[BEST_KEY];
-	autoplayRng = new RandomGenerator(Date.now());
+	autoplayRng = randomGenerator(Date.now());
 	autoplayStartMs = performance.now();
 	autoplayReport = [];
 }
@@ -202,15 +203,15 @@ function autoplayRoll() {
 	if (player.time < autoplayRollTime) return;
 	autoplayRollTime = player.time + AUTOPLAY_ROLL;
 	const rng = autoplayRng;
-	autoplayInputCounts[(autoplayInput = rng.int(4))]++;
+	autoplayInputCounts[(autoplayInput = randInt(rng, 4))]++;
 	engineTouch = autoplayInput == 1;
 	engineKeyboard = autoplayInput == 3;
 	const jitter = AUTOPLAY_JITTER * autoplayRandomness();
-	autoplayJitter = [rng.float(-1, 1) * jitter, rng.float(-1, 1) * jitter];
-	autoplayEdge = rng.float() < autoplayRandomness() ? rng.int(4) : -1;
+	autoplayJitter = [rng(-1, 1) * jitter, rng(-1, 1) * jitter];
+	autoplayEdge = rng() < autoplayRandomness() ? randInt(rng, 4) : -1;
 	// Not in the Temple of Victory: a tap on its altar after the first would restart the game
-	if (!autoplayDetour && !player.lair.win && rng.float() < AUTOPLAY_DETOUR * autoplayRandomness()) {
-		autoplayDetour = [rng.float(screenWidth), rng.float(screenHeight)];
+	if (!autoplayDetour && !player.lair.win && rng() < AUTOPLAY_DETOUR * autoplayRandomness()) {
+		autoplayDetour = [rng(screenWidth), rng(screenHeight)];
 		autoplayDetourEnd = player.time + AUTOPLAY_DETOUR_TIME;
 		autoplayDetours++;
 	}
@@ -248,8 +249,8 @@ function autoplayTick() {
 	autoplayRoll();
 	if (islandZooming()) {
 		// The player ignores taps while zooming
-		if (autoplayRng.float() < AUTOPLAY_ZOOM_TAP * autoplayRandomness()) {
-			engineClick = [autoplayRng.float(screenWidth), autoplayRng.float(screenHeight)];
+		if (autoplayRng() < AUTOPLAY_ZOOM_TAP * autoplayRandomness()) {
+			engineClick = [autoplayRng(screenWidth), autoplayRng(screenHeight)];
 			autoplayZoomTaps++;
 		}
 		return;

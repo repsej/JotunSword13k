@@ -34,11 +34,11 @@ function musicNote(d) {
 }
 
 function createMusic(level) {
-	const rng = new RandomGenerator(117234 + (level + 1) * 9999);
-	const pick = (a) => a[rng.int(a.length)];
+	const rng = randomGenerator(117234 + (level + 1) * 9999);
+	const pick = (a) => a[randInt(rng, a.length)];
 
 	const intensity = Math.ceil(level / 3); // 0 overworld, 1-3
-	musicTempo = 3 + intensity * 0.6 + rng.float(0, 0.6); // eighth notes per second
+	musicTempo = 3 + intensity * 0.6 + rng(0, 0.6); // eighth notes per second
 	// The overworld is in A. Realms in A, D or E, so coming back to the overworld feels like coming home.
 	const key = level ? pick([0, 5, -5]) : 0;
 	const rhythm = pick(MUSIC_RHYTHMS);
@@ -47,11 +47,11 @@ function createMusic(level) {
 
 	// Flute, lyre or fiddle
 	const lead = instrumentParameters[1].slice();
-	lead[6] = rng.int(3);
+	lead[6] = randInt(rng, 3);
 	lead[3] = lead[6] == 1 ? 0.002 : 0.04;
 	const drone = instrumentParameters[0].slice();
 	drone[4] = bar / musicTempo;
-	instrumentList = [new Sound(drone), new Sound(lead), new Sound(instrumentParameters[2])];
+	instrumentList = [newSound(drone), newSound(lead), newSound(instrumentParameters[2])];
 
 	// One bar, in scale degrees from its first note
 	let step = 0;
@@ -90,7 +90,7 @@ function createMusic(level) {
 		droneRoot.push(pos ? undefined : key + musicNote(root));
 		droneFifth.push(pos ? undefined : key + musicNote(root + 4));
 		drum.push(
-			(intensity && !pos) || (intensity > 1 && !(pos % beat)) || (intensity > 2 && rng.float() < 0.3) ? 0 : undefined
+			(intensity && !pos) || (intensity > 1 && !(pos % beat)) || (intensity > 2 && rng() < 0.3) ? 0 : undefined
 		);
 	});
 
@@ -147,7 +147,7 @@ function musicUpdate() {
 		let semitone = pat[(beat % (pat.length - 2)) + 2];
 
 		if (semitone != undefined) {
-			instrument.playNotePure(semitone, pan, musicFighting ? MUSIC_FIGHT_VOLUME : MUSIC_VOLUME, when);
+			instrument(semitone, pan, musicFighting ? MUSIC_FIGHT_VOLUME : MUSIC_VOLUME, when);
 		}
 	}
 }

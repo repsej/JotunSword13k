@@ -181,7 +181,7 @@ function debugVariantsToggle() {
 		undefined,
 		undefined,
 		(row) => {
-			monsterVoice(row[2].kind).playNotePure(0, 0, 1);
+			monsterVoice(row[2].kind)(0, 0, 1);
 		}
 	);
 }
@@ -257,7 +257,7 @@ function debugMonstersToggle() {
 		(row) => DEBUG_VERSION_COLORS[row[3].v],
 		undefined,
 		(row) => {
-			monsterVoice(row[0].kind).playNotePure(-MONSTER_VOICE_DOWN * row[3].v, 0, 1);
+			monsterVoice(row[0].kind)(-MONSTER_VOICE_DOWN * row[3].v, 0, 1);
 		}
 	);
 }
@@ -320,7 +320,7 @@ function debugLairsToggle() {
 				}),
 		0,
 		(row) => (row[11].v ? "#666" : "#000"),
-		["Pick again", () => lairs.forEach((l) => !l.temple && lairPick(l, new RandomGenerator(random() * 1e9)))]
+		["Pick again", () => lairs.forEach((l) => !l.temple && lairPick(l, randomGenerator(random() * 1e9)))]
 	);
 }
 
@@ -453,7 +453,7 @@ function debugSavesToggle() {
 
 // ---------- monster voice editor ----------
 
-// The ZzFX parameters: name, slider min, max, step, default. Index 1 is the Sound class's pitch randomness.
+// The ZzFX parameters: name, slider min, max, step, default. Index 1 is newSound's pitch randomness.
 const DEBUG_ZZFX = [
 	["volume", 0, 3, 0.05, 1],
 	["randomness", 0, 1, 0.01, 0],
@@ -500,7 +500,7 @@ function debugVoicesToggle() {
 			[...div.querySelectorAll("input[type=number]")]
 				.map((el) => /** @type {HTMLInputElement} */ (el))
 				.map((el) => +el.value),
-		play = () => new Sound(values()).playNotePure(0, 0, 1),
+		play = () => newSound(values())(0, 0, 1),
 		draw = () => {
 			const p = DEBUG_ZZFX.map(([, , , , def], i) => MONSTER_VOICES[voice][i] ?? def);
 			div.innerHTML =
@@ -548,7 +548,7 @@ function debugVoicesToggle() {
 	div.onclick = (e) => {
 		const { play: playIt, kind, version } = /** @type {HTMLElement} */ (e.target).dataset;
 		if (playIt) play();
-		if (kind) monsterVoice(+kind).playNotePure(-MONSTER_VOICE_DOWN * +version, 0, 1);
+		if (kind) monsterVoice(+kind)(-MONSTER_VOICE_DOWN * +version, 0, 1);
 	};
 	draw();
 	document.body.append(div);

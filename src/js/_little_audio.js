@@ -1,6 +1,5 @@
 ///////////////////////////////////////////////////////////////////////////////
 // Audio, trimmed down from the LittleJS audio system: ZzFX sounds and the music notes.
-// Uglify never drops unused class methods, so only what the game calls is kept.
 
 /** Volume scale applied to all sound and music */
 const soundVolume = 0.3;
@@ -8,64 +7,42 @@ const soundVolume = 0.3;
 /** @type {AudioContext} */
 const audioContext = new AudioContext();
 
-/** Master gain node all audio passes through */
-const audioGainNode = audioContext.createGain();
-audioGainNode.connect(audioContext.destination);
-audioGainNode.gain.value = soundVolume;
-
-/** A ZzFX sound, generated once for fast playback */
-class Sound {
-	/** @param {Array} zzfxSound ZzFX parameters, ex. [.5,.5]. Index 1 is the pitch randomness. */
-	constructor(zzfxSound) {
-		// Our zzfxG has shapes 0-3 only
-		if (DEBUG && zzfxSound[6] > 3) console.error("shape > 3", zzfxSound);
-		this.randomness = zzfxSound[1] || 0;
-		this.samples = zzfxG(...zzfxSound);
-	}
-
-	/** Plays the sound, with its pitch randomized a little */
-	play() {
-		playSamples(this.samples, 1, 1 + this.randomness * rand(-1, 1));
-	}
-
-	// JRA: music notes. `when` = audioContext time to start at (for exact music timing), undefined = now
-	playNotePure(semitoneOffset, pan, vol, when) {
-		playSamples(this.samples, vol, 2 ** (semitoneOffset / 12), pan, when);
-	}
-}
-
 // Audio was suspended when the last sound was played: lets the first suspended sound play when audio resumes
 let audioSuspended = false;
 
 /**
- * Plays audio samples
- * @param {number[]} samples mono
- * @param {number} volume
- * @param {number} rate playback rate
- * @param {number} [pan] stereo pan, -1 to 1
- * @param {number} [when] audioContext time to start at, undefined = now
+ * A ZzFX sound, generated once for fast playback. Returns the function that plays it.
+ * @param {Array} zzfxSound ZzFX parameters, ex. [.5,.5]. Index 1 is the pitch randomness.
  */
-function playSamples(samples, volume, rate, pan, when) {
-	// Prevent sounds from building up if they can't be played
-	const audioWasSuspended = audioSuspended;
-	if ((audioSuspended = audioContext.state != "running")) {
-		audioContext.resume(); // fix stalled audio
-		if (audioWasSuspended) return;
-	}
+function newSound(zzfxSound) {
+	// Our zzfxG has shapes 0-3 only
+	if (DEBUG && zzfxSound[6] > 3) console.error("shape > 3", zzfxSound);
+	const samples = zzfxG(...zzfxSound);
 
-	const buffer = audioContext.createBuffer(1, samples.length, zzfxR),
-		source = audioContext.createBufferSource();
-	buffer.getChannelData(0).set(samples);
-	source.buffer = buffer;
-	source.playbackRate.value = rate;
+	/**
+	 * semitone: up from the sound's own pitch, random around it if undefined. pan: stereo, -1 to 1.
+	 * when: audioContext time to start at, undefined = now.
+	 */
+	return (semitone = 12 * Math.log2(1 + (zzfxSound[1] || 0) * rand(-1, 1)), pan = 0, volume = 1, when = 0) => {
+		// Prevent sounds from building up if they can't be played
+		const wasSuspended = audioSuspended;
+		audioSuspended = audioContext.state != "running";
+		if (audioSuspended) {
+			audioContext.resume(); // fix stalled audio
+			if (wasSuspended) return;
+		}
 
-	const gainNode = audioContext.createGain();
-	gainNode.gain.value = volume;
-	gainNode.connect(audioGainNode);
-
-	// An undefined pan is the default, 0
-	source.connect(new StereoPannerNode(audioContext, { pan })).connect(gainNode);
-	source.start(when);
+		const buffer = audioContext.createBuffer(1, samples.length, zzfxR),
+			source = audioContext.createBufferSource(),
+			gainNode = audioContext.createGain();
+		buffer.getChannelData(0).set(samples);
+		source.buffer = buffer;
+		source.playbackRate.value = 2 ** (semitone / 12);
+		gainNode.gain.value = volume * soundVolume;
+		gainNode.connect(audioContext.destination);
+		source.connect(new StereoPannerNode(audioContext, { pan })).connect(gainNode);
+		source.start(when);
+	};
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -78,7 +55,7 @@ const zzfxR = 44100;
 
 /** Generate samples for a ZzFX sound
  *  @param {Number}  [volume] - Volume scale (percent)
- *  @param {Number}  [randomness] - Unused in this fuction, handled by Sound class
+ *  @param {Number}  [randomness] - Unused in this fuction, handled by newSound
  *  @param {Number}  [frequency] - Frequency of sound (Hz)
  *  @param {Number}  [attack] - Attack time, how fast sound starts (seconds)
  *  @param {Number}  [sustain] - Sustain time, how long sound holds (seconds)
@@ -110,7 +87,7 @@ function zzfxG
     bitCrush = 0, delay = 0, sustainVolume = 1, decay = 0, tremolo = 0, filter = 0
 )
 {
-    // LJS Note: ZZFX modded so randomness is handled by Sound class
+    // LJS Note: ZZFX modded so randomness is handled by newSound
 
     // init parameters
     let PI2 = PI*2, sampleRate = zzfxR,

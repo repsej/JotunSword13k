@@ -1,7 +1,7 @@
 /** @format */
 
 const easeLinear = (t) => t;
-const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+const easeInOut = (t) => t * t * (3 - 2 * t);
 
 let tweens = [];
 

@@ -14,10 +14,10 @@ const ZONE_LINE_DARK = 0.25; // on the overview map, fading out zooming in: pixe
  * fade: 0 fog, 1 visible. open: its temple has been shown open.
  * @type {{revealed: number, cleared: number, fade: number, open: number}[]}
  */
-let zones = [];
-for (let i = 0; i < GRID * GRID; i++) zones.push({ revealed: 0, cleared: 0, fade: 0, open: 0 });
-zones[START_ZONE].revealed = 1;
-zones[START_ZONE].fade = 1;
+let zones = REVEAL_ORDER.map((_, zone) => {
+	const start = +(zone == START_ZONE);
+	return { revealed: start, cleared: 0, fade: start, open: 0 };
+});
 
 /** -1 outside the world */
 function islandZoneAt(x, y) {
@@ -39,7 +39,7 @@ function islandZonesShow() {
 	zones.forEach((z, i) => {
 		if (z.revealed && !z.fade) {
 			tween(z, "fade", 0, 1, ZONE_FADE_MS, easeInOut);
-			sound_appear.play();
+			sound_appear();
 			const w = widthInPixels / GRID,
 				h = heightInPixels / GRID;
 			engineAdd(new Sparkle((i % GRID) * w, floor(i / GRID) * h, w, h, ZONE_FADE_MS / 1000));

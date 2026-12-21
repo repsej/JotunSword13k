@@ -9,7 +9,7 @@ Known cross-browser issues that aren't fixed yet. Unless noted, none of them hav
 Tested by a tester on an iPhone 13, through itch.io.
 
 - **Taps didn't reach the window as clicks,** so the game was stuck on the title screen. iOS Safari doesn't send taps on non-clickable elements up to `window` as clicks. Fixed by listening on the canvas (`canvas.onclick`, [title.js](../src/js/title.js)).
-- **A long press offered "Select All".** Fixed with `-webkit-user-select:none` on the canvas ([index_prod.html](../src/html/index_prod.html)), about 35 bytes. `-webkit-touch-callout:none` wasn't needed. If a later iOS shows the callout, adding it costs about nothing.
+- **A long press offered "Select All".** Fixed with `-webkit-user-select:none` on the page's body ([index_prod.html](../src/html/index_prod.html)), about 35 bytes. `-webkit-touch-callout:none` wasn't needed. If a later iOS shows the callout, adding it costs about nothing.
 
 ## Not the game's: Safari loses the save on itch.io
 
@@ -30,6 +30,6 @@ Seen on an iPhone 13 and on a Mac. On itch.io the game runs in a frame from anot
 
 - Audio unlocks on the first click/key, and `playSamples` resumes a suspended context (e.g. after an iPhone call).
 - Movement uses `dt` with a cap, so 120/144 Hz screens and slow frames are fine.
-- `touch-action:none` on the canvas stops scrolling, pinch zoom and pull-to-refresh. Pointer events cover mouse, touch and pen.
+- `touch-action:none` on the page's body stops scrolling, pinch zoom and pull-to-refresh. Pointer events cover mouse, touch and pen.
 - The save uses `visibilitychange`, which fires reliably on phones, also when the page closes.
 - `resize` fires on rotation and when the phone's address bar shows or hides.

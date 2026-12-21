@@ -45,14 +45,15 @@ function titleStart() {
 	canvas.onpointerup = onkeydown = () => {
 		audioContext.resume();
 		musicInit(0);
-		sound_ping.play();
+		sound_ping();
 		titleText = "Click to play";
 
 		canvas.onpointerup = onkeydown = (/** @type {any} */ e) => {
 			if (e.keyCode == KEY_M) return musicToggle();
-			canvas.onpointerup = onkeydown = null;
+			canvas.onpointerup = null;
+			onkeydown = engineKeyDown;
 			fadeScreen(gameStart);
-			sound_ping.play();
+			sound_ping();
 			tween(titleAnim, "boom", 0, 5, 500, easeInOut);
 		};
 	};
@@ -63,15 +64,8 @@ function titleDraw() {
 	const t = engineLast / 1000;
 
 	// Drawn faintly over the last frame without clearing, so it blends into soft trails
-	const img = islandPixels();
-	for (let py = 0; py < img.height; py++)
-		for (let px = 0; px < img.width; px++) {
-			const i = (py * img.width + px) * 4;
-			img.data.set(fogColor(px + t, py - t / 2), i);
-			img.data[i + 3] = 255;
-		}
 	engineCtx.globalAlpha = 0.1;
-	drawPixels(img);
+	drawPixels((x, y) => fogColor(x + t, y - t / 2));
 	engineCtx.globalAlpha = 1;
 
 	const s = floor(min(screenWidth / 40, screenHeight / 30));

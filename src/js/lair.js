@@ -52,7 +52,7 @@ let lairIn;
 function lairsCreate() {
 	islandPrepare(); // lairBand needs the island size
 	for (let zone = 0; zone < GRID * GRID; zone++) {
-		const rng = new RandomGenerator(seed + zone * 9999);
+		const rng = randomGenerator(seed + zone * 9999);
 		// One per quarter, away from the edges so the zoomed in view stays inside the realm
 		const step = REVEAL_ORDER.indexOf(zone);
 		for (let q = 0; q < 4; q++) {
@@ -63,8 +63,8 @@ function lairsCreate() {
 			for (let t = LAIR_TRIES, best = -1; t-- && best < 3;) {
 				/** @type {Lair} */
 				const c = {
-					x: ((zone % GRID) + (q % 2) / 2 + 0.175 + rng.float(0.15)) / GRID,
-					y: (floor(zone / GRID) + (q >> 1) / 2 + 0.175 + rng.float(0.15)) / GRID,
+					x: ((zone % GRID) + (q % 2) / 2 + 0.175 + rng(0.15)) / GRID,
+					y: (floor(zone / GRID) + (q >> 1) / 2 + 0.175 + rng(0.15)) / GRID,
 					zone,
 					found: step ? 0 : 1,
 					cleared: 0,
@@ -83,9 +83,7 @@ function lairsCreate() {
 				// None in the first realm: it makes a lair harder
 				const noShoot = q == zone % 4 && zone != START_ZONE;
 
-				l.level = Math.round(
-					LAIR_LEVELS[step] * (1 + rng.float(LAIR_LEVEL_SPREAD)) * (noShoot ? LAIR_NO_SHOOT_LEVEL : 1)
-				);
+				l.level = Math.round(LAIR_LEVELS[step] * (1 + rng(LAIR_LEVEL_SPREAD)) * (noShoot ? LAIR_NO_SHOOT_LEVEL : 1));
 
 				// From its place, not rng, so the lairs after it stay where they were
 				l.shooters = noShoot ? 0 : 1 + (Math.round(l.x * 1e4) % LAIR_SHOOTERS);
@@ -104,7 +102,7 @@ function lairsCreate() {
  * A lair without shooters gets no kinds that shoot, nor legendary levels (they shoot too).
  */
 function lairsChoose() {
-	const rng = new RandomGenerator(seed + LAIR_SEED),
+	const rng = randomGenerator(seed + LAIR_SEED),
 		placed = MONSTERS.map(() => 0);
 	for (const l of lairs.filter((l) => !l.temple)) {
 		const terrain = TERRAIN_BITS.at(lairBand(l)),
@@ -115,11 +113,11 @@ function lairsChoose() {
 				terrains = monster[MONSTER_COL_TERRAINS],
 				top = min(l.level, startLevel * (l.shooters ? MONSTER_TOP : MONSTER_VERSIONS[3]) - 1);
 			if (terrains & terrain && startLevel <= l.level && top >= low && (l.shooters || !monsterShoots(kind, 0)))
-				fits.push([kind, max(startLevel, low), top, placed[kind] * 2 + +(terrains != terrain) + rng.float()]);
+				fits.push([kind, max(startLevel, low), top, placed[kind] * 2 + +(terrains != terrain) + rng()]);
 		});
 		l.choices = fits
 			.sort((a, b) => a[3] - b[3])
-			.slice(0, LAIR_KINDS_MIN + rng.int(LAIR_KINDS_MAX - LAIR_KINDS_MIN + 1));
+			.slice(0, LAIR_KINDS_MIN + randInt(rng, LAIR_KINDS_MAX - LAIR_KINDS_MIN + 1));
 		for (const [kind] of l.choices) placed[kind] = 1;
 		// For the shot sign: it may want shooters, but have none to pick
 		if (
@@ -128,7 +126,7 @@ function lairsChoose() {
 			)
 		)
 			l.shooters = 0;
-		if (DEBUG) lairPick(l, new RandomGenerator(random() * 1e9)); // for the lairs table, the game picks on entering
+		if (DEBUG) lairPick(l, randomGenerator(random() * 1e9)); // for the lairs table, the game picks on entering
 	}
 	if (DEBUG)
 		placed.forEach((found, kind) => {
@@ -142,15 +140,15 @@ function lairsChoose() {
  * below legendary if they must, so they fit. The level decides the version. At most one legendary.
  * A group is one kind of monster, its leader at twice the level. A shooting group stops at the shooters wanted.
  * @param {Lair} l
- * @param {Pick<RandomGenerator, "float" | "int">} rng
+ * @param {typeof rand} rng
  * @param {number} [level] sets the budget
  */
 function lairPick(l, rng, level = l.level) {
-	const pick = (list) => list[rng.int(list.length)],
+	const pick = (list) => list[randInt(rng, list.length)],
 		shooting = l.choices.filter(([kind]) => monsterShoots(kind, 0)),
 		melee = l.choices.filter(([kind]) => !monsterShoots(kind, 0)),
 		monsters = [];
-	let group = rng.float() < LAIR_GROUP && pick(l.shooters && shooting.length ? shooting : l.choices),
+	let group = rng() < LAIR_GROUP && pick(l.shooters && shooting.length ? shooting : l.choices),
 		budget = LAIR_BUDGET * (level + 1),
 		legendary = 0,
 		shooters = 0;
@@ -162,7 +160,7 @@ function lairPick(l, rng, level = l.level) {
 			belowLegendary = startLevel * MONSTER_VERSIONS[3] - 1,
 			lowest = min(low, belowLegendary),
 			highest = legendary ? min(high, belowLegendary) : high;
-		let level = lowest + rng.int(highest - lowest + 1);
+		let level = lowest + randInt(rng, highest - lowest + 1);
 		if (group && !monsters.length) level = min(2 * level, highest);
 		level = min(level, budget);
 		if (level < startLevel) break;
@@ -221,7 +219,7 @@ function lairsFind() {
 		if (d < LAIR_FIND) {
 			over = l;
 			if (!l.found) {
-				sound_appear.play();
+				sound_appear();
 				sparkleLair(l);
 			}
 			l.found = 1;
@@ -246,8 +244,6 @@ function lairSpot(l, left = -0.35) {
 
 /** New monsters for a visit */
 function lairFill(l) {
-	// Not RandomGenerator: it favours low numbers, so the shuffle would rarely pick the first kinds, e.g. skeletons
-	const rng = { float: random, int: (n) => floor(random() * n) };
 	// Wild mode, after winning: the same kinds, so the player knows where to look, but in every version
 	if (player.won) {
 		l.shooters = LAIR_SHOOTERS;
@@ -256,7 +252,8 @@ function lairFill(l) {
 			return [kind, startLevel, startLevel * MONSTER_TOP - 1];
 		});
 	}
-	lairPick(l, rng, player.won ? LAIR_WILD_BUDGET : l.level);
+	// Not a randomGenerator: it favours low numbers, so the shuffle would rarely pick the first kinds, e.g. skeletons
+	lairPick(l, rand, player.won ? LAIR_WILD_BUDGET : l.level);
 	// Scaled after the pick, so every version can still be found
 	const picked = l.monsters.reduce((sum, monster) => sum + monster[2], 0),
 		scale = player.won

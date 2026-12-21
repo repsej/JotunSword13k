@@ -21,6 +21,8 @@ const SHADE_BLUR_COARSE = 3;
 const VALLEY_DARKEN = 1.5;
 const WATER_SHADE = 0.3;
 const SHADE_MAP_RES = 2; // samples per world pixel: sharper when zoomed in, slower start
+// Samples around the map, more than (SHADE_BLUR_COARSE + 1) * SHADE_MAP_RES: blurring and lighting are wrong at the edges
+const LIGHT_MAP_MARGIN = 10;
 
 // ---------- island shape ----------
 const ISLAND_SQUARENESS = 50; // 2 = round
@@ -40,22 +42,18 @@ function hash(x, y) {
 	return h - floor(h);
 }
 
+/** valueAt's values at the four whole points around (x, y), blended */
+function blend(valueAt, x, y, ease) {
+	const xi = floor(x),
+		yi = floor(y),
+		u = ease(x - xi),
+		v = ease(y - yi),
+		row = (y) => valueAt(xi, y) * (1 - u) + valueAt(xi + 1, y) * u;
+	return row(yi) * (1 - v) + row(yi + 1) * v;
+}
+
 function smoothNoise(x, y) {
-	let xi = floor(x);
-	let yi = floor(y);
-
-	let xf = x - xi;
-	let yf = y - yi;
-
-	let a = hash(xi, yi);
-	let b = hash(xi + 1, yi);
-	let c = hash(xi, yi + 1);
-	let d = hash(xi + 1, yi + 1);
-
-	let u = xf * xf * (3 - 2 * xf);
-	let v = yf * yf * (3 - 2 * yf);
-
-	return a * (1 - u) * (1 - v) + b * u * (1 - v) + c * (1 - u) * v + d * u * v;
+	return blend(hash, x, y, easeInOut);
 }
 
 function fbm(x, y) {
@@ -113,47 +111,15 @@ function convertToColor(h) {
 
 // ---------- blur ----------
 
-/**
- * Separable box blur, edges clamped
- * @param {Float32Array} src
- * @param {number} w
- * @param {number} h
- * @param {number} r
- * @returns {Float32Array}
- */
-function blurHeights(src, w, h, r) {
-	let a = new Float32Array(src.length);
-	let b = new Float32Array(src.length);
-	let n = 2 * r + 1;
-
-	for (let y = 0; y < h; y++) {
-		let row = y * w;
-		for (let x = 0; x < w; x++) {
+/** Box blur, first along the rows, then the columns. Wrong within r of the edges, see LIGHT_MAP_MARGIN. */
+function blurHeights(heights, w, r) {
+	for (const stride of [1, w])
+		heights = heights.map((_, i) => {
 			let sum = 0;
-			for (let k = -r; k <= r; k++) sum += src[row + min(w - 1, max(0, x + k))];
-			b[row + x] = sum / n;
-		}
-	}
-	for (let y = 0; y < h; y++) {
-		for (let x = 0; x < w; x++) {
-			let sum = 0;
-			for (let k = -r; k <= r; k++) sum += b[min(h - 1, max(0, y + k)) * w + x];
-			a[y * w + x] = sum / n;
-		}
-	}
-
-	return a;
-}
-
-/**
- * So only valleys and slopes get smoothed
- * @param {Float32Array} blurred modified in place
- * @param {Float32Array} original
- * @returns {Float32Array}
- */
-function keepPeaks(blurred, original) {
-	for (let i = 0; i < blurred.length; i++) blurred[i] = max(blurred[i], original[i]);
-	return blurred;
+			for (let k = -r; k <= r; k++) sum += heights[i + k * stride];
+			return sum / (2 * r + 1);
+		});
+	return heights;
 }
 
 /** Lambert lighting relative to flat ground: positive = lit, negative = shadowed */
@@ -202,64 +168,34 @@ function terrainHeight(x, y, area) {
 let lightMap = null;
 let heightMap = null;
 let lightMapKey = "";
-let lightMapW, lightMapH, lightMapMargin;
+let lightMapW;
 
 function lightMapSettingsKey() {
 	return [screenWidth, screenHeight, seed].join(); // after tweaking a setting from the console, call buildLightMap()
 }
 
 function buildLightMap() {
-	const R = SHADE_MAP_RES;
-	const M = (SHADE_BLUR_COARSE + 2) * R; // so blurs are correct at the edges
+	const w = Math.ceil(widthInPixels * SHADE_MAP_RES) + 2 * LIGHT_MAP_MARGIN,
+		h = Math.ceil(heightInPixels * SHADE_MAP_RES) + 2 * LIGHT_MAP_MARGIN,
+		toWorld = (sample) => (sample - LIGHT_MAP_MARGIN) / SHADE_MAP_RES;
 
-	let w = Math.ceil(widthInPixels * R) + 2 * M;
-	let h = Math.ceil(heightInPixels * R) + 2 * M;
+	heightMap = new Float32Array(w * h).map((_, i) => terrainHeight(toWorld(i % w), toWorld(floor(i / w))));
 
-	let waterLevel = terrainThresholds[1];
-	heightMap = new Float32Array(w * h);
-	let heights = new Float32Array(w * h);
-
-	for (let my = 0; my < h; my++) {
-		for (let mx = 0; mx < w; mx++) {
-			let th = (heightMap[my * w + mx] = terrainHeight((mx - M) / R, (my - M) / R));
-			heights[my * w + mx] = max(th, waterLevel);
-		}
-	}
-
-	// The coarse blur keeps the peaks of the fine one, not of the raw heights, which are noisy
-	let fine = blurHeights(heights, w, h, SHADE_BLUR_FINE * R);
-	let coarse = keepPeaks(blurHeights(heights, w, h, SHADE_BLUR_COARSE * R), fine);
-
-	let light = new Float32Array(w * h);
-	for (let my = 1; my < h - 1; my++) {
-		for (let mx = 1; mx < w - 1; mx++) {
-			let i = my * w + mx;
-			light[i] = lightAt(coarse, i, w) + (fine[i] - coarse[i]) * VALLEY_DARKEN;
-		}
-	}
-
-	lightMap = light;
+	const heights = heightMap.map((height) => max(height, terrainThresholds[1])),
+		fine = blurHeights(heights, w, SHADE_BLUR_FINE * SHADE_MAP_RES),
+		// Keeps the peaks, so only valleys and slopes get smoothed. Those of the fine blur, as the raw heights are noisy.
+		coarse = blurHeights(heights, w, SHADE_BLUR_COARSE * SHADE_MAP_RES).map((height, i) => max(height, fine[i]));
+	lightMap = coarse.map((height, i) => lightAt(coarse, i, w) + (fine[i] - height) * VALLEY_DARKEN);
 	lightMapW = w;
-	lightMapH = h;
-	lightMapMargin = M;
 }
 
-/** Bilinear, 0 outside the map */
 function sampleMap(map, x, y) {
-	let fx = x * SHADE_MAP_RES + lightMapMargin;
-	let fy = y * SHADE_MAP_RES + lightMapMargin;
-
-	let x0 = floor(fx);
-	let y0 = floor(fy);
-	if (x0 < 0 || y0 < 0 || x0 >= lightMapW - 1 || y0 >= lightMapH - 1) return 0;
-
-	let tx = fx - x0;
-	let ty = fy - y0;
-	let i = y0 * lightMapW + x0;
-
-	let top = map[i] * (1 - tx) + map[i + 1] * tx;
-	let bottom = map[i + lightMapW] * (1 - tx) + map[i + lightMapW + 1] * tx;
-	return top * (1 - ty) + bottom * ty;
+	return blend(
+		(x, y) => map[y * lightMapW + x],
+		x * SHADE_MAP_RES + LIGHT_MAP_MARGIN,
+		y * SHADE_MAP_RES + LIGHT_MAP_MARGIN,
+		easeLinear
+	);
 }
 
 // ---------- renderer ----------
@@ -272,17 +208,19 @@ function fogColor(x, y) {
 	return [v, v + 6, v + 14];
 }
 
-/** One pixel per island pixel */
-function islandPixels() {
-	return new ImageData(Math.ceil(widthInPixels), Math.ceil(heightInPixels));
-}
-
-/** Scaled up in one drawImage, much faster than a fillRect per pixel */
-function drawPixels(img) {
-	islandCanvas.width = img.width;
-	islandCanvas.height = img.height;
+/**
+ * One pixel per island pixel, colourAt(x, y) gives its [r, g, b]. Scaled up in one drawImage, much faster than a fillRect
+ * per pixel.
+ */
+function drawPixels(colourAt) {
+	const w = Math.ceil(widthInPixels),
+		h = Math.ceil(heightInPixels),
+		img = new ImageData(w, h);
+	for (let i = 0; i < w * h; i++) img.data.set([...colourAt(i % w, floor(i / w)), 255], i * 4);
+	islandCanvas.width = w;
+	islandCanvas.height = h;
 	islandCtx.putImageData(img, 0, 0);
-	engineCtx.drawImage(islandCanvas, 0, 0, img.width * pixelSize, img.height * pixelSize);
+	engineCtx.drawImage(islandCanvas, 0, 0, w * pixelSize, h * pixelSize);
 }
 
 /** Also on the title screen, for its fog */
@@ -320,68 +258,58 @@ function islandPrepare() {
 function islandDraw() {
 	islandPrepare();
 
-	// Each pixel mixed by hand as the layers would blend: terrain colour, hillshading, fog
-	const img = islandPixels();
-	const cols = img.width;
-	const rows = img.height;
-
 	let waterLevel = terrainThresholds[1];
 	const lineLight = 1 - ZONE_LINE_DARK * clamp((GRID - cam.zoom) / (GRID - 1));
 	// Clamped into the world: the screen's last part pixel can have its centre just outside it
 	const zoneAt = (x, y) => islandZoneAt(clamp(x, 0, widthInPixels - 0.01), clamp(y, 0, heightInPixels - 0.01));
 
-	for (let py = 0; py < rows; py++) {
-		for (let px = 0; px < cols; px++) {
-			// Each pixel's centre, so one on a realm border goes to the realm covering most of it, the same on every side
-			let x = (px + 0.5 - widthInPixels / 2) / cam.zoom + cam.x + widthInPixels / 2;
-			let y = (py + 0.5 - heightInPixels / 2) / cam.zoom + cam.y + heightInPixels / 2;
+	// Each pixel mixed by hand as the layers would blend: terrain colour, hillshading, fog
+	drawPixels((px, py) => {
+		// Each pixel's centre, so one on a realm border goes to the realm covering most of it, the same on every side
+		let x = (px + 0.5 - widthInPixels / 2) / cam.zoom + cam.x + widthInPixels / 2;
+		let y = (py + 0.5 - heightInPixels / 2) / cam.zoom + cam.y + heightInPixels / 2;
 
-			let zone = zoneAt(x, y);
-			let fade = zones[zone].fade;
-			let rgb = [0, 0, 0];
+		let zone = zoneAt(x, y);
+		let fade = zones[zone].fade;
+		let rgb = [0, 0, 0];
 
-			if (fade > 0) {
-				let h = sampleMap(heightMap, x, y);
+		if (fade > 0) {
+			let h = sampleMap(heightMap, x, y);
 
-				// A gentle slope down from the shallow water line, so the shallow band follows the coast
-				if (h < terrainThresholds[1]) h = max(0, terrainThresholds[1] + (h - terrainThresholds[1]) / SEA_SLOPE);
+			// A gentle slope down from the shallow water line, so the shallow band follows the coast
+			if (h < terrainThresholds[1]) h = max(0, terrainThresholds[1] + (h - terrainThresholds[1]) / SEA_SLOPE);
 
-				let [col, diff] = convertToColor(h);
+			let [col, diff] = convertToColor(h);
 
-				let alpha = 0.65 + 0.2 * smoothNoise(x * 2000, y * 2000);
+			let alpha = 0.65 + 0.2 * smoothNoise(x * 2000, y * 2000);
 
-				// Fade terrains into each other. Mountains, snow and water fade the other way.
-				if (h > terrainThresholds[4]) diff = 0.2 - diff;
-				if (h < terrainThresholds[1]) diff = 0.1 - diff;
-				alpha = clamp(alpha + diff);
+			// Fade terrains into each other. Mountains, snow and water fade the other way.
+			if (h > terrainThresholds[4]) diff = 0.2 - diff;
+			if (h < terrainThresholds[1]) diff = 0.1 - diff;
+			alpha = clamp(alpha + diff);
 
-				let light = sampleMap(lightMap, x, y);
+			let light = sampleMap(lightMap, x, y);
 
-				// Soft limit, so strong slopes don't all look the same
-				let shade = SHADE_MAX * Math.tanh((light * SHADE_STRENGTH) / SHADE_MAX);
+			// Soft limit, so strong slopes don't all look the same
+			let shade = SHADE_MAX * Math.tanh((light * SHADE_STRENGTH) / SHADE_MAX);
 
-				// Only a hint on water, which keeps rivers visible
-				if (h < waterLevel) shade *= WATER_SHADE;
+			// Only a hint on water, which keeps rivers visible
+			if (h < waterLevel) shade *= WATER_SHADE;
 
-				const lit = max(shade, 0) * 0.6;
-				rgb = col.map((c) => c * alpha * (1 - lit) * (1 + min(shade, 0)) + 255 * lit);
-			}
-
-			if (fade < 1) {
-				const fog = fogColor(x, y);
-				rgb = rgb.map((c, k) => c * fade + fog[k] * (1 - fade));
-			}
-
-			// One screen pixel on, so the line stays as thin while zooming
-			if (zoneAt(x + 1 / cam.zoom, y - 1 / cam.zoom) != zone) rgb = rgb.map((c) => c * lineLight);
-
-			const i = (py * cols + px) * 4;
-			img.data.set(rgb, i);
-			img.data[i + 3] = 255;
+			const lit = max(shade, 0) * 0.6;
+			rgb = col.map((c) => c * alpha * (1 - lit) * (1 + min(shade, 0)) + 255 * lit);
 		}
-	}
 
-	drawPixels(img);
+		if (fade < 1) {
+			const fog = fogColor(x, y);
+			rgb = rgb.map((c, k) => c * fade + fog[k] * (1 - fade));
+		}
+
+		// One screen pixel on, so the line stays as thin while zooming
+		if (zoneAt(x + 1 / cam.zoom, y - 1 / cam.zoom) != zone) rgb = rgb.map((c) => c * lineLight);
+
+		return rgb;
+	});
 
 	lairsDraw(0);
 }

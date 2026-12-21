@@ -5,7 +5,7 @@
 // Our own properties that a DOM API has too. Uglify --mangle-props leaves every DOM name alone, so inline.cjs renames
 // these first. Never a name that we also use on a browser object, like width or pan (a StereoPannerNode option).
 const OWN =
-	"target size play time update float level dir seed wait touches speed pause grow open name attack mark flipY version voice pitch key from done kind text ms".split(
+	"target size time update level dir wait touches speed pause grow open name attack mark flipY version voice pitch key from done kind text ms".split(
 		" "
 	);
 

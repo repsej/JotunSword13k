@@ -36,7 +36,7 @@ function camZoomTime() {
 
 /** Played faster with a faster zoom, so it's higher and shorter */
 function camSwoosh(sound) {
-	sound.playNotePure(12 * Math.log2(CAM_ZOOM_TIME / camZoomTime()), 0, 1);
+	sound(12 * Math.log2(CAM_ZOOM_TIME / camZoomTime()), 0, 1);
 }
 
 /** Centres world position (x, y) on the screen */

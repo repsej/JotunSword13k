@@ -34,7 +34,7 @@ class Gold extends Creature {
 		if (this.wait > 0) {
 			this.wait -= dt;
 			if (this.wait <= 0) {
-				sound_ping.play();
+				sound_ping();
 				engineAdd(new Burst(this, PAL_GOLD, 6, 0.6));
 			}
 			return;
@@ -43,8 +43,8 @@ class Gold extends Creature {
 		if (this.touches(player)) {
 			player.gold += this.amount;
 			engineRemove(this);
-			sound_ping.play();
-			sound_pickup.play();
+			sound_ping();
+			sound_pickup();
 
 			engineAdd(new Burst(this, PAL_GOLD, 10));
 			engineAdd(new FloatText(this, "+" + this.amount, this.pal, FLOAT_GOLD_SIZE, FLOAT_GOLD_TIME));

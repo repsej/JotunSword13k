@@ -6,25 +6,14 @@ Ideas kept in reserve for when the zip runs over. Savings are measured as the gz
 
 ## Ready to use
 
-### Code golf, about 83 bytes together (real zip, measured 2026-12-15)
-
-Measured on the minified code, not played yet.
-
-- **One bilinear blend and one smoothstep, about 38 bytes:** `smoothNoise` and `sampleMap` both blend four corners, so they can share a function that takes a "get the value at (x, y)" function. `easeInOut` becomes `t * t * (3 - 2 * t)`, which the noise then uses too. Fades and zooms ease very slightly differently. It runs per pixel, so check that zooming stays smooth. The smoothstep alone: about 17.
-- **Tweens removed with `filter`** instead of the two backwards loops with `splice`, about 20 bytes.
-- **`blurHeights` as one pass called twice,** about 14 bytes: it blurs along the rows and writes the result turned on its side, so the second call blurs the columns and turns it back.
-
 ### Closure Compiler before uglify, about 39 bytes (real zip, measured 2026-12-15)
 
 ADVANCED mode. Autoplay passes. It needs the tile string hidden behind a call (Closure pastes it in three times otherwise), and `game`, `x`, `y`, `Z`, `F` and `B` declared as externs. A new dependency and a more fragile build.
 
-### Compact hand-picked colours, maybe 50-80 bytes (estimated)
-
-The `PALETTES` hex string compresses badly (random hex). Each palette could instead be a hue and saturation, expanded to three `hsl(h,s%,l%)` shades at fixed lightness steps, as the temples already do (`[80, 55, 25].map((l) => hsl(...))`). Keeps a hand-picked colour per palette, but palettes whose shades aren't evenly spaced (ice, bone, the logo) need retuning or a lightness of their own. Check it against the current colours with a comparison sheet before deciding: the hand-made palettes look much better than generated ones.
-
 ## Lossy, only if needed
 
-- **One blur for the island's lighting** (no fine blur, peak keeping or valley darkening): about 59 bytes (old measure). Softer shading.
+- **One blur for the island's lighting** (no fine blur, peak keeping or valley darkening): about 43 bytes. Softer shading.
+- **Simpler sounds** (measured 2026-12-21): no echo (`delay`) 34, no pitch jump 26, no stereo 25.
 - **Drop the hp × column in `MONSTERS`** and derive it from size or level: about 30 bytes (half of an old measure for two columns; the damage column is already derived from it). Loses per-monster balance.
 - **Fewer digits in tuning constants**, like `0.175` (lair placement) or `0.65`/`0.2` (the island's noisy alpha). A few bytes each, and some values were picked on purpose.
 
@@ -36,6 +25,7 @@ Measured and too small to bother: no domain warp (27, and it makes a new island)
 
 ## Tried and rejected
 
+- **Palettes as a hue and a saturation** instead of three colours each (2026-12-21): only about 9 bytes, not the 50-80 I had guessed.
 - **Golf tricks that made the real zip bigger** (2026-12-15), as roadroller already handles repeated code well: the monster and voice tables as strings (+37), a short alias for `localStorage` (+13), a `fillRect` helper with the colour (+11), the health bar as a loop (+12), a helper for deleting the save and reloading (+8), more `Math` aliases (+4 to +8), arrow functions for all functions (+8).
 - **`null` as 0,** like `true` and `false`: breaks the music, where `null` is no note and 0 is a note.
 
@@ -50,6 +40,7 @@ Measured and too small to bother: no domain warp (27, and it makes a new island)
 
 ## Already done
 
+- 2026-12-21, about 390 bytes together (real zip 13,282 to 12,888): the light map and its blurs built with `map`, without clamping at the edges (a margin hides them), 111. Sounds as functions instead of a class, 60. One blend of four corners for the noise and the light map, and one smoothstep, 56. The title and the island draw their pixels with the same function, 55. The random generator as a function instead of a class, 33. The game's key handler as `onkeydown`, 16. Uglify's `inline=1,sequences=false`, 68: inlining everything it can makes the code shorter, but the zip bigger.
 - Property mangling, and the build tricks of 2026-12-15 (names.cjs, roadroller contexts, `hoist_funs`): see TRICKS.md.
 - Keys as `keyCode` numbers (named `KEY_` constants, WASD and ZQSD mapped to the arrows) and the movement in two lines, and `const { min, max, floor, random } = Math` instead of the `Math.` prefix: about 34 bytes together (roadroller, fixed settings). Aliasing more names than those four made it bigger again.
 

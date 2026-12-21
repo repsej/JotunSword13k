@@ -66,7 +66,7 @@ function templeShow(zone) {
 	if (z.cleared && !z.open) {
 		z.open = 1;
 		templeLog[REVEAL_ORDER.indexOf(zone) + 1] = [player.time, playerGoldTotal(), 0];
-		sound_appear.play();
+		sound_appear();
 		sparkleLair(templeOf(zone));
 	}
 }
@@ -114,7 +114,7 @@ function templeWin() {
 	localStorage[BEST_KEY] = min(localStorage[BEST_KEY] || 1e9, player.won);
 	templeLog[GRID * GRID] = [player.won, playerGoldTotal(), ...player.lvl];
 	if (DEBUG) debugStatsLog();
-	WIN_NOTES.forEach((n, i) => sound_appear.playNotePure(n, 0, 1, audioContext.currentTime + i * WIN_NOTE_TIME));
+	WIN_NOTES.forEach((n, i) => sound_appear(n, 0, 1, audioContext.currentTime + i * WIN_NOTE_TIME));
 	const [x, y] = islandScreenToWorld(0, 0);
 	engineAdd(new Sparkle(x, y, widthInPixels / cam.zoom, heightInPixels / cam.zoom, WIN_SPARKLE, WIN_SPARKLE_DENSITY));
 }
@@ -127,12 +127,12 @@ function templeDonate(t) {
 			location.reload();
 		}
 		templeReset = 1;
-		sound_appear.play();
+		sound_appear();
 		return;
 	}
 	player.gold -= templePrice(t);
 	player.lvl[t.stat]++;
-	sound_pickup.play();
+	sound_pickup();
 	engineAdd(new Burst(player, t.pal, 24, 2));
 }
 

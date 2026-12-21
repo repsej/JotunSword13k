@@ -13,8 +13,9 @@ concatenate src/js/*.js → inline numeric constants → uglify-js (also renamin
 ```
 
 - **All source files are concatenated into one script.** No modules and no bundler: everything is a global in one scope, which is exactly what `uglify --mangle --toplevel` wants to rename.
-- **uglify** runs with `--compress unsafe,unsafe_comps,passes=3,hoist_funs --define DEBUG=false --mangle --toplevel`. `DEBUG=false` strips every `if (DEBUG)` block, so the debug tools (cheats, balance tables) cost nothing in the zip.
+- **uglify** runs with `--compress unsafe,unsafe_comps,passes=3,hoist_funs,inline=1,sequences=false --define DEBUG=false --mangle --toplevel`. `DEBUG=false` strips every `if (DEBUG)` block, so the debug tools (cheats, balance tables) cost nothing in the zip.
 - **`hoist_funs`** puts every function first in the script. Like code next to like code packs better: about 50 bytes.
+- **`inline=1` and `sequences=false`** make uglify inline less and keep statements apart. The code gets longer, but it's more alike, so the zip gets about 68 bytes smaller.
 - **`true` and `false` become 1 and 0**, also in [tools/inline.cjs](../tools/inline.cjs), where uglify would write `!0` and `!1`. With uglify's `unsafe_comps`: about 17 bytes. Not `null`: the music uses it for "no note", and 0 is a note.
 - **roadroller** (`-D -O2` normally, `-OO` with a 10-minute search for the final build) packs the JS far better than zip alone does.
 - **Roadroller looks 15 characters back.** It predicts each character from the ones before it, and its search only tries up to 9 back. The tiles are 15 pixels high and stored column by column, so 15 back is the neighbouring pixel. Starting the search with two such contexts (`-S…,16384,24579`, each number a bit mask of positions) saved about 120 bytes, all of it on the tiles.

@@ -46,19 +46,19 @@ const MONSTER_VOICES = [
 	[0.7, 0.1, 250, 0.01, 0.12, 0.1, 0, 1, 15, , , , 0.06, , , , , 0.8, , 0.5], // 6 gurgle
 ];
 
-/** @type {Sound[]} */
+/** @type {ReturnType<typeof newSound>[]} */
 const monsterVoices = [];
 
 function monsterVoice(kind) {
 	const monster = MONSTERS[kind],
 		size = monster[MONSTER_COL_SIZE];
 	if (!monsterVoices[kind]) {
-		const rng = new RandomGenerator(monster[MONSTER_COL_TILE] * 999 + 7),
+		const rng = randomGenerator(monster[MONSTER_COL_TILE] * 999 + 7),
 			p = MONSTER_VOICES[monster[MONSTER_COL_VOICE]].slice();
-		p[2] *= rng.float(0.7, 1.4) / size ** 1.2; // pitch
-		p[4] = (p[4] || 0) * rng.float(0.7, 1.4) * size ** 0.5; // length
-		p[8] = (p[8] || 0) * rng.float(0.5, 1.5); // slide
-		monsterVoices[kind] = new Sound(p);
+		p[2] *= rng(0.7, 1.4) / size ** 1.2; // pitch
+		p[4] = (p[4] || 0) * rng(0.7, 1.4) * size ** 0.5; // length
+		p[8] = (p[8] || 0) * rng(0.5, 1.5); // slide
+		monsterVoices[kind] = newSound(p);
 	}
 	return monsterVoices[kind];
 }
@@ -165,7 +165,7 @@ class Monster extends Creature {
 				this.size *= this.grow; // the burst starts from the inflated sprite
 				engineRemove(this);
 				burstDeath(this);
-				sound_explode.play();
+				sound_explode();
 				player.killed[this.kind] |= 1 << this.version;
 				if (AUTOPLAY) autoplayKills++;
 				const last = !engineObjects.some((o) => o instanceof Monster);
@@ -188,8 +188,8 @@ class Monster extends Creature {
 			this.target = 0;
 			this.danceNext();
 
-			this.voice.playNotePure(this.pitch, 0, 1, audioContext.currentTime + OUCH_DELAY + random() * OUCH_DELAY);
-			sound_monster_hit.play();
+			this.voice(this.pitch, 0, 1, audioContext.currentTime + OUCH_DELAY + random() * OUCH_DELAY);
+			sound_monster_hit();
 		}
 
 		monsterHurtsPlayer(this);
@@ -211,7 +211,7 @@ class Monster extends Creature {
 					engineAdd(new Missile(this, angle, damage));
 				}
 
-				sound_explode.playNotePure(12, 0, 0.3);
+				sound_explode(12, 0, 0.3);
 				this.shoot = missileWait(this);
 				this.pause = MISSILE_STOP;
 				this.target = 0;
@@ -259,7 +259,7 @@ function monsterHurtsPlayer(c) {
 		if (AUTOPLAY && autoplayOn && !player.hp) autoplayDeaths++;
 		engineAdd(new FloatText(player, Math.round(damage), player.pal));
 		burstHit(player, damage);
-		sound_player_hurt.playNotePure(0, 0, 1, audioContext.currentTime + OUCH_DELAY);
+		sound_player_hurt(0, 0, 1, audioContext.currentTime + OUCH_DELAY);
 		return 1;
 	}
 }
