@@ -1,5 +1,6 @@
 TODO:
 
+
  - Colored pixels on monstes for their terrains.  Use colors from island.
 
  - Monster types: normal, shooter, 3-shooter, fast, tank, seeker ?  Set type per monster.

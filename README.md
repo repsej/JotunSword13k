@@ -4,7 +4,7 @@ A small action RPG in 13 KB of plain JavaScript: the whole game, with graphics, 
 
 **[Play it on itch.io](https://onelifeleft.itch.io/jotunsword)**
 
-<!-- Picture or GIF of the game goes here: ![Jotun Sword](docs/jotunsword.gif) -->
+![Jotun Sword](docs/jotunsword.gif)
 
 ## Inspiration
 
