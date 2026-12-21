@@ -21,6 +21,6 @@ function inKey(tone) {
 
 Tried in Jotun Sword 13k (December 2026), following each realm's key. 
 
-I found that it didnt sound good and was too costly in bytes for js13k.  
+I found that it didn't sound good and was too costly in bytes for js13k.  
 
 I went with a simpler solution: just turn down the music when in a fight.
