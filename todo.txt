@@ -16,6 +16,9 @@ After that, the next step is the wrapper in your portfolio project, so iPhone pl
 
 ---
 
+ - 
+
+
 
  - Colored pixels on monstes for their terrains.  Use colors from island.
 
