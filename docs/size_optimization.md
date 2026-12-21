@@ -57,6 +57,8 @@ I tried 900 million seeds for health and speed. With the best one a typical valu
 
 The good half of the idea is that the exact numbers don't matter. Rounding uses that directly, see "Lossy, only if needed". And where any roll will do, like the island, the lairs and the music, a seed is still the best trick in the game.
 
+**The other hand-written data** (checked the same day): the idea already works where almost any value will do, like the island, `LAIR_SEED`, the music and the monster voices. What's left is tuned or hand-picked, and small: monster size as a formula of the level (`0.83 * level ** 0.225`, typically 18% off) saves about 15 bytes, `LAIR_LEVELS` as `2.7 ** step` about 11, and rhythms rolled by each song's seed instead of `MUSIC_RHYTHMS` about 6. The palettes and sound effects carry too much of the look and sound.
+
 ## Already done
 
 - 2026-12-21, about 390 bytes together (real zip 13,282 to 12,888): the light map and its blurs built with `map`, without clamping at the edges (a margin hides them), 111. Sounds as functions instead of a class, 60. One blend of four corners for the noise and the light map, and one smoothstep, 56. The title and the island draw their pixels with the same function, 55. The random generator as a function instead of a class, 33. The game's key handler as `onkeydown`, 16. Uglify's `inline=1,sequences=false`, 68: inlining everything it can makes the code shorter, but the zip bigger.

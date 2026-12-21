@@ -1,21 +1,6 @@
 TODO:
 
 
-Idea: 
-
-Maybe some of the monster data could be procedually generated?
-
-Doesnt really matter if monster x has 37 or 38 hp.
-
-Keep the name, level and sprite, but seed random the rest.
-
-A seeded rng generates numbers - we test as many as we can possible seeds for one that is close enough.
-
-
-
-
----
-
 The repo is ready to go public whenever you are. On GitHub, open the repo's Settings, scroll down to "Danger Zone" and choose "Change visibility".
 
 While you're there:
