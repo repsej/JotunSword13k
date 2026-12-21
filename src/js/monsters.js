@@ -264,7 +264,6 @@ function monsterHurtsPlayer(c) {
 	}
 }
 
-/** Only legendaries are gold */
 /** @returns {number} */
 function monsterShoots(kind, version) {
 	return +(version > 2 || MISSILE_TILES.includes(MONSTERS[kind][MONSTER_COL_TILE]));
@@ -274,6 +273,7 @@ function monsterKilled(kind, version) {
 	return (player.killed[kind] >> version) & 1;
 }
 
+/** Only legendaries are gold */
 function monsterPal(kind, version) {
 	return version > 2 ? PAL_GOLD : MONSTERS[kind][MONSTER_COL_PAL] + version * PAL_COUNT;
 }

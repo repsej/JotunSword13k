@@ -115,8 +115,7 @@ function debugSprite(kind, version) {
 	return `<span class=s>${sprite}<span class=big>${sprite}</span></span>`;
 }
 
-/** The same numbers as the Monster constructor */
-/** level: the version's start level if not given */
+/** The same numbers as the Monster constructor. level: the version's start level if not given. */
 function debugMonster(kind, version, level = MONSTERS[kind][MONSTER_COL_LEVEL] * MONSTER_VERSIONS[version]) {
 	const [tile, size, startLevel, hp, speed, terrains, pal, name] = MONSTERS[kind];
 	return {
@@ -146,7 +145,7 @@ if (DEBUG)
 		true
 	);
 
-/** 1-6 and 8. 7 is autoplay, P is in debugPause. */
+/** 1-6, 8 and 9. 7 is autoplay, P is in debugPause. */
 function debugKeys() {
 	if (engineKeyWasPressed(49)) debugTablesNext();
 	if (engineKeyWasPressed(50)) debugStatsToggle();
@@ -155,6 +154,7 @@ function debugKeys() {
 	if (engineKeyWasPressed(53)) debugVoicesToggle();
 	if (engineKeyWasPressed(54)) debugSavesToggle();
 	if (engineKeyWasPressed(56)) debugSave();
+	if (engineKeyWasPressed(57)) debugFpsToggle();
 }
 
 /** Variants, then lairs, monsters, then off */
@@ -268,7 +268,7 @@ function debugLairsToggle() {
 		[
 			"lvl",
 			"zone",
-			["step", "Zone reveal order: the zone level is 2 ^ step"],
+			["step", "The realm's place in REVEAL_ORDER, from 0. LAIR_LEVELS has its level."],
 			["terrain", "The height band at the lair, as in lairsCreate"],
 			["budget", "Monster levels may add up to this"],
 			["used", "Sum of the monster levels"],
@@ -558,7 +558,7 @@ function round2(v) {
 	return Math.round(v * 100) / 100;
 }
 
-// ---------- fps counter ----------
+// ---------- pause ----------
 
 let debugPaused = 0;
 
@@ -569,9 +569,20 @@ function debugPause() {
 	return debugPaused;
 }
 
+// ---------- fps counter ----------
+
+let debugFpsOn = 0;
 let debugFrames = 0;
 let debugFpsTime = 0;
 let debugFpsText = "";
+
+/** "9". Starts counting from now. */
+function debugFpsToggle() {
+	debugFpsOn ^= 1;
+	debugFrames = 0;
+	debugFpsTime = performance.now();
+	debugFpsText = "";
+}
 
 function debugFps() {
 	const now = performance.now();

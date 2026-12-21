@@ -6,7 +6,6 @@ const TILE_SIZE = 15;
 const SPRITE_LOGO = 0; // 2 tiles wide
 const SPRITE_GOLD = 2;
 const SPRITE_LAIR = 3;
-const SPRITE_ORC = 4;
 const SPRITE_CRAB = 11;
 const SPRITE_SLIME = 12;
 const SPRITE_BAT = 13;

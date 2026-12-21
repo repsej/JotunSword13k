@@ -1,5 +1,5 @@
 {
-	"include": ["dist/lib/littlejs.js", "dist/lib/easystar-0.4.4.js", "src/js/**/*.js", "src/js/**/*.ts"],
+	"include": ["src/js/**/*.js", "src/js/**/*.ts"],
 
 	"compilerOptions": {
 		"pretty": false,

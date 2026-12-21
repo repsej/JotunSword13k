@@ -128,10 +128,10 @@ function engineLoop(time) {
 
 	if (turn) hudText("Turn screen", screenWidth / 2, screenHeight / 2, screenWidth / 12);
 	if (AUTOPLAY) autoplayDraw();
-	//if (DEBUG) debugFps();
+	if (DEBUG && debugFpsOn) debugFps();
 	if (DEBUG)
 		hudText(
-			"1 tables, 2 stats, 3 win, 4 log, 5 voices, 6 saves, 7 autoplay on/off, 8 save, P pause",
+			"1 tables, 2 stats, 3 win, 4 log, 5 voices, 6 saves, 7 autoplay on/off, 8 save, 9 fps, P pause",
 			screenWidth / 2,
 			screenShortSide / 30,
 			screenShortSide / 60

@@ -2,10 +2,10 @@
 
 // Shooting monsters' missiles
 
-// imp, eel, demons, dodo, mists. Also all legendaries.
+// Imp and mage, spider, eel and serpent, demons and jotun, dodo, mist and storm. Also all legendaries.
 const MISSILE_TILES = [10, 14, 20, 22, 23, 27];
 
-// imp, eel and demon. Legendaries do the opposite of their kind.
+// Imp and mage, eel and serpent, demons and jotun. Legendaries do the opposite of their kind.
 const THREESHOT_TILES = [10, 20, 22];
 
 const MISSILE_EVERY = 4; // seconds, plus up to MISSILE_EVERY_MORE
