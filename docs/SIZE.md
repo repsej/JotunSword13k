@@ -1,16 +1,14 @@
 # What each feature costs in the zip
 
+> Working notes, written along the way. They show how I got here, and may not match where the project ended.
+
 Measured 2026-11-30 at commit 4e2d803 (zip about 13,200–13,270 bytes of 13,312).
 
 ## How it was measured
 
-Each feature was removed from a copy of `src/js` and the zip was rebuilt without it. The number is the bytes saved.
-Same pipeline as `make zip`, but uglify reused the base build's top-level names (`--name-cache`) and roadroller ran
-with fixed parameters, so a change doesn't reshuffle names or search luck: the results repeat exactly. Tiles and texts
-were cut from the finished minified code instead. Base: 13,269.
+Each feature was removed from a copy of `src/js` and the zip was rebuilt without it. The number is the bytes saved. Same pipeline as `make zip`, but uglify reused the base build's top-level names (`--name-cache`) and roadroller ran with fixed parameters, so a change doesn't reshuffle names or search luck: the results repeat exactly. Tiles and texts were cut from the finished minified code instead. Base: 13,269.
 
-These are marginal costs, one feature at a time, so they don't add up exactly. The real `make zip` (`-O2`) varies about
-±20 bytes between runs of the same source.
+These are marginal costs, one feature at a time, so they don't add up exactly. The real `make zip` (`-O2`) varies about ±20 bytes between runs of the same source.
 
 ## Costs
 
@@ -63,20 +61,16 @@ All UI text together: about 530 bytes (monster names ~135, hints ~130, credits l
 
 ## Optional features
 
-- **Temple of Knowledge, ~380:** the biggest feature that could go. It comes out cleanly: the page drawing, the arrow
-  buttons and tile, `player.killed` and its save slot, and `KNOWLEDGE`. But realm 8 then has no temple, and the realm's
-  name ("Realm of Knowledge") comes from its temple, so realm 8 needs something else.
+- **Temple of Knowledge, ~380:** the biggest feature that could go. It comes out cleanly: the page drawing, the arrow buttons and tile, `player.killed` and its save slot, and `KNOWLEDGE`. But realm 8 then has no temple, and the realm's name ("Realm of Knowledge") comes from its temple, so realm 8 needs something else.
 - **WILD mode, ~65:** cheap for the replay value after winning.
 
 ## Simpler versions to try
 
 Estimates, not measured:
 
-1. **Music (~620):** the A/B tune with an inverted motif, 8 rhythms, drone root + fifth, drum intensity and pauses. A
-   simpler song structure might save 200–300.
+1. **Music (~620):** the A/B tune with an inverted motif, 8 rhythms, drone root + fifth, drum intensity and pauses. A simpler song structure might save 200–300.
 2. **Burst (~330):** two particle modes, one with landing physics. One mode might save 100–150.
 3. **Monster voices (~190):** one voice pitched by size instead of 7 base voices, ~120. Changes the sound.
 4. **Realm lines (~115):** drawn in the island's pixel loop instead, maybe half.
-5. **Lair monster picking (~235):** the group, leader, legendary, palette and shooter rules could be simplified. This
-   is game balance.
+5. **Lair monster picking (~235):** the group, leader, legendary, palette and shooter rules could be simplified. This is game balance.
 6. **Monster types:** each one dropped saves ~13, plus 30–60 if its tile goes too.

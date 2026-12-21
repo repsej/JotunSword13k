@@ -1,5 +1,7 @@
 # Ideas for other projects
 
+> Working notes, written along the way. They show how I got here, and may not match where the project ended.
+
 ## Sound effects in key with the music
 
 Pitched sound effects (hurt voices, pickups) sound better when they fit the music. Snap each pitch to the nearest note of a fixed set rather than following the key of the music.
