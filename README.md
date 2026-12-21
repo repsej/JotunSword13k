@@ -4,7 +4,7 @@ A small action RPG in 13 KB of plain JavaScript: the whole game, with graphics, 
 
 **[Play it on itch.io](https://onelifeleft.itch.io/jotunsword)**
 
-<!-- Picture or GIF of the game goes here: ![Jotun Sword](path/to/picture.png) -->
+<!-- Picture or GIF of the game goes here: ![Jotun Sword](docs/jotunsword.gif) -->
 
 ## Inspiration
 
@@ -89,7 +89,7 @@ All build into one file: index.html, with the JS and the tile data inlined, afte
 
 Build with GNU Make: `npm install` once, then `make dev`.
 
-For all used compression tricks see [this](TRICKS.md).
+For all used compression tricks see [this](docs/TRICKS.md).
 
 ## Made with AI
 

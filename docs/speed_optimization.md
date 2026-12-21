@@ -16,7 +16,7 @@ happens less often.
 the realms' fog `fade` values. The camera only moves in the `islandSetCam` tweens and on resize, and the fades only
 change in the reveal tween. Walking doesn't move the camera. Nothing in the loop is animated over time.
 
-**Code:** in `islandDraw` ([island.js](src/js/island.js)). The realm lines and lairs are drawn after it, so they
+**Code:** in `islandDraw` ([island.js](../src/js/island.js)). The realm lines and lairs are drawn after it, so they
 stay live:
 
 ```js

@@ -18,7 +18,7 @@ concatenate src/js/*.js → inline numeric constants → uglify-js (also renamin
 - **uglify** runs with `--compress unsafe,unsafe_comps,passes=3,hoist_funs --define DEBUG=false --mangle --toplevel`. `DEBUG=false` strips
   every `if (DEBUG)` block, so the debug tools (cheats, balance tables) cost nothing in the zip.
 - **`hoist_funs`** puts every function first in the script. Like code next to like code packs better: about 50 bytes.
-- **`true` and `false` become 1 and 0**, also in [tools/inline.cjs](tools/inline.cjs), where uglify would write `!0` and
+- **`true` and `false` become 1 and 0**, also in [tools/inline.cjs](../tools/inline.cjs), where uglify would write `!0` and
   `!1`. With uglify's `unsafe_comps`: about 17 bytes. Not `null`: the music uses it for "no note", and 0 is a note.
 - **roadroller** (`-D -O2` normally, `-OO` with a 10-minute search for the final build) packs the JS far better than
   zip alone does.
@@ -49,7 +49,7 @@ You'd expect uglify to inline them. It doesn't when a constant is read inside a 
 hoisted, so as far as uglify knows the function could run before the `const` line, and it leaves the variable in place.
 Switching to `var` made it 18 bytes *worse*.
 
-[tools/inline.cjs](tools/inline.cjs) fixes it with uglify's own parser. It finds every top-level
+[tools/inline.cjs](../tools/inline.cjs) fixes it with uglify's own parser. It finds every top-level
 `const UPPER_CASE = number`, drops the declaration and puts the number at each use. Then uglify can fold the arithmetic
 too: `(SHADE_BLUR_COARSE + 2) * SHADE_MAP_RES` becomes `10`. All 154 constants together saved about 380 zip bytes (450
 gzip). The source keeps its names, and the dev build is unchanged.
@@ -64,14 +64,14 @@ comment.
 this game. It keeps names in its list of DOM properties, so `fillStyle` and `onpointerdown` still work.
 
 The catch is a property reached through a string. Uglify renames `cam.zoom` but can't see the `"zoom"` in
-`tween(cam, "zoom", …)`, so those names must be reserved. Here [tools/inline.cjs](tools/inline.cjs) first
+`tween(cam, "zoom", …)`, so those names must be reserved. Here [tools/inline.cjs](../tools/inline.cjs) first
 renames both the property and the string to one letter, and those are reserved: `--mangle-props "reserved=[x,y,Z,F,B]"`. Check for
 anything else that turns names into strings, like `Object.keys`, `for…in`, `JSON.stringify` of an object or `o[name]`.
 Here the save is a plain array, so only the `tween()` keys needed reserving. A missed name only breaks the packed build,
 so play the real zip once after adding it.
 
 Keeping every DOM name has a cost: `size`, `target`, `level`, `update` and about 25 more of our own names are also DOM
-properties somewhere, so uglify left them long. [tools/names.cjs](tools/names.cjs) has a list of them,
+properties somewhere, so uglify left them long. [tools/names.cjs](../tools/names.cjs) has a list of them,
 `tools/inline.cjs` adds a `_` to each, and then uglify renames them too: about 125 more bytes, and about 17 for the `tween()` keys.
 
 The zip went from 13,206 to 12,923 bytes with the flag alone. Renaming by hand would cost readability for a few dozen more bytes at most:
@@ -104,7 +104,7 @@ checked the one island that ships. The full island, with shading, realm lines an
 All sprites are 15×15 pixels with 4 colours (transparent plus light, mid, dark), drawn in a single indexed image. At
 runtime a palette gives the three colours. One orc tile is also a red, blue or grey orc.
 
-- **Tiles ship as a string, not a PNG.** [tools/tiles.cjs](tools/tiles.cjs) writes the used tiles as one character per
+- **Tiles ship as a string, not a PNG.** [tools/tiles.cjs](../tools/tiles.cjs) writes the used tiles as one character per
   pixel (`"0012330…"`). That looks wasteful, but roadroller and deflate pack it much better than a PNG: the zip went
   from 10,336 to 9,668 bytes, **−668**. Storing each tile column by column instead of row by row saved about 35 more.
   Only the tiles in a `USED` list ship, so unused art in the source image costs nothing.
@@ -135,7 +135,7 @@ an animation that's missing frames. Only the player has extra frames (a step and
 
 ## 5. Generated music
 
-There's no song data. [music.js](src/js/music.js) builds a tune per realm from a seeded random generator in about 620
+There's no song data. [music.js](../src/js/music.js) builds a tune per realm from a seeded random generator in about 620
 zip bytes, including the player:
 
 - one random bar-long **motif** in a Dorian scale (steps of −2 to +2), with one of 8 rhythms (6/8 or 4/4),
@@ -208,7 +208,7 @@ Most guesses about size were wrong, sometimes in sign. Inlining small helpers by
 
 Every size trick above changes the code after you've tested it: constants get inlined, names and properties renamed,
 and the whole thing packed. A missed `tween()` key or a leftover global only breaks the zip build, and playing the whole
-game by hand after every change takes too long. So the game has an autoplay mode, [autoplay.js](src/js/autoplay.js).
+game by hand after every change takes too long. So the game has an autoplay mode, [autoplay.js](../src/js/autoplay.js).
 
 - **It plays like a player would,** by tapping: it sets the same pointer position a real tap does. It walks, enters
   lairs and temples by tapping the player, fights next to monsters so the sword reaches, picks up the gold, donates to
