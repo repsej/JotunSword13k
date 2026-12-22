@@ -12,6 +12,7 @@ const KNOWLEDGE_ROW = 4;
 const KNOWLEDGE_SIZE = 0.75; // of a size 1 monster. The biggest, 3.9, stands out of its box.
 const KNOWLEDGE_BOX = 2.4; // grey square for each monster
 const KNOWLEDGE_MARGIN = 0.4; // above the first boxes, in the dark area behind them all
+const KNOWLEDGE_DOT = 0.2; // the terrain dots above a box, in KNOWLEDGE_MARGIN for the first row
 let templePage = 0;
 /** [start level, MONSTERS index, version] of every monster, weakest first */
 const KNOWLEDGE = MONSTERS.flatMap((monster, kind) =>
@@ -56,7 +57,7 @@ function templeKnowledgeDraw(t, s) {
 	// The monsters killed dance as in the lairs, the others' boxes stay empty with only the level
 	KNOWLEDGE.slice(templePage * KNOWLEDGE_PAGE, (templePage + 1) * KNOWLEDGE_PAGE).forEach(
 		([level, kind, version], i) => {
-			const [tile, _size, _startLevel, _hp, speed, _terrains, _pal, name] = MONSTERS[kind],
+			const [tile, _size, _startLevel, _hp, speed, terrains, _pal, name] = MONSTERS[kind],
 				[dir, flipY, grow] = monsterDance(
 					tile,
 					floor((engineLast / 1000) * monsterDanceRate(tile, speed) + i) % 2 ? -1 : 1
@@ -66,6 +67,20 @@ function templeKnowledgeDraw(t, s) {
 				box = s * KNOWLEDGE_BOX;
 			engineCtx.fillStyle = "#666";
 			engineCtx.fillRect(x - box / 2, y - box / 2, box, box);
+			// Where it lives, in the island's colours, also before it's killed. One dot per terrain, in its top band's
+			// colour: shallow water, not deep, and grass, not beach.
+			const lives = TERRAIN_HEX.filter(
+				(c, band) => terrains & TERRAIN_BITS[band] && TERRAIN_BITS[band] != TERRAIN_BITS[band + 1]
+			);
+			lives.forEach((c, k) => {
+				engineCtx.fillStyle = "#" + c;
+				engineCtx.fillRect(
+					x + s * KNOWLEDGE_DOT * (2 * k - lives.length + 0.5),
+					y - s * 1.5,
+					s * KNOWLEDGE_DOT,
+					s * KNOWLEDGE_DOT
+				);
+			});
 			if (monsterKilled(kind, version)) {
 				const size = s * KNOWLEDGE_SIZE * monsterSize(kind, version, level);
 				drawShadow(x, y + size * (SHADOW_DOWN[tile] || 0.5), size);

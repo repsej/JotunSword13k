@@ -1,22 +1,22 @@
 TODO:
 
 
-The repo is ready to go public whenever you are. On GitHub, open the repo's Settings, scroll down to "Danger Zone" and choose "Change visibility".
-
-While you're there:
-
-- Description and link: add a line like "A small action RPG in 13 KB of plain JavaScript", with the Itch page as the website. They show at the top of the repo and in search results.
-- Topics: for example js13k, gamedev, javascript, procedural-generation.
-- Name: rpg says very little, while jotun-sword-13k would look better on your profile. GitHub forwards the old address, but the links in package.json should then be updated.
-- Pin it on your GitHub profile, so it's among the first things people see.
-- Other branches: knowledge-terrain-dots and touch-joystick become public too. They came up clean in my earlier search.
-- Then open the page in a private window to see it as a stranger would, and check that the GIF plays.
-
-After that, the next step is the wrapper in your portfolio project, so iPhone players get the game without Safari's bars.
 
 ---
 
- - 
+ - Open Repository: 
+		The repo is ready to go public whenever you are. On GitHub, open the repo's Settings, scroll down to "Danger Zone" and choose "Change visibility".
+
+		While you're there:
+
+		- Description and link: add a line like "A small action RPG in 13 KB of plain JavaScript", with the Itch page as the website. They show at the top of the repo and in search results.
+		- Topics: for example js13k, gamedev, javascript, procedural-generation.
+		- Name: rpg says very little, while jotun-sword-13k would look better on your profile. GitHub forwards the old address, but the links in package.json should then be updated.
+		- Pin it on your GitHub profile, so it's among the first things people see.
+		- Other branches: knowledge-terrain-dots and touch-joystick become public too. They came up clean in my earlier search.
+		- Then open the page in a private window to see it as a stranger would, and check that the GIF plays.
+
+		After that, the next step is the wrapper in your portfolio project, so iPhone players get the game without Safari's bars.
 
 
 
