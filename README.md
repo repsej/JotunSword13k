@@ -2,7 +2,7 @@
 
 A small action RPG in 13 KB of plain JavaScript: the whole game, with graphics, music and sound, is one zip of at most 13,312 bytes.
 
-**[Play it on itch.io](https://onelifeleft.itch.io/jotunsword)**
+**[Play it here](https://repsej.github.io/jotun-sword/)** (also on [itch.io](https://onelifeleft.itch.io/jotunsword))
 
 ![Jotun Sword](docs/jotunsword.gif)
 

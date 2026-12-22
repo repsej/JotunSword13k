@@ -22,23 +22,20 @@ TODO:
 IDEAS:
 
 
- - Make icon nicer.
+Claude:
+ - I had Claude go thru the public github folders of the last years winners of the Js13kGames compo to see if there were any compressions tricks I wasnt using.
 
 
- - Thought:  Doesnt the island calculation at the start of the game cause slower phones to pause/stutter?
-
- Maybe it would be nicer to do it over multiple frames ?   or similar?  A seperate thread?  Which ever is the smallest solution?
-
- If it is something worth solving?
 
 
+
+ - Sprites become very small on eg long mobile screens.
+
+ - Nicer icon.
+ 
  - Monster fireworks on win screen.  Shooting in monsters like rockets and make the explode :)
 
-
- - Time slice that initial island generation step ... I 
-
-
- - Make particle pixels "3D" with small blob shadows under them ... depthsorted.  And live longer.
+ - Make particle pixels "3D" with small blob shadows under them ... depth sorted.  And live longer.
  - Player jump speed affected by movement.
  - Improve wild mode.
 
@@ -58,8 +55,11 @@ IDEAS:
 
 MAYBE:
 
- - Switch palette halfway for the hero.  To make him more intesting.
+ - NAH: Thought:  Doesn't the island calculation at the start of the game cause slower phones to pause/stutter?
+	Maybe it would be nicer to do it over multiple frames or similar?  A seperate thread?  Which ever is the smallest solution?
+	If it is something worth solving?  
 
+ - Switch palette halfway for the hero.  To make him more intesting.
 
  - Monsters that heal when hit :)
 
