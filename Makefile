@@ -2,11 +2,14 @@
 #
 #   make                 dev build in dist/ (index.html, index.js)
 #   make dev             dev build + http://localhost:3216 + rebuild and browser reload on changes (Ctrl-C stops)
-#   make zip             production dist/a.zip, checked against the 13,312 byte limit
+#   make zip             production dist/a.zip, checked against the 13,312 byte limit, with the next itch version
+#                        number on the title (v1, v2 ...)
 #   make zip RRSECS=600  same, but lets roadroller search for 600 s (-OO) instead of -O2. For the final build.
 #   make itch            build dist/a.zip with the next version number (v1, v2 ...) and upload it to itch.io, with a
 #                        warning if it's over the limit (test builds). Logged in itch-builds.txt.
 #   make itch-login      log butler in to itch.io, once
+#   make release         make itch, then the same page to the portfolio project (PORTFOLIO) as jotun-sword/index.html,
+#                        to commit there by hand. make release RRSECS=600 for the final one.
 #   make zip-cheat      the zip build (rebuilt if the source changed) with an all-open save (tools/cheat.html), served on http://localhost:3217/cheat.html
 #   make zip-autoplay    the zip build's pipeline with autoplay in (starts by itself), served on http://localhost:3218/autoplay.html
 #   make check           type-check src/js (tsconfig.json) with tsc, check the property names and that every monster has a lair
@@ -34,6 +37,9 @@ RRCONTEXTS := -S0,1,2,3,6,7,13,21,25,42,16384,24579
 ITCH ?= onelifeleft/jotunsword
 BUTLER ?= /Applications/butler-darwin-amd64/butler
 ITCH_LOG := itch-builds.txt
+PORTFOLIO ?= ../Portfolio
+# The next upload's number, the next line of ITCH_LOG. On the title of every zip build, so any copy can be told apart.
+NEXT_VERSION = $(shell echo $$(($$(cat $(ITCH_LOG) 2>/dev/null | wc -l) + 1)))
 
 all: dist/stamp
 
@@ -109,19 +115,18 @@ endef
 # Only rebuilt when the source changed. make zip always rebuilds it (roadroller sizes vary from run to run).
 dist/a.zip: dist/index.js src/html/index_prod.html Makefile
 	rm -f dist/a.zip
-	$(call PROD,$(P),0,$(if $(ITCH_VERSION), v$(ITCH_VERSION)),$(RRSECS),-O2)
+	$(call PROD,$(P),0, v$(NEXT_VERSION),$(RRSECS),-O2)
 	cd $(P) && zip -qX9 ../a.zip index.html && ../../$(BIN)/advzip --recompress -4 -i 1000 ../a.zip
 
 zip:
 	rm -f dist/a.zip && $(MAKE) --no-print-directory dist/a.zip
 	@z=$$(wc -c < dist/a.zip); echo; echo "zip: $$((z)) bytes, $$(($(LIMIT) - z)) left of $(LIMIT)"; test $$z -le $(LIMIT)
 
-# Each upload gets the next version number, shown after the title's credits (" v12"). The competition zip (make zip)
-# has none. The number is the next line of ITCH_LOG, written after a successful upload: version, date, size, commit
-# ("-dirty" if there were uncommitted changes).
+# Each upload gets the next version number, shown after the title's credits (" v12") as in every zip build. The upload
+# writes its line in ITCH_LOG: version, date, size, commit ("-dirty" if there were uncommitted changes).
 itch:
-	@v=$$(($$(cat $(ITCH_LOG) 2>/dev/null | wc -l) + 1)); \
-	rm -f dist/a.zip && $(MAKE) --no-print-directory dist/a.zip ITCH_VERSION=$$v && \
+	@v=$(NEXT_VERSION); \
+	rm -f dist/a.zip && $(MAKE) --no-print-directory dist/a.zip && \
 	z=$$(($$(wc -c < dist/a.zip))) && echo "v$$v zip: $$z bytes, $$(($(LIMIT) - z)) left of $(LIMIT)" && \
 	{ test $$z -le $(LIMIT) || echo "WARNING: over the limit. Uploaded anyway, as a test build."; } && \
 	c=$$(git describe --always --dirty) && $(BUTLER) push dist/a.zip $(ITCH):html --userversion v$$v-$$c && \
@@ -130,6 +135,14 @@ itch:
 
 itch-login:
 	$(BUTLER) login
+
+# The page itch got, so both have the same bytes and version. Not over the limit: the portfolio says 13 kB.
+release:
+	$(MAKE) --no-print-directory itch
+	@test $$(wc -c < dist/a.zip) -le $(LIMIT) || { echo "Over the limit: not copied to the portfolio"; exit 1; }
+	mkdir -p $(PORTFOLIO)/jotun-sword
+	cp $(P)/index.html $(PORTFOLIO)/jotun-sword/index.html
+	@echo "$$(tail -1 $(ITCH_LOG) | cut -f1) copied to $(PORTFOLIO)/jotun-sword/index.html: commit it there"
 
 # For testing locally only: the zip build, rebuilt first if the source changed, with a save from tools/cheat.html. So
 # it can't be uploaded by mistake, the page is cheat.html, not index.html, and random padding puts its zip far over
@@ -154,4 +167,4 @@ zip-autoplay: dist/index.js src/html/index_prod.html tools/autoplay_random.js
 clean:
 	rm -rf dist/index.html dist/index.js dist/stamp dist/a.zip $(TILES) $(P) dist/cheat dist/cheat-NOT-FOR-UPLOAD.zip dist/autoplay
 
-.PHONY: all dev zip itch itch-login zip-cheat zip-autoplay check play format clean
+.PHONY: all dev zip itch itch-login release zip-cheat zip-autoplay check play format clean
