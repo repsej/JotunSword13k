@@ -8,8 +8,9 @@
 #   make itch            build dist/a.zip with the next version number (v1, v2 ...) and upload it to itch.io, with a
 #                        warning if it's over the limit (test builds). Logged in itch-builds.txt.
 #   make itch-login      log butler in to itch.io, once
-#   make release         make itch, then the same page to the portfolio project (PORTFOLIO) as jotun-sword/index.html,
-#                        to commit there by hand. make release RRSECS=600 for the final one.
+#   make release         make itch, then the same page and zip to the portfolio project (PORTFOLIO), in jotun-sword/
+#                        (index.html, jotun-sword-13k.zip), to commit there by hand. make release RRSECS=600 for the
+#                        final one.
 #   make zip-cheat      the zip build (rebuilt if the source changed) with an all-open save (tools/cheat.html), served on http://localhost:3217/cheat.html
 #   make zip-autoplay    the zip build's pipeline with autoplay in (starts by itself), served on http://localhost:3218/autoplay.html
 #   make check           type-check src/js (tsconfig.json) with tsc, check the property names and that every monster has a lair
@@ -136,13 +137,15 @@ itch:
 itch-login:
 	$(BUTLER) login
 
-# The page itch got, so both have the same bytes and version. Not over the limit: the portfolio says 13 kB.
+# The zip itch got and the page in it, so both places have the same bytes and version. Not over the limit: the
+# portfolio says 13 kB.
 release:
 	$(MAKE) --no-print-directory itch
 	@test $$(wc -c < dist/a.zip) -le $(LIMIT) || { echo "Over the limit: not copied to the portfolio"; exit 1; }
 	mkdir -p $(PORTFOLIO)/jotun-sword
 	cp $(P)/index.html $(PORTFOLIO)/jotun-sword/index.html
-	@echo "$$(tail -1 $(ITCH_LOG) | cut -f1) copied to $(PORTFOLIO)/jotun-sword/index.html: commit it there"
+	cp dist/a.zip $(PORTFOLIO)/jotun-sword/jotun-sword-13k.zip
+	@echo "$$(tail -1 $(ITCH_LOG) | cut -f1), zip $$(($$(wc -c < dist/a.zip))) bytes: copied to $(PORTFOLIO)/jotun-sword/ (index.html, jotun-sword-13k.zip), commit it there"
 
 # For testing locally only: the zip build, rebuilt first if the source changed, with a save from tools/cheat.html. So
 # it can't be uploaded by mistake, the page is cheat.html, not index.html, and random padding puts its zip far over
