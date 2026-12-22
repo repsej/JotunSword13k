@@ -28,6 +28,8 @@ I've chosen to stick to the Js13kGames game jam rules.  Everything must be zippe
 
 I saw it as a nice challenge to see how much I could fit into 13k ... and a concrete project for getting better at using gen AI.
 
+It took about a month of work, the same time frame as the Js13kGames jam itself.
+
 ## Features
 
  - A fun simple action RPG
