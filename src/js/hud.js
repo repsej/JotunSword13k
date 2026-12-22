@@ -1,6 +1,7 @@
 /** @format */
 
 const HUD_TEXT = 1.3;
+const HUD_CORNER = 1.5; // icons from the screen's corners, clear of a phone's rounded ones
 // hudText modes
 const HUD_TEXT_OUTLINE = 1; // thicker
 const HUD_TEXT_SHADOW = 2; // with a thinner outline
@@ -28,20 +29,27 @@ function hudText(text, x, y, size, align = "center", colour = "#fff", mode = HUD
 }
 
 function hudDraw() {
-	const icon = screenShortSide / 15;
+	const icon = screenShortSide / 15,
+		corner = icon * HUD_CORNER;
 	if (!musicOn) {
-		drawTile(SPRITE_MUSIC, PAL_BROWN, icon, icon, icon);
-		drawTile(SPRITE_OFF, PAL_RED, icon, icon, icon);
+		drawTile(SPRITE_MUSIC, PAL_BROWN, corner, corner, icon);
+		drawTile(SPRITE_OFF, PAL_RED, corner, corner, icon);
 	}
 	if (!player) return;
 	const dropShadow = icon / 10;
 
-	drawTile(SPRITE_GOLD, PAL_BLACK, screenWidth - icon + dropShadow, icon + dropShadow, icon);
-	drawTile(SPRITE_GOLD, PAL_GOLD, screenWidth - icon, icon, icon);
+	drawTile(SPRITE_GOLD, PAL_BLACK, screenWidth - corner + dropShadow, corner + dropShadow, icon);
+	drawTile(SPRITE_GOLD, PAL_GOLD, screenWidth - corner, corner, icon);
 
-	hudText(player.gold, screenWidth - icon * 1.7, icon * 1.4, icon * 0.8, "right");
+	hudText(player.gold, screenWidth - corner - icon * 0.7, corner + icon * 0.4, icon * 0.8, "right");
 	if (player.won)
-		hudText("WILD" + (DEBUG ? " " + player.wild : ""), icon / 2, screenHeight - icon / 2, icon * 0.8, "left");
+		hudText(
+			"WILD" + (DEBUG ? " " + player.wild : ""),
+			corner - icon / 2,
+			screenHeight - corner + icon / 2,
+			icon * 0.8,
+			"left"
+		);
 
 	templeButtonsDraw();
 	templeTextDraw(icon);

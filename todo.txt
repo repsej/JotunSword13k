@@ -19,26 +19,33 @@ TODO:
 		After that, the next step is the wrapper in your portfolio project, so iPhone players get the game without Safari's bars.
 
 
+IDEAS:
 
- - Colored pixels on monstes for their terrains.  Use colors from island.
+ - Time slice that initial island generation step ... I 
+
+
+ - Make particle pixels "3D" with small blob shadows under them ... depthsorted.  And live longer.
+ - Player jump speed affected by movement.
+ - Improve wild mode.
 
  - Monster types: normal, shooter, 3-shooter, fast, tank, seeker ?  Set type per monster.
- - Seeker: Always choose player when hit
- - Knowledge: Show monster type
-
- - Player jump speed affected by movement.
+	 - Seeker: Always choose player when hit
+	 - Knowledge: Show monster type
 
  - Movement speed shall have a max that you never can reach ... you get closer and close ... but never.  So you can keep rising you level.
+
  - Maybe randomize the whole game?  Random seed?  After first playthru?
 
  - Shot damage shall be randomized? ... and gold ... and player dam.  50% - 150%
 
- - Improve wild mode.
 
 
 ----------------------------------------------------------------------------------------
 
 MAYBE:
+
+ - Switch palette halfway for the hero.  To make him more intesting.
+
 
  - Monsters that heal when hit :)
 
@@ -54,6 +61,7 @@ MAYBE:
 
 DONE:
 
+ - Colored pixels on monstes for their terrains.  Use colors from island.
  - Shadow, offset per sprite and z order stuff on screen.
  - NAH: The swing sound needs be played before the hit sound ... and then the ouch sound.  So you can hear all three ... 
  - Tell no shoot dungeon apart ... 
@@ -93,7 +101,8 @@ DONE:
 
  - Float texts on monsters and with greater sprad. 
 
- - NAH: First zone shall have all lairs found from the start.
+ - First zone shall have all lairs found from the start.
+
  - NAH: Feedback text: Have a queue for showing many messages one after the other.  The feedback shall show each message at least 1 second before showing the next ... queuing up messages if neccesary
  - Game slows down when leveling up fast ... why?  My strange keyboard!
 

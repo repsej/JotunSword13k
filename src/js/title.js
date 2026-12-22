@@ -50,6 +50,8 @@ function titleStart() {
 
 		canvas.onpointerup = onkeydown = (/** @type {any} */ e) => {
 			if (e.keyCode == KEY_M) return musicToggle();
+			// Phones only: desktop players keep their window. iPhones can't, so it's undefined there.
+			if (e.pointerType == "touch") document.body.requestFullscreen?.();
 			canvas.onpointerup = null;
 			onkeydown = engineKeyDown;
 			fadeScreen(gameStart);
