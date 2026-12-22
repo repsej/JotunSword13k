@@ -23,6 +23,7 @@ const PLAYER_DEATH = 1.5; // seconds
 const PLAYER_MARK = 0.6; // sprite sizes, the walk target mark
 const MARK_POP = 0.5; // seconds the mark shrinks from twice its size, on a click that will do something
 const MARK_FLASH = 0.1; // seconds it's white at the start of the pop
+const MARK_LEAVE_PITCH = -7; // semitones, the sound of a click that leaves
 const PLAYER_FRAME = 0.3; // seconds per frame, swapping between SPRITE_PLAYER and SPRITE_PLAYER_STEP (not auto attacking)
 const PLAYER_SHADOW = -0.1; // sprite sizes forward. Attacking he stands in the middle of his tile, else a bit back.
 const PLAYER_STEP_UP = 5; // sprite pixels, the player and the sword on the second frame
@@ -274,7 +275,7 @@ class Player extends Creature {
 			this.lift = lift;
 			if (click && acts) {
 				this.popTime = this.time;
-				sound_act();
+				sound_act(leave ? MARK_LEAVE_PITCH : 0);
 			}
 		}
 	}
