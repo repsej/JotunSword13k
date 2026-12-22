@@ -210,11 +210,20 @@ function playerFeetDistance(x, y) {
 	return Math.hypot(x - px, y - py) / spriteSize();
 }
 
+function lairScreen(l) {
+	return islandWorldToScreen(l.x * widthInPixels, l.y * heightInPixels);
+}
+
+/** In this realm and open. Only in this realm: at its edge the feet reach past it, to a lair that's off the screen. */
+function lairEnterable(l) {
+	return l.zone == player.camZone && (!l.temple || templeOpen(l));
+}
+
 function lairsFind() {
 	/** @type {Lair | 0} */
 	let over = 0;
 	for (const l of lairs) {
-		const [sx, sy] = islandWorldToScreen(l.x * widthInPixels, l.y * heightInPixels);
+		const [sx, sy] = lairScreen(l);
 		const d = playerFeetDistance(sx, sy);
 		if (d < LAIR_FIND) {
 			over = l;
@@ -224,8 +233,7 @@ function lairsFind() {
 			}
 			l.found = 1;
 		}
-		// Only in this realm: at its edge the feet reach past it, to a lair that's off the screen
-		if (d < LAIR_NEAR && l.zone == player.camZone && (!l.temple || templeOpen(l))) lairLit = l;
+		if (d < LAIR_NEAR && lairEnterable(l)) lairLit = l;
 	}
 	lairOver = over;
 }
@@ -299,7 +307,7 @@ function lairsDraw(front) {
 		fade = clamp(1 - Math.abs(cam.zoom - GRID)); // only in the realm view
 	for (const l of lairs)
 		if (l.found) {
-			const [sx, sy] = islandWorldToScreen(l.x * widthInPixels, l.y * heightInPixels);
+			const [sx, sy] = lairScreen(l);
 			// Zooming in, it grows in one movement: grow goes 0 to 1 evenly in time. A skull grows past the screen and
 			// fades out, a temple stays as the background.
 			const into = l == lairIn && cam.zoom > GRID,

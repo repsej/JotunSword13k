@@ -93,7 +93,7 @@ function templeButtons(t) {
 
 /** Screen position: low in the temple, above the screen edge */
 function templeButtonSpot(t, place) {
-	const [sx, sy] = islandWorldToScreen(t.x * widthInPixels, t.y * heightInPixels);
+	const [sx, sy] = lairScreen(t);
 	return [sx + place * TEMPLE_ARROW * screenShortSide, sy + templeAltarDown()];
 }
 

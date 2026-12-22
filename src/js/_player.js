@@ -21,6 +21,8 @@ const SWORD_STEP = 5;
 const SWORD_MARGIN = 1.75;
 const PLAYER_DEATH = 1.5; // seconds
 const PLAYER_MARK = 0.6; // sprite sizes, the walk target mark
+const MARK_POP = 0.5; // seconds the mark shrinks from twice its size, on a click that will do something
+const MARK_FLASH = 0.1; // seconds it's white at the start of the pop
 const PLAYER_FRAME = 0.3; // seconds per frame, swapping between SPRITE_PLAYER and SPRITE_PLAYER_STEP (not auto attacking)
 const PLAYER_SHADOW = -0.1; // sprite sizes forward. Attacking he stands in the middle of his tile, else a bit back.
 const PLAYER_STEP_UP = 5; // sprite pixels, the player and the sword on the second frame
@@ -103,6 +105,7 @@ class Player extends Creature {
 		/** @type {number[]} per monster type: a bit for each version killed (Temple of Knowledge) */
 		this.killed = [];
 		this.edgeTime = 0; // of the last click on the screen edge
+		this.popTime = 0; // of the last click that will do something
 		engineClick = 0; // the title screen click
 	}
 
@@ -223,13 +226,14 @@ class Player extends Creature {
 	/** Where to walk, from a click or drag, and what to do on arrival (leave, act) */
 	updateClickDrag(click, drag) {
 		const [cx, cy] = /** @type {number[]} */ (click || drag);
-		const m = EDGE_CLICK * screenShortSide;
+		const m = EDGE_CLICK * screenShortSide,
+			s = spriteSize();
 		// A tap on a temple's altar or arrows is for them, also where it reaches into the edge
 		const button =
 			this.place >= PLACE_TEMPLE &&
 			templeButtons(this.lair).some(([, place]) => {
 				const [bx, by] = templeButtonSpot(this.lair, place);
-				return Math.hypot(cx - bx, cy - by) < ALTAR_SIZE * spriteSize();
+				return Math.hypot(cx - bx, cy - by) < ALTAR_SIZE * s;
 			});
 		const edge = !button && (cx < m || cy < m || cx > screenWidth - m || cy > screenHeight - m);
 		// Only a double click on the edge leaves. A drag keeps it, as a tap jitters a little.
@@ -240,13 +244,25 @@ class Player extends Creature {
 			? leave || this.place == PLACE_LAIR
 				? 0
 				: click
-			: this.act && Math.hypot(cx - this.act[0], cy - this.act[1]) < spriteSize() / 2
+			: this.act && Math.hypot(cx - this.act[0], cy - this.act[1]) < s / 2
 				? this.act
 				: 0;
 		// The feet walk to the click, but not when leaving
 		const lift = leave ? 0 : TILE_SIZE / 2 + (engineTouch ? TOUCH_LIFT : 0);
-		const ty = cy - (lift * spriteSize()) / TILE_SIZE;
+		const ty = cy - (lift * s) / TILE_SIZE;
 		const target = islandScreenToWorld(cx, ty);
+		// Where the feet will stand, as lairsFind and templeButtonsFind measure it
+		const near = (x, y) => Math.hypot(x - cx, y - ty - s / 2) < LAIR_NEAR * s;
+		// The world map enters the realm on any click
+		const acts =
+			leave ||
+			(act &&
+				(!this.place ||
+					(this.place >= PLACE_TEMPLE &&
+						templeButtons(this.lair).some(
+							([, place, usable]) => usable && near(...templeButtonSpot(this.lair, place))
+						)) ||
+					(this.place == PLACE_ZONE && lairs.some((l) => l.found && lairEnterable(l) && near(...lairScreen(l))))));
 
 		// The spot clicked, not the lifted target: near the top that's above the realm or the world
 		if (islandZoneRevealed(islandZoneAt(...islandScreenToWorld(cx, cy)))) {
@@ -256,6 +272,10 @@ class Player extends Creature {
 			this.leave = leave;
 			this.act = act;
 			this.lift = lift;
+			if (click && acts) {
+				this.popTime = this.time;
+				sound_act();
+			}
 		}
 	}
 
@@ -361,14 +381,15 @@ class Player extends Creature {
 		const mark = this.target || (engineHeld && this.mark);
 		if (mark) {
 			const [cx, cy] = islandWorldToScreen(...mark),
-				s = spriteSize();
+				s = spriteSize(),
+				pop = (this.time - this.popTime) / MARK_POP; // 0 to 1 while it pops
 			// Red: leave the realm
 			drawTile(
 				SPRITE_MARK,
-				this.leave && this.place ? PAL_RED : PAL_GREY,
+				(this.leave && this.place ? PAL_RED : PAL_GREY) + (pop < MARK_FLASH / MARK_POP ? PAL_BRIGHT : 0),
 				cx,
 				cy + (this.lift && s / 2),
-				s * PLAYER_MARK
+				s * PLAYER_MARK * (1 + max(0, 1 - pop))
 			);
 		}
 

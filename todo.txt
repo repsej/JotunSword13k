@@ -21,6 +21,17 @@ TODO:
 
 IDEAS:
 
+
+ - Thought:  Doesnt the island calculation at the start of the game cause slower phones to pause/stutter?
+
+ Maybe it would be nicer to do it over multiple frames ?   or similar?  A seperate thread?  Which ever is the smallest solution?
+
+ If it is something worth solving?
+
+
+ - Monster fireworks on win screen.  Shooting in monsters like rockets and make the explode :)
+
+
  - Time slice that initial island generation step ... I 
 
 
