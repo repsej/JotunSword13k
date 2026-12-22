@@ -131,7 +131,7 @@ function autoplayRandomness() {
 	return 1 - zones.filter((z) => z.cleared).length / zones.length;
 }
 
-/** Never on the screen edge, where a click leaves: a lair or altar low on the screen would make it walk out */
+/** Never on the screen edge, where a double click leaves: a lair or altar low on the screen would make it walk out */
 function autoplayInside(x, y) {
 	const m = EDGE_CLICK * screenShortSide;
 	return [clamp(x, m, screenWidth - m), clamp(y, m, screenHeight - m)];
@@ -183,7 +183,7 @@ function autoplayTapPlayer() {
 	return true;
 }
 
-/** Escape, or a tap on a screen edge: leaves the lair, temple or realm */
+/** Escape, or a double tap on a screen edge: leaves the lair, temple or realm */
 function autoplayLeave() {
 	if (autoplayInput == 3) return autoplayPress(KEY_ESC);
 	const [px, py] = islandWorldToScreen(player.x, player.y),

@@ -2,7 +2,10 @@
 
 // Sizes are fractions of the shorter screen side, so portrait and landscape look the same
 const PLAYER_SIZE = 0.15; // zoomed in on a realm
-const EDGE_CLICK = 0.1;
+const EDGE_CLICK = 0.15;
+// Seconds between the two taps on the screen edge that leave. Less than the half second iOS takes to hand a drag over
+// its home bar back as a new touch at the edge.
+const EDGE_DOUBLE_TAP = 0.4;
 const TOUCH_LIFT = 5; // sprite pixels, so the finger doesn't cover the player
 const PLAYER_SAFE = 1; // seconds
 const PLAYER_LAIR_START = 0.3; // left of the lair's centre, away from the monsters. 0.5 = the screen edge.
@@ -99,6 +102,7 @@ class Player extends Creature {
 		this.wild = 0; // lairs cleared since
 		/** @type {number[]} per monster type: a bit for each version killed (Temple of Knowledge) */
 		this.killed = [];
+		this.edgeTime = 0; // of the last click on the screen edge
 		engineClick = 0; // the title screen click
 	}
 
@@ -220,9 +224,17 @@ class Player extends Creature {
 	updateClickDrag(click, drag) {
 		const [cx, cy] = /** @type {number[]} */ (click || drag);
 		const m = EDGE_CLICK * screenShortSide;
-		// Only a click on the edge leaves. A drag keeps it, as a tap jitters a little.
-		const leave =
-			(click || this.leave) && this.place && (cx < m || cy < m || cx > screenWidth - m || cy > screenHeight - m);
+		// A tap on a temple's altar or arrows is for them, also where it reaches into the edge
+		const button =
+			this.place >= PLACE_TEMPLE &&
+			templeButtons(this.lair).some(([, place]) => {
+				const [bx, by] = templeButtonSpot(this.lair, place);
+				return Math.hypot(cx - bx, cy - by) < ALTAR_SIZE * spriteSize();
+			});
+		const edge = !button && (cx < m || cy < m || cx > screenWidth - m || cy > screenHeight - m);
+		// Only a double click on the edge leaves. A drag keeps it, as a tap jitters a little.
+		const leave = this.place && edge && (click ? this.time - this.edgeTime < EDGE_DOUBLE_TAP : this.leave);
+		if (click && edge) this.edgeTime = this.time;
 		// A click acts on arrival: enters, or presses at the temple. A drag past half a tile cancels it, as a tap jitters.
 		const act = click
 			? leave || this.place == PLACE_LAIR
@@ -275,7 +287,9 @@ class Player extends Creature {
 
 	updateHint() {
 		if (islandZooming()) return;
-		const leave = engineKeyboard ? "Press Esc to leave" : (engineTouch ? "Tap" : "Click") + " screen edge to leave",
+		const leave = engineKeyboard
+				? "Press Esc to leave"
+				: (engineTouch ? "Double-tap" : "Double-click") + " screen edge to leave",
 			price = this.place == PLACE_TEMPLE && templePrice(this.lair);
 		switch (this.place) {
 			case PLACE_OVERWORLD:

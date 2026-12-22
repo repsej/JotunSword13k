@@ -24,9 +24,9 @@ const DEATHS = "\u2020"; // a dagger, after the number of deaths. In Courier New
  */
 let templeLog = [[0, 0, 0]];
 
-/** Screen pixels from the temple's centre, so the altar stands on its bottom edge */
+/** Screen pixels from the temple's centre, so the altar stands just above the screen edge where a double tap leaves */
 function templeAltarDown() {
-	return (TEMPLE_SIZE * screenShortSide - ALTAR_SIZE * spriteSize()) / 2;
+	return ((1 - 2 * EDGE_CLICK) * screenShortSide - ALTAR_SIZE * spriteSize()) / 2;
 }
 
 /** step: the realm's place in REVEAL_ORDER. The last realm has the Temple of Victory. */
@@ -91,7 +91,7 @@ function templeButtons(t) {
 			: [[SPRITE_ALTAR, 0, player.gold >= templePrice(t), () => templeDonate(t)]];
 }
 
-/** Screen position: on the temple's bottom edge */
+/** Screen position: low in the temple, above the screen edge */
 function templeButtonSpot(t, place) {
 	const [sx, sy] = islandWorldToScreen(t.x * widthInPixels, t.y * heightInPixels);
 	return [sx + place * TEMPLE_ARROW * screenShortSide, sy + templeAltarDown()];
@@ -199,7 +199,7 @@ function templeTextDraw(s) {
 			hudText(
 				STATS.map(([name], i) => name + " " + (templeLog[GRID * GRID]?.[i + 2] + 1)).join(", "),
 				screenWidth / 2,
-				s * 11.5,
+				s * 11.3,
 				s * 0.3
 			);
 		} else if (t.know) templeKnowledgeDraw(t, s);
