@@ -26,6 +26,7 @@ const LIGHT_MAP_MARGIN = 10;
 
 // ---------- island shape ----------
 const ISLAND_SQUARENESS = 50; // 2 = round
+const ISLAND_DOWN = 0.075; // realms: half a sign, as the signs stand on their lairs. The lairs move along.
 const ISLAND_FALLOFF = 35; // higher = smaller island
 const SEA_SLOPE = 10; // higher = wider shallow water
 const TERRAIN_GENTLE = 0.1; // height scale in the south
@@ -137,7 +138,7 @@ function lightAt(field, i, stride) {
 /** Below 0 is open sea. area: the pixel texture evened out, for the terrain of the area around */
 function terrainHeight(x, y, area) {
 	const fx = x / widthInPixels,
-		fy = y / heightInPixels;
+		fy = y / heightInPixels - ISLAND_DOWN / GRID;
 	let h = landscapeValue(fx * ISLAND_FEATURES, fy * ISLAND_FEATURES) * 5;
 
 	let nx = fx - 0.5;

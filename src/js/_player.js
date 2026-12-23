@@ -83,7 +83,7 @@ function playerFeet() {
 class Player extends Creature {
 	constructor() {
 		const [x, y] = islandZoneCentre(START_ZONE);
-		super(x, y + (PLAYER_START_DOWN * heightInPixels) / GRID, SPRITE_PLAYER, PAL_PLAYER);
+		super(x, y + ((PLAYER_START_DOWN + ISLAND_DOWN) * heightInPixels) / GRID, SPRITE_PLAYER, PAL_PLAYER);
 		this.place = PLACE_OVERWORLD;
 		this.camZone = -1;
 		/** @type {Lair} 0 outside. Typed without the 0, so its properties can be read. */

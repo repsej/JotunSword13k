@@ -64,7 +64,7 @@ function lairsCreate() {
 				/** @type {Lair} */
 				const c = {
 					x: ((zone % GRID) + (q % 2) / 2 + 0.175 + rng(0.15)) / GRID,
-					y: (floor(zone / GRID) + (q >> 1) / 2 + 0.175 + rng(0.15)) / GRID,
+					y: (floor(zone / GRID) + (q >> 1) / 2 + (0.175 + ISLAND_DOWN) + rng(0.15)) / GRID,
 					zone,
 					found: step ? 0 : 1,
 					cleared: 0,

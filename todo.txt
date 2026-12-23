@@ -21,17 +21,14 @@ TODO:
 
 IDEAS:
 
-
-Claude:
- - I had Claude go thru the public github folders of the last years winners of the Js13kGames compo to see if there were any compressions tricks I wasnt using.
-
+ - Move the whole island down so the signs are placed more nicely on screen.  
+   Signs are too high on the screen currently and on very wide screens a sign from the realm below can sometimes be seen, sigh.
 
 
 
+AI work info: I had Claude go thru the public github folders of the last years winners of the Js13kGames compo to see if there were any compressions tricks I wasnt using.  I think that alone gave about 500 zip bytes.
 
- - Sprites become very small on eg long mobile screens.
 
- - Nicer icon.
  
  - Monster fireworks on win screen.  Shooting in monsters like rockets and make the explode :)
 
@@ -75,6 +72,8 @@ MAYBE:
 
 DONE:
 
+ - Fixed: Sprites become very small on eg long mobile screens.
+ - Nicer icon.
  - Colored pixels on monstes for their terrains.  Use colors from island.
  - Shadow, offset per sprite and z order stuff on screen.
  - NAH: The swing sound needs be played before the hit sound ... and then the ouch sound.  So you can hear all three ... 

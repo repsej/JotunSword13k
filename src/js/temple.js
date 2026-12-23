@@ -37,7 +37,7 @@ function templeCreate(zone, step) {
 	if (stat >= 0 || win || know)
 		lairs.push({
 			x: ((zone % GRID) + 0.5) / GRID,
-			y: (floor(zone / GRID) + 0.5) / GRID,
+			y: (floor(zone / GRID) + (0.5 + ISLAND_DOWN)) / GRID,
 			zone,
 			temple: 1,
 			stat,
