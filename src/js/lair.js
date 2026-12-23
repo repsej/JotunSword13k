@@ -24,8 +24,6 @@ const LAIR_WILD = 2000; // difficulty at the win
 const LAIR_WILD_SLOW = 80; // higher: gets harder more slowly
 const LAIR_WILD_SPREAD = 0.3; // 0: all lairs are as hard, higher: the later ones are harder
 const LAIR_WILD_BUDGET = 1e9; // for the pick: fills the lair, with any version
-const LAIR_WILD_FEWEST = 4; // monsters, up to LAIR_MAX: fewer share the same levels, so a few big ones or a swarm
-const LAIR_WILD_VARY = 0.25; // the levels' sum is up to this much more or less
 const LAIR_TRIES = 30;
 const LAIR_ZOOM = GRID * 10;
 const LAIR_GROW = 30;
@@ -264,15 +262,10 @@ function lairFill(l) {
 	}
 	// Not a randomGenerator: it favours low numbers, so the shuffle would rarely pick the first kinds, e.g. skeletons
 	lairPick(l, rand, player.won ? LAIR_WILD_BUDGET : l.level);
-	if (player.won) l.monsters.splice(LAIR_WILD_FEWEST + randInt(rand, LAIR_MAX - LAIR_WILD_FEWEST + 1));
 	// Scaled after the pick, so every version can still be found
 	const picked = l.monsters.reduce((sum, monster) => sum + monster[2], 0),
 		scale = player.won
-			? (rand(1 - LAIR_WILD_VARY, 1 + LAIR_WILD_VARY) *
-					LAIR_WILD *
-					(1 + player.wild / LAIR_WILD_SLOW) ** 2 *
-					l.level ** LAIR_WILD_SPREAD) /
-				picked
+			? (LAIR_WILD * (1 + player.wild / LAIR_WILD_SLOW) ** 2 * l.level ** LAIR_WILD_SPREAD) / picked
 			: 1;
 	for (const monster of l.monsters) monster[2] = Math.ceil(monster[2] * scale);
 }
