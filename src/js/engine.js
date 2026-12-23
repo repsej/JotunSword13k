@@ -9,10 +9,13 @@ const KEY_RIGHT = 39;
 const KEY_DOWN = 40;
 const KEY_M = 77;
 const TURN_DARK = 0.85; // the game dimmed behind "Turn screen"
+
+// The play room across is the same on every screen, as the sword only hits to the sides: wider screens get bigger sprites
+const SCREEN_ASPECT = 2;
 // WASD walk too, and ZQSD for French keyboards (keyCodes follow the letter, not the key's place): W Z, A Q, S, D
 const ENGINE_KEYS = { 87: KEY_UP, 90: KEY_UP, 65: KEY_LEFT, 81: KEY_LEFT, 83: KEY_DOWN, 68: KEY_RIGHT };
 
-let screenWidth, screenHeight, screenShortSide; // canvas pixels
+let screenWidth, screenHeight, screenShortSide, screenUnit; // canvas pixels. screenUnit sizes the game, the others the layout.
 
 /** @type {HTMLCanvasElement} */
 let engineCanvas;
@@ -81,6 +84,7 @@ function engineResize() {
 	screenWidth = engineCanvas.width = innerWidth;
 	screenHeight = engineCanvas.height = innerHeight;
 	screenShortSide = min(screenWidth, screenHeight);
+	screenUnit = screenWidth / SCREEN_ASPECT;
 	engineCtx.imageSmoothingEnabled = false; // reset by every canvas resize
 }
 

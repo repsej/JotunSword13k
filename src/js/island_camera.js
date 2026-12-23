@@ -55,7 +55,7 @@ function islandSetCam(x, y, zoom) {
 
 /** Canvas pixels per tile. Stops growing at the realm view. */
 function spriteSize() {
-	return (PLAYER_SIZE * screenShortSide * (min(cam.zoom, GRID) + GRID)) / (2 * GRID);
+	return (PLAYER_SIZE * screenUnit * (min(cam.zoom, GRID) + GRID)) / (2 * GRID);
 }
 
 function camZoomedToLair() {

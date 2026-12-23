@@ -107,9 +107,9 @@ function creatureGrow(size, max, first, value) {
 	return max - (max - size) * min(1, Math.cbrt(first / value));
 }
 
-/** World pixels this frame. speed: screen sides per second, at every zoom. */
+/** World pixels this frame. speed: screenUnits per second, at every zoom. */
 function creatureStep(speed, dt) {
-	return (speed * screenShortSide * dt) / pixelSize / cam.zoom;
+	return (speed * screenUnit * dt) / pixelSize / cam.zoom;
 }
 
 class Effect {
