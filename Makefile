@@ -8,9 +8,10 @@
 #   make itch            build dist/a.zip with the next version number (v1, v2 ...) and upload it to itch.io, with a
 #                        warning if it's over the limit (test builds). Logged in itch-builds.txt.
 #   make itch-login      log butler in to itch.io, once
-#   make release         make itch, then the same page and zip to the portfolio project (PORTFOLIO), in jotun-sword/
-#                        (index.html, jotun-sword-13k.zip), to commit there by hand. make release RRSECS=600 for the
-#                        final one.
+#   make release         make itch, then copy the game to the portfolio project (PORTFOLIO), in jotun-sword/ (index.html,
+#                        jotun-sword-13k.zip), commit and push it there, which publishes the live site. Stops before
+#                        building if the portfolio has anything uncommitted or unpushed. make release RRSECS=600 for
+#                        the final one.
 #   make zip-cheat      the zip build (rebuilt if the source changed) with an all-open save (tools/cheat.html), served on http://localhost:3217/cheat.html
 #   make zip-autoplay    the zip build's pipeline with autoplay in (starts by itself), served on http://localhost:3218/autoplay.html
 #   make check           type-check src/js (tsconfig.json) with tsc, check the property names and that every monster has a lair
@@ -137,15 +138,34 @@ itch:
 itch-login:
 	$(BUTLER) login
 
-# The zip itch got and the page in it, so both places have the same bytes and version. Not over the limit: the
-# portfolio says 13 kB.
+# The portfolio gets the zip itch got, and the page in it plus tools/offline.html: that line registers the portfolio's
+# own jotun-sword/sw.js, so the game works offline there. Only added in the copy, as it would use up bytes in the zip.
 release:
+	@$(MAKE) --no-print-directory portfolio-check
 	$(MAKE) --no-print-directory itch
+	@$(MAKE) --no-print-directory portfolio-publish
+
+# Pushing publishes the live site, so nothing but the release may be waiting there
+portfolio-check:
+	@stop() { echo "Release stopped: the portfolio ($(PORTFOLIO)) $$1"; exit 1; }; \
+	cd $(PORTFOLIO) || stop "is missing"; \
+	branch=$$(git branch --show-current); \
+	test "$$branch" = main || stop "is on '$$branch', not main"; \
+	changes=$$(git status --porcelain) || stop "can't be read by git"; \
+	test -z "$$changes" || { echo "$$changes"; stop "has uncommitted changes"; }; \
+	git fetch -q origin main || stop "could not be fetched from origin"; \
+	test "$$(git rev-parse HEAD)" = "$$(git rev-parse origin/main)" || \
+	stop "isn't level with origin/main: $$(git rev-list --count origin/main..HEAD) to push, $$(git rev-list --count HEAD..origin/main) to pull"
+
+# The last part of make release. Not over the limit: the portfolio says 13 kB.
+portfolio-publish:
 	@test $$(wc -c < dist/a.zip) -le $(LIMIT) || { echo "Over the limit: not copied to the portfolio"; exit 1; }
-	mkdir -p $(PORTFOLIO)/jotun-sword
-	cp $(P)/index.html $(PORTFOLIO)/jotun-sword/index.html
+	cat $(P)/index.html tools/offline.html > $(PORTFOLIO)/jotun-sword/index.html
 	cp dist/a.zip $(PORTFOLIO)/jotun-sword/jotun-sword-13k.zip
-	@echo "$$(tail -1 $(ITCH_LOG) | cut -f1), zip $$(($$(wc -c < dist/a.zip))) bytes: copied to $(PORTFOLIO)/jotun-sword/ (index.html, jotun-sword-13k.zip), commit it there"
+	@v=$$(tail -1 $(ITCH_LOG) | cut -f1); cd $(PORTFOLIO) && \
+	git commit -q -m "Jotun Sword $$v" -- jotun-sword/index.html jotun-sword/jotun-sword-13k.zip && \
+	{ git push -q origin main || { echo "$$v is committed in $(PORTFOLIO) but not pushed: push it there by hand"; exit 1; }; } && \
+	echo "$$v committed and pushed in $(PORTFOLIO): the live site updates in a moment"
 
 # For testing locally only: the zip build, rebuilt first if the source changed, with a save from tools/cheat.html. So
 # it can't be uploaded by mistake, the page is cheat.html, not index.html, and random padding puts its zip far over
@@ -170,4 +190,4 @@ zip-autoplay: dist/index.js src/html/index_prod.html tools/autoplay_random.js
 clean:
 	rm -rf dist/index.html dist/index.js dist/stamp dist/a.zip $(TILES) $(P) dist/cheat dist/cheat-NOT-FOR-UPLOAD.zip dist/autoplay
 
-.PHONY: all dev zip itch itch-login release zip-cheat zip-autoplay check play format clean
+.PHONY: all dev zip itch itch-login release portfolio-check portfolio-publish zip-cheat zip-autoplay check play format clean
