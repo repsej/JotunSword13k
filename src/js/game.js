@@ -19,7 +19,7 @@ function gameIcon() {
 	icon.width = icon.height = GAME_ICON;
 	engineCtx = /** @type {CanvasRenderingContext2D} */ (icon.getContext("2d"));
 	engineCtx.imageSmoothingEnabled = false;
-	engineCtx.fillStyle = "#363";
+	engineCtx.fillStyle = "#696"; // also background_color in src/portfolio/manifest.json
 	engineCtx.fillRect(0, 0, GAME_ICON, GAME_ICON);
 	// The sword reaches 14 sprite pixels above the centre, the sprite 7.5 below, so the centre is moved down
 	engineCtx.translate(GAME_ICON / 2, GAME_ICON / 2 + 3.25 * GAME_ICON_SCALE);

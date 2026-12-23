@@ -8,10 +8,11 @@
 #   make itch            build dist/a.zip with the next version number (v1, v2 ...) and upload it to itch.io, with a
 #                        warning if it's over the limit (test builds). Logged in itch-builds.txt.
 #   make itch-login      log butler in to itch.io, once
-#   make release         make itch, then copy the game to the portfolio project (PORTFOLIO), in jotun-sword/ (index.html,
-#                        jotun-sword-13k.zip), commit and push it there, which publishes the live site. Stops before
-#                        building if the portfolio has anything uncommitted or unpushed. make release RRSECS=600 for
-#                        the final one.
+#   make release         make itch, then copy the game and its app files (src/portfolio) to the portfolio project
+#                        (PORTFOLIO), in jotun-sword/, commit and push it there, which publishes the live site. Stops
+#                        before building if the portfolio has anything uncommitted or unpushed. make release RRSECS=600
+#                        for the final one.
+#   make portfolio-test  what the portfolio would get, served on http://localhost:3220, to test installing and offline
 #   make zip-cheat      the zip build (rebuilt if the source changed) with an all-open save (tools/cheat.html), served on http://localhost:3217/cheat.html
 #   make zip-autoplay    the zip build's pipeline with autoplay in (starts by itself), served on http://localhost:3218/autoplay.html
 #   make check           type-check src/js (tsconfig.json) with tsc, check the property names and that every monster has a lair
@@ -40,6 +41,7 @@ ITCH ?= onelifeleft/jotunsword
 BUTLER ?= /Applications/butler-darwin-amd64/butler
 ITCH_LOG := itch-builds.txt
 PORTFOLIO ?= ../Portfolio
+ICONS := dist/icon-192.png dist/icon-512.png
 # The next upload's number, the next line of ITCH_LOG. On the title of every zip build, so any copy can be told apart.
 NEXT_VERSION = $(shell echo $$(($$(cat $(ITCH_LOG) 2>/dev/null | wc -l) + 1)))
 
@@ -138,10 +140,12 @@ itch:
 itch-login:
 	$(BUTLER) login
 
-# The portfolio gets the zip itch got, and the page in it plus tools/offline.html: that line registers the portfolio's
-# own jotun-sword/sw.js, so the game works offline there. Only added in the copy, as it would use up bytes in the zip.
+# The portfolio gets the zip itch got, and the page in it as an app that can be installed and works offline: that part is
+# src/portfolio, only added there, as it would use up bytes in the zip. jotun-sword/ in the portfolio is all written from
+# here, but a file removed from src/portfolio has to be deleted there by hand.
 release:
 	@$(MAKE) --no-print-directory portfolio-check
+	@$(MAKE) --no-print-directory $(ICONS) # before the upload, so a failure stops the whole release
 	$(MAKE) --no-print-directory itch
 	@$(MAKE) --no-print-directory portfolio-publish
 
@@ -157,13 +161,30 @@ portfolio-check:
 	test "$$(git rev-parse HEAD)" = "$$(git rev-parse origin/main)" || \
 	stop "isn't level with origin/main: $$(git rev-list --count origin/main..HEAD) to push, $$(git rev-list --count HEAD..origin/main) to pull"
 
-# The last part of make release. Not over the limit: the portfolio says 13 kB.
-portfolio-publish:
+# The app's icons, drawn by gameIcon() in game.js
+dist/icon-%.png: dist/index.js tools/icon.cjs
+	node tools/icon.cjs "$(CHROME)" $< $* $@
+
+# From the zip as it is, never rebuilt here: a rebuild would differ from itch's and have the next version number.
+# head.html goes first, as Chrome only looks for the manifest in the page's head.
+portfolio-build: $(ICONS)
+	rm -rf dist/portfolio && mkdir -p dist/portfolio
+	cp src/portfolio/*.* $(ICONS) dist/portfolio/ && rm dist/portfolio/head.html
+	cat src/portfolio/head.html $(P)/index.html > dist/portfolio/index.html
+	cp dist/a.zip dist/portfolio/jotun-sword-13k.zip
+
+# Its own port, so its saves and service worker don't mix with the other builds'
+portfolio-test: dist/a.zip
+	@$(MAKE) --no-print-directory portfolio-build
+	@echo "http://localhost:3220 (Ctrl-C stops)"; $(BIN)/http-server dist/portfolio -p 3220 -c-1 -s
+
+# The last part of make release. Alone it publishes the last build again, e.g. after a new icon: only right after a
+# release, as a later make zip isn't what itch has. Not over the limit: the portfolio says 13 kB.
+portfolio-publish: portfolio-check portfolio-build
 	@test $$(wc -c < dist/a.zip) -le $(LIMIT) || { echo "Over the limit: not copied to the portfolio"; exit 1; }
-	cat $(P)/index.html tools/offline.html > $(PORTFOLIO)/jotun-sword/index.html
-	cp dist/a.zip $(PORTFOLIO)/jotun-sword/jotun-sword-13k.zip
+	mkdir -p $(PORTFOLIO)/jotun-sword && cp dist/portfolio/* $(PORTFOLIO)/jotun-sword/
 	@v=$$(tail -1 $(ITCH_LOG) | cut -f1); cd $(PORTFOLIO) && \
-	git commit -q -m "Jotun Sword $$v" -- jotun-sword/index.html jotun-sword/jotun-sword-13k.zip && \
+	git add jotun-sword && git commit -q -m "Jotun Sword $$v" -- jotun-sword && \
 	{ git push -q origin main || { echo "$$v is committed in $(PORTFOLIO) but not pushed: push it there by hand"; exit 1; }; } && \
 	echo "$$v committed and pushed in $(PORTFOLIO): the live site updates in a moment"
 
@@ -188,6 +209,6 @@ zip-autoplay: dist/index.js src/html/index_prod.html tools/autoplay_random.js
 	@echo "http://localhost:3218/autoplay.html, starts by itself (Ctrl-C stops)"; $(BIN)/http-server dist/autoplay -p 3218 -c-1 -s
 
 clean:
-	rm -rf dist/index.html dist/index.js dist/stamp dist/a.zip $(TILES) $(P) dist/cheat dist/cheat-NOT-FOR-UPLOAD.zip dist/autoplay
+	rm -rf dist/index.html dist/index.js dist/stamp dist/a.zip $(TILES) $(P) dist/cheat dist/cheat-NOT-FOR-UPLOAD.zip dist/autoplay dist/portfolio $(ICONS)
 
-.PHONY: all dev zip itch itch-login release portfolio-check portfolio-publish zip-cheat zip-autoplay check play format clean
+.PHONY: all dev zip itch itch-login release portfolio-check portfolio-build portfolio-test portfolio-publish zip-cheat zip-autoplay check play format clean
