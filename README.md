@@ -109,9 +109,10 @@ To ensure a tight product the game was made in the same development sequence tha
  1) Copy in the ZzFX synth .
  1) Make a simple version of the game.
  1) While zip is less than 13k:
-    1) Add content: draw monsters, make sounds, invent stats, particle effects, etc.
-    1) Polish and tweak the game.
     1) Compress the project as much as possible.
+    1) Add content: draw monsters, make sounds, invent stats, particle effects, etc.
+    1) Polish and tweak
+	1) Goto 1
 
 Claude Code helped me experiment and test out game play and optimization ideas much faster than I could have done alone.
 
@@ -121,9 +122,9 @@ Examples:
 
 - When I started applying harder compression tricks, it often broke the game. So I had Claude make a debug-only bot that quickly plays through the packed game (with some cheats enabled). Run it with make zip-autoplay. That build is over 13k, because of the bot.
 
-- I made Claude make debug overlays with monster and lair stats to help me fine tune the overall game.
+- I had Claude make debug overlays with monster and lair stats to help me fine tune the overall game.
 
-But I also had to keep Claude Code on a tight leash.  It all too easily makes messy and unmaintainable code.  So I wrote rules for it, reviewed its changes and had it clean up.
+But I also had to keep Claude Code on a tight leash.  It all too easily made messy and unmaintainable code.  So I wrote rules for it, reviewed its changes and had it clean up.
 
 Also, I quickly realised that I needed to prevent it from trying to judge how things looks, sounds or plays.  I need to do that :)  
 
