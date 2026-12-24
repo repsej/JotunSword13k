@@ -20,8 +20,9 @@ const DEBUG_BANDS = ["deep water", "shallow water", "beach", "grass", "forest", 
  * @param {[string, () => void]} [button] a button in the top right corner: [label, action]. The rows are made again after it.
  * @param {(row: any[], target: HTMLElement) => any} [rowClick] called with the row and element clicked (not on the column
  * titles). The rows are made again if it returns true.
+ * @param {(row: any[], text: string) => void} [rowEdit] called with the row and new text of an edited input field
  */
-function debugTable(name, heads, makeRows, sortCol, color = () => "#000", button, rowClick) {
+function debugTable(name, heads, makeRows, sortCol, color = () => "#000", button, rowClick, rowEdit) {
 	debugDiv?.remove();
 	if (debugOpen == name) return (debugOpen = debugDiv = null);
 	debugOpen = name;
@@ -86,6 +87,8 @@ function debugTable(name, heads, makeRows, sortCol, color = () => "#000", button
 		const target = /** @type {HTMLElement} */ (e.target);
 		const { col, button: pressed } = target.dataset;
 		const tr = /** @type {HTMLTableRowElement} */ (target.closest("tr"));
+		const field = editing();
+		if (field != target) field?.blur(); // saves it before the click acts
 		if (rowClick && tr?.rowIndex) {
 			if (!rowClick(rows[tr.rowIndex - 1], target)) return;
 			rows = makeRows();
@@ -97,6 +100,32 @@ function debugTable(name, heads, makeRows, sortCol, color = () => "#000", button
 			sortCol = +col;
 		} else return;
 		draw();
+	};
+	const editing = () => /** @type {HTMLInputElement} */ (debugDiv.querySelector("input:focus"));
+	// Leaving a field draws the table again, which would lose the click that left it: onclick leaves it instead
+	debugDiv.onmousedown = (e) => {
+		const field = editing();
+		if (field && /** @type {HTMLElement} */ (e.target).tagName != "INPUT") e.preventDefault();
+	};
+	// Typing mustn't walk the player, or close the table with a digit
+	debugDiv.onkeydown = (e) => {
+		const field = editing();
+		if (!field) return;
+		e.stopPropagation();
+		if (e.key == "Enter") field.blur();
+	};
+	debugDiv.onchange = (e) => {
+		const field = /** @type {HTMLInputElement} */ (e.target);
+		rowEdit(rows[field.closest("tr").rowIndex - 1], field.value);
+		// Once Tab or a click has moved to the next field, which is then selected again in the new table
+		setTimeout(() => {
+			if (!debugDiv) return;
+			const fields = () => [...debugDiv.querySelectorAll("input")];
+			const next = fields().indexOf(editing());
+			rows = makeRows();
+			draw();
+			fields()[next]?.select();
+		});
 	};
 	draw();
 	document.body.append(debugDiv);
@@ -353,34 +382,48 @@ function debugStatsLog() {
 
 // ---------- stats ----------
 
-/** The player's stat levels, with − and + buttons, and the gold they cost in all */
+/** The player's stat levels and the wild number, to type in or step with the buttons, and the gold the levels cost */
 function debugStatsToggle() {
-	const cost = (i, level = player.lvl[i]) => (STATS[i][STAT_COL_GOLD] * level * (level + 1)) / 2,
-		button = (step, label) => `<button data-step=${step}>${label}</button>`;
+	const wildRow = STATS.length,
+		allRow = wildRow + 1,
+		cost = (i, level = player.lvl[i]) => (STATS[i][STAT_COL_GOLD] * level * (level + 1)) / 2,
+		shown = (i) => (i == wildRow ? player.wild : player.lvl[i] + 1),
+		set = (i, number) => {
+			if (i == wildRow) player.wild = max(0, number);
+			else player.lvl[i] = max(0, number - 1);
+			player.hp = player.maxHp = playerStat(STAT_HEALTH);
+		},
+		field = (i) => ({ v: shown(i), html: `<input size=6 style=font:inherit;text-align:right value=${shown(i)}>` }),
+		button = (step, label) => `<button tabindex=-1 data-step=${step}>${label}</button>`,
+		buttons = { v: 0, html: button(-10, "−10") + button(-1, "−") + button(1, "+") + button(10, "+10") };
 	debugTable(
 		"stats",
 		["stat", "level", "", "value", ["next", "Price of the next level"], ["gold", "Gold for this many levels"]],
 		() => [
 			...STATS.map(([name], i) => [
 				{ v: i, html: name },
-				player.lvl[i] + 1,
-				{ v: 0, html: button(-10, "−10") + button(-1, "−") + button(1, "+") + button(10, "+10") },
+				field(i),
+				buttons,
 				round2(playerStat(i)),
 				(player.lvl[i] + 1) * STATS[i][STAT_COL_GOLD],
 				cost(i),
 			]),
-			[{ v: 9, html: "All" }, "", "", "", "", STATS.reduce((s, _, i) => s + cost(i), 0)],
+			[{ v: wildRow, html: "Wild", tip: "Lairs cleared since winning" }, field(wildRow), buttons, "", "", ""],
+			[{ v: allRow, html: "All" }, "", "", "", "", STATS.reduce((s, _, i) => s + cost(i), 0)],
 		],
 		0,
-		(row) => (row[0].v > 8 ? "#00a" : "#000"),
+		(row) => (row[0].v == allRow ? "#00a" : "#000"),
 		["All to 1", () => player.lvl.fill(0)],
 		(row, target) => {
 			const step = +(target.dataset.step || 0),
 				i = row[0].v;
-			if (!step || i > 8) return;
-			player.lvl[i] = max(0, player.lvl[i] + step);
-			player.hp = player.maxHp = playerStat(STAT_HEALTH);
+			if (!step) return;
+			set(i, shown(i) + step);
 			return true;
+		},
+		(row, text) => {
+			const number = parseInt(text);
+			if (number == number) set(row[0].v, number);
 		}
 	);
 }

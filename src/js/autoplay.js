@@ -72,7 +72,8 @@ function autoplayListen() {
 	addEventListener(
 		"keydown",
 		(e) => {
-			if (e.keyCode != 55) return;
+			// Not when typing in a debug field
+			if (e.keyCode != 55 || /** @type {HTMLElement} */ (e.target).tagName == "INPUT") return;
 			e.stopPropagation();
 			if (autoplayOn) autoplayEnd("Stopped with 7");
 			else if (engineBgFunction == titleDraw) autoplayStart();

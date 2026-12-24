@@ -21,8 +21,7 @@ TODO:
 
 IDEAS:
 
- - Move the whole island down so the signs are placed more nicely on screen.  
-   Signs are too high on the screen currently and on very wide screens a sign from the realm below can sometimes be seen, sigh.
+ - Debug stats window:  Edit stat directly (enter number).  Also add the wild number.
 
 
 
@@ -52,6 +51,8 @@ AI work info: I had Claude go thru the public github folders of the last years w
 
 MAYBE:
 
+ - Keyboard movement speed should max at 30.  You can buy more levels but they dont do anything ?
+
  - NAH: Thought:  Doesn't the island calculation at the start of the game cause slower phones to pause/stutter?
 	Maybe it would be nicer to do it over multiple frames or similar?  A seperate thread?  Which ever is the smallest solution?
 	If it is something worth solving?  
@@ -71,6 +72,8 @@ MAYBE:
 ----------------------------------------------------------------------------------------
 
 DONE:
+ - Move the whole island down so the signs are placed more nicely on screen.  
+   Signs are too high on the screen currently and on very wide screens a sign from the realm below can sometimes be seen, sigh.
 
  - Fixed: Sprites become very small on eg long mobile screens.
  - Nicer icon.
