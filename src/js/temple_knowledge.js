@@ -19,6 +19,10 @@ const KNOWLEDGE = MONSTERS.flatMap((monster, kind) =>
 	MONSTER_VERSIONS.map((times, version) => [monster[MONSTER_COL_LEVEL] * times, kind, version])
 ).sort((a, b) => a[0] - b[0]);
 
+function knowledgeKilled() {
+	return KNOWLEDGE.filter(([level, kind, version]) => monsterKilled(kind, version)).length;
+}
+
 /**
  * Two arrows that turn the pages, as in templeButtons
  * @returns {[number, number, boolean, () => any][]}
@@ -36,15 +40,7 @@ function templeKnowledgeButtons() {
 
 /** s: the HUD icon size */
 function templeKnowledgeDraw(t, s) {
-	hudText(
-		"Monsters killed " +
-			KNOWLEDGE.filter(([level, kind, version]) => monsterKilled(kind, version)).length +
-			" / " +
-			KNOWLEDGE.length,
-		screenWidth / 2,
-		s * 3.1,
-		s * 0.4
-	);
+	hudText("Monsters " + knowledgeKilled() + " / " + KNOWLEDGE.length, screenWidth / 2, s * 3.1, s * 0.4);
 	const [px, py] = templeButtonSpot(t, 0);
 	hudText(templePage + 1 + " / " + Math.ceil(KNOWLEDGE.length / KNOWLEDGE_PAGE), px, py + s / 4, s / 2);
 	engineCtx.fillStyle = "#333";

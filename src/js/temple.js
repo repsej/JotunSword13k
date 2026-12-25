@@ -160,12 +160,16 @@ function templeTextDraw(s) {
 	const t = player.lair;
 	if (player.place == PLACE_HOME && camZoomedToLair()) {
 		hudText("Home", screenWidth / 2, s * 2.5, s * 0.8);
-		// Temples open in order, so there are no gaps
 		// The font is monospaced, so padded lines make columns
+		const row = (i, name, value) =>
+			hudText(name.padEnd(9) + (value + "").padStart(7), screenWidth / 2, s * (3.8 + i * 0.7), s / 2);
+		const open = (realm) => zones[REVEAL_ORDER[realm - 1]].open;
+		// Temples open in order, so there are no gaps
 		STATS.forEach(([name, start, gain, realm], i) => {
-			if (zones[REVEAL_ORDER[realm - 1]].open)
-				hudText(name.padEnd(9) + (player.lvl[i] + 1 + "").padStart(4), screenWidth / 2, s * (3.8 + i * 0.7), s / 2);
+			if (open(realm)) row(i, name, player.lvl[i] + 1);
 		});
+		if (open(KNOWLEDGE_REALM)) row(STATS.length, "Monsters", knowledgeKilled() + "/" + KNOWLEDGE.length);
+		if (player.won) row(STATS.length + 1, "Wild", player.wild);
 		const [x, y] = templeButtonSpot(t, 0);
 		hudText("Music " + (musicOn ? "ON" : "OFF"), x, y - s * 1.2, s / 2);
 	} else if (player.place == PLACE_TEMPLE && camZoomedToLair()) {
