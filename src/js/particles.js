@@ -1,13 +1,13 @@
 /** @format */
 
 // Bursts are pixels of the creature's sprite, in its colours. Each is a small creature of its own, so the engine gives
-// it a shadow and sorts it by depth. They land around the creature's feet, lie there a while and shrink away.
+// it a shadow and sorts it by depth. They land around the creature's feet, lie there a while and fade out.
 
 // Seconds each pixel lives
-const BURST_TIME_MIN = 2;
-const BURST_TIME_MAX = 6;
+const BURST_TIME_MIN = 4;
+const BURST_TIME_MAX = 10;
 
-const BURST_SHRINK = 0.3; // last seconds of a pixel's life
+const BURST_FADE = 2; // last seconds of a pixel's life
 
 const BURST_SHADOW = 1.5; // times the pixel's size
 
@@ -59,8 +59,8 @@ class Particle extends Creature {
 	}
 
 	update(dt) {
-		if (this.life < BURST_SHRINK) this.size *= 1 - dt / this.life; // evenly down to 0, the shadow too
 		this.life -= dt;
+		this.opaque = min(1, this.life / BURST_FADE);
 		if (this.life < 0) engineRemove(this);
 		if (this.up > 0) {
 			this.x += this.vx * dt;
@@ -74,9 +74,11 @@ class Particle extends Creature {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y),
 			s = spriteSize(),
 			w = (s * this.size) / BURST_SHADOW; // size is the shadow's
+		engineCtx.globalAlpha = this.opaque;
 		engineCtx.fillStyle = this.colour;
 		// Landed, it stands on the middle of its shadow
 		engineCtx.fillRect(sx - w / 2, sy + (this.feet() - this.up) * s - w, w, w);
+		engineCtx.globalAlpha = 1;
 	}
 }
 
