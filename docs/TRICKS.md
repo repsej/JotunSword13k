@@ -2,7 +2,7 @@
 
 > Working notes, written along the way. They show how I got here, and may not match where the project ended.
 
-Jotun Sword 13k is an action RPG for Js13kGames. It has a procedural island with nine realms, 37 monster kinds in four versions each, temples, a save game, generated music and sound. The zip is a single `index.html` of 13,224 bytes, just below the allowed 13,312 bytes. These are the tricks that mattered most, roughly in order of how much they saved.
+Jotun Sword 13k is an action RPG for Js13kGames. It has a procedural island with nine realms, 37 monster kinds in four versions each, temples, a save game, generated music and sound. The zip is a single `index.html` of 13,217 bytes, just below the allowed 13,312 bytes. These are the tricks that mattered most, roughly in order of how much they saved.
 
 Byte counts are from measurements during development. "Zip bytes" means the final zip after roadroller. "Gzip bytes" is a quicker proxy (see [Measuring](#measuring)), and roadroller usually saves a bit less than gzip on the same change.
 
@@ -119,7 +119,7 @@ Every column in a data table is paid for 37 times. Anything that follows from an
 
 - **Monster damage is 1 / its hp multiplier**, so tough monsters hit softly and fragile ones hit hard. One column fewer.
 - **Monster versions** (normal, hard, elite, legendary) are a level multiplier `[1, 2, 5, 12]` plus a darkened palette, so 37 kinds give 148 monsters.
-- **Burst particles are pixels of the creature's own sprite**, in its colours. No particle art and no particle colours.
+- **Burst particles are pixels of the creature's own sprite**, in its colours. No particle art and no particle colours. Each pixel is a small `Creature` with a height above the ground, so the engine gives it a shadow and sorts it by depth like everything else. That 3D version made the zip about 35 bytes smaller than one object drawing flat pixels in two modes (2026-12-25).
 - **Repeated text is built:** `"Temple of " + name` once, not five full headings.
 
 ## 8. Small code idioms

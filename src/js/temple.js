@@ -133,7 +133,7 @@ function templeDonate(t) {
 	player.gold -= templePrice(t);
 	player.lvl[t.stat]++;
 	sound_pickup();
-	engineAdd(new Burst(player, t.pal, 24, 2));
+	burst(player, t.pal, 24, 2);
 }
 
 /** Drawn with the HUD, so they're in front of the player. Altars blink to draw the player there. */

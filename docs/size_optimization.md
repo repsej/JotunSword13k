@@ -54,6 +54,7 @@ The good half of the idea is that the exact numbers don't matter. Rounding uses 
 
 ## Already done
 
+- 2026-12-25, burst pixels as small creatures in 3D, all falling: about 35 bytes smaller (real zip 13,250 to 13,217), as the engine already does shadows and depth sorting. A one-pass bubble sort instead of `.sort()` isn't worth it: sorting 1,000 objects takes about 0.4 ms a frame.
 - 2026-12-25, uglify's `sequences` back on, as Closure now runs first: about 19 bytes (mean of 8 real builds, smaller in 7).
 - 2026-12-25, Closure Compiler before uglify, in SIMPLE mode: about 80 bytes (real zip 13,304 to 13,224). See TRICKS.md.
 - 2026-12-21, about 390 bytes together (real zip 13,282 to 12,888): the light map and its blurs built with `map`, without clamping at the edges (a margin hides them), 111. Sounds as functions instead of a class, 60. One blend of four corners for the noise and the light map, and one smoothstep, 56. The title and the island draw their pixels with the same function, 55. The random generator as a function instead of a class, 33. The game's key handler as `onkeydown`, 16. Uglify's `inline=1,sequences=false`, 68: inlining everything it can makes the code shorter, but the zip bigger.

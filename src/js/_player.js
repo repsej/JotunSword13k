@@ -219,7 +219,7 @@ class Player extends Creature {
 		this.attackTime = 0; // update stops here while dying, so the swing would keep hitting
 		this.tile = SPRITE_PLAYER;
 		sound_explode();
-		engineAdd(new Burst(this, this.pal, 0, PLAYER_BURST_REACH, PLAYER_BURST_HIGH));
+		burst(this, this.pal, 0, PLAYER_BURST_REACH, PLAYER_BURST_HIGH);
 		// For the realm being worked on: the last to open. The win's entry holds the levels instead.
 		if (!this.won) templeLog[templeLog.length - 1][2]++;
 	}

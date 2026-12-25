@@ -1,13 +1,15 @@
 /** @format */
 
-// Bursts are pixels of the creature's sprite, in its colours. Falling ones (hits, deaths) land around its feet and lie
-// there a while. Each pixel has its own life and fades out at the end of it.
+// Bursts are pixels of the creature's sprite, in its colours. Each is a small creature of its own, so the engine gives
+// it a shadow and sorts it by depth. They land around the creature's feet, lie there a while and shrink away.
 
 // Seconds each pixel lives
 const BURST_TIME_MIN = 1;
 const BURST_TIME_MAX = 3;
 
-const BURST_FADE = 0.3; // last share of a pixel's life
+const BURST_SHRINK = 0.3; // last seconds of a pixel's life
+
+const BURST_SHADOW = 1.5; // times the pixel's size
 
 const BURST_GRAVITY = 12; // sprite sizes per second squared
 const BURST_HIT = 10; // for a hit taking all the health
@@ -21,56 +23,60 @@ const SPARKLE_PIXEL = 1; // sprite pixels
 const SPARKLE_RISE = 2; // sprite pixels
 const SPARKLE_LAIR = 1.5; // sprite sizes
 
-class Burst extends Effect {
-	/**
-	 * n pixels of the sprite at random, or all of them if n is 0. reach: sprite sizes out. fall: jump about fall / 3
-	 * sprite sizes high, 0 = don't fall.
-	 * @param {Creature} o
-	 */
-	constructor(o, pal, n = 8, reach = 1, fall = 0) {
-		super(o, BURST_TIME_MAX);
-		this.size = o.size;
+/**
+ * n pixels of the sprite at random, or all of them if n is 0. reach: sprite sizes out. fall: how high they jump.
+ * @param {Creature} o
+ */
+function burst(o, pal, n = 8, reach = 1, fall = reach) {
+	// Column by column
+	const tile = o.tile * TILE_SIZE * TILE_SIZE,
+		solid = [...Array(TILE_SIZE * TILE_SIZE).keys()].filter((i) => +TILESET[tile + i]);
+	for (const i of n ? [...Array(n)].map(() => solid[floor(random() * solid.length)]) : solid)
+		engineAdd(new Particle(o, i, palColour(pal, +TILESET[tile + i] - 1), reach, fall));
+}
 
-		// Column by column
-		const tile = o.tile * TILE_SIZE * TILE_SIZE,
-			solid = [...Array(TILE_SIZE * TILE_SIZE).keys()].filter((i) => +TILESET[tile + i]);
+/** x and y are its spot on the ground, up its height in sprite sizes */
+class Particle extends Creature {
+	constructor(o, i, colour, reach, fall) {
+		const world = spriteSize() / pixelSize / cam.zoom, // world pixels per sprite size
+			size = o.size / TILE_SIZE,
+			a = random() * 7,
+			r = reach * (0.3 + random() * 0.7) * world;
+		// Flipped as Creature.draw flips it. The ground isn't o.feet(), as a missile's are far down.
+		super(
+			o.x + (7 - floor(i / TILE_SIZE)) * o.dir * size * world,
+			o.y + (o.size / 2) * world,
+			0,
+			0,
+			size * BURST_SHADOW
+		);
+		this.colour = colour;
+		this.up = (TILE_SIZE - 0.5 - (i % TILE_SIZE)) * size;
+		this.vx = Math.cos(a) * r * 2;
+		this.vy = Math.sin(a) * r; // half as far, as the ground is seen at an angle
+		this.vz = Math.sqrt(fall) * (2 + random() * 2);
+		this.life = rand(BURST_TIME_MIN, BURST_TIME_MAX);
+	}
 
-		/** @type {any[][]} each: start (sprite sizes from the centre), speed (falling) or end point, colour, when it lands, its life */
-		this.parts = (n ? [...Array(n)].map(() => solid[floor(random() * solid.length)]) : solid).map((i) => {
-			const a = random() * 7,
-				r = reach * (0.3 + random() * 0.7),
-				// Flipped as Creature.draw flips it
-				start = [
-					((7 - floor(i / TILE_SIZE)) * o.dir * o.size) / TILE_SIZE,
-					(((i % TILE_SIZE) - 7) * o.size) / TILE_SIZE,
-				],
-				colour = palColour(pal, +TILESET[tile + i] - 1),
-				life = rand(BURST_TIME_MIN, BURST_TIME_MAX);
-
-			if (!fall) return [...start, Math.cos(a) * r, Math.sin(a) * r, colour, 0, life];
-
-			const vx = Math.cos(a) * r * 2,
-				vy = -Math.sqrt(fall) * (2 + random() * 2),
-				ground = (0.2 + random() * 0.3) * fall;
-
-			// Lands when vy t + g t² / 2 = ground
-			return [...start, vx, vy, colour, (-vy + Math.sqrt(vy * vy + 2 * BURST_GRAVITY * ground)) / BURST_GRAVITY, life];
-		});
+	update(dt) {
+		if (this.life < BURST_SHRINK) this.size *= 1 - dt / this.life; // evenly down to 0, the shadow too
+		this.life -= dt;
+		if (this.life < 0) engineRemove(this);
+		if (this.up > 0) {
+			this.x += this.vx * dt;
+			this.y += this.vy * dt;
+			this.vz -= BURST_GRAVITY * dt;
+			this.up = max(0, this.up + this.vz * dt);
+		}
 	}
 
 	draw() {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y),
 			s = spriteSize(),
-			w = (s * this.size) / TILE_SIZE; // as big as the sprite's pixels
-		for (const [x0, y0, x, y, colour, land, life] of this.parts) {
-			const t = min(1, this.time / life),
-				f = min(this.time, land),
-				[dx, dy] = land ? [x * f, y * f + (BURST_GRAVITY * f * f) / 2] : [x * t * (2 - t), y * t * (2 - t)];
-			engineCtx.globalAlpha = clamp((1 - this.time / life) / BURST_FADE);
-			engineCtx.fillStyle = colour;
-			engineCtx.fillRect(sx + (x0 + dx) * s - w / 2, sy + (y0 + dy) * s - w / 2, w, w);
-		}
-		engineCtx.globalAlpha = 1;
+			w = (s * this.size) / BURST_SHADOW; // size is the shadow's
+		engineCtx.fillStyle = this.colour;
+		// Landed, it stands on the middle of its shadow
+		engineCtx.fillRect(sx - w / 2, sy + (this.feet() - this.up) * s - w, w, w);
 	}
 }
 
@@ -78,11 +84,11 @@ class Burst extends Effect {
 function burstHit(o, damage) {
 	const f = min(1, damage / o.maxHp);
 	const r = o.size * (0.3 + 0.5 * f);
-	engineAdd(new Burst(o, o.pal, Math.ceil(BURST_HIT * f), r, r));
+	burst(o, o.pal, Math.ceil(BURST_HIT * f), r, r);
 }
 
 function burstDeath(m) {
-	engineAdd(new Burst(m, m.pal, 0, BURST_DEATH_REACH * m.size, BURST_DEATH_HIGH * m.size));
+	burst(m, m.pal, 0, BURST_DEATH_REACH * m.size, BURST_DEATH_HIGH * m.size);
 }
 
 class Sparkle extends Effect {

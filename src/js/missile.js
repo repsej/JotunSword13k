@@ -59,7 +59,7 @@ class Missile extends Creature {
 		if (hit) {
 			sound_explode();
 			burstDeath(this);
-			engineAdd(new Burst(player, player.pal, MISSILE_BURST, MISSILE_BURST_REACH, MISSILE_BURST_REACH));
+			burst(player, player.pal, MISSILE_BURST, MISSILE_BURST_REACH, MISSILE_BURST_REACH);
 		}
 		if (hit || lairOutside(this.lair, this.x, this.y)) engineRemove(this);
 	}

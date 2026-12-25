@@ -19,13 +19,9 @@ TODO:
 		After that, the next step is the wrapper in your portfolio project, so iPhone players get the game without Safari's bars.
 
 
-IDAS:
-
+IDEAS:
 
  - 
-
-
-
 
 AI work info: I had Claude go thru the public github folders of the last years winners of the Js13kGames compo to see if there were any compressions tricks I wasnt using.  I think that alone gave about 500 zip bytes.
 
@@ -37,13 +33,12 @@ AI work info: I had Claude go thru the public github folders of the last years w
 
 MAYBE:
 
- - Monster fireworks on win screen.  Shooting in monsters like rockets and make the explode :)
-
  - Make particle pixels "3D" with small blob shadows under them ... depth sorted.  And live longer.
  - Player jump speed affected by movement.
 
  - Monster types: normal, shooter, 3-shooter, fast, tank, seeker ?  Set type per monster.
 	 - Seeker: Always choose player when hit
+	 - Monsters that heal when hit ?
 	 - Knowledge: Show monster type
 
  - Maybe randomize the whole game?  Random seed?  After first playthru?
@@ -56,8 +51,6 @@ MAYBE:
 
  - Switch palette halfway for the hero.  To make him more intesting.
 
- - Monsters that heal when hit :)
-
  - After visiting knowledge your home could write more info: dps, etc.
  - Remove all mentions of zone in code ... its a realm ! :)  (and zones as word could return for climate zones)
 
@@ -69,6 +62,8 @@ MAYBE:
 ----------------------------------------------------------------------------------------
 
 DONE:
+
+ - NAH. Monster fireworks on win screen.  Shooting in monsters like rockets and make the explode :)
 
  - NAH: Thought:  Doesn't the island calculation at the start of the game cause slower phones to pause/stutter?
 	Maybe it would be nicer to do it over multiple frames or similar?  A seperate thread?  Which ever is the smallest solution?

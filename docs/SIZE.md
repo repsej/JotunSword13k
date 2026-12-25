@@ -69,7 +69,7 @@ All UI text together: about 530 bytes (monster names ~135, hints ~130, credits l
 Estimates, not measured:
 
 1. **Music (~620):** the A/B tune with an inverted motif, 8 rhythms, drone root + fifth, drum intensity and pauses. A simpler song structure might save 200–300.
-2. **Burst (~330):** two particle modes, one with landing physics. One mode might save 100–150.
+2. **Burst (~330):** two particle modes, one with landing physics. One mode might save 100–150. Done 2026-12-25, with shadows and depth sorting added: about 35 smaller.
 3. **Monster voices (~190):** one voice pitched by size instead of 7 base voices, ~120. Changes the sound.
 4. **Realm lines (~115):** drawn in the island's pixel loop instead, maybe half.
 5. **Lair monster picking (~235):** the group, leader, legendary, palette and shooter rules could be simplified. This is game balance.
