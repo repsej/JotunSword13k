@@ -94,9 +94,10 @@ dev: all
 	@$(BIN)/http-server dist -p 3216 -c-1 -s & pid=$$!; trap 'kill $$pid; exit' INT TERM; \
 	echo "http://localhost:3216"; while sleep 1; do $(MAKE) -s --no-print-directory all; done
 
-# Debug code (if (DEBUG) ...) and autoplay (if (AUTOPLAY) ...) are stripped: the dev page sets them, uglify defines
+# Debug code (if (DEBUG) ...) and autoplay (if (AUTOPLAY) ...) are stripped: the dev page sets them, closure.cjs defines
 # them as false.
-# Numeric constants inlined (tools/inline.cjs) -> uglify -> roadroller -> js inlined in index.html -> zip + advzip.
+# Numeric constants inlined (tools/inline.cjs) -> Closure Compiler (tools/closure.cjs) -> uglify -> roadroller -> js
+# inlined in index.html -> zip + advzip.
 # Our property names are renamed too. Uglify keeps the DOM's names, so inline.cjs first renames ours that clash, and the
 # tween() keys, as they are also strings: to Z, F and B, reserved here with x and y. names.cjs has the lists, and stops
 # the build if they don't fit the code. hoist_funs puts all functions first, which packs better.
@@ -109,7 +110,8 @@ define PROD
 	node tools/names.cjs dist/index.js
 	node tools/lairs.cjs dist/index.js
 	node tools/inline.cjs dist/index.js > $(1)/i.inline.js
-	$(BIN)/uglifyjs $(1)/i.inline.js --compress unsafe,unsafe_comps,passes=3,hoist_funs,inline=1,sequences=false --define DEBUG=false --define AUTOPLAY=$(2) --define 'VERSION="$(3)"' --mangle --toplevel -O ascii_only=true --mangle-props "reserved=[x,y,Z,F,B]" > $(1)/i.ugly.js
+	node tools/closure.cjs $(1)/i.inline.js $(2) "$(3)" > $(1)/i.closure.js
+	$(BIN)/uglifyjs $(1)/i.closure.js --compress unsafe,unsafe_comps,passes=3,hoist_funs,inline=1,sequences=false --mangle --toplevel -O ascii_only=true --mangle-props "reserved=[x,y,Z,F,B]" > $(1)/i.ugly.js
 	if [ -n "$(4)" ]; then \
 		$(BIN)/roadroller -D $(RRCONTEXTS) -OO $(1)/i.ugly.js -o $(1)/i.js & pid=$$!; sleep $(4); kill -INT $$pid; wait $$pid; \
 	else $(BIN)/roadroller -D $(RRCONTEXTS) $(5) $(1)/i.ugly.js -o $(1)/i.js; fi

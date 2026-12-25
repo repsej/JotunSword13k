@@ -87,7 +87,7 @@ Stats, raised by donating gold at the temples (one temple per stat):
 
 Pure JS and html. 
 
-All build into one file: index.html, with the JS and the tile data inlined, after minify + const inlining + roadroller + zip/advzip.
+All build into one file: index.html, with the JS and the tile data inlined, after const inlining + Closure Compiler + uglify + roadroller + zip/advzip.
 
 Build with GNU Make: `npm install` once, then `make dev`.
 

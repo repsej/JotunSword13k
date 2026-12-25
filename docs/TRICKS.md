@@ -2,18 +2,20 @@
 
 > Working notes, written along the way. They show how I got here, and may not match where the project ended.
 
-Jotun Sword 13k is an action RPG for Js13kGames. It has a procedural island with nine realms, 37 monster kinds in four versions each, temples, a save game, generated music and sound. The zip is a single `index.html` of 13,308 bytes, just below the allowed 13,312 bytes. These are the tricks that mattered most, roughly in order of how much they saved.
+Jotun Sword 13k is an action RPG for Js13kGames. It has a procedural island with nine realms, 37 monster kinds in four versions each, temples, a save game, generated music and sound. The zip is a single `index.html` of 13,224 bytes, just below the allowed 13,312 bytes. These are the tricks that mattered most, roughly in order of how much they saved.
 
 Byte counts are from measurements during development. "Zip bytes" means the final zip after roadroller. "Gzip bytes" is a quicker proxy (see [Measuring](#measuring)), and roadroller usually saves a bit less than gzip on the same change.
 
 ## The pipeline
 
 ```
-concatenate src/js/*.js → inline numeric constants → uglify-js (also renaming properties) → roadroller → inline into index.html → zip -9 → advzip
+concatenate src/js/*.js → inline numeric constants → Closure Compiler → uglify-js (also renaming properties) → roadroller → inline into index.html → zip -9 → advzip
 ```
 
 - **All source files are concatenated into one script.** No modules and no bundler: everything is a global in one scope, which is exactly what `uglify --mangle --toplevel` wants to rename.
-- **uglify** runs with `--compress unsafe,unsafe_comps,passes=3,hoist_funs,inline=1,sequences=false --define DEBUG=false --mangle --toplevel`. `DEBUG=false` strips every `if (DEBUG)` block, so the debug tools (cheats, balance tables) cost nothing in the zip.
+- **Closure Compiler before uglify** ([tools/closure.cjs](../tools/closure.cjs)) finds rewrites uglify doesn't: about 80 bytes (mean of 8 real `-O2` builds, 2026-12-25). SIMPLE mode, as ADVANCED gave only about 42 and also renames properties. Two traps: Closure pastes the tile string in at every use, so it's swapped for a call meanwhile, and it turns every top-level `let` into `var`, which could start with a value roadroller's unpacker left behind, so they are turned back.
+- **`DEBUG` is false** in the same step, which strips every `if (DEBUG)` block, so the debug tools (cheats, balance tables) cost nothing in the zip.
+- **uglify** runs with `--compress unsafe,unsafe_comps,passes=3,hoist_funs,inline=1,sequences=false --mangle --toplevel`.
 - **`hoist_funs`** puts every function first in the script. Like code next to like code packs better: about 50 bytes.
 - **`inline=1` and `sequences=false`** make uglify inline less and keep statements apart. The code gets longer, but it's more alike, so the zip gets about 68 bytes smaller.
 - **`true` and `false` become 1 and 0**, also in [tools/inline.cjs](../tools/inline.cjs), where uglify would write `!0` and `!1`. With uglify's `unsafe_comps`: about 17 bytes. Not `null`: the music uses it for "no note", and 0 is a note.
@@ -148,7 +150,7 @@ Every size trick above changes the code after you've tested it: constants get in
 - **It's fast:** 20 updates per frame, so the whole game, all 9 realms and 35 lairs, takes about 35 seconds.
 - **It reports:** realms, lairs, temples, levels, kills, deaths and errors at the end. It stops early with "STUCK going to Beach lair in realm 1" when nothing moves the game forward for 120 game seconds (about 6 s), and with "DIED TWICE" when it dies after it should be invulnerable. Count real progress (lairs cleared, temples, levels), not just activity: our first version only checked whether anything changed, and missed a loop of walking into a lair, dying and walking back in.
 
-**It costs nothing in the zip.** Every hook is behind an `if (AUTOPLAY)`, and the compo build passes `--define AUTOPLAY=0` to uglify, which strips the hooks and then drops the unused functions. The same pipeline with `AUTOPLAY=2` gives `make zip-autoplay`: the minified, renamed, roadrolled game with the bot inside, which starts by itself after a second. An external test script couldn't do that, as every name it would need has been renamed. The one change to the game code was splitting the frame's update into `engineUpdate()`, so the bot can run it 19 more times.
+**It costs nothing in the zip.** Every hook is behind an `if (AUTOPLAY)`, and the compo build sets `AUTOPLAY` to 0 (in `tools/closure.cjs`), which strips the hooks and then drops the unused functions. The same pipeline with `AUTOPLAY=2` gives `make zip-autoplay`: the minified, renamed, roadrolled game with the bot inside, which starts by itself after a second. An external test script couldn't do that, as every name it would need has been renamed. The one change to the game code was splitting the frame's update into `engineUpdate()`, so the bot can run it 19 more times.
 
 ## Tried and rejected
 

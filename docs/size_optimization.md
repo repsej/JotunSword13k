@@ -4,12 +4,6 @@
 
 Ideas kept in reserve for when the zip runs over. Savings are measured as the gzip of the minified build (`tools/inline.cjs` + uglify) unless noted. Roadroller compresses better, so real zip savings are usually a bit smaller: roughly 80% of the gzip number.
 
-## Ready to use
-
-### Closure Compiler before uglify, about 39 bytes (real zip, measured 2026-12-15)
-
-ADVANCED mode. Autoplay passes. It needs the tile string hidden behind a call (Closure pastes it in three times otherwise), and `game`, `x`, `y`, `Z`, `F` and `B` declared as externs. A new dependency and a more fragile build.
-
 ## Lossy, only if needed
 
 - **One blur for the island's lighting** (no fine blur, peak keeping or valley darkening): about 43 bytes. Softer shading.
@@ -58,6 +52,7 @@ The good half of the idea is that the exact numbers don't matter. Rounding uses 
 
 ## Already done
 
+- 2026-12-25, Closure Compiler before uglify, in SIMPLE mode: about 80 bytes (real zip 13,304 to 13,224). See TRICKS.md.
 - 2026-12-21, about 390 bytes together (real zip 13,282 to 12,888): the light map and its blurs built with `map`, without clamping at the edges (a margin hides them), 111. Sounds as functions instead of a class, 60. One blend of four corners for the noise and the light map, and one smoothstep, 56. The title and the island draw their pixels with the same function, 55. The random generator as a function instead of a class, 33. The game's key handler as `onkeydown`, 16. Uglify's `inline=1,sequences=false`, 68: inlining everything it can makes the code shorter, but the zip bigger.
 - Property mangling, and the build tricks of 2026-12-15 (names.cjs, roadroller contexts, `hoist_funs`): see TRICKS.md.
 - Keys as `keyCode` numbers (named `KEY_` constants, WASD and ZQSD mapped to the arrows) and the movement in two lines, and `const { min, max, floor, random } = Math` instead of the `Math.` prefix: about 34 bytes together (roadroller, fixed settings). Aliasing more names than those four made it bigger again.
