@@ -11,7 +11,7 @@ class Creature {
 		this.hp = this.maxHp = hp;
 		this.dir = 1; // -1 = left
 		this.flash = 0;
-		this.opaque = 1; // the shadow, and a particle's pixel
+		this.shadowAlpha = 1;
 		/** @type {number[] | 0} */
 		this.target = 0;
 		this.tile = tile;
@@ -62,7 +62,7 @@ class Creature {
 	shadow(forward = 0, down = this.feet()) {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y),
 			s = spriteSize();
-		drawShadow(sx + this.dir * forward * s, sy + down * s, s * this.size, this.opaque);
+		drawShadow(sx + this.dir * forward * s, sy + down * s, s * this.size, this.shadowAlpha);
 	}
 
 	/** In flipped sprite pixels */

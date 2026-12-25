@@ -10,6 +10,7 @@ const BURST_TIME_MAX = 10;
 const BURST_FADE = 2; // last seconds of a pixel's life
 
 const BURST_SHADOW = 1.5; // times the pixel's size
+const BURST_SHADOW_THIN = 3; // how fast it gets more transparent with height. One sprite size up it's 1 / (1 + this).
 
 const BURST_GRAVITY = 12; // sprite sizes per second squared
 const BURST_HIT = 10; // for a hit taking all the health
@@ -60,7 +61,6 @@ class Particle extends Creature {
 
 	update(dt) {
 		this.life -= dt;
-		this.opaque = min(1, this.life / BURST_FADE);
 		if (this.life < 0) engineRemove(this);
 		if (this.up > 0) {
 			this.x += this.vx * dt;
@@ -68,13 +68,14 @@ class Particle extends Creature {
 			this.vz -= BURST_GRAVITY * dt;
 			this.up = max(0, this.up + this.vz * dt);
 		}
+		this.shadowAlpha = min(1, this.life / BURST_FADE) / (1 + this.up * BURST_SHADOW_THIN);
 	}
 
 	draw() {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y),
 			s = spriteSize(),
 			w = (s * this.size) / BURST_SHADOW; // size is the shadow's
-		engineCtx.globalAlpha = this.opaque;
+		engineCtx.globalAlpha = min(1, this.life / BURST_FADE);
 		engineCtx.fillStyle = this.colour;
 		// Landed, it stands on the middle of its shadow
 		engineCtx.fillRect(sx - w / 2, sy + (this.feet() - this.up) * s - w, w, w);

@@ -33,7 +33,6 @@ AI work info: I had Claude go thru the public github folders of the last years w
 
 MAYBE:
 
- - Make particle pixels "3D" with small blob shadows under them ... depth sorted.  And live longer.
  - Player jump speed affected by movement.
 
  - Monster types: normal, shooter, 3-shooter, fast, tank, seeker ?  Set type per monster.
@@ -62,6 +61,8 @@ MAYBE:
 ----------------------------------------------------------------------------------------
 
 DONE:
+
+ - Make particle pixels "3D" with small blob shadows under them ... depth sorted.  And live longer.
 
  - NAH. Monster fireworks on win screen.  Shooting in monsters like rockets and make the explode :)
 
