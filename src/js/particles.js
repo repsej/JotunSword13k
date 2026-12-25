@@ -4,8 +4,8 @@
 // it a shadow and sorts it by depth. They land around the creature's feet, lie there a while and shrink away.
 
 // Seconds each pixel lives
-const BURST_TIME_MIN = 1;
-const BURST_TIME_MAX = 3;
+const BURST_TIME_MIN = 2;
+const BURST_TIME_MAX = 6;
 
 const BURST_SHRINK = 0.3; // last seconds of a pixel's life
 
