@@ -111,7 +111,7 @@ define PROD
 	node tools/lairs.cjs dist/index.js
 	node tools/inline.cjs dist/index.js > $(1)/i.inline.js
 	node tools/closure.cjs $(1)/i.inline.js $(2) "$(3)" > $(1)/i.closure.js
-	$(BIN)/uglifyjs $(1)/i.closure.js --compress unsafe,unsafe_comps,passes=3,hoist_funs,inline=1,sequences=false --mangle --toplevel -O ascii_only=true --mangle-props "reserved=[x,y,Z,F,B]" > $(1)/i.ugly.js
+	$(BIN)/uglifyjs $(1)/i.closure.js --compress unsafe,unsafe_comps,passes=3,hoist_funs,inline=1 --mangle --toplevel -O ascii_only=true --mangle-props "reserved=[x,y,Z,F,B]" > $(1)/i.ugly.js
 	if [ -n "$(4)" ]; then \
 		$(BIN)/roadroller -D $(RRCONTEXTS) -OO $(1)/i.ugly.js -o $(1)/i.js & pid=$$!; sleep $(4); kill -INT $$pid; wait $$pid; \
 	else $(BIN)/roadroller -D $(RRCONTEXTS) $(5) $(1)/i.ugly.js -o $(1)/i.js; fi

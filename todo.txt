@@ -19,13 +19,10 @@ TODO:
 		After that, the next step is the wrapper in your portfolio project, so iPhone players get the game without Safari's bars.
 
 
-IDEAS:
+IDAS:
 
 
- - Show: Monsters killed 132/148 in home (after knowledge is open)
- - Show wild stat in home (after wild mode opens)
  - 
- - Wild mode: fight variability random +-50% 
 
 
 
@@ -34,6 +31,12 @@ AI work info: I had Claude go thru the public github folders of the last years w
 
 
  
+
+
+----------------------------------------------------------------------------------------
+
+MAYBE:
+
  - Monster fireworks on win screen.  Shooting in monsters like rockets and make the explode :)
 
  - Make particle pixels "3D" with small blob shadows under them ... depth sorted.  And live longer.
@@ -43,23 +46,13 @@ AI work info: I had Claude go thru the public github folders of the last years w
 	 - Seeker: Always choose player when hit
 	 - Knowledge: Show monster type
 
- - Movement speed shall have a max that you never can reach ... you get closer and close ... but never.  So you can keep rising you level.
-
  - Maybe randomize the whole game?  Random seed?  After first playthru?
 
  - Shot damage shall be randomized? ... and gold ... and player dam.  50% - 150%
 
-
-
-----------------------------------------------------------------------------------------
-
-MAYBE:
+ - Wild mode: fight variability random +-50% 
 
  - Keyboard movement speed should max at 30.  You can buy more levels but they dont do anything ?
-
- - NAH: Thought:  Doesn't the island calculation at the start of the game cause slower phones to pause/stutter?
-	Maybe it would be nicer to do it over multiple frames or similar?  A seperate thread?  Which ever is the smallest solution?
-	If it is something worth solving?  
 
  - Switch palette halfway for the hero.  To make him more intesting.
 
@@ -76,6 +69,13 @@ MAYBE:
 ----------------------------------------------------------------------------------------
 
 DONE:
+
+ - NAH: Thought:  Doesn't the island calculation at the start of the game cause slower phones to pause/stutter?
+	Maybe it would be nicer to do it over multiple frames or similar?  A seperate thread?  Which ever is the smallest solution?
+	If it is something worth solving?  
+ - Show: Monsters killed 132/148 in home (after knowledge is open)
+ - Show wild stat in home (after wild mode opens)
+
  - Debug stats window:  Edit stat directly (enter number).  Also add the wild number.
  - Move the whole island down so the signs are placed more nicely on screen.  
    Signs are too high on the screen currently and on very wide screens a sign from the realm below can sometimes be seen, sigh.

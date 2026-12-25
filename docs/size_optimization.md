@@ -16,6 +16,8 @@ Measured and too small to bother: no domain warp (27, and it makes a new island)
 
 ## Tried and rejected
 
+- **Another order of the build tools** (2026-12-25, estimates from roadroller's library): uglify twice +2, Closure before the inlining +11, Closure twice +40, uglify before Closure and again after +39, Closure last over +300.
+- **Uglify's other options** (2026-12-25, about 60 tried, estimates): most change nothing. `unsafe_math` about -16, but it reorders calculations, and the island and lairs are generated from their exact results. `inline=3`, `arrows=false`, `conditionals=false` and `keep_fnames` -4 to -10, too little to trust.
 - **Functions instead of classes** (2026-12-25, tried on the player): about 30 bytes bigger. The minified code got shorter but packed worse, see [TRICKS.md](TRICKS.md). De-classing everything wasn't tried, but is unlikely to win: `this.` is almost free after compression, and `update`, `draw` and the other overridden methods would need a replacement.
 - **Palettes as a hue and a saturation** instead of three colours each (2026-12-21): only about 9 bytes, not the 50-80 I had guessed.
 - **Golf tricks that made the real zip bigger** (2026-12-15), as roadroller already handles repeated code well: the monster and voice tables as strings (+37), a short alias for `localStorage` (+13), a `fillRect` helper with the colour (+11), the health bar as a loop (+12), a helper for deleting the save and reloading (+8), more `Math` aliases (+4 to +8), arrow functions for all functions (+8).
@@ -52,6 +54,7 @@ The good half of the idea is that the exact numbers don't matter. Rounding uses 
 
 ## Already done
 
+- 2026-12-25, uglify's `sequences` back on, as Closure now runs first: about 19 bytes (mean of 8 real builds, smaller in 7).
 - 2026-12-25, Closure Compiler before uglify, in SIMPLE mode: about 80 bytes (real zip 13,304 to 13,224). See TRICKS.md.
 - 2026-12-21, about 390 bytes together (real zip 13,282 to 12,888): the light map and its blurs built with `map`, without clamping at the edges (a margin hides them), 111. Sounds as functions instead of a class, 60. One blend of four corners for the noise and the light map, and one smoothstep, 56. The title and the island draw their pixels with the same function, 55. The random generator as a function instead of a class, 33. The game's key handler as `onkeydown`, 16. Uglify's `inline=1,sequences=false`, 68: inlining everything it can makes the code shorter, but the zip bigger.
 - Property mangling, and the build tricks of 2026-12-15 (names.cjs, roadroller contexts, `hoist_funs`): see TRICKS.md.
