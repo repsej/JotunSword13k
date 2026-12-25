@@ -21,7 +21,6 @@ TODO:
 
 IDEAS:
 
- - Debug stats window:  Edit stat directly (enter number).  Also add the wild number.
 
 
 
@@ -72,6 +71,7 @@ MAYBE:
 ----------------------------------------------------------------------------------------
 
 DONE:
+ - Debug stats window:  Edit stat directly (enter number).  Also add the wild number.
  - Move the whole island down so the signs are placed more nicely on screen.  
    Signs are too high on the screen currently and on very wide screens a sign from the realm below can sometimes be seen, sigh.
 

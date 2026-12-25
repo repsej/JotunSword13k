@@ -20,12 +20,9 @@ ADVANCED mode. Autoplay passes. It needs the tile string hidden behind a call (C
 
 Measured and too small to bother: no domain warp (27, and it makes a new island), flat terrain alpha (23), plain camera easing (19), one fog noise layer (6).
 
-## Big and risky, only near the end
-
-- **Functions instead of classes, at most about 100-200 bytes:** `this.` appears about 250 times in the minified build, but compression already handles the repetition well. Closures could let the mangler shorten private fields, but fields other code reads (`x`, `y`, `pal`, `flash` ...) must stay properties. A big refactor for a small win.
-
 ## Tried and rejected
 
+- **Functions instead of classes** (2026-12-25, tried on the player): about 30 bytes bigger. The minified code got shorter but packed worse, see [TRICKS.md](TRICKS.md). De-classing everything wasn't tried, but is unlikely to win: `this.` is almost free after compression, and `update`, `draw` and the other overridden methods would need a replacement.
 - **Palettes as a hue and a saturation** instead of three colours each (2026-12-21): only about 9 bytes, not the 50-80 I had guessed.
 - **Golf tricks that made the real zip bigger** (2026-12-15), as roadroller already handles repeated code well: the monster and voice tables as strings (+37), a short alias for `localStorage` (+13), a `fillRect` helper with the colour (+11), the health bar as a loop (+12), a helper for deleting the save and reloading (+8), more `Math` aliases (+4 to +8), arrow functions for all functions (+8).
 - **`null` as 0,** like `true` and `false`: breaks the music, where `null` is no note and 0 is a note.
