@@ -93,26 +93,28 @@ Build with GNU Make: `npm install` once, then `make dev`.
 
 For all used compression tricks see [this](docs/TRICKS.md).
 
-## Made with AI
+## Working with Claude Code
 
 Getting better at working with AI was one of my main goals for this project. 
 
-Most of the code was written by/together with Claude Code, and it also wrote most of the commit messages.
-
 I decided which ways to go, what the game should be and look like, what tricks to try, and reviewed the code Claude wrote.
+
+Most of the code was written by/together with Claude Code, and it also wrote most of the commit messages.
 
 At times I felt more like a director than a programmer :)
 
 To ensure a tight product the game was made in the same development sequence that I would have done without AI: 
  1) Copy project structure and build files from my old "The Way of the Dodo" game.
  1) Get the foundational tech working: The zooming procedurally generated island and the 2 bit palettized sprites.
- 1) Copy in the ZzFX synth .
+ 1) Copy in the ZzFX synth.
  1) Make a simple version of the game.
  1) While zip is less than 13k:
     1) Compress the project as much as possible.
-    1) Add content: draw monsters, make sounds, invent stats, particle effects, etc.
+    1) Add content: draw monsters, add sounds, add effects, etc.
     1) Polish and tweak
-	1) Goto 1
+	1) Repeat
+
+### Its strength
 
 Claude Code helped me experiment and test out game play and optimization ideas much faster than I could have done alone.
 
@@ -124,13 +126,16 @@ Examples:
 
 - I had Claude make debug overlays with monster and lair stats to help me fine tune the overall game.
 
-But I also had to keep Claude Code on a tight leash.  It all too easily made messy and unmaintainable code.  So I wrote rules for it, reviewed its changes and had it clean up.
+- I instructed Claude to go thru the public github folders of the recent years entries of the Js13kGames compo to see if there were any compression tricks I wasn't using.  That alone won me about 400 zip bytes.  
 
-Also, I quickly realised that I needed to prevent it from trying to judge how things looks, sounds or plays.  I need to do that :)  
+### Lessons Learned
 
-Claude is very fast, but it has very poor taste - and it is totally unaware of it (a bit human in a way?).
+1) I had to keep Claude Code on a tight leash.  It all too easily made quite messy and unmaintainable code.  So I wrote rules for it, reviewed its changes and had it clean up (or did so myself).  The rules it worked by are in [CLAUDE.md](CLAUDE.md).
 
-The rules it works by are in [CLAUDE.md](CLAUDE.md).
+1) Also, I quickly realised that I needed to prevent it from trying to judge how things look, sounds or plays.  I need to do that :) Claude is very fast, but it has very poor taste - and it is totally unaware of it (a bit human in that respect? :D ).
+
+1) For my next project I will add a new rule that (while developing the game) simple and clean code is more important that short code.  Simple and clean code is tweakable and fluid.  We can always "code golf" clean code later.  But going for "clever" code compression tricks too early leads to messy code that just gets worse and worse.  
+
 
 ## External code
 
