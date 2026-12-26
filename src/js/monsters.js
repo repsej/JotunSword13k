@@ -29,6 +29,8 @@ const MONSTER_PAUSE = 0.6;
 const MONSTER_DANCE_STEP = 0.5; // seconds at speed 0, faster for faster monsters. A hit takes a step too.
 const MONSTER_SPAWN_LEFT = 0.05; // screen widths from the lair centre, away from the player
 
+const MONSTERS_FAST_DANCERS = [SPRITE_BAT, SPRITE_SPIDER];
+
 // Hurt voices: bigger monsters sound lower and longer, harder versions lower
 const MONSTER_VOICE_DOWN = 2; // semitones per version
 
@@ -285,7 +287,7 @@ function monsterSacks(last) {
 
 /** Dance steps per second: faster monsters dance faster, bats twice as fast */
 function monsterDanceRate(tile, speed) {
-	return ((1 + speed * 2) * (tile == SPRITE_BAT ? 2 : 1)) / MONSTER_DANCE_STEP;
+	return ((1 + speed * 2) * (MONSTERS_FAST_DANCERS.includes(tile) ? 3 : 1)) / MONSTER_DANCE_STEP;
 }
 
 /** What a dance step (1 or -1) looks like: most turn left and right, bats flap upside down, mists pulse. Returns [dir, flipY, grow]. */

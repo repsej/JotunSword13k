@@ -1,5 +1,6 @@
 TODO:
 
+ - Remove my real email from git history
 
 
 ---
@@ -25,7 +26,8 @@ IDEAS:
 
 AI work info: I had Claude go thru the public github folders of the last years winners of the Js13kGames compo to see if there were any compressions tricks I wasnt using.  I think that alone gave about 500 zip bytes.
 
-
+Lessons:
+ - Tell Claude up front that simple and clear code is more important that short code.  We can always code golf clean code ... messy code just gets worse and worse.
  
 
 
