@@ -5,13 +5,13 @@
   "description": "A small action RPG in 13 KB of plain JavaScript",
   "author": "Jesper Rasmussen",
   "license": "MIT",
-  "homepage": "https://github.com/repsej/rpg#readme",
+  "homepage": "https://github.com/repsej/JotunSword13k#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/repsej/rpg.git"
+    "url": "git+https://github.com/repsej/JotunSword13k.git"
   },
   "bugs": {
-    "url": "https://github.com/repsej/rpg/issues"
+    "url": "https://github.com/repsej/JotunSword13k/issues"
   },
   "devDependencies": {
     "google-closure-compiler": "^20261216.0.0",
