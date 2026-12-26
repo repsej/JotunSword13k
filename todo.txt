@@ -1,7 +1,5 @@
 TODO:
 
- - Remove my real email from git history
-
 
 ---
 
