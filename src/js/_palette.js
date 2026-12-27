@@ -40,6 +40,18 @@ const PALETTES = (
 	.split(",")
 	.map((p) => p.split(" ").map((c) => [...c].map((d) => parseInt(d, 16))));
 
+const PAL_RED = 1;
+const PAL_YELLOW = 4;
+const PAL_GREY = 5;
+const PAL_FIRE = 6;
+const PAL_BROWN = 7; // home
+const PAL_GOLD = 11;
+const PAL_GOLD_BRIGHT = 16;
+const PAL_LOGO = 12;
+const PAL_BLACK = 13;
+const PAL_PLAYER = 17;
+const PAL_SHADOW = 18;
+
 /** Colour k of palette pal: the base palette darkened by its version, past PAL_BRIGHT also brightened by HIT_BRIGHT */
 function paletteGetColour(pal, k) {
 	const [a, b, o] = PALETTE_DARK[floor(pal / PAL_COUNT) % 3],
@@ -57,15 +69,3 @@ function paletteGetColour(pal, k) {
 			.join("")
 	);
 }
-
-const PAL_RED = 1;
-const PAL_YELLOW = 4;
-const PAL_GREY = 5;
-const PAL_FIRE = 6;
-const PAL_BROWN = 7; // home
-const PAL_GOLD = 11;
-const PAL_GOLD_BRIGHT = 16;
-const PAL_LOGO = 12;
-const PAL_BLACK = 13;
-const PAL_PLAYER = 17;
-const PAL_SHADOW = 18;

@@ -13,6 +13,7 @@ const MISSILE_EVERY_MORE = 4;
 const MISSILE_RATE_PART = 5; // of the touch damage, sets the rate. Tuned apart from the shot's real damage, on purpose.
 const MISSILE_RATE_MAX = 9; // times more often, growing with the damage like the speed
 
+const MISSILE_SPREAD = 0.3; // radians between the three shots
 const MISSILE_STOP = 0.5; // seconds the monster stands still after shooting
 const MISSILE_SIZE = 0.3; // up to MISSILE_DAMAGE_FIRST
 const MISSILE_SIZE_DOUBLE = 0.08; // added each time the damage doubles, so late shots still differ. About 1 in the last realm.

@@ -2,6 +2,13 @@
 
 // Nordic folk: a drone, a Dorian tune and a frame drum. Later realms are faster with busier drums.
 
+const MUSIC_KEY = "jotun13kMusic";
+const MUSIC_VOLUME = 0.5;
+// Quieter while fighting, so the monsters' ouches don't clash with the music
+const MUSIC_FIGHT_VOLUME = 0.15;
+// On the audio clock, not the frame rate: each frame schedules the beats starting within MUSIC_LOOKAHEAD
+const MUSIC_LOOKAHEAD = 0.1;
+
 let musicChannels = []; // [instrument, pan, semitone or undefined (rest) per step...]
 
 let instrumentParameters = [
@@ -97,8 +104,6 @@ function createMusic(level) {
 	musicChannels = [melody, droneRoot, droneFifth, drum];
 }
 
-const MUSIC_VOLUME = 0.5;
-const MUSIC_KEY = "jotun13kMusic";
 let musicOn = +(localStorage[MUSIC_KEY] ?? 1);
 
 /** Turned on, the song starts from the beginning */
@@ -108,8 +113,6 @@ function musicToggle() {
 	if (musicOn) musicRestart();
 }
 
-// On the audio clock, not the frame rate: each frame schedules the beats starting within MUSIC_LOOKAHEAD
-const MUSIC_LOOKAHEAD = 0.1;
 let musicStartTime = 0;
 
 function musicInit(level) {
@@ -121,9 +124,6 @@ function musicRestart() {
 	musicStartTime = audioContext.currentTime;
 	musicLastPlayedBeat = -1;
 }
-
-// Quieter while fighting, so the monsters' ouches don't clash with the music
-const MUSIC_FIGHT_VOLUME = 0.15;
 
 let musicFighting = 0;
 

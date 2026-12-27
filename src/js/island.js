@@ -6,6 +6,7 @@ let pixelSize; // screen pixels per island pixel, whole so they stay crisp
 // Across the screen's shorter side, at any resolution. The island is the same on every screen: its noise is sampled
 // in fractions of the world, so lairs get the same terrain on every device.
 const ISLAND_PIXELS = 90;
+const NOISE_OCTAVES = 10;
 const WARP_FACTOR = 2;
 const ISLAND_FEATURES = 3; // noise units across the world, higher = smaller features
 
@@ -34,6 +35,15 @@ const TERRAIN_WILD = 1.0; // and in the north
 const CLIFFS = 0.8; // 0 = smooth slopes, 1 = terraces with sheer cliffs
 const CLIFF_STEP = 0.3;
 
+// ---------- terrain colours and levels ----------
+// Deep ocean, shallow water, beach, grass, forest, mountains, snow, and white above all thresholds
+const TERRAIN_HEX = "159 39b fd9 5b5 373 999 ddd fff".split(" ");
+let terrainColours = TERRAIN_HEX.map((c) => [...c].map((d) => parseInt(d, 16) * 17));
+
+const WATER_LEVEL = 0.04;
+const MOUNTAIN_LEVEL = 0.5;
+let terrainThresholds = [0.01, WATER_LEVEL, 0.1, 0.25, MOUNTAIN_LEVEL, 0.9, 1.0];
+
 // ---------- deterministic noise ----------
 
 let seed = 1795551194344;
@@ -58,13 +68,11 @@ function getSmoothNoise(x, y) {
 }
 
 function fbm(x, y) {
-	const OCTAVES = 10;
-
 	let value = 0;
 	let amplitude = 0.5;
 	let sum = 0;
 
-	for (let i = 0; i < OCTAVES; i++) {
+	for (let i = 0; i < NOISE_OCTAVES; i++) {
 		sum += amplitude;
 		value += amplitude * getSmoothNoise(x, y);
 		x *= 2;
@@ -90,14 +98,6 @@ function getLandscapeValue(x, y) {
 
 	return n;
 }
-
-// Deep ocean, shallow water, beach, grass, forest, mountains, snow, and white above all thresholds
-const TERRAIN_HEX = "159 39b fd9 5b5 373 999 ddd fff".split(" ");
-let terrainColours = TERRAIN_HEX.map((c) => [...c].map((d) => parseInt(d, 16) * 17));
-
-const WATER_LEVEL = 0.04;
-const MOUNTAIN_LEVEL = 0.5;
-let terrainThresholds = [0.01, WATER_LEVEL, 0.1, 0.25, MOUNTAIN_LEVEL, 0.9, 1.0];
 
 /**
  * @param {Number} h

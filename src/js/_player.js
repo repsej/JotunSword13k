@@ -20,6 +20,14 @@ const SWORD_HAND = [8, 0.5]; // attack
 const SWORD_LENGTH = 8; // at Length 1
 const SWORD_STEP = 5;
 const SWORD_MARGIN = 1.75;
+// In sprite pixels from the hand, pointing up. Then how they grow with Reach, as powers of it: longer, wider.
+/** @type {[string, number, number, number, number, number, number][]} */
+const SWORD_SHAPES = [
+	["#ddf", -0.5, -1 - SWORD_LENGTH, 1, SWORD_LENGTH, 1, 1], // blade
+	["#bbf", -0.5, -1 - SWORD_LENGTH, 0.5, SWORD_LENGTH, 1, 1], // blade highlight
+	["#b84", -2, -1, 4, 1, 0, 0.5], // crossguard
+	["#642", -0.5, 0, 1, 2, 0, 0], // grip
+];
 const PLAYER_DEATH = 1.5; // seconds
 const PLAYER_MARK = 0.6; // sprite sizes, the walk target mark
 const MARK_POP = 0.5; // seconds the mark shrinks from twice its size, on a click that will do something
@@ -413,12 +421,3 @@ class Player extends Creature {
 		}
 	}
 }
-
-// In sprite pixels from the hand, pointing up. Then how they grow with Reach, as powers of it: longer, wider.
-/** @type {[string, number, number, number, number, number, number][]} */
-const SWORD_SHAPES = [
-	["#ddf", -0.5, -1 - SWORD_LENGTH, 1, SWORD_LENGTH, 1, 1], // blade
-	["#bbf", -0.5, -1 - SWORD_LENGTH, 0.5, SWORD_LENGTH, 1, 1], // blade highlight
-	["#b84", -2, -1, 4, 1, 0, 0.5], // crossguard
-	["#642", -0.5, 0, 1, 2, 0, 0], // grip
-];

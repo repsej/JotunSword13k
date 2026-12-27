@@ -24,6 +24,14 @@ const SPARKLE_PIXEL = 1; // sprite pixels
 const SPARKLE_RISE = 2; // sprite pixels
 const SPARKLE_LAIR = 1.5; // sprite sizes
 
+// Floating numbers fade out and shrink in the second half of their time
+const FLOAT_TIME = 0.6; // seconds
+const FLOAT_WHITE = 0.15;
+const FLOAT_SIZE = 0.5; // sprite sizes
+const FLOAT_GOLD_SIZE = 0.3;
+const FLOAT_GOLD_TIME = 1.2;
+const FLOAT_SPREAD = 0.5; // so numbers from quick hits don't land on top of each other
+
 /**
  * n pixels of the sprite at random, or all of them if n is 0. reach: sprite sizes out. fall: how high they jump.
  * @param {Creature} o
@@ -125,14 +133,6 @@ function sparkleLair(l) {
 	// Up from the lair, around its sign
 	engineAdd(new Sparkle(l.x * widthInPixels - s / 2, l.y * heightInPixels - s, s, s, ZONE_FADE_MS / 1000));
 }
-
-// Floating numbers fade out and shrink in the second half of their time
-const FLOAT_TIME = 0.6; // seconds
-const FLOAT_WHITE = 0.15;
-const FLOAT_SIZE = 0.5; // sprite sizes
-const FLOAT_GOLD_SIZE = 0.3;
-const FLOAT_GOLD_TIME = 1.2;
-const FLOAT_SPREAD = 0.5; // so numbers from quick hits don't land on top of each other
 
 class FloatText extends Effect {
 	constructor(o, text, pal, size = FLOAT_SIZE, life = FLOAT_TIME) {

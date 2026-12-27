@@ -10,6 +10,36 @@ const DEBUG_VERSION_COLOURS = ["#000", "#a50", "#c00", "#860"]; // on light grey
 const DEBUG_TERRAINS = ["Water", "Grass", "Jungle", "Mountain", "Snow"]; // the T_ bits
 const DEBUG_BANDS = ["deep water", "shallow water", "beach", "grass", "forest", "mountain", "snow"];
 
+const DEBUG_SAVES_KEY = "jotun13kDebugSaves";
+const DEBUG_PLACES = ["map", "realm", "lair", "temple", "home"]; // by PLACE_
+// Minutes from each realm opening to the next opening, the last to the Temple of Victory: 30 for an expert
+const DEBUG_TARGET = [1.4, 1.7, 2.1, 2.5, 3, 3.6, 4.3, 5.2, 6.2];
+
+// The ZzFX parameters: name, slider min, max, step, default. Index 1 is createSound's pitch randomness.
+const DEBUG_ZZFX = [
+	["volume", 0, 3, 0.05, 1],
+	["randomness", 0, 1, 0.01, 0],
+	["frequency", 20, 3000, 1, 220],
+	["attack", 0, 1, 0.01, 0],
+	["sustain", 0, 1, 0.01, 0],
+	["release", 0, 1, 0.01, 0.1],
+	["shape", 0, 3, 1, 0],
+	["shapeCurve", 0, 5, 0.1, 1],
+	["slide", -100, 100, 0.5, 0],
+	["deltaSlide", -200, 200, 1, 0],
+	["pitchJump", -1000, 1000, 10, 0],
+	["pitchJumpTime", 0, 1, 0.01, 0],
+	["repeatTime", 0, 0.5, 0.005, 0],
+	["noise", 0, 5, 0.1, 0],
+	["modulation", -200, 200, 1, 0],
+	["bitCrush", 0, 1, 0.01, 0],
+	["delay", 0, 0.5, 0.005, 0],
+	["sustainVolume", 0, 1, 0.01, 1],
+	["decay", 0, 0.5, 0.01, 0],
+	["tremolo", 0, 1, 0.01, 0],
+	["filter", -5000, 5000, 10, 0],
+];
+
 /**
  * A cell is a value, or {v: sort value, html, tip: hover text}
  * @param {string} name
@@ -358,9 +388,6 @@ function debugLairsToggle() {
 
 // ---------- tuning ----------
 
-// Minutes from each realm opening to the next opening, the last to the Temple of Victory: 30 for an expert
-const DEBUG_TARGET = [1.4, 1.7, 2.1, 2.5, 3, 3.6, 4.3, 5.2, 6.2];
-
 /** Minutes in realm i against its target, from the realm log */
 function debugFormatRealmTime(i) {
 	const next = templeLog[i + 1]?.[LOG_COL_TIME] ?? (player.winTime || player.time),
@@ -437,9 +464,6 @@ function debugStatsToggle() {
 
 // ---------- saves ----------
 
-const DEBUG_SAVES_KEY = "jotun13kDebugSaves";
-const DEBUG_PLACES = ["map", "realm", "lair", "temple", "home"]; // by PLACE_
-
 /** @returns {[number, string][]} each: [when (ms), the text in SAVE_KEY] */
 function debugGetSaves() {
 	return JSON.parse(localStorage[DEBUG_SAVES_KEY] || "[]");
@@ -503,30 +527,6 @@ function debugSavesToggle() {
 
 // ---------- monster voice editor ----------
 
-// The ZzFX parameters: name, slider min, max, step, default. Index 1 is createSound's pitch randomness.
-const DEBUG_ZZFX = [
-	["volume", 0, 3, 0.05, 1],
-	["randomness", 0, 1, 0.01, 0],
-	["frequency", 20, 3000, 1, 220],
-	["attack", 0, 1, 0.01, 0],
-	["sustain", 0, 1, 0.01, 0],
-	["release", 0, 1, 0.01, 0.1],
-	["shape", 0, 3, 1, 0],
-	["shapeCurve", 0, 5, 0.1, 1],
-	["slide", -100, 100, 0.5, 0],
-	["deltaSlide", -200, 200, 1, 0],
-	["pitchJump", -1000, 1000, 10, 0],
-	["pitchJumpTime", 0, 1, 0.01, 0],
-	["repeatTime", 0, 0.5, 0.005, 0],
-	["noise", 0, 5, 0.1, 0],
-	["modulation", -200, 200, 1, 0],
-	["bitCrush", 0, 1, 0.01, 0],
-	["delay", 0, 0.5, 0.005, 0],
-	["sustainVolume", 0, 1, 0.01, 1],
-	["decay", 0, 0.5, 0.01, 0],
-	["tremolo", 0, 1, 0.01, 0],
-	["filter", -5000, 5000, 10, 0],
-];
 let debugVoiceDiv;
 
 /**

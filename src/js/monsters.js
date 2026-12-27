@@ -51,23 +51,6 @@ const MONSTER_VOICES = [
 	[0.7, 0.1, 250, 0.01, 0.12, 0.1, 0, 1, 15, , , , 0.06, , , , , 0.8, , 0.5], // 6 gurgle
 ];
 
-/** @type {ReturnType<typeof createSound>[]} */
-const monsterVoices = [];
-
-function monsterGetVoice(kind) {
-	const monster = MONSTERS[kind],
-		size = monster[MONSTER_COL_SIZE];
-	if (!monsterVoices[kind]) {
-		const rng = randomGenerator(monster[MONSTER_COL_TILE] * 999 + 7),
-			p = MONSTER_VOICES[monster[MONSTER_COL_VOICE]].slice();
-		p[2] *= rng(0.7, 1.4) / size ** 1.2; // pitch
-		p[4] = (p[4] || 0) * rng(0.7, 1.4) * size ** 0.5; // length
-		p[8] = (p[8] || 0) * rng(0.5, 1.5); // slide
-		monsterVoices[kind] = createSound(p);
-	}
-	return monsterVoices[kind];
-}
-
 // Start levels are spread so every terrain has versions near every lair level: a level 1 monster, and the next ones at
 // most about 4 times stronger
 const MONSTER_COL_TILE = 0;
@@ -122,6 +105,23 @@ const MONSTERS = [
 	[21, 2.4, 150, 1.2, 0.2,  T_WATER,                         10, "DEEP ONE", 5],
 	[22, 2.6, 150, 1.2, 0.12,T_GRASS | T_MOUNTAIN | T_SNOW,  8, "JOTUN", 1],
 ];
+
+/** @type {ReturnType<typeof createSound>[]} */
+const monsterVoices = [];
+
+function monsterGetVoice(kind) {
+	const monster = MONSTERS[kind],
+		size = monster[MONSTER_COL_SIZE];
+	if (!monsterVoices[kind]) {
+		const rng = randomGenerator(monster[MONSTER_COL_TILE] * 999 + 7),
+			p = MONSTER_VOICES[monster[MONSTER_COL_VOICE]].slice();
+		p[2] *= rng(0.7, 1.4) / size ** 1.2; // pitch
+		p[4] = (p[4] || 0) * rng(0.7, 1.4) * size ** 0.5; // length
+		p[8] = (p[8] || 0) * rng(0.5, 1.5); // slide
+		monsterVoices[kind] = createSound(p);
+	}
+	return monsterVoices[kind];
+}
 
 // ---------- monster ----------
 
@@ -208,7 +208,6 @@ class Monster extends Creature {
 
 				// legendary monster have the oposite shooting behaviour of their kind: if the kind shoots three, the legendary shoots one, and vice versa
 				if (this.legendary != THREESHOT_TILES.includes(this.tile)) {
-					const MISSILE_SPREAD = 0.3;
 					// three weaker shots
 					for (let i = -1; i < 2; i++) engineAdd(new Missile(this, angle + i * MISSILE_SPREAD, damage / 2));
 				} else {

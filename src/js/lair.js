@@ -37,6 +37,9 @@ const LAIR_SHOT_X = -0.3; // sprite sizes to the right of the lair's centre
 const LAIR_SHOT_ALPHA = 0.4;
 const TEMPLE_SHADOW = 1.3; // times its size, as it's as wide as its tile at the ground
 
+// By terrainThresholds band
+const LAIR_NAMES = ["Sea", "Sea", "Beach", "Plains", "Jungle", "Mountain", "Snow"];
+
 // Columns of a lair's choices and of its monsters, see lairsChoose and lairPickMonsters
 const CHOICE_COL_KIND = 0;
 const CHOICE_COL_ORDER = 3;
@@ -180,8 +183,6 @@ function lairPickMonsters(l, rng, level = l.level) {
 	}
 	l.monsters = monsters;
 }
-
-const LAIR_NAMES = ["Sea", "Sea", "Beach", "Plains", "Jungle", "Mountain", "Snow"];
 
 /** Index in terrainThresholds, -1 = snow */
 function lairGetTerrain(l, dx = 0, dy = 0) {
