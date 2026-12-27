@@ -18,6 +18,8 @@ For a new project, copy "How to work" as it is, "Size rules" only if the project
 ### Working together
 
 - Questions are just questions, answer them, but don't change anything before you have my blessing.
+- **Before a larger feature** (a new file, changes across several files, or in what gets saved), suggest a short plan first: what it should do, which existing code it reuses, and the steps. Not for tweaks or quick experiments.
+- **After a larger feature,** when the developer is happy with how it plays, suggest running `/simplify` before the commit.
 - The developer judges how things look, sound and play. Never take screenshots to judge that: say what to look or listen for.
 - Measure before claiming that something is smaller, faster or better.
 - Anything that takes over about 30 seconds runs in the background. Say first how long it will take, and ask before long batches.
