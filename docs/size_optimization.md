@@ -14,8 +14,13 @@ Ideas kept in reserve for when the zip runs over. Savings are measured as the gz
 
 Measured and too small to bother: no domain warp (27, and it makes a new island), flat terrain alpha (23), plain camera easing (19), one fog noise layer (6).
 
+## Works, but not in the build
+
+- **Searching for the best order of the functions** (2026-12-27): 19-33 bytes, with no change to the source. Four 70-second searches took the real zip from 13,242 to 13,209, 13,211, 13,219 and 13,223. Roadroller predicts code from what came just before it, so the order matters, and JavaScript doesn't care about the order of function declarations. After uglify, move 1-6 neighbouring functions to a random place, keep the order if roadroller's library estimates it as no bigger (`makeDecoder().estimateLength()`), and repeat: about 330 tries in 70 seconds. It was still improving when the time ran out. The best order changes with the code, so it has to run in every zip build. The packed result hasn't been played.
+
 ## Tried and rejected
 
+- **Cleaning up the golfed code** (2026-12-27, tried in a copy, average of 16 function orders): about 80 bytes bigger in all, which put the real zip 9 bytes over the limit. Clearer single tricks and no `&&` as a value +8, `if`s and small functions instead of nested `?:` +58 (the click logic alone +36, the hint texts 0), `undefined`, `true` and `false` instead of 0 and 1 +28. Full names instead of one-letter ones, tried alone, +7: uglify shortens them anyway. So here the golfing earns its place, except for the short names.
 - **Another order of the build tools** (2026-12-25, estimates from roadroller's library): uglify twice +2, Closure before the inlining +11, Closure twice +40, uglify before Closure and again after +39, Closure last over +300.
 - **Uglify's other options** (2026-12-25, about 60 tried, estimates): most change nothing. `unsafe_math` about -16, but it reorders calculations, and the island and lairs are generated from their exact results. `inline=3`, `arrows=false`, `conditionals=false` and `keep_fnames` -4 to -10, too little to trust.
 - **Functions instead of classes** (2026-12-25, tried on the player): about 30 bytes bigger. The minified code got shorter but packed worse, see [TRICKS.md](TRICKS.md). De-classing everything wasn't tried, but is unlikely to win: `this.` is almost free after compression, and `update`, `draw` and the other overridden methods would need a replacement.

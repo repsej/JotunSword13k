@@ -32,7 +32,6 @@ MAYBE:
 
  - Better monster variaty (climates) (see bottom)
  - Both temples and home should write what the levels mean.
- - Remove all mentions of zone in code ... its a realm ! :)  (and zones as word could return for climate zones)
 
  - When distibuting monster to lairs try make themes in lairs ... eg if two water lairs have the 4 water monster split between them ... maybe.
 
@@ -40,6 +39,8 @@ MAYBE:
 
 DONE:
 
+ - NAH: Remove all mentions of zone in code ... its a realm ! :)  (and zones as word could return for climate zones)
+ - Review whole project for premature code golfing tricks having spread.
  - Make particle pixels "3D" with small blob shadows under them ... depth sorted.  And live longer.
 
  - NAH: Thought:  Doesn't the island calculation at the start of the game cause slower phones to pause/stutter?
