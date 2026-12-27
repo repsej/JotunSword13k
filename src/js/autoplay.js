@@ -60,7 +60,7 @@ let autoplaySeed = 0;
 let autoplayRng;
 let autoplayRollTime = 0;
 let autoplayInput = 0; // in AUTOPLAY_INPUTS
-let autoplayInputCounts = AUTOPLAY_INPUTS.map(() => 0);
+let autoplayInputCounts = [0, 0, 0, 0]; // no .map(): the build can't drop a top-level call, so it would ship in the zip
 let autoplayJitter = [0, 0]; // sprite sizes
 let autoplayEdge = 0; // left, right, top, bottom, or -1 for the nearest
 /** @type {number[] | 0} screen position */
