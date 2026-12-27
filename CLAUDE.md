@@ -1,23 +1,44 @@
 # CLAUDE.md
 
-**Jotun Sword 13k**: a small action RPG for **Js13kGames**. The final `dist/a.zip` must be **≤ 13,312 bytes** (only index.html, with the JS and the tile data inlined, after minify + roadroller + zip/advzip). Every byte counts. Design notes are in [README.md](README.md), and working notes from along the way in [docs/](docs/), which may be outdated.
+For a new project, copy "How to work" as it is, "Size rules" only if the project has a size limit (js13k), and write the rest anew.
+
+## How to work
+
+### Clean code first (most important)
+
+- **Simple, clean code that is easy to change comes first**, before short, clever or fast code. No golfing or optimising until the developer asks for it: clean code can always be golfed later, but golfed code only gets messier.
+- **Messy code is a sign that there is a better design.** Look for it, instead of defending the mess or adding another special case.
+- **Less code.** Before adding any, ask whether an existing helper can do the job. Prefer small, general functions over special cases, and data tables over branching. Remove dead code.
+- **No defensive code** (null checks, input validation, error handling, try/catch) unless it's actually needed.
+- **No caches, options or optimisations "just in case".** Simple beats clever unless something is measurably slow.
+- **Few comments.** Never say what the code does: the code says that, and such comments drift out of date when the code is tweaked. Good names for variables, functions and constants do the explaining. Comment only intent or a non-obvious reason (a why, a gotcha, a unit). When in doubt, leave it out.
+- **Plain control flow.** No assignments inside conditions or calls, no `a && b()` or `map` for side effects, no comma sequences: an `if` and one statement per line.
+- **Splitting a function:** name the parts after it, so `update` becomes `updateWalk`, `updateDie`.
+
+### Working together
 
 - Questions are just questions, answer them, but don't change anything before you have my blessing.
+- The developer judges how things look, sound and play. Never take screenshots to judge that: say what to look or listen for.
+- Measure before claiming that something is smaller, faster or better.
+- Anything that takes over about 30 seconds runs in the background. Say first how long it will take, and ask before long batches.
+- Servers and browsers started for testing use a free port of their own and are muted. Stop only processes you started.
+- Before saying it's done: run the project's type check, formatter and tests, and leave no warnings in the editor, not even harmless ones, as they hide the real ones.
+- **Never read, edit or reference `todo.txt`.** It is the developer's personal file. The one exception: include it in every commit when it has changed.
+- Markdown: one line per paragraph or list item. Delete outdated notes rather than correcting them.
 
-**Never read, edit or reference `todo.txt`.** It is the developer's personal file. The one exception: "commit all" commits it too (`git add -A`).
+## This project
 
-## Size-first rules (most important)
+**Jotun Sword 13k**: a small action RPG for **Js13kGames**. The final `dist/a.zip` must be **≤ 13,312 bytes** (only index.html, with the JS and the tile data inlined, after minify + roadroller + zip/advzip). Design notes are in [README.md](README.md), and working notes from along the way in [docs/](docs/), which may be outdated.
 
-- **Bytes in the final zip matter most.** Before adding code, ask whether an existing helper can do the job. Prefer small, general functions over special cases.
+## Size rules
+
+- **Measure early, golf last.** Know the zip size from the start, as it decides which features fit. Make room by cutting or simplifying features and improving the build. Changes that make the code uglier wait for a golf pass at the end, when the developer asks for it.
 - **No libraries or npm runtime deps.** Write everything by hand in plain browser JS (Canvas 2D). Only borrow small pieces (e.g. from LittleJS) and trim them down.
-- **Don't spend bytes on size tricks in the source.** Uglify (`--mangle --toplevel`) and roadroller rename and pack the code, so keep **readable names** in `src/`. Things that do save bytes:
-  - Less code and fewer features: remove dead code, merge similar functions, use data tables instead of branching.
+- **No size tricks in the source.** Uglify (`--mangle --toplevel`) and roadroller rename and pack the code, so keep **readable names** in `src/`. Clean ways to save bytes:
   - Repetitive, similar-looking code. Roadroller and zip compress repeated patterns well, so reuse the same idioms everywhere.
-  - Avoid long property/method names that are used many times. Mangling can't rename object properties (e.g. `this.camZone`, `obj.update`) the way it renames locals.
-  - Avoid string literals and DOM/API names where a number or shared helper will do.
-- **Don't add defensive code** (null checks, input validation, error handling, try/catch) unless it's actually needed. Browser targets are modern evergreen browsers.
-- **Graphics:** sprites come from the 2-bit (4-colour) tileset, recoloured at runtime with palettes ([_palette.js](src/js/_palette.js)). The terrain is procedural ([island.js](src/js/island.js)). Generate graphics in code rather than adding images. The source is `src/gfx/rpg-tileset.xcf`. The [Makefile](Makefile) exports it to `rpg-tileset.png` with GIMP 3 (`gimp-console`, overridable with `GIMP=...`) whenever the xcf is newer, so edit the xcf, not the PNG. Keep it indexed (4 colours, tile 0 is the swatch). [tools/tiles.cjs](tools/tiles.cjs) then packs the used tiles into the string `TILESET` in `src/js/_tiles_GEN.js` (generated, git-ignored), one character per pixel. Only the tiles in its `USED` list ship, and in code a tile's number is its place in `USED`, not in the xcf: add a new tile to `USED` and use its new number (`SPRITE_*`, the `MONSTERS` tile column).
-- **No caches or optimisations "just in case".** Only a handful of objects are on screen, so simple beats clever unless something is measurably slow.
+  - Short property and method names where they are used many times. Mangling can't rename all object properties the way it renames locals.
+  - A number or shared helper instead of string literals and DOM/API names.
+- Browser targets are modern evergreen browsers.
 - When a change adds a noticeable amount of code, mention the rough size cost. If a cheaper alternative exists, say so.
 
 ## Names the zip build renames
@@ -34,6 +55,7 @@ The zip build renames our properties, and a mistake only breaks the packed game,
 
 ## Code structure
 
+- **Graphics:** sprites come from the 2-bit (4-colour) tileset, recoloured at runtime with palettes ([_palette.js](src/js/_palette.js)). The terrain is procedural ([island.js](src/js/island.js)). Generate graphics in code rather than adding images. The source is `src/gfx/rpg-tileset.xcf`. The [Makefile](Makefile) exports it to `rpg-tileset.png` with GIMP 3 (`gimp-console`, overridable with `GIMP=...`) whenever the xcf is newer, so edit the xcf, not the PNG. Keep it indexed (4 colours, tile 0 is the swatch). [tools/tiles.cjs](tools/tiles.cjs) then packs the used tiles into the string `TILESET` in `src/js/_tiles_GEN.js` (generated, git-ignored), one character per pixel. Only the tiles in its `USED` list ship, and in code a tile's number is its place in `USED`, not in the xcf: add a new tile to `USED` and use its new number (`SPRITE_*`, the `MONSTERS` tile column).
 - All `src/js/**/*.js` files are **concatenated alphabetically into one script** (by the [Makefile](Makefile), into `dist/index.js`). No modules, imports or exports: everything is a global in one shared scope.
   - Concat order matters for `class` and `const`/`let` (no hoisting across order). `_`-prefixed files (`_sprite`, `_gameobject`, `_player`, `_palette`) sort before lowercase files and hold base pieces. `engine.js` comes before `game.js`. Parts split from a file are named after it (`island_camera.js`, `temple_knowledge.js`), so they sort right after it.
   - `game.js` is the entry point. Code that runs at load time must only use things defined earlier, or run inside a callback. The game starts in `onload`, after the whole script has run.
@@ -65,5 +87,4 @@ Prod page is [src/html/index_prod.html](src/html/index_prod.html): one hand-mini
 
 - Prettier config: tabs, double quotes, semicolons, width 120. Files start with `/** @format */` (Prettier runs with `requirePragma`).
 - Plain functions and small classes, globals by design. JSDoc only where it helps the editor's `checkJs`.
-- **Few comments.** Never say what the code does: the code says that, and such comments drift out of date when the code is tweaked. Good names for variables, functions and constants do the explaining. Comment only intent or a non-obvious reason (a why, a gotcha, a unit). When in doubt, leave it out.
-- **Plain control flow.** No assignments inside conditions or calls, no `a && b()` or `map` for side effects, no comma sequences: an `if` and one statement per line. Uglify writes the short forms itself. Read a table row with its column constant, or destructure it naming every column up to the last one used (no holes to count): uglify drops the unused names.
+- Uglify writes the short forms of plain control flow itself, so they save nothing in the source. Read a table row with its column constant, or destructure it naming every column up to the last one used (no holes to count): uglify drops the unused names.
