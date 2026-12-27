@@ -14,8 +14,6 @@ Ginormo Sword is still one of the very best games I've ever played on any platfo
 
 The way it starts out so very deceptively simple ... and then slowly opens up in complexity (and time demand) is just brilliant, hypnotic and addictive game design.
 
-[Try it here](https://archive.org/details/ginormo-sword).
-
 ## My take
 
 A much shorter and simpler game - aiming for about two hours of play for a beginner.
