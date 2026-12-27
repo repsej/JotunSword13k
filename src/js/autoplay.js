@@ -220,10 +220,10 @@ function autoplayRoll() {
 
 /** The next temple or lair to go to */
 function autoplayGoal() {
-	const open = lairs.filter((l) => l.temple && templeOpen(l)),
+	const open = lairs.filter((l) => l.temple && templeIsOpen(l)),
 		here = islandZoneAt(player.x, player.y),
 		cleared = zones.filter((z) => z.cleared).length,
-		stats = open.filter((l) => l.stat >= 0).sort((a, b) => player.lvl[a.stat] - player.lvl[b.stat]);
+		stats = open.filter((l) => l.stat >= 0).sort((a, b) => player.statLevels[a.stat] - player.statLevels[b.stat]);
 	return (
 		open.find((l) => !l.win && !autoplayVisited.includes(l)) ||
 		// Between realms: back to the temple of the lowest stat, if there's gold for it and it hasn't bought since the
@@ -280,12 +280,12 @@ function autoplayTick() {
 		else autoplayWalkWorld(...islandZoneCentre(REVEAL_ORDER[from + Math.sign(to - from)]));
 	} else if (player.place == PLACE_ZONE) {
 		if (goal.zone != player.camZone) return autoplayLeave();
-		if (lairLit == goal) return autoplayTapPlayer();
+		if (lairInReach == goal) return autoplayTapPlayer();
 		autoplayWalkWorld(goal.x * widthInPixels, goal.y * heightInPixels);
 	} else if (player.place == PLACE_LAIR) {
 		const monsters = engineObjects.filter((o) => o instanceof Monster && o.hp),
 			// Only those on screen, which is the lair: one dropped past its edge can't be seen or reached
-			sacks = engineObjects.filter((o) => o instanceof Gold && !lairOutside(player.lair, o.x, o.y));
+			sacks = engineObjects.filter((o) => o instanceof Gold && !lairIsPointOutside(player.lair, o.x, o.y));
 		const [px, py] = islandWorldToScreen(player.x, player.y);
 		const near = (list) =>
 			list
@@ -309,8 +309,8 @@ function autoplayTemple(t) {
 	// The button's place: -1 left, 0 middle, 1 right. undefined leaves.
 	let place;
 	if (t.win) {
-		if (!player.won) return;
-		if (templeReset) return autoplayEnd("Done"); // the first offering only asks, the second would restart
+		if (!player.winTime) return;
+		if (templeRestartAsked) return autoplayEnd("Done"); // the first offering only asks, the second would restart
 		place = 0;
 	} else if (t.home)
 		place = autoplayHomePresses < 2 ? 0 : undefined; // music off and on again
@@ -322,7 +322,7 @@ function autoplayTemple(t) {
 
 	if (place == undefined) return autoplayLeave();
 	const i = templeButtons(t).findIndex((b) => b[1] == place);
-	if (templeLit == i + 1) {
+	if (templeButtonLit == i + 1) {
 		if (autoplayTapPlayer() && t.home) autoplayHomePresses++;
 	} else autoplayWalk(...templeButtonSpot(t, place));
 }
@@ -336,7 +336,7 @@ function autoplayCheckStuck() {
 		lairs.map((l) => l.cleared + l.found),
 		zones.map((z) => z.open),
 		player.killed,
-		player.lvl,
+		player.statLevels,
 		templePage,
 		autoplayVisited.length,
 		autoplayHomePresses,
@@ -365,7 +365,10 @@ function autoplayEnd(result) {
 		"Realms open " + zones.filter((z) => z.open).length + " / " + zones.length,
 		"Lairs cleared " + fights.filter((l) => l.cleared).length + " / " + fights.length,
 		"Temples entered " + autoplayVisited.length + " / " + (lairs.length - fights.length),
-		"Levels " + player.lvl.map((n) => n + 1).join(" ") + ", total " + player.lvl.reduce((sum, n) => sum + n + 1, 0),
+		"Levels " +
+			player.statLevels.map((n) => n + 1).join(" ") +
+			", total " +
+			player.statLevels.reduce((sum, n) => sum + n + 1, 0),
 		"Gold collected " + playerGoldTotal() + ", left " + player.gold,
 		"Monsters killed " +
 			autoplayKills +

@@ -42,7 +42,7 @@ function hudDraw() {
 	drawTile(SPRITE_GOLD, PAL_GOLD, screenWidth - corner, corner, icon);
 
 	hudText(player.gold, screenWidth - corner - icon * 0.7, corner + icon * 0.4, icon * 0.8, "right");
-	if (player.won)
+	if (player.winTime)
 		hudText(
 			"WILD" + (DEBUG ? " " + player.wild : ""),
 			corner - icon / 2,

@@ -226,7 +226,7 @@ function drawPixels(colourAt) {
 }
 
 /** Also on the title screen, for its fog */
-function islandSize() {
+function islandUpdateSize() {
 	pixelSize = max(1, Math.round(screenShortSide / ISLAND_PIXELS));
 	widthInPixels = screenWidth / pixelSize;
 	heightInPixels = screenHeight / pixelSize;
@@ -237,7 +237,7 @@ function islandPrepare() {
 	// World coordinates follow the screen size, so things stay put on the island
 	const oldW = widthInPixels,
 		oldH = heightInPixels;
-	islandSize();
+	islandUpdateSize();
 	const sx = widthInPixels / oldW,
 		sy = heightInPixels / oldH;
 	if (oldW && (sx != 1 || sy != 1)) {

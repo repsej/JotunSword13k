@@ -7,14 +7,14 @@ const SAVE_KEY = "jotun13k";
 function saveLoad(p) {
 	const s = localStorage[SAVE_KEY];
 	if (s) {
-		const [z, l, place, x, y, camZone, lair, gold, lvl, time, won, log, killed, wild] = JSON.parse(s);
+		const [z, l, place, x, y, camZone, lair, gold, statLevels, time, winTime, log, killed, wild] = JSON.parse(s);
 		p.gold = gold;
 		p.time = time;
-		p.won = won;
+		p.winTime = winTime;
 		p.wild = wild || 0;
 		templeLog = log;
 		p.killed = killed;
-		Object.assign(p.lvl, lvl); // or fewer stats
+		Object.assign(p.statLevels, statLevels); // or fewer stats
 		z.forEach((v, i) => Object.assign(zones[i], { revealed: v & 1, cleared: v >> 1, fade: v & 1, open: v >> 1 }));
 		l.forEach((v, i) => Object.assign(lairs[i], { found: v & 1, cleared: v >> 1 }));
 		// Fractions of the world, so it survives a different screen size
@@ -44,9 +44,9 @@ function saveLoad(p) {
 			p.camZone,
 			lairs.indexOf(p.lair),
 			p.gold,
-			p.lvl,
+			p.statLevels,
 			p.time,
-			p.won,
+			p.winTime,
 			templeLog,
 			p.killed,
 			p.wild,

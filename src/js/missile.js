@@ -55,13 +55,13 @@ class Missile extends Creature {
 		const step = creatureStep(this.speed, dt);
 		this.x += this.vx * step;
 		this.y += this.vy * step;
-		const hit = monsterHurtsPlayer(this);
+		const hit = monsterTryHitPlayer(this);
 		if (hit) {
 			sound_explode();
 			burstDeath(this);
 			burst(player, player.pal, MISSILE_BURST, MISSILE_BURST_REACH, MISSILE_BURST_REACH);
 		}
-		if (hit || lairOutside(this.lair, this.x, this.y)) engineRemove(this);
+		if (hit || lairIsPointOutside(this.lair, this.x, this.y)) engineRemove(this);
 	}
 
 	touches(o) {

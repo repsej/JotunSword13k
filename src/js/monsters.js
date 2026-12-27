@@ -194,7 +194,7 @@ class Monster extends Creature {
 			sound_monster_hit();
 		}
 
-		monsterHurtsPlayer(this);
+		monsterTryHitPlayer(this);
 
 		// 0 for those that never shoot
 		if (this.shoot) {
@@ -254,7 +254,7 @@ function monsterSize(kind, version, level) {
 }
 
 /** @param {Monster | Missile} c */
-function monsterHurtsPlayer(c) {
+function monsterTryHitPlayer(c) {
 	if (player.flash <= 0 && c.touches(player) && !(AUTOPLAY && autoplayOn && autoplayDeaths)) {
 		const damage = AUTOPLAY && autoplayOn && autoplayHurt ? player.hp : c.damage;
 		player.hit(damage, PLAYER_SAFE);

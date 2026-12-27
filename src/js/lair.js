@@ -43,11 +43,11 @@ const TEMPLE_SHADOW = 1.3; // times its size, as it's as wide as its tile at the
 /** @type {Lair[]} */
 let lairs = [];
 /** @type {Lair | 0 | undefined} close enough to enter */
-let lairLit;
+let lairInReach;
 /** @type {Lair | 0} */
-let lairOver = 0;
+let lairNearby = 0;
 /** @type {Lair | undefined} entered last */
-let lairIn;
+let lairEnteredLast;
 
 function lairsCreate() {
 	islandPrepare(); // lairBand needs the island size
@@ -70,7 +70,7 @@ function lairsCreate() {
 					cleared: 0,
 				};
 				const band = lairBand(c),
-					score = (lairInside(c) ? 2 : 0) + (band < 0 || band > 1 ? 1 : 0);
+					score = (lairIsInsideTerrain(c) ? 2 : 0) + (band < 0 || band > 1 ? 1 : 0);
 				if (score > best) {
 					l = c;
 					best = score;
@@ -126,7 +126,7 @@ function lairsChoose() {
 			)
 		)
 			l.shooters = 0;
-		if (DEBUG) lairPick(l, randomGenerator(random() * 1e9)); // for the lairs table, the game picks on entering
+		if (DEBUG) lairPickMonsters(l, randomGenerator(random() * 1e9)); // for the lairs table, the game picks on entering
 	}
 	if (DEBUG)
 		placed.forEach((found, kind) => {
@@ -143,7 +143,7 @@ function lairsChoose() {
  * @param {typeof rand} rng
  * @param {number} [level] sets the budget
  */
-function lairPick(l, rng, level = l.level) {
+function lairPickMonsters(l, rng, level = l.level) {
 	const pick = (list) => list[randInt(rng, list.length)],
 		shooting = l.choices.filter(([kind]) => monsterShoots(kind, 0)),
 		melee = l.choices.filter(([kind]) => !monsterShoots(kind, 0)),
@@ -184,7 +184,7 @@ function lairBand(l, dx = 0, dy = 0) {
 }
 
 /** Well inside one terrain: the points near the sprite's corners in the centre's band */
-function lairInside(l) {
+function lairIsInsideTerrain(l) {
 	const d = PLAYER_SIZE / GRID / 4;
 	let same = 0;
 	for (const dx of [-d, d]) for (const dy of [-d, d]) if (lairBand(l, dx, dy) == lairBand(l)) same++;
@@ -195,7 +195,7 @@ function lairName(l) {
 	return l.home
 		? "Home"
 		: l.temple
-			? "Temple of " + l.name + (templeOpen(l) ? "" : " (closed)")
+			? "Temple of " + l.name + (templeIsOpen(l) ? "" : " (closed)")
 			: LAIR_NAMES.at(lairBand(l)) + " lair" + (l.cleared ? " (cleared)" : "");
 }
 
@@ -216,7 +216,7 @@ function lairScreen(l) {
 
 /** In this realm and open. Only in this realm: at its edge the feet reach past it, to a lair that's off the screen. */
 function lairEnterable(l) {
-	return l.zone == player.camZone && (!l.temple || templeOpen(l));
+	return l.zone == player.camZone && (!l.temple || templeIsOpen(l));
 }
 
 function lairsFind() {
@@ -233,12 +233,12 @@ function lairsFind() {
 			}
 			l.found = 1;
 		}
-		if (d < LAIR_NEAR && lairEnterable(l)) lairLit = l;
+		if (d < LAIR_NEAR && lairEnterable(l)) lairInReach = l;
 	}
-	lairOver = over;
+	lairNearby = over;
 }
 
-function lairOutside(l, x, y) {
+function lairIsPointOutside(l, x, y) {
 	return max(Math.abs(x / widthInPixels - l.x), Math.abs(y / heightInPixels - l.y)) > 0.5 / LAIR_ZOOM;
 }
 
@@ -251,9 +251,9 @@ function lairSpot(l, left = -0.35) {
 }
 
 /** New monsters for a visit */
-function lairFill(l) {
+function lairRenewMonsters(l) {
 	// Wild mode, after winning: the same kinds, so the player knows where to look, but in every version
-	if (player.won) {
+	if (player.winTime) {
 		l.shooters = LAIR_SHOOTERS;
 		l.choices = l.choices.map(([kind]) => {
 			const startLevel = MONSTERS[kind][MONSTER_COL_LEVEL];
@@ -261,31 +261,31 @@ function lairFill(l) {
 		});
 	}
 	// Not a randomGenerator: it favours low numbers, so the shuffle would rarely pick the first kinds, e.g. skeletons
-	lairPick(l, rand, player.won ? LAIR_WILD_BUDGET : l.level);
+	lairPickMonsters(l, rand, player.winTime ? LAIR_WILD_BUDGET : l.level);
 	// Scaled after the pick, so every version can still be found
 	const picked = l.monsters.reduce((sum, monster) => sum + monster[2], 0),
-		scale = player.won
+		scale = player.winTime
 			? (LAIR_WILD * (1 + player.wild / LAIR_WILD_SLOW) ** 2 * l.level ** LAIR_WILD_SPREAD) / picked
 			: 1;
 	for (const monster of l.monsters) monster[2] = Math.ceil(monster[2] * scale);
 }
 
 function lairEnter(l) {
-	lairIn = player.lair = l;
+	lairEnteredLast = player.lair = l;
 	player.place = l.home ? PLACE_HOME : l.temple ? PLACE_TEMPLE : PLACE_LAIR;
 	player.hp = player.maxHp = playerStat(STAT_HEALTH);
-	templeEnter();
+	templeResetButtons();
 	islandSetCam(l.x * widthInPixels, l.y * heightInPixels, LAIR_ZOOM);
 	if (!l.temple) {
 		musicFighting = 1;
-		lairFill(l);
+		lairRenewMonsters(l);
 	}
 	for (const [kind, version, level] of l.monsters) engineAdd(new Monster(l, kind, version, level));
 }
 
 function lairClear(l) {
 	l.cleared = 1;
-	if (player.won) player.wild++;
+	if (player.winTime) player.wild++;
 	hudSay("Lair cleared");
 	musicFighting = 0;
 	if (!zones[l.zone].cleared && lairs.every((m) => m.zone != l.zone || m.cleared)) {
@@ -310,7 +310,7 @@ function lairsDraw(front) {
 			const [sx, sy] = lairScreen(l);
 			// Zooming in, it grows in one movement: grow goes 0 to 1 evenly in time. A skull grows past the screen and
 			// fades out, a temple stays as the background.
-			const into = l == lairIn && cam.zoom > GRID,
+			const into = l == lairEnteredLast && cam.zoom > GRID,
 				grow = Math.log(cam.zoom / GRID) / Math.log(LAIR_ZOOM / GRID),
 				z = into ? s * (l.temple ? (TEMPLE_SIZE * screenShortSide) / s : LAIR_GROW) ** grow : s,
 				alpha = into ? (l.temple ? 1 : clamp(2 - 2 * grow)) : fade,
@@ -322,10 +322,10 @@ function lairsDraw(front) {
 			engineCtx.globalAlpha = alpha;
 			drawTile(
 				l.home ? SPRITE_HOME : l.temple ? SPRITE_TEMPLE : SPRITE_LAIR,
-				l == lairLit && !into
+				l == lairInReach && !into
 					? PAL_YELLOW
 					: l.temple
-						? templeOpen(l)
+						? templeIsOpen(l)
 							? l.pal
 							: PAL_GREY
 						: l.cleared
@@ -336,7 +336,7 @@ function lairsDraw(front) {
 				z
 			);
 			// Wild mode has shooters everywhere
-			if (!l.temple && (l.shooters || player.won)) {
+			if (!l.temple && (l.shooters || player.winTime)) {
 				engineCtx.globalAlpha = fade * LAIR_SHOT_ALPHA;
 				drawTile(SPRITE_MISSILE, PAL_GREY, sx + s * LAIR_SHOT_X, y + s * LAIR_SHOT_Y, s * LAIR_SHOT_SIZE);
 			}

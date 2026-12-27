@@ -37,7 +37,7 @@ const PLACE_LAIR = 2;
 const PLACE_TEMPLE = 3;
 const PLACE_HOME = 4;
 
-// Levels (player.lvl) start at 0 but are shown as 1. Temple realms are 1-9 in REVEAL_ORDER.
+// Levels (player.statLevels) start at 0 but are shown as 1. Temple realms are 1-9 in REVEAL_ORDER.
 const STAT_COL_NAME = 0;
 const STAT_COL_START = 1;
 const STAT_COL_GAIN = 2; // per level
@@ -63,13 +63,13 @@ const STAT_LUCK = 5;
 const STAT_HEALING = 6;
 
 function playerStat(i) {
-	return STATS[i][STAT_COL_START] + STATS[i][STAT_COL_GAIN] * player.lvl[i];
+	return STATS[i][STAT_COL_START] + STATS[i][STAT_COL_GAIN] * player.statLevels[i];
 }
 
 /** What's left and what the temples got, worked out from the levels so it survives a reload */
 function playerGoldTotal() {
 	return STATS.reduce(
-		(sum, stat, i) => sum + (stat[STAT_COL_GOLD] * player.lvl[i] * (player.lvl[i] + 1)) / 2,
+		(sum, stat, i) => sum + (stat[STAT_COL_GOLD] * player.statLevels[i] * (player.statLevels[i] + 1)) / 2,
 		player.gold
 	);
 }
@@ -96,12 +96,12 @@ class Player extends Creature {
 		this.attackTime = 0;
 		this.swing = 0; // so a swing hits each monster only once
 		this.hits = 0; // monsters hit by this swing
-		this.lvl = [0, 0, 0, 0, 0, 0, 0];
+		this.statLevels = [0, 0, 0, 0, 0, 0, 0];
 		this.attackWait = 0;
 		this.dying = 0;
 		this.gold = 0;
 		this.time = 0; // seconds played
-		this.won = 0; // time of the first visit to the Temple of Victory
+		this.winTime = 0; // time of the first visit to the Temple of Victory
 		this.wild = 0; // lairs cleared since
 		/** @type {number[]} per monster type: a bit for each version killed (Temple of Knowledge) */
 		this.killed = [];
@@ -131,7 +131,7 @@ class Player extends Creature {
 
 		// A cleared realm's temple opens once the camera is there, so the player sees it. Before the keys and taps: leaving
 		// in this update would skip it, and the temple would stay closed until the next visit.
-		if (this.place == PLACE_ZONE && cam.zoom == GRID) templeShow(this.camZone);
+		if (this.place == PLACE_ZONE && cam.zoom == GRID) templeOpen(this.camZone);
 		if (AUTOPLAY) autoplayTick(); // before the keys are read
 		let action = !zooming && engineKeyWasPressed(KEY_SPACE);
 		if (DEBUG) debugKeys();
@@ -167,11 +167,11 @@ class Player extends Creature {
 				camSwoosh(sound_enter);
 			} else if (this.place >= PLACE_TEMPLE) {
 				templePress();
-			} else if (lairLit) {
-				lairEnter(lairLit);
+			} else if (lairInReach) {
+				lairEnter(lairInReach);
 				camSwoosh(sound_enter);
-				this.x = (lairLit.x - PLAYER_LAIR_START / LAIR_ZOOM) * widthInPixels;
-				this.y = lairLit.y * heightInPixels;
+				this.x = (lairInReach.x - PLAYER_LAIR_START / LAIR_ZOOM) * widthInPixels;
+				this.y = lairInReach.y * heightInPixels;
 				this.dir = 1;
 				this.target = 0;
 			}
@@ -204,8 +204,8 @@ class Player extends Creature {
 		this.updateWalk(dx, dy);
 
 		// Waits for the camera, so the player sees it. The zoom tween ends exactly on GRID.
-		lairLit = 0;
-		if (this.lair.win && !this.won && !islandZooming()) templeWin();
+		lairInReach = 0;
+		if (this.lair.win && !this.winTime && !islandZooming()) templeWin();
 		if (!this.place && cam.zoom == 1) islandZonesShow();
 		if (this.place >= PLACE_TEMPLE && camZoomedToLair()) templeButtonsFind();
 		if (this.place == PLACE_ZONE && cam.zoom == GRID) lairsFind();
@@ -221,7 +221,7 @@ class Player extends Creature {
 		sound_explode();
 		burst(this, this.pal, 0, PLAYER_BURST_REACH, PLAYER_BURST_HIGH);
 		// For the realm being worked on: the last to open. The win's entry holds the levels instead.
-		if (!this.won) templeLog[templeLog.length - 1][2]++;
+		if (!this.winTime) templeLog[templeLog.length - 1][2]++;
 	}
 
 	/** Where to walk, from a click or drag, and what to do on arrival (leave, act) */
@@ -295,7 +295,7 @@ class Player extends Creature {
 		// Walking never leaves: only Esc or a click on the screen edge does
 		const free = (x, y) =>
 			this.place >= PLACE_LAIR
-				? !lairOutside(this.lair, x, y)
+				? !lairIsPointOutside(this.lair, x, y)
 				: this.place
 					? islandZoneAt(x, y) == this.camZone
 					: islandZoneRevealed(islandZoneAt(x, y));
@@ -317,7 +317,7 @@ class Player extends Creature {
 				hudSay("Realm of " + templeOf(islandZoneAt(this.x, this.y)).name);
 				break;
 			case PLACE_ZONE:
-				hudSay(lairOver ? lairName(lairOver) : lairsHint(this.camZone) || leave);
+				hudSay(lairNearby ? lairName(lairNearby) : lairsHint(this.camZone) || leave);
 				break;
 			case PLACE_LAIR:
 				if (!engineObjects.some((o) => o instanceof Monster || o instanceof Gold)) hudSay(leave);
@@ -325,20 +325,20 @@ class Player extends Creature {
 			case PLACE_TEMPLE:
 				hudSay(
 					this.lair.win
-						? templeLit
-							? templeReset
+						? templeButtonLit
+							? templeRestartAsked
 								? "Offer again to restart"
 								: "Offer to restart"
 							: "Move to altar to restart"
 						: this.lair.know || this.gold < price
 							? leave
-							: templeLit
+							: templeButtonLit
 								? "Donate to level up"
 								: "Move to altar to donate"
 				);
 				break;
 			case PLACE_HOME:
-				hudSay(templeLit ? "Turn music " + (musicOn ? "off" : "on") : leave);
+				hudSay(templeButtonLit ? "Turn music " + (musicOn ? "off" : "on") : leave);
 		}
 	}
 

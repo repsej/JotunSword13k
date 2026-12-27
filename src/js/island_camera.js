@@ -42,7 +42,7 @@ function camSwoosh(sound) {
 /** Centres world position (x, y) on the screen */
 function islandSetCam(x, y, zoom) {
 	hudSay("");
-	lairOver = 0;
+	lairNearby = 0;
 	const ms = camZoomTime(),
 		r = zoom / cam.zoom;
 	// Constant zoom rate, and the pan keeps one screen point fixed, so it reads as a single smooth zoom

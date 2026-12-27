@@ -38,14 +38,14 @@ let player;
 
 function gameStart() {
 	lairsCreate();
-	gameSaveLoad();
+	gameCreatePlayer();
 	if (DEBUG && titleOpenAll) for (const z of zones) z.revealed = z.fade = 1;
 
 	engineAdd(player);
 	engineBgFunction = islandDraw;
 }
 
-function gameSaveLoad() {
+function gameCreatePlayer() {
 	player = new Player();
 	saveLoad(player);
 }

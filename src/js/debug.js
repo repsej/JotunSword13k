@@ -229,7 +229,7 @@ function debugWin() {
 		for (const l of lairs)
 			if (l.zone == zone && !l.temple) {
 				l.found = 1;
-				lairFill(l); // as on entering, so wild lairs pay their real gold
+				lairRenewMonsters(l); // as on entering, so wild lairs pay their real gold
 				for (const [kind, version] of l.monsters) player.killed[kind] |= 1 << version;
 				l.monsters.forEach(([kind, version, level], i) => {
 					player.gold += monsterSacks(i == l.monsters.length - 1) * goldAmount(level);
@@ -237,12 +237,12 @@ function debugWin() {
 				lairClear(l);
 			}
 	// Now, not once the camera is in the realm: that starts the next realm's log, and on the map it would wait
-	if (player.place < PLACE_LAIR) templeShow(zone);
+	if (player.place < PLACE_LAIR) templeOpen(zone);
 	gold = player.gold - gold;
 	const t = lairs.find((t) => t.temple && t.stat >= 0 && t.zone == zone);
 	while (!player.place && t && player.gold >= templePrice(t)) {
 		player.gold -= templePrice(t);
-		player.lvl[t.stat]++;
+		player.statLevels[t.stat]++;
 		levels++;
 	}
 	if (!player.place) {
@@ -253,7 +253,7 @@ function debugWin() {
 		};
 		// Read top down: the gold, then what it bought
 		say("gold +" + gold, PAL_GOLD, 1.6);
-		if (t) say(STATS[t.stat][STAT_COL_NAME] + " " + (player.lvl[t.stat] + 1) + " (+" + levels + ")", t.pal, 1);
+		if (t) say(STATS[t.stat][STAT_COL_NAME] + " " + (player.statLevels[t.stat] + 1) + " (+" + levels + ")", t.pal, 1);
 	}
 }
 
@@ -349,7 +349,7 @@ function debugLairsToggle() {
 				}),
 		0,
 		(row) => (row[11].v ? "#666" : "#000"),
-		["Pick again", () => lairs.forEach((l) => !l.temple && lairPick(l, randomGenerator(random() * 1e9)))]
+		["Pick again", () => lairs.forEach((l) => !l.temple && lairPickMonsters(l, randomGenerator(random() * 1e9)))]
 	);
 }
 
@@ -360,7 +360,7 @@ const DEBUG_TARGET = [1.4, 1.7, 2.1, 2.5, 3, 3.6, 4.3, 5.2, 6.2];
 
 /** Minutes in realm i against its target, from the realm log */
 function debugRealmTarget(i) {
-	const next = templeLog[i + 1]?.[0] ?? (player.won || player.time),
+	const next = templeLog[i + 1]?.[0] ?? (player.winTime || player.time),
 		minutes = (next - templeLog[i][0]) / 60;
 	return minutes.toFixed(1).padStart(4) + "/" + DEBUG_TARGET[i].toFixed(1) + " min";
 }
@@ -372,8 +372,8 @@ function debugStatsLog() {
 		...templeLog
 			.slice(0, GRID * GRID)
 			.map((e, i) => e && [i + 1, Math.round(e[0]), e[1], e[2], debugRealmTarget(i)].join(", ")),
-		"won (s): " + Math.round(player.won) + ", played (s): " + Math.round(player.time) + ", gold: " + player.gold,
-		"levels: " + STATS.map(([name], i) => name + " " + (player.lvl[i] + 1)).join(", "),
+		"won (s): " + Math.round(player.winTime) + ", played (s): " + Math.round(player.time) + ", gold: " + player.gold,
+		"levels: " + STATS.map(([name], i) => name + " " + (player.statLevels[i] + 1)).join(", "),
 		"LAIR_LEVELS: " + LAIR_LEVELS.join(", ") + ", GOLD_SOFT: " + GOLD_SOFT,
 	].join("\n");
 	console.log(text);
@@ -386,11 +386,11 @@ function debugStatsLog() {
 function debugStatsToggle() {
 	const wildRow = STATS.length,
 		allRow = wildRow + 1,
-		cost = (i, level = player.lvl[i]) => (STATS[i][STAT_COL_GOLD] * level * (level + 1)) / 2,
-		shown = (i) => (i == wildRow ? player.wild : player.lvl[i] + 1),
+		cost = (i, level = player.statLevels[i]) => (STATS[i][STAT_COL_GOLD] * level * (level + 1)) / 2,
+		shown = (i) => (i == wildRow ? player.wild : player.statLevels[i] + 1),
 		set = (i, number) => {
 			if (i == wildRow) player.wild = max(0, number);
-			else player.lvl[i] = max(0, number - 1);
+			else player.statLevels[i] = max(0, number - 1);
 			player.hp = player.maxHp = playerStat(STAT_HEALTH);
 		},
 		field = (i) => ({ v: shown(i), html: `<input size=6 style=font:inherit;text-align:right value=${shown(i)}>` }),
@@ -405,7 +405,7 @@ function debugStatsToggle() {
 				field(i),
 				buttons,
 				round2(playerStat(i)),
-				(player.lvl[i] + 1) * STATS[i][STAT_COL_GOLD],
+				(player.statLevels[i] + 1) * STATS[i][STAT_COL_GOLD],
 				cost(i),
 			]),
 			[{ v: wildRow, html: "Wild", tip: "Lairs cleared since winning" }, field(wildRow), buttons, "", "", ""],
@@ -413,7 +413,7 @@ function debugStatsToggle() {
 		],
 		0,
 		(row) => (row[0].v == allRow ? "#00a" : "#000"),
-		["All to 1", () => player.lvl.fill(0)],
+		["All to 1", () => player.statLevels.fill(0)],
 		(row, target) => {
 			const step = +(target.dataset.step || 0),
 				i = row[0].v;
@@ -462,7 +462,7 @@ function debugSavesToggle() {
 		],
 		() =>
 			debugSaves().map(([when, save]) => {
-				const [z, l, place, x, y, camZone, lair, gold, lvl, time, won, log, killed, wild] = JSON.parse(save),
+				const [z, l, place, x, y, camZone, lair, gold, statLevels, time, winTime, log, killed, wild] = JSON.parse(save),
 					cleared = (list) => list.filter((v) => v >> 1).length;
 				return [
 					{ v: -when, html: new Date(when).toLocaleString(), when, save },
@@ -472,8 +472,8 @@ function debugSavesToggle() {
 					cleared(z),
 					cleared(l.filter((_, i) => !lairs[i].temple)),
 					gold,
-					lvl.map((n) => n + 1).join(" "),
-					won ? wild || 0 : "",
+					statLevels.map((n) => n + 1).join(" "),
+					winTime ? wild || 0 : "",
 				];
 			}),
 		0,
