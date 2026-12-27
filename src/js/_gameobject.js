@@ -34,8 +34,8 @@ class Creature {
 		return Math.hypot(x2 - x1 - this.dir * reach * s, y2 - y1) / s;
 	}
 
-	touches(o) {
-		return this.distance(o) < (this.size + o.size) * CREATURE_RADIUS;
+	touches(o, r = 1) {
+		return this.distance(o) < (this.size + o.size) * CREATURE_RADIUS * r;
 	}
 
 	/**

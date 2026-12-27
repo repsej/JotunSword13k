@@ -22,8 +22,12 @@ class Gold extends Creature {
 	 * @param {number} i sack number: 0 lands where the monster died, later ones further out
 	 */
 	constructor(m, i) {
-		const s = (spriteSize() * GOLD_SPREAD * Math.sqrt(i)) / pixelSize / cam.zoom;
-		super(m.x + (random() - 0.5) * s, m.y + (random() - 0.5) * s, SPRITE_GOLD, PAL_GOLD);
+		const s = spriteSize(),
+			[sx, sy] = islandWorldToScreen(m.x, m.y);
+		// The whole sack stays on the screen
+		const spot = (at, end) => clamp(at + (random() - 0.5) * s * GOLD_SPREAD * Math.sqrt(i), s / 2, end - s / 2);
+		const [x, y] = islandScreenToWorld(spot(sx, screenWidth), spot(sy, screenHeight));
+		super(x, y, SPRITE_GOLD, PAL_GOLD);
 		this.dir = -1; // unflipped
 		this.amount = goldAmount(m.level);
 		this.size = creatureGrow(GOLD_SIZE, GOLD_SIZE_MAX, GOLD_FACTOR, this.amount);
@@ -40,7 +44,7 @@ class Gold extends Creature {
 			return;
 		}
 		super.update(dt);
-		if (this.touches(player)) {
+		if (this.touches(player, 1.5)) {
 			player.gold += this.amount;
 			engineRemove(this);
 			sound_ping();
