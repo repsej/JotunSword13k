@@ -7,6 +7,7 @@ const EDGE_CLICK = 0.15;
 // its home bar back as a new touch at the edge.
 const EDGE_DOUBLE_TAP = 0.4;
 const TOUCH_LIFT = 5; // sprite pixels, so the finger doesn't cover the player
+const PLAYER_DIAGONAL = 0.7; // of the speed each way, about 1/√2, or diagonals would be faster
 const PLAYER_SAFE = 1; // seconds
 const PLAYER_LAIR_START = 0.3; // left of the lair's centre, away from the monsters. 0.5 = the screen edge.
 const PLAYER_START_DOWN = 0.1; // realms below the centre, where the first temple stands, so it isn't lit at the start
@@ -139,10 +140,9 @@ class Player extends Creature {
 		const keys = engineKeys;
 		let dx = step * ((keys[KEY_RIGHT] | 0) - (keys[KEY_LEFT] | 0)),
 			dy = step * ((keys[KEY_DOWN] | 0) - (keys[KEY_UP] | 0));
-		// Diagonals would be √2 faster. 0.7 is close enough to 1/√2.
 		if (dx && dy) {
-			dx *= 0.7;
-			dy *= 0.7;
+			dx *= PLAYER_DIAGONAL;
+			dy *= PLAYER_DIAGONAL;
 		}
 		// While fighting the arrows keep the facing and Space turns around, so you can back away while hitting what's in front
 		if (dx && !autoAttack) this.dir = Math.sign(dx);
@@ -221,7 +221,7 @@ class Player extends Creature {
 		soundExplode();
 		burst(this, this.pal, 0, PLAYER_BURST_REACH, PLAYER_BURST_HIGH);
 		// For the realm being worked on: the last to open. The win's entry holds the levels instead.
-		if (!this.winTime) templeLog[templeLog.length - 1][2]++;
+		if (!this.winTime) templeLog[templeLog.length - 1][LOG_COL_DEATHS]++;
 	}
 
 	/** Where to walk, from a click or drag, and what to do on arrival (leave, act) */
@@ -232,7 +232,7 @@ class Player extends Creature {
 		// A tap on a temple's altar or arrows is for them, also where it reaches into the edge
 		const button =
 			this.place >= PLACE_TEMPLE &&
-			templeGetButtons(this.lair).some(([, place]) => {
+			templeGetButtons(this.lair).some(([_tile, place]) => {
 				const [bx, by] = templeGetButtonSpot(this.lair, place);
 				return Math.hypot(cx - bx, cy - by) < ALTAR_SIZE * s;
 			});
@@ -261,7 +261,7 @@ class Player extends Creature {
 				(!this.place ||
 					(this.place >= PLACE_TEMPLE &&
 						templeGetButtons(this.lair).some(
-							([, place, usable]) => usable && near(...templeGetButtonSpot(this.lair, place))
+							([_tile, place, usable]) => usable && near(...templeGetButtonSpot(this.lair, place))
 						)) ||
 					(this.place == PLACE_ZONE &&
 						lairs.some((l) => l.found && lairCanEnter(l) && near(...lairGetScreenPosition(l))))));

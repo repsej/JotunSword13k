@@ -141,7 +141,7 @@ function debugSprite(kind, version) {
 		// Legendaries: a bright copy on top blinks, as their palette does in the game
 		sprite =
 			img(draw(/** @type {number} */ (monsterGetPalette(kind, version)))) +
-			(version > 2 ? img(draw(PAL_GOLD_BRIGHT), 1) : "");
+			(version == VERSION_LEGENDARY ? img(draw(PAL_GOLD_BRIGHT), 1) : "");
 	return `<span class=s>${sprite}<span class=big>${sprite}</span></span>`;
 }
 
@@ -361,8 +361,8 @@ const DEBUG_TARGET = [1.4, 1.7, 2.1, 2.5, 3, 3.6, 4.3, 5.2, 6.2];
 
 /** Minutes in realm i against its target, from the realm log */
 function debugRealmTarget(i) {
-	const next = templeLog[i + 1]?.[0] ?? (player.winTime || player.time),
-		minutes = (next - templeLog[i][0]) / 60;
+	const next = templeLog[i + 1]?.[LOG_COL_TIME] ?? (player.winTime || player.time),
+		minutes = (next - templeLog[i][LOG_COL_TIME]) / 60;
 	return minutes.toFixed(1).padStart(4) + "/" + DEBUG_TARGET[i].toFixed(1) + " min";
 }
 

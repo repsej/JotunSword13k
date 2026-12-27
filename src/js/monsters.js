@@ -14,6 +14,7 @@ const TERRAIN_BITS = [T_WATER, T_WATER, T_GRASS, T_GRASS, T_JUNGLE, T_MOUNTAIN, 
 
 // Level multipliers of normal, hard and elite. An elite war pig (4 x 5) is as strong as a normal demon (20).
 const MONSTER_VERSIONS = [1, 2, 5, 12];
+const VERSION_LEGENDARY = 3;
 const MONSTER_VERSION_NAMES = ["", "HARD ", "ELITE ", "LEGENDARY "];
 // Highest level, times the start level: each version reaches up to the next, legendaries to twice their own
 const MONSTER_TOP = 24;
@@ -26,7 +27,9 @@ const MONSTER_DEAD_GROW = 0.3; // a killed monster inflates by this much of its 
 
 // Share of the time between attacks a hit monster stands still, so faster attacks can't hold it in place
 const MONSTER_PAUSE = 0.6;
+const MONSTER_BLINK = 500; // ms, the legendaries
 const MONSTER_DANCE_STEP = 0.5; // seconds at speed 0, faster for faster monsters. A hit takes a step too.
+const MONSTER_CHASE_CHANCE = 0.3; // that it walks at the player next, not to a random spot
 const MONSTER_SPAWN_LEFT = 0.05; // screen widths from the lair centre, away from the player
 
 const MONSTERS_FAST_DANCERS = [SPRITE_BAT, SPRITE_SPIDER];
@@ -149,7 +152,7 @@ class Monster extends Creature {
 		this.danceTime = random(); // so they don't all step together
 		this.voice = monsterGetVoice(kind);
 		this.pitch = -MONSTER_VOICE_DOWN * version;
-		this.legendary = version > 2;
+		this.legendary = version == VERSION_LEGENDARY;
 		this.kind = kind; // for the Temple of Knowledge
 		this.version = version;
 		this.shoot = monsterCanShoot(kind, version) && missileGetWait(this);
@@ -157,7 +160,7 @@ class Monster extends Creature {
 
 	update(dt) {
 		super.update(dt);
-		if (this.legendary) this.pal = engineLast % 500 < 250 ? PAL_GOLD : PAL_GOLD_BRIGHT;
+		if (this.legendary) this.pal = engineIsBlinkOn(MONSTER_BLINK) ? PAL_GOLD : PAL_GOLD_BRIGHT;
 		if (!camIsAtLair()) return;
 
 		// The last one drops several sacks, so kill the strongest last
@@ -201,7 +204,7 @@ class Monster extends Creature {
 			this.shoot -= dt;
 			if (this.shoot <= 0) {
 				const angle = Math.atan2(player.y - this.y, player.x - this.x),
-					damage = this.damage / 7 + MISSILE_DAMAGE_ADD;
+					damage = this.damage / MISSILE_DAMAGE_PART + MISSILE_DAMAGE_ADD;
 
 				// legendary monster have the oposite shooting behaviour of their kind: if the kind shoots three, the legendary shoots one, and vice versa
 				if (this.legendary != THREESHOT_TILES.includes(this.tile)) {
@@ -228,9 +231,7 @@ class Monster extends Creature {
 		if (this.danceTime > 1) this.danceNext();
 		if (!this.target) {
 			this.target = lairPickSpot(this.lair);
-
-			// Attack player
-			if (random() < 0.3) this.target = [player.x, player.y];
+			if (random() < MONSTER_CHASE_CHANCE) this.target = [player.x, player.y];
 		}
 
 		const [dx, dy] = this.stepToTarget(creatureGetStep(this.speed, dt));
@@ -268,7 +269,7 @@ function monsterTryHitPlayer(c) {
 
 /** @returns {number} */
 function monsterCanShoot(kind, version) {
-	return +(version > 2 || MISSILE_TILES.includes(MONSTERS[kind][MONSTER_COL_TILE]));
+	return +(version == VERSION_LEGENDARY || MISSILE_TILES.includes(MONSTERS[kind][MONSTER_COL_TILE]));
 }
 
 function monsterWasKilled(kind, version) {
@@ -277,7 +278,7 @@ function monsterWasKilled(kind, version) {
 
 /** Only legendaries are gold */
 function monsterGetPalette(kind, version) {
-	return version > 2 ? PAL_GOLD : MONSTERS[kind][MONSTER_COL_PAL] + version * PAL_COUNT;
+	return version == VERSION_LEGENDARY ? PAL_GOLD : MONSTERS[kind][MONSTER_COL_PAL] + version * PAL_COUNT;
 }
 
 function monsterGetSackCount(last) {

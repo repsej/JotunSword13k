@@ -26,6 +26,7 @@ const LAIR_WILD_SPREAD = 0.3; // 0: all lairs are as hard, higher: the later one
 const LAIR_WILD_BUDGET = 1e9; // for the pick: fills the lair, with any version
 const LAIR_TRIES = 30;
 const LAIR_ZOOM = GRID * 10;
+const LAIR_ROOM = 0.7; // screen sizes across, where the monsters walk
 const LAIR_GROW = 30;
 const LAIR_FIND = 1.2; // sprite sizes
 const LAIR_NEAR = 1.0;
@@ -35,6 +36,11 @@ const LAIR_SHOT_Y = 0.1; // sprite sizes below the lair's centre
 const LAIR_SHOT_X = -0.3; // sprite sizes to the right of the lair's centre
 const LAIR_SHOT_ALPHA = 0.4;
 const TEMPLE_SHADOW = 1.3; // times its size, as it's as wide as its tile at the ground
+
+// Columns of a lair's choices and of its monsters, see lairsChoose and lairPickMonsters
+const CHOICE_COL_KIND = 0;
+const CHOICE_COL_ORDER = 3;
+const LAIR_MONSTER_COL_LEVEL = 2;
 
 /**
  * x, y in fractions of the world, so they survive resizes. monsters: [MONSTERS index, version, level].
@@ -111,19 +117,19 @@ function lairsChoose() {
 		MONSTERS.forEach((monster, kind) => {
 			const startLevel = monster[MONSTER_COL_LEVEL],
 				terrains = monster[MONSTER_COL_TERRAINS],
-				top = min(l.level, startLevel * (l.shooters ? MONSTER_TOP : MONSTER_VERSIONS[3]) - 1);
+				top = min(l.level, startLevel * (l.shooters ? MONSTER_TOP : MONSTER_VERSIONS[VERSION_LEGENDARY]) - 1);
 			if (terrains & terrain && startLevel <= l.level && top >= low && (l.shooters || !monsterCanShoot(kind, 0)))
 				fits.push([kind, max(startLevel, low), top, placed[kind] * 2 + +(terrains != terrain) + rng()]);
 		});
 		l.choices = fits
-			.sort((a, b) => a[3] - b[3])
+			.sort((a, b) => a[CHOICE_COL_ORDER] - b[CHOICE_COL_ORDER])
 			.slice(0, LAIR_KINDS_MIN + randInt(rng, LAIR_KINDS_MAX - LAIR_KINDS_MIN + 1));
 		for (const [kind] of l.choices) placed[kind] = 1;
 		// For the shot sign: it may want shooters, but have none to pick
 		if (
 			!l.choices.some(
 				([kind, _low, top]) =>
-					monsterCanShoot(kind, 0) || top >= MONSTERS[kind][MONSTER_COL_LEVEL] * MONSTER_VERSIONS[3]
+					monsterCanShoot(kind, 0) || top >= MONSTERS[kind][MONSTER_COL_LEVEL] * MONSTER_VERSIONS[VERSION_LEGENDARY]
 			)
 		)
 			l.shooters = 0;
@@ -155,21 +161,21 @@ function lairPickMonsters(l, rng, level = l.level) {
 		shooters = 0;
 	while (budget >= 1 && monsters.length < LAIR_MAX) {
 		const shoot = shooting.length && (melee.length ? shooters < l.shooters && (group || monsters.length) : 1);
-		if (!shoot && group && monsterCanShoot(group[0], 0)) group = 0;
+		if (!shoot && group && monsterCanShoot(group[CHOICE_COL_KIND], 0)) group = 0;
 		const [kind, low, high] = group || pick(shoot ? shooting : melee),
 			startLevel = MONSTERS[kind][MONSTER_COL_LEVEL],
-			belowLegendary = startLevel * MONSTER_VERSIONS[3] - 1,
+			belowLegendary = startLevel * MONSTER_VERSIONS[VERSION_LEGENDARY] - 1,
 			lowest = min(low, belowLegendary),
 			highest = legendary ? min(high, belowLegendary) : high;
 		let level = lowest + randInt(rng, highest - lowest + 1);
 		if (group && !monsters.length) level = min(2 * level, highest);
 		level = min(level, budget);
 		if (level < startLevel) break;
-		let version = 3;
+		let version = VERSION_LEGENDARY;
 		while (startLevel * MONSTER_VERSIONS[version] > level) version--;
 		monsters.push([kind, version, level]);
 		budget -= level;
-		if (version > 2) legendary = 1;
+		if (version == VERSION_LEGENDARY) legendary = 1;
 		shooters += monsterCanShoot(kind, version);
 	}
 	l.monsters = monsters;
@@ -243,11 +249,11 @@ function lairIsPointOutside(l, x, y) {
 	return max(Math.abs(x / widthInPixels - l.x), Math.abs(y / heightInPixels - l.y)) > 0.5 / LAIR_ZOOM;
 }
 
-/** left: screen widths from the centre, -0.35 for the whole view */
-function lairPickSpot(l, left = -0.35) {
+/** left: screen widths from the centre, by default the whole room */
+function lairPickSpot(l, left = -LAIR_ROOM / 2) {
 	return [
-		(l.x + (left + random() * (0.35 - left)) / LAIR_ZOOM) * widthInPixels,
-		(l.y + (random() - 0.5) * (0.7 / LAIR_ZOOM)) * heightInPixels,
+		(l.x + (left + random() * (LAIR_ROOM / 2 - left)) / LAIR_ZOOM) * widthInPixels,
+		(l.y + (random() - 0.5) * (LAIR_ROOM / LAIR_ZOOM)) * heightInPixels,
 	];
 }
 
@@ -264,11 +270,12 @@ function lairRenewMonsters(l) {
 	// Not a randomGenerator: it favours low numbers, so the shuffle would rarely pick the first kinds, e.g. skeletons
 	lairPickMonsters(l, rand, player.winTime ? LAIR_WILD_BUDGET : l.level);
 	// Scaled after the pick, so every version can still be found
-	const picked = l.monsters.reduce((sum, monster) => sum + monster[2], 0),
+	const picked = l.monsters.reduce((sum, monster) => sum + monster[LAIR_MONSTER_COL_LEVEL], 0),
 		scale = player.winTime
 			? (LAIR_WILD * (1 + player.wild / LAIR_WILD_SLOW) ** 2 * l.level ** LAIR_WILD_SPREAD) / picked
 			: 1;
-	for (const monster of l.monsters) monster[2] = Math.ceil(monster[2] * scale);
+	for (const monster of l.monsters)
+		monster[LAIR_MONSTER_COL_LEVEL] = Math.ceil(monster[LAIR_MONSTER_COL_LEVEL] * scale);
 }
 
 function lairEnter(l) {

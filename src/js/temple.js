@@ -9,6 +9,7 @@ const TEMPLE_PALETTES = [1, 14, 15, 2, 6, 0, 3, 8, 11];
 const TEMPLE_ARROW = 0.25; // of the screen's shorter side from the centre
 const TEMPLE_SIZE = 0.8; // of the screen's shorter side
 const ALTAR_SIZE = 0.6; // sprite sizes
+const ALTAR_BLINK = 600; // ms
 const BEST_KEY = "jotun13kBest"; // not in the save, so it survives starting over
 const WIN_SPARKLE = 3; // seconds
 const WIN_SPARKLE_DENSITY = 30;
@@ -17,6 +18,11 @@ const WIN_NOTE_TIME = 0.1; // seconds
 let templeRestartAsked = 0; // the first offering at the Temple of Victory only asks
 let templeButtonLit = 0; // the button the player is at, plus 1
 const DEATHS = "\u2020"; // a dagger, after the number of deaths. In Courier New, so as wide as the other letters.
+// Columns of templeLog
+const LOG_COL_TIME = 0;
+const LOG_COL_GOLD = 1;
+const LOG_COL_DEATHS = 2;
+const LOG_COL_STATS = 2; // the first stat level, only on winning
 /**
  * [time, all gold collected, deaths] when each realm can be reached, in REVEAL_ORDER: when the temple of the realm before
  * opens, after its last lair's gold is picked up. The deaths count until the next realm's. Then [time, all gold
@@ -99,13 +105,16 @@ function templeGetButtonSpot(t, place) {
 
 function templeButtonsFind() {
 	templeButtonLit =
-		templeGetButtons(player.lair).findIndex(([, place, usable]) => {
+		templeGetButtons(player.lair).findIndex(([_tile, place, usable]) => {
 			return usable && playerGetFeetDistance(...templeGetButtonSpot(player.lair, place)) < LAIR_NEAR;
 		}) + 1;
 }
 
 function templePress() {
-	if (templeButtonLit) templeGetButtons(player.lair)[templeButtonLit - 1][3]();
+	if (templeButtonLit) {
+		const [_tile, _place, _usable, action] = templeGetButtons(player.lair)[templeButtonLit - 1];
+		action();
+	}
 }
 
 /** The first visit to the Temple of Victory stops the clock, once the camera is there */
@@ -145,7 +154,7 @@ function templeButtonsDraw() {
 				tile,
 				!usable
 					? PAL_GREY
-					: i + 1 == templeButtonLit || (tile == SPRITE_ALTAR && engineLast % 600 < 300)
+					: i + 1 == templeButtonLit || (tile == SPRITE_ALTAR && engineIsBlinkOn(ALTAR_BLINK))
 						? PAL_YELLOW
 						: t.pal,
 				...templeGetButtonSpot(t, place),
@@ -184,13 +193,13 @@ function templeTextDraw(s) {
 			templeLog.slice(1).forEach((end, i) => {
 				const start = templeLog[i];
 				if (end && start) {
-					const died = start[2] || 0;
+					const died = start[LOG_COL_DEATHS] || 0;
 					hudDrawText(
 						"Realm " +
 							(i + 1) +
 							" " +
-							templeFormatTime(end[0] - start[0]) +
-							(end[1] - start[1] + "").padStart(9) +
+							templeFormatTime(end[LOG_COL_TIME] - start[LOG_COL_TIME]) +
+							(end[LOG_COL_GOLD] - start[LOG_COL_GOLD] + "").padStart(9) +
 							" gold" +
 							(died ? died + DEATHS : "").padStart(6),
 						screenWidth / 2,
@@ -201,7 +210,7 @@ function templeTextDraw(s) {
 			});
 			// The levels on winning. Saves that won before they were logged show NaN.
 			hudDrawText(
-				STATS.map(([name], i) => name + " " + (templeLog[GRID * GRID]?.[i + 2] + 1)).join(", "),
+				STATS.map(([name], i) => name + " " + (templeLog[GRID * GRID]?.[i + LOG_COL_STATS] + 1)).join(", "),
 				screenWidth / 2,
 				s * 11.3,
 				s * 0.3

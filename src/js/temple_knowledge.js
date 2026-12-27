@@ -17,7 +17,7 @@ let templePage = 0;
 /** [start level, MONSTERS index, version] of every monster, weakest first */
 const KNOWLEDGE = MONSTERS.flatMap((monster, kind) =>
 	MONSTER_VERSIONS.map((times, version) => [monster[MONSTER_COL_LEVEL] * times, kind, version])
-).sort((a, b) => a[0] - b[0]);
+).sort(([levelA], [levelB]) => levelA - levelB);
 
 function knowledgeCountKilled() {
 	return KNOWLEDGE.filter(([level, kind, version]) => monsterWasKilled(kind, version)).length;
@@ -68,7 +68,9 @@ function templeKnowledgeDraw(t, s) {
 				drawShadow(x, y + size * (SHADOW_DOWN[tile] || 0.5), size);
 				drawTile(
 					tile,
-					version > 2 && engineLast % 500 < 250 ? PAL_GOLD_BRIGHT : monsterGetPalette(kind, version),
+					version == VERSION_LEGENDARY && engineIsBlinkOn(MONSTER_BLINK)
+						? PAL_GOLD_BRIGHT
+						: monsterGetPalette(kind, version),
 					x,
 					y,
 					size * grow,

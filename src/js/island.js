@@ -95,7 +95,9 @@ function getLandscapeValue(x, y) {
 const TERRAIN_HEX = "159 39b fd9 5b5 373 999 ddd fff".split(" ");
 let terrainColours = TERRAIN_HEX.map((c) => [...c].map((d) => parseInt(d, 16) * 17));
 
-let terrainThresholds = [0.01, 0.04, 0.1, 0.25, 0.5, 0.9, 1.0];
+const WATER_LEVEL = 0.04;
+const MOUNTAIN_LEVEL = 0.5;
+let terrainThresholds = [0.01, WATER_LEVEL, 0.1, 0.25, MOUNTAIN_LEVEL, 0.9, 1.0];
 
 /**
  * @param {Number} h
@@ -152,9 +154,8 @@ function getTerrainHeight(x, y, area) {
 
 	// Wild north, gentle south. Only land above the shallow water line, so the coastline stays the same.
 	let wild = (0.5 - ny) ** 2;
-	let coast = terrainThresholds[1];
-	if (h > coast) {
-		h = coast + (h - coast) * (TERRAIN_GENTLE + (TERRAIN_WILD - TERRAIN_GENTLE) * wild);
+	if (h > WATER_LEVEL) {
+		h = WATER_LEVEL + (h - WATER_LEVEL) * (TERRAIN_GENTLE + (TERRAIN_WILD - TERRAIN_GENTLE) * wild);
 		h += (Math.round(h / CLIFF_STEP) * CLIFF_STEP - h) * wild * CLIFFS;
 	}
 
@@ -183,7 +184,7 @@ function buildLightMap() {
 
 	heightMap = new Float32Array(w * h).map((_, i) => getTerrainHeight(toWorld(i % w), toWorld(floor(i / w))));
 
-	const heights = heightMap.map((height) => max(height, terrainThresholds[1])),
+	const heights = heightMap.map((height) => max(height, WATER_LEVEL)),
 		fine = blurHeights(heights, w, SHADE_BLUR_FINE * SHADE_MAP_RES),
 		// Keeps the peaks, so only valleys and slopes get smoothed. Those of the fine blur, as the raw heights are noisy.
 		coarse = blurHeights(heights, w, SHADE_BLUR_COARSE * SHADE_MAP_RES).map((height, i) => max(height, fine[i]));
@@ -260,7 +261,6 @@ function islandPrepare() {
 function islandDraw() {
 	islandPrepare();
 
-	let waterLevel = terrainThresholds[1];
 	const lineLight = 1 - ZONE_LINE_DARK * clamp((GRID - cam.zoom) / (GRID - 1));
 	// Clamped into the world: the screen's last part pixel can have its centre just outside it
 	const zoneAt = (x, y) => islandZoneAt(clamp(x, 0, widthInPixels - 0.01), clamp(y, 0, heightInPixels - 0.01));
@@ -279,15 +279,15 @@ function islandDraw() {
 			let h = sampleMap(heightMap, x, y);
 
 			// A gentle slope down from the shallow water line, so the shallow band follows the coast
-			if (h < terrainThresholds[1]) h = max(0, terrainThresholds[1] + (h - terrainThresholds[1]) / SEA_SLOPE);
+			if (h < WATER_LEVEL) h = max(0, WATER_LEVEL + (h - WATER_LEVEL) / SEA_SLOPE);
 
 			let [col, diff] = convertToColour(h);
 
 			let alpha = 0.65 + 0.2 * getSmoothNoise(x * 2000, y * 2000);
 
 			// Fade terrains into each other. Mountains, snow and water fade the other way.
-			if (h > terrainThresholds[4]) diff = 0.2 - diff;
-			if (h < terrainThresholds[1]) diff = 0.1 - diff;
+			if (h > MOUNTAIN_LEVEL) diff = 0.2 - diff;
+			if (h < WATER_LEVEL) diff = 0.1 - diff;
 			alpha = clamp(alpha + diff);
 
 			let light = sampleMap(lightMap, x, y);
@@ -296,7 +296,7 @@ function islandDraw() {
 			let shade = SHADE_MAX * Math.tanh((light * SHADE_STRENGTH) / SHADE_MAX);
 
 			// Only a hint on water, which keeps rivers visible
-			if (h < waterLevel) shade *= WATER_SHADE;
+			if (h < WATER_LEVEL) shade *= WATER_SHADE;
 
 			const lit = max(shade, 0) * 0.6;
 			rgb = col.map((c) => c * alpha * (1 - lit) * (1 + min(shade, 0)) + 255 * lit);

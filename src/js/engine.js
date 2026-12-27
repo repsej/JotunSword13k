@@ -96,6 +96,11 @@ function engineStart() {
 	requestAnimationFrame(engineLoop);
 }
 
+/** On for the first half of every period. Stands still while paused. */
+function engineIsBlinkOn(ms) {
+	return engineLast % ms < ms / 2;
+}
+
 /** @param {number} dt ms */
 function engineUpdate(dt) {
 	tweenUpdate(dt);
