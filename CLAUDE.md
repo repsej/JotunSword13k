@@ -81,4 +81,4 @@ The top of the [Makefile](Makefile) lists them all, and [docs/TRICKS.md](docs/TR
 - Files start with `/** @format */`, or Prettier skips them.
 - Plain functions and small classes, globals by design. JSDoc only where it helps the editor's `checkJs`.
 - Keep tuning values as named top-level `const UPPER_CASE = number`: the zip build inlines them.
-- Read a table row with its column constant, or destructure it naming every column up to the last one used.
+- **Data tables** (`STATS`, `MONSTERS`): no bare index numbers. Use the column constant (`STATS[i][STAT_COL_GOLD]`), or unpack the row with a name for every column, also the skipped ones (`[tile, _size, _level, …]`), never empty commas.
