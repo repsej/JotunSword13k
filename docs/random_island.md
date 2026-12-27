@@ -47,7 +47,7 @@ function debugSeedStep(step) {
 	do {
 		seed += step;
 		console.log("seed", seed);
-		lightMapKey = lightMapSettingsKey();
+		lightMapKey = getLightMapKey();
 		lairs = [];
 		lairsCreate();
 	} while (MONSTERS.some((_, kind) => !lairs.some((l) => l.choices?.some((choice) => choice[0] == kind))));

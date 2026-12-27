@@ -27,15 +27,15 @@ class Creature {
 	/**
 	 * In sprite sizes. reach moves this point forward, e.g. to the sword.
 	 */
-	distance(o, reach = 0) {
+	getDistance(o, reach = 0) {
 		const [x1, y1] = islandWorldToScreen(this.x, this.y);
 		const [x2, y2] = islandWorldToScreen(o.x, o.y);
-		const s = spriteSize();
+		const s = getSpriteSize();
 		return Math.hypot(x2 - x1 - this.dir * reach * s, y2 - y1) / s;
 	}
 
 	touches(o, r = 1) {
-		return this.distance(o) < (this.size + o.size) * CREATURE_RADIUS * r;
+		return this.getDistance(o) < (this.size + o.size) * CREATURE_RADIUS * r;
 	}
 
 	/**
@@ -54,14 +54,14 @@ class Creature {
 	}
 
 	/** Sprite sizes down to the ground, for the shadow and who is in front */
-	feet() {
+	getFeetOffset() {
 		return this.size * (SHADOW_DOWN[this.tile] || 0.5);
 	}
 
 	/** forward: sprite sizes, for sprites that aren't in the middle of their tile */
-	shadow(forward = 0, down = this.feet()) {
+	castShadow(forward = 0, down = this.getFeetOffset()) {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y),
-			s = spriteSize();
+			s = getSpriteSize();
 		drawShadow(sx + this.dir * forward * s, sy + down * s, s * this.size, this.shadowAlpha);
 	}
 
@@ -69,13 +69,13 @@ class Creature {
 	drawHeld() {}
 
 	/** @returns {number | boolean} */
-	barShown() {
+	hasBar() {
 		return this.hp > 0;
 	}
 
 	draw() {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y);
-		const s = (spriteSize() * this.size) / TILE_SIZE;
+		const s = (getSpriteSize() * this.size) / TILE_SIZE;
 
 		engineCtx.save();
 		engineCtx.translate(Math.round(sx), Math.round(sy));
@@ -92,7 +92,7 @@ class Creature {
 		this.drawHeld();
 		engineCtx.restore();
 
-		if (this.barShown()) {
+		if (this.hasBar()) {
 			engineCtx.fillStyle = "#000a";
 			engineCtx.fillRect(-6, -10, 12, 1.5);
 			engineCtx.fillStyle = "#4d4";
@@ -109,7 +109,7 @@ function creatureGrow(size, max, first, value) {
 }
 
 /** World pixels this frame. speed: screenUnits per second, at every zoom. */
-function creatureStep(speed, dt) {
+function creatureGetStep(speed, dt) {
 	return (speed * screenUnit * dt) / pixelSize / cam.zoom;
 }
 

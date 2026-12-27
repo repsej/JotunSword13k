@@ -19,18 +19,18 @@ const KNOWLEDGE = MONSTERS.flatMap((monster, kind) =>
 	MONSTER_VERSIONS.map((times, version) => [monster[MONSTER_COL_LEVEL] * times, kind, version])
 ).sort((a, b) => a[0] - b[0]);
 
-function knowledgeKilled() {
-	return KNOWLEDGE.filter(([level, kind, version]) => monsterKilled(kind, version)).length;
+function knowledgeCountKilled() {
+	return KNOWLEDGE.filter(([level, kind, version]) => monsterWasKilled(kind, version)).length;
 }
 
 /**
- * Two arrows that turn the pages, as in templeButtons
+ * Two arrows that turn the pages, as in templeGetButtons
  * @returns {[number, number, boolean, () => any][]}
  */
-function templeKnowledgeButtons() {
+function templeKnowledgeGetButtons() {
 	const turn = (step) => {
 		templePage += step;
-		sound_ping();
+		soundPing();
 	};
 	return [
 		[SPRITE_ARROW, -1, templePage > 0, () => turn(-1)],
@@ -40,9 +40,9 @@ function templeKnowledgeButtons() {
 
 /** s: the HUD icon size */
 function templeKnowledgeDraw(t, s) {
-	hudText("Monsters " + knowledgeKilled() + " / " + KNOWLEDGE.length, screenWidth / 2, s * 3.1, s * 0.4);
-	const [px, py] = templeButtonSpot(t, 0);
-	hudText(templePage + 1 + " / " + Math.ceil(KNOWLEDGE.length / KNOWLEDGE_PAGE), px, py + s / 4, s / 2);
+	hudDrawText("Monsters " + knowledgeCountKilled() + " / " + KNOWLEDGE.length, screenWidth / 2, s * 3.1, s * 0.4);
+	const [px, py] = templeGetButtonSpot(t, 0);
+	hudDrawText(templePage + 1 + " / " + Math.ceil(KNOWLEDGE.length / KNOWLEDGE_PAGE), px, py + s / 4, s / 2);
 	engineCtx.fillStyle = "#333";
 	engineCtx.fillRect(
 		screenWidth / 2 - (s * KNOWLEDGE_GAP * KNOWLEDGE_COLUMNS) / 2,
@@ -54,29 +54,29 @@ function templeKnowledgeDraw(t, s) {
 	KNOWLEDGE.slice(templePage * KNOWLEDGE_PAGE, (templePage + 1) * KNOWLEDGE_PAGE).forEach(
 		([level, kind, version], i) => {
 			const [tile, _size, _startLevel, _hp, speed, terrains, _pal, name] = MONSTERS[kind],
-				[dir, flipY, grow] = monsterDance(
+				[dir, flipY, grow] = monsterGetDancePose(
 					tile,
-					floor((engineLast / 1000) * monsterDanceRate(tile, speed) + i) % 2 ? -1 : 1
+					floor((engineLast / 1000) * monsterGetDanceRate(tile, speed) + i) % 2 ? -1 : 1
 				),
 				x = screenWidth / 2 + s * KNOWLEDGE_GAP * ((i % KNOWLEDGE_COLUMNS) - (KNOWLEDGE_COLUMNS - 1) / 2),
 				y = s * (KNOWLEDGE_TOP + KNOWLEDGE_ROW * floor(i / KNOWLEDGE_COLUMNS)),
 				box = s * KNOWLEDGE_BOX;
 			engineCtx.fillStyle = "#666";
 			engineCtx.fillRect(x - box / 2, y - box / 2, box, box);
-			if (monsterKilled(kind, version)) {
-				const size = s * KNOWLEDGE_SIZE * monsterSize(kind, version, level);
+			if (monsterWasKilled(kind, version)) {
+				const size = s * KNOWLEDGE_SIZE * monsterGetSize(kind, version, level);
 				drawShadow(x, y + size * (SHADOW_DOWN[tile] || 0.5), size);
 				drawTile(
 					tile,
-					version > 2 && engineLast % 500 < 250 ? PAL_GOLD_BRIGHT : monsterPal(kind, version),
+					version > 2 && engineLast % 500 < 250 ? PAL_GOLD_BRIGHT : monsterGetPalette(kind, version),
 					x,
 					y,
 					size * grow,
 					-dir,
 					flipY
 				);
-				hudText(MONSTER_VERSION_NAMES[version].trim(), x, y + s * 1.9, s * 0.3);
-				hudText(name, x, y + s * (version ? 2.25 : 1.9), s * 0.3);
+				hudDrawText(MONSTER_VERSION_NAMES[version].trim(), x, y + s * 1.9, s * 0.3);
+				hudDrawText(name, x, y + s * (version ? 2.25 : 1.9), s * 0.3);
 			}
 			// Where it lives, in the island's colours, also before it's killed, over the monster. One dot per terrain, in
 			// its top band's colour: shallow water, not deep, and grass, not beach.
@@ -92,7 +92,7 @@ function templeKnowledgeDraw(t, s) {
 					s * KNOWLEDGE_DOT
 				);
 			});
-			hudText("Level " + level, x, y + s * 1.55, s * 0.3);
+			hudDrawText("Level " + level, x, y + s * 1.55, s * 0.3);
 		}
 	);
 }

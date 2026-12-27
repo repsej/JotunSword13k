@@ -119,12 +119,12 @@ function autoplayFast(dt) {
 }
 
 function autoplaySize() {
-	return spriteSize();
+	return getSpriteSize();
 }
 
 /** Feet to centre, in canvas pixels: a tap walks the feet to it, so the bot taps lower */
 function autoplayLift() {
-	return ((TILE_SIZE / 2 + (engineTouch ? TOUCH_LIFT : 0)) * spriteSize()) / TILE_SIZE;
+	return ((TILE_SIZE / 2 + (engineTouch ? TOUCH_LIFT : 0)) * getSpriteSize()) / TILE_SIZE;
 }
 
 /** 1 at the start, down to 1/9 in the last realm */
@@ -231,7 +231,7 @@ function autoplayGoal() {
 		(autoplayShopped != cleared &&
 		!lairs.some((l) => l.zone == here && !l.cleared) &&
 		stats[0] &&
-		player.gold >= templePrice(stats[0])
+		player.gold >= templeGetPrice(stats[0])
 			? stats[0]
 			: 0) ||
 		REVEAL_ORDER.flatMap((z) => (zones[z].revealed ? lairs.filter((l) => l.zone == z && !l.cleared) : []))[0] ||
@@ -248,7 +248,7 @@ function autoplayTick() {
 	if (autoplayDeaths && player.killed.some((k) => k)) autoplayOneHit = 1;
 	engineKeys = {}; // only what the bot presses now
 	autoplayRoll();
-	if (islandZooming()) {
+	if (camIsZooming()) {
 		// The player ignores taps while zooming
 		if (autoplayRng() < AUTOPLAY_ZOOM_TAP * autoplayRandomness()) {
 			engineClick = [autoplayRng(screenWidth), autoplayRng(screenHeight)];
@@ -260,7 +260,7 @@ function autoplayTick() {
 	const goal = autoplayGoal(),
 		s = autoplaySize();
 	if (!goal) return autoplayEnd("NO GOAL: no open temple or uncleared lair left");
-	autoplayStatus = lairName(goal) + " in realm " + (REVEAL_ORDER.indexOf(goal.zone) + 1);
+	autoplayStatus = lairGetName(goal) + " in realm " + (REVEAL_ORDER.indexOf(goal.zone) + 1);
 
 	// A random spot, then a tap on the player wherever it got to
 	if (autoplayDetour) {
@@ -304,7 +304,7 @@ function autoplayTick() {
 
 /** In a temple or Home: press its button until done, then leave */
 function autoplayTemple(t) {
-	if (!camZoomedToLair()) return;
+	if (!camIsAtLair()) return;
 	if (!autoplayVisited.includes(t)) autoplayVisited.push(t);
 	// The button's place: -1 left, 0 middle, 1 right. undefined leaves.
 	let place;
@@ -315,16 +315,16 @@ function autoplayTemple(t) {
 	} else if (t.home)
 		place = autoplayHomePresses < 2 ? 0 : undefined; // music off and on again
 	else if (t.know) place = templePage < KNOWLEDGE.length / KNOWLEDGE_PAGE - 1 ? 1 : undefined;
-	else if (player.gold >= templePrice(t)) {
+	else if (player.gold >= templeGetPrice(t)) {
 		place = 0;
 		autoplayShopped = zones.filter((z) => z.cleared).length;
 	}
 
 	if (place == undefined) return autoplayLeave();
-	const i = templeButtons(t).findIndex((b) => b[1] == place);
+	const i = templeGetButtons(t).findIndex((b) => b[1] == place);
 	if (templeButtonLit == i + 1) {
 		if (autoplayTapPlayer() && t.home) autoplayHomePresses++;
-	} else autoplayWalk(...templeButtonSpot(t, place));
+	} else autoplayWalk(...templeGetButtonSpot(t, place));
 }
 
 /**
@@ -361,7 +361,11 @@ function autoplayEnd(result) {
 	const fights = lairs.filter((l) => !l.temple);
 	autoplayReport = [
 		"Autoplay: " + result + (autoplayDeaths ? "" : ", but it never died"),
-		"Game time " + templeTime(player.time) + ", " + Math.round((performance.now() - autoplayStartMs) / 1000) + " s",
+		"Game time " +
+			templeFormatTime(player.time) +
+			", " +
+			Math.round((performance.now() - autoplayStartMs) / 1000) +
+			" s",
 		"Realms open " + zones.filter((z) => z.open).length + " / " + zones.length,
 		"Lairs cleared " + fights.filter((l) => l.cleared).length + " / " + fights.length,
 		"Temples entered " + autoplayVisited.length + " / " + (lairs.length - fights.length),
@@ -369,11 +373,11 @@ function autoplayEnd(result) {
 			player.statLevels.map((n) => n + 1).join(" ") +
 			", total " +
 			player.statLevels.reduce((sum, n) => sum + n + 1, 0),
-		"Gold collected " + playerGoldTotal() + ", left " + player.gold,
+		"Gold collected " + playerGetTotalGold() + ", left " + player.gold,
 		"Monsters killed " +
 			autoplayKills +
 			", unique " +
-			KNOWLEDGE.filter(([level, kind, version]) => monsterKilled(kind, version)).length +
+			KNOWLEDGE.filter(([level, kind, version]) => monsterWasKilled(kind, version)).length +
 			" / " +
 			KNOWLEDGE.length,
 		"Deaths " + autoplayDeaths,
@@ -409,6 +413,6 @@ function autoplayEnd(result) {
 function autoplayDraw() {
 	const s = screenShortSide / 40;
 	(autoplayOn ? ["Autoplay x" + autoplaySpeed + ": " + autoplayStatus] : autoplayReport).forEach((line, i) =>
-		hudText(line, s, screenHeight - s * (autoplayOn ? 5 : 19 - i * 1.2), s, "left", i ? "#fff" : "#ff0")
+		hudDrawText(line, s, screenHeight - s * (autoplayOn ? 5 : 19 - i * 1.2), s, "left", i ? "#fff" : "#ff0")
 	);
 }

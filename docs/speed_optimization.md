@@ -51,6 +51,6 @@ drawPixels(ctx, islandImg);
 
 **Cost:** 0 bytes (`OCTAVES` 10 -> 7 in `fbm`).
 
-**Win:** about 30% fewer noise calls in `terrainHeight`. Since the precomputed heights, that's mostly the start-up light map (`buildLightMap`), which can be slow on phones now that the viewport meta gives the canvas full resolution.
+**Win:** about 30% fewer noise calls in `getTerrainHeight`. Since the precomputed heights, that's mostly the start-up light map (`buildLightMap`), which can be slow on phones now that the viewport meta gives the canvas full resolution.
 
 **Catch:** octaves 8-10 add at most about 1/128 of the height, invisible except up close. The terrain still changes very slightly everywhere. Lairs pick spots well inside one terrain, but a lair could still change spot, terrain, and so its monsters, which changes the balance and the realm notes in [knowledge.md](knowledge.md).

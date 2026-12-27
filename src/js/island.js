@@ -53,7 +53,7 @@ function blend(valueAt, x, y, ease) {
 	return row(yi) * (1 - v) + row(yi + 1) * v;
 }
 
-function smoothNoise(x, y) {
+function getSmoothNoise(x, y) {
 	return blend(hash, x, y, easeInOut);
 }
 
@@ -66,7 +66,7 @@ function fbm(x, y) {
 
 	for (let i = 0; i < OCTAVES; i++) {
 		sum += amplitude;
-		value += amplitude * smoothNoise(x, y);
+		value += amplitude * getSmoothNoise(x, y);
 		x *= 2;
 		y *= 2;
 		amplitude *= 0.5;
@@ -75,7 +75,7 @@ function fbm(x, y) {
 	return value / sum;
 }
 
-function landscapeValue(x, y) {
+function getLandscapeValue(x, y) {
 	let warpX = fbm(x * 0.8 + 50, y * 0.8);
 	let warpY = fbm(x * 0.8, y * 0.8 + 50);
 	x += (warpX - 0.5) * WARP_FACTOR;
@@ -93,7 +93,7 @@ function landscapeValue(x, y) {
 
 // Deep ocean, shallow water, beach, grass, forest, mountains, snow, and white above all thresholds
 const TERRAIN_HEX = "159 39b fd9 5b5 373 999 ddd fff".split(" ");
-let terrainColors = TERRAIN_HEX.map((c) => [...c].map((d) => parseInt(d, 16) * 17));
+let terrainColours = TERRAIN_HEX.map((c) => [...c].map((d) => parseInt(d, 16) * 17));
 
 let terrainThresholds = [0.01, 0.04, 0.1, 0.25, 0.5, 0.9, 1.0];
 
@@ -101,14 +101,14 @@ let terrainThresholds = [0.01, 0.04, 0.1, 0.25, 0.5, 0.9, 1.0];
  * @param {Number} h
  * @returns {[number[], number]} [r, g, b] and how far below the band's top h is
  */
-function convertToColor(h) {
+function convertToColour(h) {
 	for (let i = 0; i < terrainThresholds.length; i++) {
 		if (h <= terrainThresholds[i]) {
-			return [terrainColors[i], terrainThresholds[i] - h];
+			return [terrainColours[i], terrainThresholds[i] - h];
 		}
 	}
 
-	return [terrainColors[7], 0];
+	return [terrainColours[7], 0];
 }
 
 // ---------- blur ----------
@@ -125,7 +125,7 @@ function blurHeights(heights, w, r) {
 }
 
 /** Lambert lighting relative to flat ground: positive = lit, negative = shadowed */
-function lightAt(field, i, stride) {
+function getLightAt(field, i, stride) {
 	const scale = HEIGHT_EXAGGERATION * SHADE_MAP_RES;
 	let dx = (field[i + 1] - field[i - 1]) * 0.5 * scale;
 	let dy = (field[i + stride] - field[i - stride]) * 0.5 * scale;
@@ -136,10 +136,10 @@ function lightAt(field, i, stride) {
 // ---------- terrain ----------
 
 /** Below 0 is open sea. area: the pixel texture evened out, for the terrain of the area around */
-function terrainHeight(x, y, area) {
+function getTerrainHeight(x, y, area) {
 	const fx = x / widthInPixels,
 		fy = y / heightInPixels - ISLAND_DOWN / GRID;
-	let h = landscapeValue(fx * ISLAND_FEATURES, fy * ISLAND_FEATURES) * 5;
+	let h = getLandscapeValue(fx * ISLAND_FEATURES, fy * ISLAND_FEATURES) * 5;
 
 	let nx = fx - 0.5;
 	let ny = fy - 0.5;
@@ -159,20 +159,20 @@ function terrainHeight(x, y, area) {
 	}
 
 	// About 5 per island pixel on a 1440 x 900 screen. The area gets its average.
-	if (h > 0.07) h += (area ? 0.5 : smoothNoise(fx * 720, fy * 450)) * 0.2;
+	if (h > 0.07) h += (area ? 0.5 : getSmoothNoise(fx * 720, fy * 450)) * 0.2;
 
 	return h;
 }
 
 // ---------- light map cache ----------
 
-// Built once per screen size: terrainHeight's noise is too slow to call per pixel per frame
+// Built once per screen size: getTerrainHeight's noise is too slow to call per pixel per frame
 let lightMap = null;
 let heightMap = null;
 let lightMapKey = "";
 let lightMapW;
 
-function lightMapSettingsKey() {
+function getLightMapKey() {
 	return [screenWidth, screenHeight, seed].join(); // after tweaking a setting from the console, call buildLightMap()
 }
 
@@ -181,13 +181,13 @@ function buildLightMap() {
 		h = Math.ceil(heightInPixels * SHADE_MAP_RES) + 2 * LIGHT_MAP_MARGIN,
 		toWorld = (sample) => (sample - LIGHT_MAP_MARGIN) / SHADE_MAP_RES;
 
-	heightMap = new Float32Array(w * h).map((_, i) => terrainHeight(toWorld(i % w), toWorld(floor(i / w))));
+	heightMap = new Float32Array(w * h).map((_, i) => getTerrainHeight(toWorld(i % w), toWorld(floor(i / w))));
 
 	const heights = heightMap.map((height) => max(height, terrainThresholds[1])),
 		fine = blurHeights(heights, w, SHADE_BLUR_FINE * SHADE_MAP_RES),
 		// Keeps the peaks, so only valleys and slopes get smoothed. Those of the fine blur, as the raw heights are noisy.
 		coarse = blurHeights(heights, w, SHADE_BLUR_COARSE * SHADE_MAP_RES).map((height, i) => max(height, fine[i]));
-	lightMap = coarse.map((height, i) => lightAt(coarse, i, w) + (fine[i] - height) * VALLEY_DARKEN);
+	lightMap = coarse.map((height, i) => getLightAt(coarse, i, w) + (fine[i] - height) * VALLEY_DARKEN);
 	lightMapW = w;
 }
 
@@ -205,8 +205,8 @@ function sampleMap(map, x, y) {
 const islandCanvas = document.createElement("canvas");
 const islandCtx = /** @type {CanvasRenderingContext2D} */ (islandCanvas.getContext("2d"));
 
-function fogColor(x, y) {
-	const v = 20 + 25 * smoothNoise(x * 0.3, y * 0.3) + 8 * smoothNoise(x * 2000, y * 2000);
+function getFogColour(x, y) {
+	const v = 20 + 25 * getSmoothNoise(x * 0.3, y * 0.3) + 8 * getSmoothNoise(x * 2000, y * 2000);
 	return [v, v + 6, v + 14];
 }
 
@@ -250,7 +250,7 @@ function islandPrepare() {
 		}
 	}
 
-	let key = lightMapSettingsKey();
+	let key = getLightMapKey();
 	if (key !== lightMapKey) {
 		buildLightMap();
 		lightMapKey = key;
@@ -281,9 +281,9 @@ function islandDraw() {
 			// A gentle slope down from the shallow water line, so the shallow band follows the coast
 			if (h < terrainThresholds[1]) h = max(0, terrainThresholds[1] + (h - terrainThresholds[1]) / SEA_SLOPE);
 
-			let [col, diff] = convertToColor(h);
+			let [col, diff] = convertToColour(h);
 
-			let alpha = 0.65 + 0.2 * smoothNoise(x * 2000, y * 2000);
+			let alpha = 0.65 + 0.2 * getSmoothNoise(x * 2000, y * 2000);
 
 			// Fade terrains into each other. Mountains, snow and water fade the other way.
 			if (h > terrainThresholds[4]) diff = 0.2 - diff;
@@ -303,7 +303,7 @@ function islandDraw() {
 		}
 
 		if (fade < 1) {
-			const fog = fogColor(x, y);
+			const fog = getFogColour(x, y);
 			rgb = rgb.map((c, k) => c * fade + fog[k] * (1 - fade));
 		}
 

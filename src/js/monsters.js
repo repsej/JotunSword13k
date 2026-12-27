@@ -48,10 +48,10 @@ const MONSTER_VOICES = [
 	[0.7, 0.1, 250, 0.01, 0.12, 0.1, 0, 1, 15, , , , 0.06, , , , , 0.8, , 0.5], // 6 gurgle
 ];
 
-/** @type {ReturnType<typeof newSound>[]} */
+/** @type {ReturnType<typeof createSound>[]} */
 const monsterVoices = [];
 
-function monsterVoice(kind) {
+function monsterGetVoice(kind) {
 	const monster = MONSTERS[kind],
 		size = monster[MONSTER_COL_SIZE];
 	if (!monsterVoices[kind]) {
@@ -60,7 +60,7 @@ function monsterVoice(kind) {
 		p[2] *= rng(0.7, 1.4) / size ** 1.2; // pitch
 		p[4] = (p[4] || 0) * rng(0.7, 1.4) * size ** 0.5; // length
 		p[8] = (p[8] || 0) * rng(0.5, 1.5); // slide
-		monsterVoices[kind] = newSound(p);
+		monsterVoices[kind] = createSound(p);
 	}
 	return monsterVoices[kind];
 }
@@ -132,10 +132,10 @@ class Monster extends Creature {
 	constructor(lair, kind, version, level) {
 		const [tile, _size, _startLevel, hp, speed, _terrains, _pal, name] = MONSTERS[kind];
 		super(
-			...lairSpot(lair, MONSTER_SPAWN_LEFT),
+			...lairPickSpot(lair, MONSTER_SPAWN_LEFT),
 			tile,
-			monsterPal(kind, version),
-			monsterSize(kind, version, level),
+			monsterGetPalette(kind, version),
+			monsterGetSize(kind, version, level),
 			MONSTER_HP * hp * level
 		);
 		this.level = level;
@@ -147,18 +147,18 @@ class Monster extends Creature {
 		this.speed = speed;
 		this.danceStep = 1;
 		this.danceTime = random(); // so they don't all step together
-		this.voice = monsterVoice(kind);
+		this.voice = monsterGetVoice(kind);
 		this.pitch = -MONSTER_VOICE_DOWN * version;
 		this.legendary = version > 2;
 		this.kind = kind; // for the Temple of Knowledge
 		this.version = version;
-		this.shoot = monsterShoots(kind, version) && missileWait(this);
+		this.shoot = monsterCanShoot(kind, version) && missileGetWait(this);
 	}
 
 	update(dt) {
 		super.update(dt);
 		if (this.legendary) this.pal = engineLast % 500 < 250 ? PAL_GOLD : PAL_GOLD_BRIGHT;
-		if (!camZoomedToLair()) return;
+		if (!camIsAtLair()) return;
 
 		// The last one drops several sacks, so kill the strongest last
 		if (!this.hp) {
@@ -167,11 +167,11 @@ class Monster extends Creature {
 				this.size *= this.grow; // the burst starts from the inflated sprite
 				engineRemove(this);
 				burstDeath(this);
-				sound_explode();
+				soundExplode();
 				player.killed[this.kind] |= 1 << this.version;
 				if (AUTOPLAY) autoplayKills++;
 				const last = !engineObjects.some((o) => o instanceof Monster);
-				for (let i = monsterSacks(last); i--;) engineAdd(new Gold(this, i));
+				for (let i = monsterGetSackCount(last); i--;) engineAdd(new Gold(this, i));
 
 				if (last) lairClear(this.lair);
 			}
@@ -179,19 +179,19 @@ class Monster extends Creature {
 		}
 
 		if (player.attackTime > 0 && player.swing != this.swing && player.swordTouches(this)) {
-			const damage = AUTOPLAY && autoplayOn && autoplayOneHit ? this.hp : playerStat(STAT_STRENGTH);
+			const damage = AUTOPLAY && autoplayOn && autoplayOneHit ? this.hp : playerGetStat(STAT_STRENGTH);
 			this.swing = player.swing;
 			this.hit(damage, this.hp > damage ? CREATURE_FLASH : MONSTER_DEAD);
 			// Each monster hit by this swing replaces the message with chance 1 / hits, so a random one is named
 			if (random() * ++player.hits < 1) hudSay(this.name + " - level " + this.level);
 			engineAdd(new FloatText(this, damage, this.pal));
 			burstHit(this, damage);
-			this.pause = MONSTER_PAUSE / playerStat(STAT_HASTE);
+			this.pause = MONSTER_PAUSE / playerGetStat(STAT_HASTE);
 			this.target = 0;
 			this.danceNext();
 
 			this.voice(this.pitch, 0, 1, audioContext.currentTime + OUCH_DELAY + random() * OUCH_DELAY);
-			sound_monster_hit();
+			soundMonsterHit();
 		}
 
 		monsterTryHitPlayer(this);
@@ -213,27 +213,27 @@ class Monster extends Creature {
 					engineAdd(new Missile(this, angle, damage));
 				}
 
-				sound_explode(12, 0, 0.3);
-				this.shoot = missileWait(this);
+				soundExplode(12, 0, 0.3);
+				this.shoot = missileGetWait(this);
 				this.pause = MISSILE_STOP;
 				this.target = 0;
 			}
 		}
 
-		[this.dir, this.flipY, this.grow] = monsterDance(this.tile, this.danceStep);
+		[this.dir, this.flipY, this.grow] = monsterGetDancePose(this.tile, this.danceStep);
 
 		this.pause -= dt;
 		if (this.pause > 0) return;
-		this.danceTime += dt * monsterDanceRate(this.tile, this.speed);
+		this.danceTime += dt * monsterGetDanceRate(this.tile, this.speed);
 		if (this.danceTime > 1) this.danceNext();
 		if (!this.target) {
-			this.target = lairSpot(this.lair);
+			this.target = lairPickSpot(this.lair);
 
 			// Attack player
 			if (random() < 0.3) this.target = [player.x, player.y];
 		}
 
-		const [dx, dy] = this.stepToTarget(creatureStep(this.speed, dt));
+		const [dx, dy] = this.stepToTarget(creatureGetStep(this.speed, dt));
 		this.x += dx;
 		this.y += dy;
 	}
@@ -244,11 +244,11 @@ class Monster extends Creature {
 	}
 
 	isHidden() {
-		return !camZoomedToLair();
+		return !camIsAtLair();
 	}
 }
 
-function monsterSize(kind, version, level) {
+function monsterGetSize(kind, version, level) {
 	const [_tile, size, startLevel] = MONSTERS[kind];
 	return size * (level / startLevel) ** MONSTER_GROW * (1 + min(version, 2) * MONSTER_VERSION_GROW);
 }
@@ -261,41 +261,41 @@ function monsterTryHitPlayer(c) {
 		if (AUTOPLAY && autoplayOn && !player.hp) autoplayDeaths++;
 		engineAdd(new FloatText(player, Math.round(damage), player.pal));
 		burstHit(player, damage);
-		sound_player_hurt(0, 0, 1, audioContext.currentTime + OUCH_DELAY);
+		soundPlayerHurt(0, 0, 1, audioContext.currentTime + OUCH_DELAY);
 		return 1;
 	}
 }
 
 /** @returns {number} */
-function monsterShoots(kind, version) {
+function monsterCanShoot(kind, version) {
 	return +(version > 2 || MISSILE_TILES.includes(MONSTERS[kind][MONSTER_COL_TILE]));
 }
 
-function monsterKilled(kind, version) {
+function monsterWasKilled(kind, version) {
 	return (player.killed[kind] >> version) & 1;
 }
 
 /** Only legendaries are gold */
-function monsterPal(kind, version) {
+function monsterGetPalette(kind, version) {
 	return version > 2 ? PAL_GOLD : MONSTERS[kind][MONSTER_COL_PAL] + version * PAL_COUNT;
 }
 
-function monsterSacks(last) {
-	const luck = playerStat(STAT_LUCK);
+function monsterGetSackCount(last) {
+	const luck = playerGetStat(STAT_LUCK);
 	return last ? floor(GOLD_LAST + luck + random() * (GOLD_LAST_MORE + 1)) : +(random() < 1 - (1 - GOLD_CHANCE) ** luck);
 }
 
 /** Dance steps per second: faster monsters dance faster, bats twice as fast */
-function monsterDanceRate(tile, speed) {
+function monsterGetDanceRate(tile, speed) {
 	return ((1 + speed * 2) * (MONSTERS_FAST_DANCERS.includes(tile) ? 3 : 1)) / MONSTER_DANCE_STEP;
 }
 
 /** What a dance step (1 or -1) looks like: most turn left and right, bats flap upside down, mists pulse. Returns [dir, flipY, grow]. */
-function monsterDance(tile, step) {
+function monsterGetDancePose(tile, step) {
 	return tile == SPRITE_BAT ? [1, step, 1] : tile == SPRITE_MISSILE ? [1, 1, 1 + step / 10] : [step, 1, 1];
 }
 
 /** Dying ones don't count */
-function monstersAlive() {
+function monstersAreAlive() {
 	return engineObjects.some((o) => o instanceof Monster && o.hp);
 }

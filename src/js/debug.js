@@ -133,14 +133,15 @@ function debugTable(name, heads, makeRows, sortCol, color = () => "#000", button
 
 function debugSprite(kind, version) {
 	const [tile, size, startLevel, hp, speed] = MONSTERS[kind],
-		draw = (pal) => tileCanvas(tile, pal).toDataURL(),
+		draw = (pal) => getTileCanvas(tile, pal).toDataURL(),
 		ms = 1000 / (1 + speed * 2) / (tile == SPRITE_BAT ? 2 : 1),
 		dance = `${tile == SPRITE_BAT ? "fy" : tile == SPRITE_MISSILE ? "fg" : "fx"} ${ms}ms steps(1) infinite ${-random() * ms}ms`,
 		img = (src, blink) =>
 			`<img ${blink ? "class=g " : ""}style="animation:${dance}${blink ? "," + DEBUG_BLINK : ""}" src=${src}>`,
 		// Legendaries: a bright copy on top blinks, as their palette does in the game
 		sprite =
-			img(draw(/** @type {number} */ (monsterPal(kind, version)))) + (version > 2 ? img(draw(PAL_GOLD_BRIGHT), 1) : "");
+			img(draw(/** @type {number} */ (monsterGetPalette(kind, version)))) +
+			(version > 2 ? img(draw(PAL_GOLD_BRIGHT), 1) : "");
 	return `<span class=s>${sprite}<span class=big>${sprite}</span></span>`;
 }
 
@@ -210,7 +211,7 @@ function debugVariantsToggle() {
 		undefined,
 		undefined,
 		(row) => {
-			monsterVoice(row[2].kind)(0, 0, 1);
+			monsterGetVoice(row[2].kind)(0, 0, 1);
 		}
 	);
 }
@@ -232,7 +233,7 @@ function debugWin() {
 				lairRenewMonsters(l); // as on entering, so wild lairs pay their real gold
 				for (const [kind, version] of l.monsters) player.killed[kind] |= 1 << version;
 				l.monsters.forEach(([kind, version, level], i) => {
-					player.gold += monsterSacks(i == l.monsters.length - 1) * goldAmount(level);
+					player.gold += monsterGetSackCount(i == l.monsters.length - 1) * goldGetAmount(level);
 				});
 				lairClear(l);
 			}
@@ -240,8 +241,8 @@ function debugWin() {
 	if (player.place < PLACE_LAIR) templeOpen(zone);
 	gold = player.gold - gold;
 	const t = lairs.find((t) => t.temple && t.stat >= 0 && t.zone == zone);
-	while (!player.place && t && player.gold >= templePrice(t)) {
-		player.gold -= templePrice(t);
+	while (!player.place && t && player.gold >= templeGetPrice(t)) {
+		player.gold -= templeGetPrice(t);
 		player.statLevels[t.stat]++;
 		levels++;
 	}
@@ -286,7 +287,7 @@ function debugMonstersToggle() {
 		(row) => DEBUG_VERSION_COLORS[row[3].v],
 		undefined,
 		(row) => {
-			monsterVoice(row[0].kind)(-MONSTER_VOICE_DOWN * row[3].v, 0, 1);
+			monsterGetVoice(row[0].kind)(-MONSTER_VOICE_DOWN * row[3].v, 0, 1);
 		}
 	);
 }
@@ -320,7 +321,7 @@ function debugLairsToggle() {
 						([kind, version]) => MONSTER_VERSION_NAMES[version] + MONSTERS[kind][MONSTER_COL_NAME]
 					);
 					const sum = (key) => monsters.reduce((s, m) => s + m[key], 0);
-					const band = lairBand(l);
+					const band = lairGetTerrain(l);
 					return [
 						l.level,
 						l.zone,
@@ -391,7 +392,7 @@ function debugStatsToggle() {
 		set = (i, number) => {
 			if (i == wildRow) player.wild = max(0, number);
 			else player.statLevels[i] = max(0, number - 1);
-			player.hp = player.maxHp = playerStat(STAT_HEALTH);
+			player.hp = player.maxHp = playerGetStat(STAT_HEALTH);
 		},
 		field = (i) => ({ v: shown(i), html: `<input size=6 style=font:inherit;text-align:right value=${shown(i)}>` }),
 		button = (step, label) => `<button tabindex=-1 data-step=${step}>${label}</button>`,
@@ -404,7 +405,7 @@ function debugStatsToggle() {
 				{ v: i, html: name },
 				field(i),
 				buttons,
-				round2(playerStat(i)),
+				round2(playerGetStat(i)),
 				(player.statLevels[i] + 1) * STATS[i][STAT_COL_GOLD],
 				cost(i),
 			]),
@@ -468,7 +469,7 @@ function debugSavesToggle() {
 					{ v: -when, html: new Date(when).toLocaleString(), when, save },
 					{ v: 0, html: "<button data-act=load>load</button> <button data-act=delete>delete</button>" },
 					DEBUG_PLACES[place],
-					{ v: time, html: templeTime(time) },
+					{ v: time, html: templeFormatTime(time) },
 					cleared(z),
 					cleared(l.filter((_, i) => !lairs[i].temple)),
 					gold,
@@ -496,7 +497,7 @@ function debugSavesToggle() {
 
 // ---------- monster voice editor ----------
 
-// The ZzFX parameters: name, slider min, max, step, default. Index 1 is newSound's pitch randomness.
+// The ZzFX parameters: name, slider min, max, step, default. Index 1 is createSound's pitch randomness.
 const DEBUG_ZZFX = [
 	["volume", 0, 3, 0.05, 1],
 	["randomness", 0, 1, 0.01, 0],
@@ -543,7 +544,7 @@ function debugVoicesToggle() {
 			[...div.querySelectorAll("input[type=number]")]
 				.map((el) => /** @type {HTMLInputElement} */ (el))
 				.map((el) => +el.value),
-		play = () => newSound(values())(0, 0, 1),
+		play = () => createSound(values())(0, 0, 1),
 		draw = () => {
 			const p = DEBUG_ZZFX.map(([, , , , def], i) => MONSTER_VOICES[voice][i] ?? def);
 			div.innerHTML =
@@ -591,7 +592,7 @@ function debugVoicesToggle() {
 	div.onclick = (e) => {
 		const { play: playIt, kind, version } = /** @type {HTMLElement} */ (e.target).dataset;
 		if (playIt) play();
-		if (kind) monsterVoice(+kind)(-MONSTER_VOICE_DOWN * +version, 0, 1);
+		if (kind) monsterGetVoice(+kind)(-MONSTER_VOICE_DOWN * +version, 0, 1);
 	};
 	draw();
 	document.body.append(div);

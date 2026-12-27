@@ -50,7 +50,7 @@ let lairNearby = 0;
 let lairEnteredLast;
 
 function lairsCreate() {
-	islandPrepare(); // lairBand needs the island size
+	islandPrepare(); // lairGetTerrain needs the island size
 	for (let zone = 0; zone < GRID * GRID; zone++) {
 		const rng = randomGenerator(seed + zone * 9999);
 		// One per quarter, away from the edges so the zoomed in view stays inside the realm
@@ -69,7 +69,7 @@ function lairsCreate() {
 					found: step ? 0 : 1,
 					cleared: 0,
 				};
-				const band = lairBand(c),
+				const band = lairGetTerrain(c),
 					score = (lairIsInsideTerrain(c) ? 2 : 0) + (band < 0 || band > 1 ? 1 : 0);
 				if (score > best) {
 					l = c;
@@ -105,14 +105,14 @@ function lairsChoose() {
 	const rng = randomGenerator(seed + LAIR_SEED),
 		placed = MONSTERS.map(() => 0);
 	for (const l of lairs.filter((l) => !l.temple)) {
-		const terrain = TERRAIN_BITS.at(lairBand(l)),
+		const terrain = TERRAIN_BITS.at(lairGetTerrain(l)),
 			low = Math.ceil(l.level / LAIR_RANGE),
 			fits = [];
 		MONSTERS.forEach((monster, kind) => {
 			const startLevel = monster[MONSTER_COL_LEVEL],
 				terrains = monster[MONSTER_COL_TERRAINS],
 				top = min(l.level, startLevel * (l.shooters ? MONSTER_TOP : MONSTER_VERSIONS[3]) - 1);
-			if (terrains & terrain && startLevel <= l.level && top >= low && (l.shooters || !monsterShoots(kind, 0)))
+			if (terrains & terrain && startLevel <= l.level && top >= low && (l.shooters || !monsterCanShoot(kind, 0)))
 				fits.push([kind, max(startLevel, low), top, placed[kind] * 2 + +(terrains != terrain) + rng()]);
 		});
 		l.choices = fits
@@ -122,7 +122,8 @@ function lairsChoose() {
 		// For the shot sign: it may want shooters, but have none to pick
 		if (
 			!l.choices.some(
-				([kind, _low, top]) => monsterShoots(kind, 0) || top >= MONSTERS[kind][MONSTER_COL_LEVEL] * MONSTER_VERSIONS[3]
+				([kind, _low, top]) =>
+					monsterCanShoot(kind, 0) || top >= MONSTERS[kind][MONSTER_COL_LEVEL] * MONSTER_VERSIONS[3]
 			)
 		)
 			l.shooters = 0;
@@ -145,8 +146,8 @@ function lairsChoose() {
  */
 function lairPickMonsters(l, rng, level = l.level) {
 	const pick = (list) => list[randInt(rng, list.length)],
-		shooting = l.choices.filter(([kind]) => monsterShoots(kind, 0)),
-		melee = l.choices.filter(([kind]) => !monsterShoots(kind, 0)),
+		shooting = l.choices.filter(([kind]) => monsterCanShoot(kind, 0)),
+		melee = l.choices.filter(([kind]) => !monsterCanShoot(kind, 0)),
 		monsters = [];
 	let group = rng() < LAIR_GROUP && pick(l.shooters && shooting.length ? shooting : l.choices),
 		budget = LAIR_BUDGET * (level + 1),
@@ -154,7 +155,7 @@ function lairPickMonsters(l, rng, level = l.level) {
 		shooters = 0;
 	while (budget >= 1 && monsters.length < LAIR_MAX) {
 		const shoot = shooting.length && (melee.length ? shooters < l.shooters && (group || monsters.length) : 1);
-		if (!shoot && group && monsterShoots(group[0], 0)) group = 0;
+		if (!shoot && group && monsterCanShoot(group[0], 0)) group = 0;
 		const [kind, low, high] = group || pick(shoot ? shooting : melee),
 			startLevel = MONSTERS[kind][MONSTER_COL_LEVEL],
 			belowLegendary = startLevel * MONSTER_VERSIONS[3] - 1,
@@ -169,7 +170,7 @@ function lairPickMonsters(l, rng, level = l.level) {
 		monsters.push([kind, version, level]);
 		budget -= level;
 		if (version > 2) legendary = 1;
-		shooters += monsterShoots(kind, version);
+		shooters += monsterCanShoot(kind, version);
 	}
 	l.monsters = monsters;
 }
@@ -177,9 +178,9 @@ function lairPickMonsters(l, rng, level = l.level) {
 const LAIR_NAMES = ["Sea", "Sea", "Beach", "Plains", "Jungle", "Mountain", "Snow"];
 
 /** Index in terrainThresholds, -1 = snow */
-function lairBand(l, dx = 0, dy = 0) {
+function lairGetTerrain(l, dx = 0, dy = 0) {
 	// Not the height map: that one is built at the screen's resolution, and lairs must be the same on every screen
-	const h = terrainHeight((l.x + dx) * widthInPixels, (l.y + dy) * heightInPixels, 1);
+	const h = getTerrainHeight((l.x + dx) * widthInPixels, (l.y + dy) * heightInPixels, 1);
 	return terrainThresholds.findIndex((t) => h <= t);
 }
 
@@ -187,35 +188,35 @@ function lairBand(l, dx = 0, dy = 0) {
 function lairIsInsideTerrain(l) {
 	const d = PLAYER_SIZE / GRID / 4;
 	let same = 0;
-	for (const dx of [-d, d]) for (const dy of [-d, d]) if (lairBand(l, dx, dy) == lairBand(l)) same++;
+	for (const dx of [-d, d]) for (const dy of [-d, d]) if (lairGetTerrain(l, dx, dy) == lairGetTerrain(l)) same++;
 	return same > 3;
 }
 
-function lairName(l) {
+function lairGetName(l) {
 	return l.home
 		? "Home"
 		: l.temple
 			? "Temple of " + l.name + (templeIsOpen(l) ? "" : " (closed)")
-			: LAIR_NAMES.at(lairBand(l)) + " lair" + (l.cleared ? " (cleared)" : "");
+			: LAIR_NAMES.at(lairGetTerrain(l)) + " lair" + (l.cleared ? " (cleared)" : "");
 }
 
-function lairsHint(zone) {
+function lairsGetHint(zone) {
 	const here = lairs.filter((l) => l.zone == zone && !l.temple);
 	return here.some((l) => !l.found) ? "Find the hidden lairs" : here.some((l) => !l.cleared) ? "Clear the lairs" : "";
 }
 
 /** In sprite sizes, from screen pixels */
-function playerFeetDistance(x, y) {
-	const [px, py] = playerFeet();
-	return Math.hypot(x - px, y - py) / spriteSize();
+function playerGetFeetDistance(x, y) {
+	const [px, py] = playerGetFeet();
+	return Math.hypot(x - px, y - py) / getSpriteSize();
 }
 
-function lairScreen(l) {
+function lairGetScreenPosition(l) {
 	return islandWorldToScreen(l.x * widthInPixels, l.y * heightInPixels);
 }
 
 /** In this realm and open. Only in this realm: at its edge the feet reach past it, to a lair that's off the screen. */
-function lairEnterable(l) {
+function lairCanEnter(l) {
 	return l.zone == player.camZone && (!l.temple || templeIsOpen(l));
 }
 
@@ -223,17 +224,17 @@ function lairsFind() {
 	/** @type {Lair | 0} */
 	let over = 0;
 	for (const l of lairs) {
-		const [sx, sy] = lairScreen(l);
-		const d = playerFeetDistance(sx, sy);
+		const [sx, sy] = lairGetScreenPosition(l);
+		const d = playerGetFeetDistance(sx, sy);
 		if (d < LAIR_FIND) {
 			over = l;
 			if (!l.found) {
-				sound_appear();
+				soundAppear();
 				sparkleLair(l);
 			}
 			l.found = 1;
 		}
-		if (d < LAIR_NEAR && lairEnterable(l)) lairInReach = l;
+		if (d < LAIR_NEAR && lairCanEnter(l)) lairInReach = l;
 	}
 	lairNearby = over;
 }
@@ -243,7 +244,7 @@ function lairIsPointOutside(l, x, y) {
 }
 
 /** left: screen widths from the centre, -0.35 for the whole view */
-function lairSpot(l, left = -0.35) {
+function lairPickSpot(l, left = -0.35) {
 	return [
 		(l.x + (left + random() * (0.35 - left)) / LAIR_ZOOM) * widthInPixels,
 		(l.y + (random() - 0.5) * (0.7 / LAIR_ZOOM)) * heightInPixels,
@@ -273,7 +274,7 @@ function lairRenewMonsters(l) {
 function lairEnter(l) {
 	lairEnteredLast = player.lair = l;
 	player.place = l.home ? PLACE_HOME : l.temple ? PLACE_TEMPLE : PLACE_LAIR;
-	player.hp = player.maxHp = playerStat(STAT_HEALTH);
+	player.hp = player.maxHp = playerGetStat(STAT_HEALTH);
 	templeResetButtons();
 	islandSetCam(l.x * widthInPixels, l.y * heightInPixels, LAIR_ZOOM);
 	if (!l.temple) {
@@ -303,11 +304,11 @@ function lairLeave() {
  * temple is the background once inside.
  */
 function lairsDraw(front) {
-	const s = spriteSize(),
+	const s = getSpriteSize(),
 		fade = clamp(1 - Math.abs(cam.zoom - GRID)); // only in the realm view
 	for (const l of lairs)
 		if (l.found) {
-			const [sx, sy] = lairScreen(l);
+			const [sx, sy] = lairGetScreenPosition(l);
 			// Zooming in, it grows in one movement: grow goes 0 to 1 evenly in time. A skull grows past the screen and
 			// fades out, a temple stays as the background.
 			const into = l == lairEnteredLast && cam.zoom > GRID,

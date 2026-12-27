@@ -33,17 +33,17 @@ function burst(o, pal, n = 8, reach = 1, fall = reach) {
 	const tile = o.tile * TILE_SIZE * TILE_SIZE,
 		solid = [...Array(TILE_SIZE * TILE_SIZE).keys()].filter((i) => +TILESET[tile + i]);
 	for (const i of n ? [...Array(n)].map(() => solid[floor(random() * solid.length)]) : solid)
-		engineAdd(new Particle(o, i, palColour(pal, +TILESET[tile + i] - 1), reach, fall));
+		engineAdd(new Particle(o, i, paletteGetColour(pal, +TILESET[tile + i] - 1), reach, fall));
 }
 
 /** x and y are its spot on the ground, up its height in sprite sizes */
 class Particle extends Creature {
 	constructor(o, i, colour, reach, fall) {
-		const world = spriteSize() / pixelSize / cam.zoom, // world pixels per sprite size
+		const world = getSpriteSize() / pixelSize / cam.zoom, // world pixels per sprite size
 			size = o.size / TILE_SIZE,
 			a = random() * 7,
 			r = reach * (0.3 + random() * 0.7) * world;
-		// Flipped as Creature.draw flips it. The ground isn't o.feet(), as a missile's are far down.
+		// Flipped as Creature.draw flips it. The ground isn't o.getFeetOffset(), as a missile's are far down.
 		super(
 			o.x + (7 - floor(i / TILE_SIZE)) * o.dir * size * world,
 			o.y + (o.size / 2) * world,
@@ -73,12 +73,12 @@ class Particle extends Creature {
 
 	draw() {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y),
-			s = spriteSize(),
+			s = getSpriteSize(),
 			w = (s * this.size) / BURST_SHADOW; // size is the shadow's
 		engineCtx.globalAlpha = min(1, this.life / BURST_FADE);
 		engineCtx.fillStyle = this.colour;
 		// Landed, it stands on the middle of its shadow
-		engineCtx.fillRect(sx - w / 2, sy + (this.feet() - this.up) * s - w, w, w);
+		engineCtx.fillRect(sx - w / 2, sy + (this.getFeetOffset() - this.up) * s - w, w, w);
 		engineCtx.globalAlpha = 1;
 	}
 }
@@ -107,7 +107,7 @@ class Sparkle extends Effect {
 	}
 
 	draw() {
-		const p = spriteSize() / TILE_SIZE;
+		const p = getSpriteSize() / TILE_SIZE;
 		engineCtx.fillStyle = "#fff";
 		for (const [x, y, start] of this.parts) {
 			const t = (this.time - start) / SPARKLE_LIFE;
@@ -121,7 +121,7 @@ class Sparkle extends Effect {
 }
 
 function sparkleLair(l) {
-	const s = (SPARKLE_LAIR * spriteSize()) / pixelSize / cam.zoom;
+	const s = (SPARKLE_LAIR * getSpriteSize()) / pixelSize / cam.zoom;
 	// Up from the lair, around its sign
 	engineAdd(new Sparkle(l.x * widthInPixels - s / 2, l.y * heightInPixels - s, s, s, ZONE_FADE_MS / 1000));
 }
@@ -138,7 +138,7 @@ class FloatText extends Effect {
 	constructor(o, text, pal, size = FLOAT_SIZE, life = FLOAT_TIME) {
 		super(o, life);
 		this.text = text;
-		this.colour = palColour(pal, 0);
+		this.colour = paletteGetColour(pal, 0);
 		this.size = size;
 		this.ox = (random() - 0.5) * FLOAT_SPREAD;
 		this.oy = (random() - 0.5) * FLOAT_SPREAD;
@@ -146,10 +146,10 @@ class FloatText extends Effect {
 
 	draw() {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y),
-			s = spriteSize(),
+			s = getSpriteSize(),
 			f = clamp((2 * this.time) / this.life - 1);
 		engineCtx.globalAlpha = 1 - f;
-		hudText(
+		hudDrawText(
 			this.text,
 			sx + s * this.ox,
 			sy + s * this.oy,

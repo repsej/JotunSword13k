@@ -4,7 +4,7 @@ engineInit(window["game"]);
 
 // The files after this one aren't set up until the whole script has run
 onload = () => {
-	gameIcon();
+	gameDrawIcon();
 	titleStart();
 	engineStart();
 };
@@ -13,7 +13,7 @@ const GAME_ICON = 180; // pixels, iOS's size
 const GAME_ICON_SCALE = 7; // icon pixels per sprite pixel
 
 // The home screen icon: the player with its sword. On the title already, as iOS reads it when the page is added.
-function gameIcon() {
+function gameDrawIcon() {
 	const gameCtx = engineCtx,
 		icon = document.createElement("canvas");
 	icon.width = icon.height = GAME_ICON;

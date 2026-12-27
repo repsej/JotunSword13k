@@ -14,7 +14,7 @@ let audioSuspended = false;
  * A ZzFX sound, generated once for fast playback. Returns the function that plays it.
  * @param {Array} zzfxSound ZzFX parameters, ex. [.5,.5]. Index 1 is the pitch randomness.
  */
-function newSound(zzfxSound) {
+function createSound(zzfxSound) {
 	// Our zzfxG has shapes 0-3 only
 	if (DEBUG && zzfxSound[6] > 3) console.error("shape > 3", zzfxSound);
 	const samples = zzfxG(...zzfxSound);
@@ -55,7 +55,7 @@ const zzfxR = 44100;
 
 /** Generate samples for a ZzFX sound
  *  @param {Number}  [volume] - Volume scale (percent)
- *  @param {Number}  [randomness] - Unused in this fuction, handled by newSound
+ *  @param {Number}  [randomness] - Unused in this fuction, handled by createSound
  *  @param {Number}  [frequency] - Frequency of sound (Hz)
  *  @param {Number}  [attack] - Attack time, how fast sound starts (seconds)
  *  @param {Number}  [sustain] - Sustain time, how long sound holds (seconds)
@@ -87,7 +87,7 @@ function zzfxG
     bitCrush = 0, delay = 0, sustainVolume = 1, decay = 0, tremolo = 0, filter = 0
 )
 {
-    // LJS Note: ZZFX modded so randomness is handled by newSound
+    // LJS Note: ZZFX modded so randomness is handled by createSound
 
     // init parameters
     let PI2 = PI*2, sampleRate = zzfxR,

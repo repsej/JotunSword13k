@@ -85,7 +85,7 @@ The 34 tiles cost roughly 24 to 62 zip bytes each (the first 30 were about 990 t
 Each monster is a single carefully hand-drawn tile, with no animation frames. Instead they dance: every step the sprite flips left and right, faster for faster monsters, and a hit makes it take a step too. Bats flip upside down instead (it reads as flapping), and the mist and storm cloud pulse in size (they share the magic missile's tile). It all comes from one small function returning `[flipX, flipY, scale]` for the current step:
 
 ```js
-function monsterDance(tile, step) {
+function monsterGetDancePose(tile, step) {
 	return tile == SPRITE_BAT ? [1, step, 1] : tile == SPRITE_MISSILE ? [1, 1, 1 + step / 10] : [step, 1, 1];
 }
 ```

@@ -117,9 +117,9 @@ function engineLoop(time) {
 
 	engineBgFunction?.();
 	// All shadows first, then the creatures by their feet, the lowest in front. Effects stay on top.
-	const depth = (o) => (o.feet ? o.y + (o.feet() * spriteSize()) / pixelSize / cam.zoom : 1e9);
+	const depth = (o) => (o.getFeetOffset ? o.y + (o.getFeetOffset() * getSpriteSize()) / pixelSize / cam.zoom : 1e9);
 	const shown = engineObjects.filter((o) => !o.isHidden?.());
-	for (const obj of shown) obj.shadow?.();
+	for (const obj of shown) obj.castShadow?.();
 	for (const obj of shown.sort((a, b) => depth(a) - depth(b))) obj.draw?.();
 	hudDraw();
 
@@ -131,17 +131,17 @@ function engineLoop(time) {
 		engineCtx.globalAlpha = 1;
 	}
 
-	if (turn) hudText("Turn screen", screenWidth / 2, screenHeight / 2, screenWidth / 12);
+	if (turn) hudDrawText("Turn screen", screenWidth / 2, screenHeight / 2, screenWidth / 12);
 	if (AUTOPLAY) autoplayDraw();
 	if (DEBUG && debugFpsOn) debugFps();
 	if (DEBUG)
-		hudText(
+		hudDrawText(
 			"1 tables, 2 stats, 3 win, 4 log, 5 voices, 6 saves, 7 autoplay on/off, 8 save, 9 fps, P pause",
 			screenWidth / 2,
 			screenShortSide / 30,
 			screenShortSide / 60
 		);
-	if (DEBUG && debugPaused) hudText("PAUSE", screenWidth / 2, screenHeight / 2, screenShortSide / 10);
+	if (DEBUG && debugPaused) hudDrawText("PAUSE", screenWidth / 2, screenHeight / 2, screenShortSide / 10);
 
 	if (!paused) musicUpdate();
 

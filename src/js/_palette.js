@@ -41,7 +41,7 @@ const PALETTES = (
 	.map((p) => p.split(" ").map((c) => [...c].map((d) => parseInt(d, 16))));
 
 /** Colour k of palette pal: the base palette darkened by its version, past PAL_BRIGHT also brightened by HIT_BRIGHT */
-function palColour(pal, k) {
+function paletteGetColour(pal, k) {
 	const [a, b, o] = PALETTE_DARK[floor(pal / PAL_COUNT) % 3],
 		v = PALETTES[pal % PAL_COUNT][k],
 		grey = (v[0] + v[1] + v[2]) / 3;

@@ -26,24 +26,24 @@ function islandScreenToWorld(sx, sy) {
 	];
 }
 
-function islandZooming() {
+function camIsZooming() {
 	return tweens.some((t) => t.obj == cam);
 }
 
-function camZoomTime() {
-	return max(CAM_ZOOM_MIN, (CAM_ZOOM_TIME * STATS[STAT_MOVEMENT][STAT_COL_START]) / playerStat(STAT_MOVEMENT));
+function camGetZoomTime() {
+	return max(CAM_ZOOM_MIN, (CAM_ZOOM_TIME * STATS[STAT_MOVEMENT][STAT_COL_START]) / playerGetStat(STAT_MOVEMENT));
 }
 
 /** Played faster with a faster zoom, so it's higher and shorter */
-function camSwoosh(sound) {
-	sound(12 * Math.log2(CAM_ZOOM_TIME / camZoomTime()), 0, 1);
+function camPlaySwoosh(sound) {
+	sound(12 * Math.log2(CAM_ZOOM_TIME / camGetZoomTime()), 0, 1);
 }
 
 /** Centres world position (x, y) on the screen */
 function islandSetCam(x, y, zoom) {
 	hudSay("");
 	lairNearby = 0;
-	const ms = camZoomTime(),
+	const ms = camGetZoomTime(),
 		r = zoom / cam.zoom;
 	// Constant zoom rate, and the pan keeps one screen point fixed, so it reads as a single smooth zoom
 	const ez = r == 1 ? easeLinear : (p) => (r ** p - 1) / (r - 1);
@@ -54,10 +54,10 @@ function islandSetCam(x, y, zoom) {
 }
 
 /** Canvas pixels per tile. Stops growing at the realm view. */
-function spriteSize() {
+function getSpriteSize() {
 	return (PLAYER_SIZE * screenUnit * (min(cam.zoom, GRID) + GRID)) / (2 * GRID);
 }
 
-function camZoomedToLair() {
+function camIsAtLair() {
 	return cam.zoom > LAIR_ZOOM * 0.9;
 }

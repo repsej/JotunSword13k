@@ -22,9 +22,9 @@ From "This project" on, it's about this game only.
 ### Naming (very important)
 
 - **When in doubt about a name, ask.** Give the developer two or three suggestions to choose from, also when a name no longer fits what the code does.
-- **Functions have a verb** that says what they do or give: `drawTile`, `getPrice`, not `tile` or `price`. If the file has a prefix, the verb comes after it: `lairEnter`, `templeGetPrice`. Yes/no functions read as a question: `isHidden`, `canEnter`, `hasShooter`.
+- **Functions have a verb** that says what they do or give: `drawTile`, `getPrice`, not `tile` or `price`. If the file has a prefix, the verb comes after it: `lairEnter`, `templeGetPrice`. Yes/no functions read as a question: `isHidden`, `canEnter`, `hasShooter`. Sounds are the exception: `soundPing()` plays the ping.
 - **Classes and variables are nouns,** lists in plural, and yes/no variables read like the yes/no functions.
-- **One word for one thing,** in code, texts and notes. Don't call it a zone in one place and a realm in another.
+- **One word for one thing,** in code, texts and notes. Don't write colour in one place and color in another (the browser's own names excepted).
 - **Whole words,** no home-made abbreviations. Short names like `x`, `i` and `dt` are fine where they are common usage or live for a few lines.
 
 ### Working together

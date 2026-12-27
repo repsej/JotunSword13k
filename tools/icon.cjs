@@ -1,5 +1,5 @@
 // node tools/icon.cjs path/to/chrome dist/index.js size out.png
-// The portfolio app's icons, drawn by the game's own gameIcon() in a hidden Chrome, so they follow game.js. The figure is
+// The portfolio app's icons, drawn by the game's own gameDrawIcon() in a hidden Chrome, so they follow game.js. The figure is
 // a bit smaller than on the home screen icon, as Android may crop everything outside the middle 80%.
 
 const { execFileSync } = require("child_process");

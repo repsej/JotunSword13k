@@ -32,7 +32,7 @@ const SHADOW_SIZE = 0.75; // times the size of what casts it
 const tileCanvases = {};
 
 /** The tile in the palette, drawn once. A wide one is the tiles after it too. */
-function tileCanvas(tile, pal, tilesWide = 1) {
+function getTileCanvas(tile, pal, tilesWide = 1) {
 	const w = TILE_SIZE * tilesWide,
 		key = [tile, pal, tilesWide].join();
 	let c = tileCanvases[key];
@@ -46,7 +46,7 @@ function tileCanvas(tile, pal, tilesWide = 1) {
 				// Column by column, so the next tile of a wide one follows on
 				const i = +TILESET[(tile * TILE_SIZE + px) * TILE_SIZE + py];
 				if (i) {
-					cx.fillStyle = palColour(pal, i - 1);
+					cx.fillStyle = paletteGetColour(pal, i - 1);
 					cx.fillRect(px, py, 1, 1);
 				}
 			}
@@ -59,7 +59,7 @@ function drawTile(tile, pal, x, y, size, flipX = 1, flipY = 1, tilesWide = 1) {
 	engineCtx.save();
 	engineCtx.translate(x, y);
 	engineCtx.scale((flipX * size) / TILE_SIZE, (flipY * size) / TILE_SIZE);
-	engineCtx.drawImage(tileCanvas(tile, pal, tilesWide), (-TILE_SIZE * tilesWide) / 2, -TILE_SIZE / 2);
+	engineCtx.drawImage(getTileCanvas(tile, pal, tilesWide), (-TILE_SIZE * tilesWide) / 2, -TILE_SIZE / 2);
 	engineCtx.restore();
 }
 

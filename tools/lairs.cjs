@@ -30,8 +30,8 @@ const { used, homeless, found, never } = vm.runInNewContext(
 	islandPrepare = islandUpdateSize; // no light map: slow, and only for drawing
 	// The terrain is the same for every seed, and the slow part
 	const heights = {},
-		height = terrainHeight;
-	terrainHeight = (x, y, area) => (heights[[x, y]] ??= height(x, y, area));
+		height = getTerrainHeight;
+	getTerrainHeight = (x, y, area) => (heights[[x, y]] ??= height(x, y, area));
 
 	const names = MONSTERS.map((monster) => monster[MONSTER_COL_NAME]),
 		without = () => {

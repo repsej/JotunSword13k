@@ -163,7 +163,7 @@ portfolio-check:
 	test "$$(git rev-parse HEAD)" = "$$(git rev-parse origin/main)" || \
 	stop "isn't level with origin/main: $$(git rev-list --count origin/main..HEAD) to push, $$(git rev-list --count HEAD..origin/main) to pull"
 
-# The app's icons, drawn by gameIcon() in game.js
+# The app's icons, drawn by gameDrawIcon() in game.js
 dist/icon-%.png: dist/index.js tools/icon.cjs
 	node tools/icon.cjs "$(CHROME)" $< $* $@
 

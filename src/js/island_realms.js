@@ -39,7 +39,7 @@ function islandZonesShow() {
 	zones.forEach((z, i) => {
 		if (z.revealed && !z.fade) {
 			tween(z, "fade", 0, 1, ZONE_FADE_MS, easeInOut);
-			sound_appear();
+			soundAppear();
 			const w = widthInPixels / GRID,
 				h = heightInPixels / GRID;
 			engineAdd(new Sparkle((i % GRID) * w, floor(i / GRID) * h, w, h, ZONE_FADE_MS / 1000));

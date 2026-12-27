@@ -2,7 +2,7 @@
 
 const HUD_TEXT = 1.3;
 const HUD_CORNER = 1.5; // icons from the screen's corners, clear of a phone's rounded ones
-// hudText modes
+// hudDrawText modes
 const HUD_TEXT_OUTLINE = 1; // thicker
 const HUD_TEXT_SHADOW = 2; // with a thinner outline
 
@@ -13,7 +13,7 @@ function hudSay(text) {
 }
 
 /** @param {CanvasTextAlign} [align] */
-function hudText(text, x, y, size, align = "center", colour = "#fff", mode = HUD_TEXT_SHADOW) {
+function hudDrawText(text, x, y, size, align = "center", colour = "#fff", mode = HUD_TEXT_SHADOW) {
 	size *= HUD_TEXT;
 	engineCtx.font = "bold " + size + "px Courier New,monospace";
 	engineCtx.textAlign = align;
@@ -41,9 +41,9 @@ function hudDraw() {
 	drawTile(SPRITE_GOLD, PAL_BLACK, screenWidth - corner + dropShadow, corner + dropShadow, icon);
 	drawTile(SPRITE_GOLD, PAL_GOLD, screenWidth - corner, corner, icon);
 
-	hudText(player.gold, screenWidth - corner - icon * 0.7, corner + icon * 0.4, icon * 0.8, "right");
+	hudDrawText(player.gold, screenWidth - corner - icon * 0.7, corner + icon * 0.4, icon * 0.8, "right");
 	if (player.winTime)
-		hudText(
+		hudDrawText(
 			"WILD" + (DEBUG ? " " + player.wild : ""),
 			corner - icon / 2,
 			screenHeight - corner + icon / 2,
@@ -54,5 +54,5 @@ function hudDraw() {
 	templeButtonsDraw();
 	templeTextDraw(icon);
 
-	hudText(hudMessage, screenWidth / 2, screenHeight - icon * 0.8, icon / 2);
+	hudDrawText(hudMessage, screenWidth / 2, screenHeight - icon * 0.8, icon / 2);
 }

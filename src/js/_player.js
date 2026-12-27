@@ -62,12 +62,12 @@ const STAT_HASTE = 4;
 const STAT_LUCK = 5;
 const STAT_HEALING = 6;
 
-function playerStat(i) {
+function playerGetStat(i) {
 	return STATS[i][STAT_COL_START] + STATS[i][STAT_COL_GAIN] * player.statLevels[i];
 }
 
 /** What's left and what the temples got, worked out from the levels so it survives a reload */
-function playerGoldTotal() {
+function playerGetTotalGold() {
 	return STATS.reduce(
 		(sum, stat, i) => sum + (stat[STAT_COL_GOLD] * player.statLevels[i] * (player.statLevels[i] + 1)) / 2,
 		player.gold
@@ -75,9 +75,9 @@ function playerGoldTotal() {
 }
 
 /** Screen position of the player's feet: they walk to the click, and find lairs and temple buttons */
-function playerFeet() {
+function playerGetFeet() {
 	const [x, y] = islandWorldToScreen(player.x, player.y);
-	return [x, y + spriteSize() / 2];
+	return [x, y + getSpriteSize() / 2];
 }
 
 class Player extends Creature {
@@ -123,11 +123,11 @@ class Player extends Creature {
 			}
 			return;
 		}
-		this.hp = min(this.maxHp, this.hp + (this.maxHp * playerStat(STAT_HEALING) * dt) / 100);
+		this.hp = min(this.maxHp, this.hp + (this.maxHp * playerGetStat(STAT_HEALING) * dt) / 100);
 
-		const zooming = islandZooming();
-		const step = zooming ? 0 : creatureStep(playerStat(STAT_MOVEMENT), dt);
-		const autoAttack = this.place == PLACE_LAIR && camZoomedToLair() && monstersAlive();
+		const zooming = camIsZooming();
+		const step = zooming ? 0 : creatureGetStep(playerGetStat(STAT_MOVEMENT), dt);
+		const autoAttack = this.place == PLACE_LAIR && camIsAtLair() && monstersAreAlive();
 
 		// A cleared realm's temple opens once the camera is there, so the player sees it. Before the keys and taps: leaving
 		// in this update would skip it, and the temple would stay closed until the next visit.
@@ -164,12 +164,12 @@ class Player extends Creature {
 				this.place = PLACE_ZONE;
 				this.camZone = islandZoneAt(this.x, this.y);
 				islandZoomToZone(this.camZone);
-				camSwoosh(sound_enter);
+				camPlaySwoosh(soundEnter);
 			} else if (this.place >= PLACE_TEMPLE) {
 				templePress();
 			} else if (lairInReach) {
 				lairEnter(lairInReach);
-				camSwoosh(sound_enter);
+				camPlaySwoosh(soundEnter);
 				this.x = (lairInReach.x - PLAYER_LAIR_START / LAIR_ZOOM) * widthInPixels;
 				this.y = lairInReach.y * heightInPixels;
 				this.dir = 1;
@@ -182,7 +182,7 @@ class Player extends Creature {
 		this.attackTime -= dt;
 		if (autoAttack && this.attackWait <= 0) {
 			this.attack();
-			this.attackWait = 1 / playerStat(STAT_HASTE);
+			this.attackWait = 1 / playerGetStat(STAT_HASTE);
 		}
 		this.tile =
 			this.attackTime > 0
@@ -205,9 +205,9 @@ class Player extends Creature {
 
 		// Waits for the camera, so the player sees it. The zoom tween ends exactly on GRID.
 		lairInReach = 0;
-		if (this.lair.win && !this.winTime && !islandZooming()) templeWin();
+		if (this.lair.win && !this.winTime && !camIsZooming()) templeWin();
 		if (!this.place && cam.zoom == 1) islandZonesShow();
-		if (this.place >= PLACE_TEMPLE && camZoomedToLair()) templeButtonsFind();
+		if (this.place >= PLACE_TEMPLE && camIsAtLair()) templeButtonsFind();
 		if (this.place == PLACE_ZONE && cam.zoom == GRID) lairsFind();
 
 		this.updateHint();
@@ -218,7 +218,7 @@ class Player extends Creature {
 		this.dying = this.flash = PLAYER_DEATH;
 		this.attackTime = 0; // update stops here while dying, so the swing would keep hitting
 		this.tile = SPRITE_PLAYER;
-		sound_explode();
+		soundExplode();
 		burst(this, this.pal, 0, PLAYER_BURST_REACH, PLAYER_BURST_HIGH);
 		// For the realm being worked on: the last to open. The win's entry holds the levels instead.
 		if (!this.winTime) templeLog[templeLog.length - 1][2]++;
@@ -228,12 +228,12 @@ class Player extends Creature {
 	updateClickDrag(click, drag) {
 		const [cx, cy] = /** @type {number[]} */ (click || drag);
 		const m = EDGE_CLICK * screenShortSide,
-			s = spriteSize();
+			s = getSpriteSize();
 		// A tap on a temple's altar or arrows is for them, also where it reaches into the edge
 		const button =
 			this.place >= PLACE_TEMPLE &&
-			templeButtons(this.lair).some(([, place]) => {
-				const [bx, by] = templeButtonSpot(this.lair, place);
+			templeGetButtons(this.lair).some(([, place]) => {
+				const [bx, by] = templeGetButtonSpot(this.lair, place);
 				return Math.hypot(cx - bx, cy - by) < ALTAR_SIZE * s;
 			});
 		const edge = !button && (cx < m || cy < m || cx > screenWidth - m || cy > screenHeight - m);
@@ -260,10 +260,11 @@ class Player extends Creature {
 			(act &&
 				(!this.place ||
 					(this.place >= PLACE_TEMPLE &&
-						templeButtons(this.lair).some(
-							([, place, usable]) => usable && near(...templeButtonSpot(this.lair, place))
+						templeGetButtons(this.lair).some(
+							([, place, usable]) => usable && near(...templeGetButtonSpot(this.lair, place))
 						)) ||
-					(this.place == PLACE_ZONE && lairs.some((l) => l.found && lairEnterable(l) && near(...lairScreen(l))))));
+					(this.place == PLACE_ZONE &&
+						lairs.some((l) => l.found && lairCanEnter(l) && near(...lairGetScreenPosition(l))))));
 
 		// The spot clicked, not the lifted target: near the top that's above the realm or the world
 		if (islandZoneRevealed(islandZoneAt(...islandScreenToWorld(cx, cy)))) {
@@ -275,7 +276,7 @@ class Player extends Creature {
 			this.lift = lift;
 			if (click && acts) {
 				this.popTime = this.time;
-				sound_act(leave ? MARK_LEAVE_PITCH : 0);
+				soundAct(leave ? MARK_LEAVE_PITCH : 0);
 			}
 		}
 	}
@@ -285,7 +286,7 @@ class Player extends Creature {
 		else if (this.place == PLACE_ZONE) {
 			this.place = PLACE_OVERWORLD;
 			islandZoomOut();
-			camSwoosh(sound_leave);
+			camPlaySwoosh(soundLeave);
 		}
 	}
 
@@ -307,17 +308,17 @@ class Player extends Creature {
 	}
 
 	updateHint() {
-		if (islandZooming()) return;
+		if (camIsZooming()) return;
 		const leave = engineKeyboard
 				? "Press Esc to leave"
 				: (engineTouch ? "Double-tap" : "Double-click") + " screen edge to leave",
-			price = this.place == PLACE_TEMPLE && templePrice(this.lair);
+			price = this.place == PLACE_TEMPLE && templeGetPrice(this.lair);
 		switch (this.place) {
 			case PLACE_OVERWORLD:
-				hudSay("Realm of " + templeOf(islandZoneAt(this.x, this.y)).name);
+				hudSay("Realm of " + templeFindInRealm(islandZoneAt(this.x, this.y)).name);
 				break;
 			case PLACE_ZONE:
-				hudSay(lairNearby ? lairName(lairNearby) : lairsHint(this.camZone) || leave);
+				hudSay(lairNearby ? lairGetName(lairNearby) : lairsGetHint(this.camZone) || leave);
 				break;
 			case PLACE_LAIR:
 				if (!engineObjects.some((o) => o instanceof Monster || o instanceof Gold)) hudSay(leave);
@@ -343,25 +344,25 @@ class Player extends Creature {
 	}
 
 	attack() {
-		this.attackTime = min(SWING_TIME, 0.5 / playerStat(STAT_HASTE));
+		this.attackTime = min(SWING_TIME, 0.5 / playerGetStat(STAT_HASTE));
 		this.swing++;
 		this.hits = 0;
-		sound_swing();
+		soundSwing();
 	}
 
 	swordTouches(o) {
-		const reach = playerStat(STAT_REACH),
+		const reach = playerGetStat(STAT_REACH),
 			radius = o.size * CREATURE_RADIUS + (SWORD_MARGIN + reach / 2) / TILE_SIZE;
 		for (let p = SWORD_LENGTH * reach + 1; p > 0; p -= SWORD_STEP)
-			if (this.distance(o, (SWORD_HAND[0] + p) / TILE_SIZE) < radius) return true;
+			if (this.getDistance(o, (SWORD_HAND[0] + p) / TILE_SIZE) < radius) return true;
 	}
 
-	barShown() {
+	hasBar() {
 		return this.place == PLACE_LAIR;
 	}
 
 	leaveLair() {
-		camSwoosh(sound_leave);
+		camPlaySwoosh(soundLeave);
 		this.hp = this.maxHp;
 		this.place = PLACE_ZONE;
 		lairLeave();
@@ -369,8 +370,8 @@ class Player extends Creature {
 		islandSetCam(...islandZoneCentre(this.camZone), GRID);
 	}
 
-	shadow() {
-		super.shadow(this.attackTime > 0 ? 0 : PLAYER_SHADOW);
+	castShadow() {
+		super.castShadow(this.attackTime > 0 ? 0 : PLAYER_SHADOW);
 	}
 
 	isHidden() {
@@ -382,7 +383,7 @@ class Player extends Creature {
 		const mark = this.target || (engineHeld && this.mark);
 		if (mark) {
 			const [cx, cy] = islandWorldToScreen(...mark),
-				s = spriteSize(),
+				s = getSpriteSize(),
 				pop = (this.time - this.popTime) / MARK_POP; // 0 to 1 while it pops
 			// Red: leave the realm
 			drawTile(
@@ -403,7 +404,7 @@ class Player extends Creature {
 			[x, y] = attacking ? SWORD_HAND : SWORD_HAND_IDLE;
 		engineCtx.translate(-x, y); // the sprite faces left
 		if (attacking) engineCtx.rotate(-Math.PI / 2);
-		const reach = playerStat(STAT_REACH);
+		const reach = playerGetStat(STAT_REACH);
 		for (const [colour, x, y, w, h, growLong, growWide] of SWORD_SHAPES) {
 			const wide = reach ** growWide,
 				long = reach ** growLong;

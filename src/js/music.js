@@ -28,7 +28,7 @@ const MUSIC_RHYTHMS = [
 	[1, 0, 1, 0, 1, 1, 1, 0],
 ];
 
-function musicNote(d) {
+function musicGetSemitone(d) {
 	const octave = floor(d / 7);
 	return octave * 12 + MUSIC_SCALE[d - octave * 7];
 }
@@ -51,7 +51,7 @@ function createMusic(level) {
 	lead[3] = lead[6] == 1 ? 0.002 : 0.04;
 	const drone = instrumentParameters[0].slice();
 	drone[4] = bar / musicTempo;
-	instrumentList = [newSound(drone), newSound(lead), newSound(instrumentParameters[2])];
+	instrumentList = [createSound(drone), createSound(lead), createSound(instrumentParameters[2])];
 
 	// One bar, in scale degrees from its first note
 	let step = 0;
@@ -86,9 +86,9 @@ function createMusic(level) {
 	tune.forEach((d, i) => {
 		const pos = i % bar;
 		const root = floor((i / bar - MUSIC_INTRO) / 4) == 2 ? bRoot : 0;
-		melody.push(d == undefined ? undefined : key + musicNote(d + 7));
-		droneRoot.push(pos ? undefined : key + musicNote(root));
-		droneFifth.push(pos ? undefined : key + musicNote(root + 4));
+		melody.push(d == undefined ? undefined : key + musicGetSemitone(d + 7));
+		droneRoot.push(pos ? undefined : key + musicGetSemitone(root));
+		droneFifth.push(pos ? undefined : key + musicGetSemitone(root + 4));
 		drum.push(
 			(intensity && !pos) || (intensity > 1 && !(pos % beat)) || (intensity > 2 && rng() < 0.3) ? 0 : undefined
 		);

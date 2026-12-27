@@ -45,7 +45,7 @@ function titleStart() {
 	canvas.onpointerup = onkeydown = () => {
 		audioContext.resume();
 		musicInit(0);
-		sound_ping();
+		soundPing();
 		titleText = "Click to play";
 
 		canvas.onpointerup = onkeydown = (/** @type {any} */ e) => {
@@ -55,7 +55,7 @@ function titleStart() {
 			canvas.onpointerup = null;
 			onkeydown = engineKeyDown;
 			fadeScreen(gameStart);
-			sound_ping();
+			soundPing();
 			tween(titleAnim, "boom", 0, 5, 500, easeInOut);
 		};
 	};
@@ -67,7 +67,7 @@ function titleDraw() {
 
 	// Drawn faintly over the last frame without clearing, so it blends into soft trails
 	engineCtx.globalAlpha = 0.1;
-	drawPixels((x, y) => fogColor(x + t, y - t / 2));
+	drawPixels((x, y) => getFogColour(x + t, y - t / 2));
 	engineCtx.globalAlpha = 1;
 
 	const s = floor(min(screenWidth / 40, screenHeight / 30));
@@ -83,17 +83,17 @@ function titleDraw() {
 	drawTile(SPRITE_LOGO, PAL_LOGO, x, y, size, 1, 1, 2);
 	engineCtx.globalAlpha = 1;
 
-	hudText("A 13k JS Game by Jesper Rasmussen", screenWidth / 2, screenHeight * 0.75, s * 0.9, "center", "#aab");
-	if (VERSION) hudText(VERSION, s * 3, screenHeight * 0.9, s * 2, "center");
+	hudDrawText("A 13k JS Game by Jesper Rasmussen", screenWidth / 2, screenHeight * 0.75, s * 0.9, "center", "#aab");
+	if (VERSION) hudDrawText(VERSION, s * 3, screenHeight * 0.9, s * 2, "center");
 
 	if (localStorage[BEST_KEY])
-		hudText("Best time " + templeTime(localStorage[BEST_KEY]), screenWidth / 2, screenHeight * 0.8, s);
+		hudDrawText("Best time " + templeFormatTime(localStorage[BEST_KEY]), screenWidth / 2, screenHeight * 0.8, s);
 
-	hudText("m - toggle music", screenWidth / 2, screenHeight - s * 1.2, s * 0.9, "center", "#aab");
+	hudDrawText("m - toggle music", screenWidth / 2, screenHeight - s * 1.2, s * 0.9, "center", "#aab");
 	if (DEBUG) {
-		hudText(titleDebugClear, screenWidth / 2, screenHeight - s * 4, s * 0.9, "center", "#aab");
-		hudText(titleDebugOpenAll, screenWidth / 2, screenHeight - s * 2.6, s * 0.9, "center", "#aab");
+		hudDrawText(titleDebugClear, screenWidth / 2, screenHeight - s * 4, s * 0.9, "center", "#aab");
+		hudDrawText(titleDebugOpenAll, screenWidth / 2, screenHeight - s * 2.6, s * 0.9, "center", "#aab");
 	}
 
-	if (t % 1 < 0.7) hudText(titleText, screenWidth / 2, screenHeight * 0.88, s * 1.2);
+	if (t % 1 < 0.7) hudDrawText(titleText, screenWidth / 2, screenHeight * 0.88, s * 1.2);
 }

@@ -25,8 +25,8 @@ const DEATHS = "\u2020"; // a dagger, after the number of deaths. In Courier New
 let templeLog = [[0, 0, 0]];
 
 /** Screen pixels from the temple's centre, so the altar stands just above the screen edge where a double tap leaves */
-function templeAltarDown() {
-	return ((1 - 2 * EDGE_CLICK) * screenShortSide - ALTAR_SIZE * spriteSize()) / 2;
+function templeGetAltarOffset() {
+	return ((1 - 2 * EDGE_CLICK) * screenShortSide - ALTAR_SIZE * getSpriteSize()) / 2;
 }
 
 /** step: the realm's place in REVEAL_ORDER. The last realm has the Temple of Victory. */
@@ -56,7 +56,7 @@ function templeIsOpen(t) {
 }
 
 /** Every realm has one, and it names the realm */
-function templeOf(zone) {
+function templeFindInRealm(zone) {
 	return lairs.find((t) => t.temple && !t.home && t.zone == zone);
 }
 
@@ -65,13 +65,13 @@ function templeOpen(zone) {
 	const z = zones[zone];
 	if (z.cleared && !z.open) {
 		z.open = 1;
-		templeLog[REVEAL_ORDER.indexOf(zone) + 1] = [player.time, playerGoldTotal(), 0];
-		sound_appear();
-		sparkleLair(templeOf(zone));
+		templeLog[REVEAL_ORDER.indexOf(zone) + 1] = [player.time, playerGetTotalGold(), 0];
+		soundAppear();
+		sparkleLair(templeFindInRealm(zone));
 	}
 }
 
-function templePrice(t) {
+function templeGetPrice(t) {
 	return t.stat < 0 ? 0 : (player.statLevels[t.stat] + 1) * STATS[t.stat][STAT_COL_GOLD];
 }
 
@@ -83,38 +83,38 @@ function templeResetButtons() {
  * Each: [tile, place (-1 left, 0 middle, 1 right), usable, action]
  * @returns {[number, number, boolean, () => any][]}
  */
-function templeButtons(t) {
+function templeGetButtons(t) {
 	return t.home
 		? [[SPRITE_MUSIC, 0, true, musicToggle]]
 		: t.know
-			? templeKnowledgeButtons()
-			: [[SPRITE_ALTAR, 0, player.gold >= templePrice(t), () => templeDonate(t)]];
+			? templeKnowledgeGetButtons()
+			: [[SPRITE_ALTAR, 0, player.gold >= templeGetPrice(t), () => templeDonate(t)]];
 }
 
 /** Screen position: low in the temple, above the screen edge */
-function templeButtonSpot(t, place) {
-	const [sx, sy] = lairScreen(t);
-	return [sx + place * TEMPLE_ARROW * screenShortSide, sy + templeAltarDown()];
+function templeGetButtonSpot(t, place) {
+	const [sx, sy] = lairGetScreenPosition(t);
+	return [sx + place * TEMPLE_ARROW * screenShortSide, sy + templeGetAltarOffset()];
 }
 
 function templeButtonsFind() {
 	templeButtonLit =
-		templeButtons(player.lair).findIndex(([, place, usable]) => {
-			return usable && playerFeetDistance(...templeButtonSpot(player.lair, place)) < LAIR_NEAR;
+		templeGetButtons(player.lair).findIndex(([, place, usable]) => {
+			return usable && playerGetFeetDistance(...templeGetButtonSpot(player.lair, place)) < LAIR_NEAR;
 		}) + 1;
 }
 
 function templePress() {
-	if (templeButtonLit) templeButtons(player.lair)[templeButtonLit - 1][3]();
+	if (templeButtonLit) templeGetButtons(player.lair)[templeButtonLit - 1][3]();
 }
 
 /** The first visit to the Temple of Victory stops the clock, once the camera is there */
 function templeWin() {
 	player.winTime = player.time;
 	localStorage[BEST_KEY] = min(localStorage[BEST_KEY] || 1e9, player.winTime);
-	templeLog[GRID * GRID] = [player.winTime, playerGoldTotal(), ...player.statLevels];
+	templeLog[GRID * GRID] = [player.winTime, playerGetTotalGold(), ...player.statLevels];
 	if (DEBUG) debugStatsLog();
-	WIN_NOTES.forEach((n, i) => sound_appear(n, 0, 1, audioContext.currentTime + i * WIN_NOTE_TIME));
+	WIN_NOTES.forEach((n, i) => soundAppear(n, 0, 1, audioContext.currentTime + i * WIN_NOTE_TIME));
 	const [x, y] = islandScreenToWorld(0, 0);
 	engineAdd(new Sparkle(x, y, widthInPixels / cam.zoom, heightInPixels / cam.zoom, WIN_SPARKLE, WIN_SPARKLE_DENSITY));
 }
@@ -127,20 +127,20 @@ function templeDonate(t) {
 			location.reload();
 		}
 		templeRestartAsked = 1;
-		sound_appear();
+		soundAppear();
 		return;
 	}
-	player.gold -= templePrice(t);
+	player.gold -= templeGetPrice(t);
 	player.statLevels[t.stat]++;
-	sound_pickup();
+	soundPickup();
 	burst(player, t.pal, 24, 2);
 }
 
 /** Drawn with the HUD, so they're in front of the player. Altars blink to draw the player there. */
 function templeButtonsDraw() {
 	const t = player.lair;
-	if (camZoomedToLair() && player.place >= PLACE_TEMPLE)
-		templeButtons(t).forEach(([tile, place, usable], i) =>
+	if (camIsAtLair() && player.place >= PLACE_TEMPLE)
+		templeGetButtons(t).forEach(([tile, place, usable], i) =>
 			drawTile(
 				tile,
 				!usable
@@ -148,8 +148,8 @@ function templeButtonsDraw() {
 					: i + 1 == templeButtonLit || (tile == SPRITE_ALTAR && engineLast % 600 < 300)
 						? PAL_YELLOW
 						: t.pal,
-				...templeButtonSpot(t, place),
-				ALTAR_SIZE * spriteSize(),
+				...templeGetButtonSpot(t, place),
+				ALTAR_SIZE * getSpriteSize(),
 				place || 1
 			)
 		);
@@ -158,38 +158,38 @@ function templeButtonsDraw() {
 /** s: the HUD's icon size */
 function templeTextDraw(s) {
 	const t = player.lair;
-	if (player.place == PLACE_HOME && camZoomedToLair()) {
-		hudText("Home", screenWidth / 2, s * 2.5, s * 0.8);
+	if (player.place == PLACE_HOME && camIsAtLair()) {
+		hudDrawText("Home", screenWidth / 2, s * 2.5, s * 0.8);
 		// The font is monospaced, so padded lines make columns
 		const row = (i, name, value) =>
-			hudText(name.padEnd(9) + (value + "").padStart(7), screenWidth / 2, s * (3.8 + i * 0.7), s / 2);
+			hudDrawText(name.padEnd(9) + (value + "").padStart(7), screenWidth / 2, s * (3.8 + i * 0.7), s / 2);
 		const open = (realm) => zones[REVEAL_ORDER[realm - 1]].open;
 		// Temples open in order, so there are no gaps
 		STATS.forEach(([name, start, gain, realm], i) => {
 			if (open(realm)) row(i, name, player.statLevels[i] + 1);
 		});
-		if (open(KNOWLEDGE_REALM)) row(STATS.length, "Monsters", knowledgeKilled() + "/" + KNOWLEDGE.length);
+		if (open(KNOWLEDGE_REALM)) row(STATS.length, "Monsters", knowledgeCountKilled() + "/" + KNOWLEDGE.length);
 		if (player.winTime) row(STATS.length + 1, "Wild", player.wild);
-		const [x, y] = templeButtonSpot(t, 0);
-		hudText("Music " + (musicOn ? "ON" : "OFF"), x, y - s * 1.2, s / 2);
-	} else if (player.place == PLACE_TEMPLE && camZoomedToLair()) {
+		const [x, y] = templeGetButtonSpot(t, 0);
+		hudDrawText("Music " + (musicOn ? "ON" : "OFF"), x, y - s * 1.2, s / 2);
+	} else if (player.place == PLACE_TEMPLE && camIsAtLair()) {
 		if (t.win && !player.winTime) return; // until templeWin, after the zoom: no best time may exist yet
 		// Higher in the Temple of Knowledge, above its monster boxes
-		hudText("Temple of " + t.name, screenWidth / 2, s * (t.know ? 2.3 : 3), s * 0.8);
+		hudDrawText("Temple of " + t.name, screenWidth / 2, s * (t.know ? 2.3 : 3), s * 0.8);
 		if (t.win) {
-			hudText("You won in " + templeTime(player.winTime), screenWidth / 2, s * 4, s / 2);
-			hudText("Best time " + templeTime(localStorage[BEST_KEY]), screenWidth / 2, s * 5, s / 2);
+			hudDrawText("You won in " + templeFormatTime(player.winTime), screenWidth / 2, s * 4, s / 2);
+			hudDrawText("Best time " + templeFormatTime(localStorage[BEST_KEY]), screenWidth / 2, s * 5, s / 2);
 			// From a realm opening to the next opening, the last's to winning. A realm is missing if the game was closed
 			// after clearing the one before, but before its temple opened. Older saves have no deaths.
 			templeLog.slice(1).forEach((end, i) => {
 				const start = templeLog[i];
 				if (end && start) {
 					const died = start[2] || 0;
-					hudText(
+					hudDrawText(
 						"Realm " +
 							(i + 1) +
 							" " +
-							templeTime(end[0] - start[0]) +
+							templeFormatTime(end[0] - start[0]) +
 							(end[1] - start[1] + "").padStart(9) +
 							" gold" +
 							(died ? died + DEATHS : "").padStart(6),
@@ -200,7 +200,7 @@ function templeTextDraw(s) {
 				}
 			});
 			// The levels on winning. Saves that won before they were logged show NaN.
-			hudText(
+			hudDrawText(
 				STATS.map(([name], i) => name + " " + (templeLog[GRID * GRID]?.[i + 2] + 1)).join(", "),
 				screenWidth / 2,
 				s * 11.3,
@@ -208,13 +208,13 @@ function templeTextDraw(s) {
 			);
 		} else if (t.know) templeKnowledgeDraw(t, s);
 		else {
-			hudText("Level " + (player.statLevels[t.stat] + 1), screenWidth / 2, s * 4, s / 2);
-			hudText("Donate " + templePrice(t) + " gold to level up.", screenWidth / 2, s * 5, s / 2);
+			hudDrawText("Level " + (player.statLevels[t.stat] + 1), screenWidth / 2, s * 4, s / 2);
+			hudDrawText("Donate " + templeGetPrice(t) + " gold to level up.", screenWidth / 2, s * 5, s / 2);
 		}
 	}
 }
 
 /** Seconds as h:mm:ss */
-function templeTime(seconds) {
+function templeFormatTime(seconds) {
 	return new Date(seconds * 1000).toISOString().slice(12, 19);
 }
