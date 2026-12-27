@@ -19,6 +19,14 @@ From "This project" on, it's about this game only.
   - **Data tables** (arrays of rows, like `STATS`): no bare index numbers either. Use the column constant (`STATS[i][STAT_COL_GOLD]`), or unpack the row with a name for every column, also the skipped ones (`[tile, _size, _level, …]`), never empty commas.
 - **Splitting a function:** name the parts after it, so `update` becomes `updateWalk`, `updateDie`.
 
+### Naming (very important)
+
+- **When in doubt about a name, ask.** Give the developer two or three suggestions to choose from, also when a name no longer fits what the code does.
+- **Functions have a verb** that says what they do or give: `drawTile`, `getPrice`, not `tile` or `price`. If the file has a prefix, the verb comes after it: `lairEnter`, `templeGetPrice`. Yes/no functions read as a question: `isHidden`, `canEnter`, `hasShooter`.
+- **Classes and variables are nouns,** lists in plural, and yes/no variables read like the yes/no functions.
+- **One word for one thing,** in code, texts and notes. Don't call it a zone in one place and a realm in another.
+- **Whole words,** no home-made abbreviations. Short names like `x`, `i` and `dt` are fine where they are common usage or live for a few lines.
+
 ### Working together
 
 - Questions are just questions, answer them, but don't change anything before you have my blessing.
@@ -38,7 +46,6 @@ From "This project" on, it's about this game only.
 - **No libraries or npm runtime deps.** Write everything by hand in plain browser JS (Canvas 2D). Only borrow small pieces (e.g. from LittleJS) and trim them down.
 - **No size tricks in the source.** Uglify (`--mangle --toplevel`) and roadroller rename and pack the code, so keep **readable names** in `src/`. Clean ways to save bytes:
   - Repetitive, similar-looking code. Roadroller and zip compress repeated patterns well, so reuse the same idioms everywhere.
-  - Short property and method names where they are used many times. Mangling can't rename all object properties the way it renames locals.
   - A number or shared helper instead of string literals and DOM/API names.
 - Browser targets are modern evergreen browsers.
 - When a change adds a noticeable amount of code, mention the rough size cost. If a cheaper alternative exists, say so.
