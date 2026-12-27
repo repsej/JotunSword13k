@@ -1,6 +1,8 @@
 # CLAUDE.md
 
-For a new project, copy "How to work" as it is, "Size rules" only if the project has a size limit (js13k), and write the rest anew.
+Many of the following rules are for small projects with a hard size limit, like js13k games. In other projects, loosen the ones that are only there to save bytes, such as no defensive code and no libraries. 
+
+From "This project" on, it's about this game only.
 
 ## How to work
 
@@ -13,6 +15,8 @@ For a new project, copy "How to work" as it is, "Size rules" only if the project
 - **No caches, options or optimisations "just in case".** Simple beats clever unless something is measurably slow.
 - **Few comments.** Never say what the code does: the code says that, and such comments drift out of date when the code is tweaked. Good names for variables, functions and constants do the explaining. Comment only intent or a non-obvious reason (a why, a gotcha, a unit). When in doubt, leave it out.
 - **Plain control flow.** No assignments inside conditions or calls, no `a && b()` or `map` for side effects, no comma sequences: an `if` and one statement per line.
+- **No magic numbers.** A number with a meaning gets a named constant, so it's explained and tweaked in one place. Plain arithmetic, like `/ 2` for a middle or `+ 1` for the next, is fine as it is.
+  - **Data tables** (arrays of rows, like `STATS`): no bare index numbers either. Use the column constant (`STATS[i][STAT_COL_GOLD]`), or unpack the row with a name for every column, also the skipped ones (`[tile, _size, _level, …]`), never empty commas.
 - **Splitting a function:** name the parts after it, so `update` becomes `updateWalk`, `updateDie`.
 
 ### Working together
@@ -28,11 +32,7 @@ For a new project, copy "How to work" as it is, "Size rules" only if the project
 - **Never read, edit or reference `todo.txt`.** It is the developer's personal file. The one exception: include it in every commit when it has changed.
 - Markdown: one line per paragraph or list item. Delete outdated notes rather than correcting them.
 
-## This project
-
-**Jotun Sword 13k**: a small action RPG for **Js13kGames**. The final `dist/a.zip` must be **≤ 13,312 bytes** (only index.html, with the JS and the tile data inlined, after minify + roadroller + zip/advzip). Design notes are in [README.md](README.md), and working notes from along the way in [docs/](docs/), which may be outdated.
-
-## Size rules
+### Size rules
 
 - **Measure early, golf last.** Know the zip size from the start, as it decides which features fit. Make room by cutting or simplifying features and improving the build. Changes that make the code uglier wait for a golf pass at the end, when the developer asks for it.
 - **No libraries or npm runtime deps.** Write everything by hand in plain browser JS (Canvas 2D). Only borrow small pieces (e.g. from LittleJS) and trim them down.
@@ -42,6 +42,10 @@ For a new project, copy "How to work" as it is, "Size rules" only if the project
   - A number or shared helper instead of string literals and DOM/API names.
 - Browser targets are modern evergreen browsers.
 - When a change adds a noticeable amount of code, mention the rough size cost. If a cheaper alternative exists, say so.
+
+## This project
+
+**Jotun Sword 13k**: a small action RPG for **Js13kGames**. The final `dist/a.zip` must be **≤ 13,312 bytes** (only index.html, with the JS and the tile data inlined, after minify + roadroller + zip/advzip). Design notes are in [README.md](README.md), and working notes from along the way in [docs/](docs/), which may be outdated.
 
 ## Names the zip build renames
 
@@ -81,4 +85,3 @@ The top of the [Makefile](Makefile) lists them all, and [docs/TRICKS.md](docs/TR
 - Files start with `/** @format */`, or Prettier skips them.
 - Plain functions and small classes, globals by design. JSDoc only where it helps the editor's `checkJs`.
 - Keep tuning values as named top-level `const UPPER_CASE = number`: the zip build inlines them.
-- **Data tables** (`STATS`, `MONSTERS`): no bare index numbers. Use the column constant (`STATS[i][STAT_COL_GOLD]`), or unpack the row with a name for every column, also the skipped ones (`[tile, _size, _level, …]`), never empty commas.
