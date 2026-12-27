@@ -7,7 +7,9 @@ const KEY_LEFT = 37;
 const KEY_UP = 38;
 const KEY_RIGHT = 39;
 const KEY_DOWN = 40;
+const KEY_0 = 48; // the other digits follow
 const KEY_M = 77;
+const KEY_P = 80;
 const TURN_DARK = 0.85; // the game dimmed behind "Turn screen"
 
 // The play room across is the same on every screen, as the sword only hits to the sides: wider screens get bigger sprites
@@ -112,12 +114,12 @@ function engineLoop(time) {
 	const dt = AUTOPLAY && autoplayOn ? AUTOPLAY_DT : min(time - engineLast, 50), // so slow frames don't skip tweens
 		// Portrait is too narrow to fight in: the sword only hits to the sides. Off in debug, for tall dev windows.
 		turn = !DEBUG && screenHeight > screenWidth,
-		paused = turn || (DEBUG && debugPause());
+		paused = turn || (DEBUG && debugUpdatePause());
 	// Paused, the clock stands still too, so blinking stops
 	if (!paused) {
 		engineLast = time;
 		engineUpdate(dt);
-		if (AUTOPLAY) autoplayFast(dt);
+		if (AUTOPLAY) autoplayRunUpdates(dt);
 	}
 
 	engineBgFunction?.();
@@ -138,7 +140,7 @@ function engineLoop(time) {
 
 	if (turn) hudDrawText("Turn screen", screenWidth / 2, screenHeight / 2, screenWidth / 12);
 	if (AUTOPLAY) autoplayDraw();
-	if (DEBUG && debugFpsOn) debugFps();
+	if (DEBUG && debugFpsOn) debugDrawFps();
 	if (DEBUG)
 		hudDrawText(
 			"1 tables, 2 stats, 3 win, 4 log, 5 voices, 6 saves, 7 autoplay on/off, 8 save, 9 fps, P pause",

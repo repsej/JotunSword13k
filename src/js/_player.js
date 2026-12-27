@@ -133,9 +133,9 @@ class Player extends Creature {
 		// A cleared realm's temple opens once the camera is there, so the player sees it. Before the keys and taps: leaving
 		// in this update would skip it, and the temple would stay closed until the next visit.
 		if (this.place == PLACE_ZONE && cam.zoom == GRID) templeOpen(this.camZone);
-		if (AUTOPLAY) autoplayTick(); // before the keys are read
+		if (AUTOPLAY) autoplayUpdate(); // before the keys are read
 		let action = !zooming && engineKeyWasPressed(KEY_SPACE);
-		if (DEBUG) debugKeys();
+		if (DEBUG) debugCheckKeys();
 		if (engineKeyWasPressed(KEY_M)) musicToggle();
 		const keys = engineKeys;
 		let dx = step * ((keys[KEY_RIGHT] | 0) - (keys[KEY_LEFT] | 0)),

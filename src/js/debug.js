@@ -6,7 +6,7 @@ let debugOpen;
 
 const DEBUG_VERSIONS = ["normal", "hard", "elite", "legendary"];
 const DEBUG_BLINK = "lg 500ms steps(1) infinite";
-const DEBUG_VERSION_COLORS = ["#000", "#a50", "#c00", "#860"]; // on light grey
+const DEBUG_VERSION_COLOURS = ["#000", "#a50", "#c00", "#860"]; // on light grey
 const DEBUG_TERRAINS = ["Water", "Grass", "Jungle", "Mountain", "Snow"]; // the T_ bits
 const DEBUG_BANDS = ["deep water", "shallow water", "beach", "grass", "forest", "mountain", "snow"];
 
@@ -16,15 +16,18 @@ const DEBUG_BANDS = ["deep water", "shallow water", "beach", "grass", "forest", 
  * @param {(string | string[])[]} heads column titles, or [title, hover text]
  * @param {() => any[][]} makeRows
  * @param {number} sortCol column sorted by at first
- * @param {(row: any[]) => string} color text colour of a row
+ * @param {(row: any[]) => string} colour text colour of a row
  * @param {[string, () => void]} [button] a button in the top right corner: [label, action]. The rows are made again after it.
  * @param {(row: any[], target: HTMLElement) => any} [rowClick] called with the row and element clicked (not on the column
  * titles). The rows are made again if it returns true.
  * @param {(row: any[], text: string) => void} [rowEdit] called with the row and new text of an edited input field
  */
-function debugTable(name, heads, makeRows, sortCol, color = () => "#000", button, rowClick, rowEdit) {
+function debugToggleTable(name, heads, makeRows, sortCol, colour = () => "#000", button, rowClick, rowEdit) {
 	debugDiv?.remove();
-	if (debugOpen == name) return (debugOpen = debugDiv = null);
+	if (debugOpen == name) {
+		debugOpen = debugDiv = null;
+		return;
+	}
 	debugOpen = name;
 	let rows = makeRows();
 	const value = (c) => (c?.html == null ? c : c.v);
@@ -65,7 +68,7 @@ function debugTable(name, heads, makeRows, sortCol, color = () => "#000", button
 			rows
 				.map(
 					(row) =>
-						`<tr style=color:${color(row)}>` +
+						`<tr style=color:${colour(row)}>` +
 						row
 							.map((c) => {
 								const html = c?.html ?? c;
@@ -131,8 +134,8 @@ function debugTable(name, heads, makeRows, sortCol, color = () => "#000", button
 	document.body.append(debugDiv);
 }
 
-function debugSprite(kind, version) {
-	const [tile, size, startLevel, hp, speed] = MONSTERS[kind],
+function debugGetSprite(kind, version) {
+	const [tile, _size, _startLevel, _hp, speed] = MONSTERS[kind],
 		draw = (pal) => getTileCanvas(tile, pal).toDataURL(),
 		ms = 1000 / (1 + speed * 2) / (tile == SPRITE_BAT ? 2 : 1),
 		dance = `${tile == SPRITE_BAT ? "fy" : tile == SPRITE_MISSILE ? "fg" : "fx"} ${ms}ms steps(1) infinite ${-random() * ms}ms`,
@@ -146,17 +149,15 @@ function debugSprite(kind, version) {
 }
 
 /** The same numbers as the Monster constructor. level: the version's start level if not given. */
-function debugMonster(kind, version, level = MONSTERS[kind][MONSTER_COL_LEVEL] * MONSTER_VERSIONS[version]) {
-	const [tile, size, startLevel, hp, speed, terrains, pal, name] = MONSTERS[kind];
+function debugGetMonster(kind, version, level = MONSTERS[kind][MONSTER_COL_LEVEL] * MONSTER_VERSIONS[version]) {
+	const [_tile, _size, _startLevel, hp, speed, terrains, _pal, name] = MONSTERS[kind];
 	return {
 		level,
 		name,
 		hp: Math.round(MONSTER_HP * hp * level),
 		damage: Math.round((MONSTER_DAMAGE * level) / hp),
 		speed,
-		size:
-			Math.round(size * (level / startLevel) ** MONSTER_GROW * (1 + min(version, 2) * MONSTER_VERSION_GROW) * 100) /
-			100,
+		size: debugRound(monsterGetSize(kind, version, level)),
 		terrains,
 	};
 }
@@ -175,20 +176,21 @@ if (DEBUG)
 		true
 	);
 
-/** 1-6, 8 and 9. 7 is autoplay, P is in debugPause. */
-function debugKeys() {
-	if (engineKeyWasPressed(49)) debugTablesNext();
-	if (engineKeyWasPressed(50)) debugStatsToggle();
-	if (engineKeyWasPressed(51)) debugWin();
-	if (engineKeyWasPressed(52)) debugStatsLog();
-	if (engineKeyWasPressed(53)) debugVoicesToggle();
-	if (engineKeyWasPressed(54)) debugSavesToggle();
-	if (engineKeyWasPressed(56)) debugSave();
-	if (engineKeyWasPressed(57)) debugFpsToggle();
+/** 1-6, 8 and 9. 7 is autoplay, P is in debugUpdatePause. */
+function debugCheckKeys() {
+	const pressed = (digit) => engineKeyWasPressed(KEY_0 + digit);
+	if (pressed(1)) debugShowNextTable();
+	if (pressed(2)) debugStatsToggle();
+	if (pressed(3)) debugWin();
+	if (pressed(4)) debugStatsLog();
+	if (pressed(5)) debugVoicesToggle();
+	if (pressed(6)) debugSavesToggle();
+	if (pressed(8)) debugSave();
+	if (pressed(9)) debugFpsToggle();
 }
 
 /** Variants, then lairs, monsters, then off */
-function debugTablesNext() {
+function debugShowNextTable() {
 	(
 		({ variants: debugLairsToggle, lairs: debugMonstersToggle, monsters: debugMonstersToggle })[debugOpen] ||
 		debugVariantsToggle
@@ -197,14 +199,14 @@ function debugTablesNext() {
 
 /** Each monster in its 4 versions side by side, to compare the palettes. Click a row to hear it. */
 function debugVariantsToggle() {
-	debugTable(
+	debugToggleTable(
 		"variants",
 		["lvl", "name", ...DEBUG_VERSIONS, "palette"],
 		() =>
 			MONSTERS.map(([tile, size, level, hp, speed, terrains, pal, name], kind) => [
 				level,
 				name,
-				...MONSTER_VERSIONS.map((_, version) => ({ v: version, html: debugSprite(kind, version), kind })),
+				...MONSTER_VERSIONS.map((_, version) => ({ v: version, html: debugGetSprite(kind, version), kind })),
 				pal,
 			]),
 		0,
@@ -259,15 +261,15 @@ function debugWin() {
 }
 
 function debugMonstersToggle() {
-	debugTable(
+	debugToggleTable(
 		"monsters",
 		["", "lvl", "name", "version", "hp", "dmg", "speed", "size", ["terrain", DEBUG_TERRAINS.join(", ")]],
 		() =>
 			MONSTERS.flatMap((monster, kind) =>
 				MONSTER_VERSIONS.map((_, version) => {
-					const m = debugMonster(kind, version);
+					const m = debugGetMonster(kind, version);
 					return [
-						{ v: monster[MONSTER_COL_TILE], html: debugSprite(kind, version), kind },
+						{ v: monster[MONSTER_COL_TILE], html: debugGetSprite(kind, version), kind },
 						m.level,
 						m.name,
 						{ v: version, html: DEBUG_VERSIONS[version] },
@@ -284,7 +286,7 @@ function debugMonstersToggle() {
 				})
 			),
 		1,
-		(row) => DEBUG_VERSION_COLORS[row[3].v],
+		(row) => DEBUG_VERSION_COLOURS[row[3].v],
 		undefined,
 		(row) => {
 			monsterGetVoice(row[0].kind)(-MONSTER_VOICE_DOWN * row[3].v, 0, 1);
@@ -293,7 +295,7 @@ function debugMonstersToggle() {
 }
 
 function debugLairsToggle() {
-	debugTable(
+	debugToggleTable(
 		"lairs",
 		[
 			"lvl",
@@ -316,7 +318,7 @@ function debugLairsToggle() {
 			lairs
 				.filter((l) => !l.temple && (!player.place || l.zone == player.camZone)) // the realm's, all on the map
 				.map((l) => {
-					const monsters = l.monsters.map(([kind, version, level]) => debugMonster(kind, version, level));
+					const monsters = l.monsters.map(([kind, version, level]) => debugGetMonster(kind, version, level));
 					const names = l.monsters.map(
 						([kind, version]) => MONSTER_VERSION_NAMES[version] + MONSTERS[kind][MONSTER_COL_NAME]
 					);
@@ -334,12 +336,12 @@ function debugLairsToggle() {
 						l.choices.length,
 						{
 							v: l.choices.length,
-							html: l.choices.map(([kind, low, high]) => debugSprite(kind, 0) + low + "-" + high + " ").join(""),
+							html: l.choices.map(([kind, low, high]) => debugGetSprite(kind, 0) + low + "-" + high + " ").join(""),
 						},
 						{ v: l.found, html: l.found ? "yes" : "" },
 						{ v: l.cleared, html: l.cleared ? "yes" : "" },
 						{ v: l.shooters, html: l.shooters || "<b style=color:#c00>NO SHOOT</b>" },
-						{ v: monsters.length, html: l.monsters.map(([kind, version]) => debugSprite(kind, version)).join("") },
+						{ v: monsters.length, html: l.monsters.map(([kind, version]) => debugGetSprite(kind, version)).join("") },
 						[...new Set(names)]
 							.map((n) => {
 								const count = names.filter((m) => m == n).length;
@@ -360,7 +362,7 @@ function debugLairsToggle() {
 const DEBUG_TARGET = [1.4, 1.7, 2.1, 2.5, 3, 3.6, 4.3, 5.2, 6.2];
 
 /** Minutes in realm i against its target, from the realm log */
-function debugRealmTarget(i) {
+function debugFormatRealmTime(i) {
 	const next = templeLog[i + 1]?.[LOG_COL_TIME] ?? (player.winTime || player.time),
 		minutes = (next - templeLog[i][LOG_COL_TIME]) / 60;
 	return minutes.toFixed(1).padStart(4) + "/" + DEBUG_TARGET[i].toFixed(1) + " min";
@@ -372,7 +374,11 @@ function debugStatsLog() {
 		"realm, opened (s), gold collected, deaths, minutes / target",
 		...templeLog
 			.slice(0, GRID * GRID)
-			.map((e, i) => e && [i + 1, Math.round(e[0]), e[1], e[2], debugRealmTarget(i)].join(", ")),
+			.map(
+				(e, i) =>
+					e &&
+					[i + 1, Math.round(e[LOG_COL_TIME]), e[LOG_COL_GOLD], e[LOG_COL_DEATHS], debugFormatRealmTime(i)].join(", ")
+			),
 		"won (s): " + Math.round(player.winTime) + ", played (s): " + Math.round(player.time) + ", gold: " + player.gold,
 		"levels: " + STATS.map(([name], i) => name + " " + (player.statLevels[i] + 1)).join(", "),
 		"LAIR_LEVELS: " + LAIR_LEVELS.join(", ") + ", GOLD_SOFT: " + GOLD_SOFT,
@@ -397,7 +403,7 @@ function debugStatsToggle() {
 		field = (i) => ({ v: shown(i), html: `<input size=6 style=font:inherit;text-align:right value=${shown(i)}>` }),
 		button = (step, label) => `<button tabindex=-1 data-step=${step}>${label}</button>`,
 		buttons = { v: 0, html: button(-10, "−10") + button(-1, "−") + button(1, "+") + button(10, "+10") };
-	debugTable(
+	debugToggleTable(
 		"stats",
 		["stat", "level", "", "value", ["next", "Price of the next level"], ["gold", "Gold for this many levels"]],
 		() => [
@@ -405,7 +411,7 @@ function debugStatsToggle() {
 				{ v: i, html: name },
 				field(i),
 				buttons,
-				round2(playerGetStat(i)),
+				debugRound(playerGetStat(i)),
 				(player.statLevels[i] + 1) * STATS[i][STAT_COL_GOLD],
 				cost(i),
 			]),
@@ -435,20 +441,20 @@ const DEBUG_SAVES_KEY = "jotun13kDebugSaves";
 const DEBUG_PLACES = ["map", "realm", "lair", "temple", "home"]; // by PLACE_
 
 /** @returns {[number, string][]} each: [when (ms), the text in SAVE_KEY] */
-function debugSaves() {
+function debugGetSaves() {
 	return JSON.parse(localStorage[DEBUG_SAVES_KEY] || "[]");
 }
 
 /** "8", or the button in the table: a new slot each time */
 function debugSave() {
 	document.onvisibilitychange(/** @type {any} */ (0)); // the game's own save
-	localStorage[DEBUG_SAVES_KEY] = JSON.stringify([...debugSaves(), [Date.now(), localStorage[SAVE_KEY]]]);
+	localStorage[DEBUG_SAVES_KEY] = JSON.stringify([...debugGetSaves(), [Date.now(), localStorage[SAVE_KEY]]]);
 	engineAdd(new FloatText(player, "game saved", PAL_GOLD, FLOAT_SIZE, 2));
 }
 
 /** "6": the saved games, newest first */
 function debugSavesToggle() {
-	debugTable(
+	debugToggleTable(
 		"saves",
 		[
 			"saved",
@@ -462,7 +468,7 @@ function debugSavesToggle() {
 			["wild", "Lairs cleared since winning"],
 		],
 		() =>
-			debugSaves().map(([when, save]) => {
+			debugGetSaves().map(([when, save]) => {
 				const [z, l, place, x, y, camZone, lair, gold, statLevels, time, winTime, log, killed, wild] = JSON.parse(save),
 					cleared = (list) => list.filter((v) => v >> 1).length;
 				return [
@@ -488,7 +494,7 @@ function debugSavesToggle() {
 				location.reload();
 			}
 			if (act == "delete") {
-				localStorage[DEBUG_SAVES_KEY] = JSON.stringify(debugSaves().filter((s) => s[0] != when));
+				localStorage[DEBUG_SAVES_KEY] = JSON.stringify(debugGetSaves().filter(([savedWhen]) => savedWhen != when));
 				return true;
 			}
 		}
@@ -528,7 +534,11 @@ let debugVoiceDiv;
  * logged in the console, ready to paste. The buttons play it as each monster that has it, in each version.
  */
 function debugVoicesToggle() {
-	if (debugVoiceDiv) return (debugVoiceDiv = debugVoiceDiv.remove());
+	if (debugVoiceDiv) {
+		debugVoiceDiv.remove();
+		debugVoiceDiv = null;
+		return;
+	}
 	let voice = 1;
 	const div = (debugVoiceDiv = document.createElement("div")),
 		users = (v) =>
@@ -598,7 +608,7 @@ function debugVoicesToggle() {
 	document.body.append(div);
 }
 
-function round2(v) {
+function debugRound(v) {
 	return Math.round(v * 100) / 100;
 }
 
@@ -607,8 +617,8 @@ function round2(v) {
 let debugPaused = 0;
 
 /** "p" stops everything but drawing, also the play time and the stats */
-function debugPause() {
-	if (engineKeyWasPressed(80)) debugPaused ^= 1;
+function debugUpdatePause() {
+	if (engineKeyWasPressed(KEY_P)) debugPaused ^= 1;
 	if (debugPaused) engineKeysLast = { ...engineKeys }; // update does this, but doesn't run
 	return debugPaused;
 }
@@ -628,7 +638,7 @@ function debugFpsToggle() {
 	debugFpsText = "";
 }
 
-function debugFps() {
+function debugDrawFps() {
 	const now = performance.now();
 	debugFrames++;
 	if (now - debugFpsTime > 500) {

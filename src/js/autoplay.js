@@ -29,6 +29,10 @@ const AUTOPLAY_DETOUR = 0.05; // chance per roll
 const AUTOPLAY_DETOUR_TIME = 3; // game seconds, at most
 const AUTOPLAY_ZOOM_TAP = 0.02; // chance per update while zooming
 const AUTOPLAY_INPUTS = ["tap", "touch", "drag", "keys"];
+// Indexes in AUTOPLAY_INPUTS
+const INPUT_TOUCH = 1;
+const INPUT_DRAG = 2;
+const INPUT_KEYS = 3;
 const AUTOPLAY_LOOP_KEY = "jotun13kAutoplay"; // sessionStorage, so per tab: "runs passed" while looping
 const AUTOPLAY_NEXT = 2000; // ms the report shows before the next run
 
@@ -41,7 +45,7 @@ let autoplayVisited = [];
 let autoplayHomePresses = 0;
 let autoplayKills = 0;
 let autoplayShopped = 0; // realms cleared when it last bought: it spends all its gold in one temple per realm
-let autoplayDeaths = 0; // counted at the hit: the player's update, and so autoplayTick, stops while dying
+let autoplayDeaths = 0; // counted at the hit: the player's update, and so autoplayUpdate, stops while dying
 /** @type {string[]} */
 let autoplayErrors = [];
 let autoplayProgress = "";
@@ -56,7 +60,7 @@ let autoplaySeed = 0;
 let autoplayRng;
 let autoplayRollTime = 0;
 let autoplayInput = 0; // in AUTOPLAY_INPUTS
-let autoplayInputCounts = [0, 0, 0, 0];
+let autoplayInputCounts = AUTOPLAY_INPUTS.map(() => 0);
 let autoplayJitter = [0, 0]; // sprite sizes
 let autoplayEdge = 0; // left, right, top, bottom, or -1 for the nearest
 /** @type {number[] | 0} screen position */
@@ -73,7 +77,7 @@ function autoplayListen() {
 		"keydown",
 		(e) => {
 			// Not when typing in a debug field
-			if (e.keyCode != 55 || /** @type {HTMLElement} */ (e.target).tagName == "INPUT") return;
+			if (e.keyCode != KEY_0 + 7 || /** @type {HTMLElement} */ (e.target).tagName == "INPUT") return;
 			e.stopPropagation();
 			if (autoplayOn) autoplayEnd("Stopped with 7");
 			else if (engineBgFunction == titleDraw) autoplayStart();
@@ -114,26 +118,22 @@ function autoplayTakeOver() {
 }
 
 /** The rest of the frame's updates, after the normal one */
-function autoplayFast(dt) {
+function autoplayRunUpdates(dt) {
 	if (autoplayOn) for (let i = autoplaySpeed; --i;) engineUpdate(dt);
 }
 
-function autoplaySize() {
-	return getSpriteSize();
-}
-
 /** Feet to centre, in canvas pixels: a tap walks the feet to it, so the bot taps lower */
-function autoplayLift() {
+function autoplayGetLift() {
 	return ((TILE_SIZE / 2 + (engineTouch ? TOUCH_LIFT : 0)) * getSpriteSize()) / TILE_SIZE;
 }
 
 /** 1 at the start, down to 1/9 in the last realm */
-function autoplayRandomness() {
+function autoplayGetRandomness() {
 	return 1 - zones.filter((z) => z.cleared).length / zones.length;
 }
 
 /** Never on the screen edge, where a double click leaves: a lair or altar low on the screen would make it walk out */
-function autoplayInside(x, y) {
+function autoplayKeepInside(x, y) {
 	const m = EDGE_CLICK * screenShortSide;
 	return [clamp(x, m, screenWidth - m), clamp(y, m, screenHeight - m)];
 }
@@ -152,16 +152,16 @@ function autoplayPress(key) {
  */
 function autoplayWalk(x, y) {
 	const [px, py] = islandWorldToScreen(player.x, player.y),
-		s = autoplaySize(),
+		s = getSpriteSize(),
 		near = AUTOPLAY_NEAR * s,
 		dx = x + autoplayJitter[0] * s - px,
 		dy = y + autoplayJitter[1] * s - py;
 	if (Math.hypot(dx, dy) < near) return true;
-	if (autoplayInput == 3) {
+	if (autoplayInput == INPUT_KEYS) {
 		if (Math.abs(dx) > near) engineKeys[dx < 0 ? KEY_LEFT : KEY_RIGHT] = true;
 		if (Math.abs(dy) > near) engineKeys[dy < 0 ? KEY_UP : KEY_DOWN] = true;
-	} else if (autoplayInput == 2) engineDrag = autoplayInside(px + dx, py + dy + autoplayLift());
-	else engineClick = autoplayInside(px + dx, py + dy + autoplayLift());
+	} else if (autoplayInput == INPUT_DRAG) engineDrag = autoplayKeepInside(px + dx, py + dy + autoplayGetLift());
+	else engineClick = autoplayKeepInside(px + dx, py + dy + autoplayGetLift());
 	return false;
 }
 
@@ -177,16 +177,16 @@ function autoplayTapPlayer() {
 	// Still walking to the last tap. A new one would be off the feet again, ahead of them, so it would never arrive. Space
 	// now would act twice, as the tap acts on arrival.
 	if (player.act) return false;
-	if (autoplayInput == 3) return autoplayPress(KEY_SPACE);
+	if (autoplayInput == INPUT_KEYS) return autoplayPress(KEY_SPACE);
 	const [px, py] = islandWorldToScreen(player.x, player.y),
-		s = autoplaySize() / 2; // the tap must stay on the player
-	engineClick = autoplayInside(px + autoplayJitter[0] * s, py + autoplayJitter[1] * s + autoplayLift());
+		s = getSpriteSize() / 2; // the tap must stay on the player
+	engineClick = autoplayKeepInside(px + autoplayJitter[0] * s, py + autoplayJitter[1] * s + autoplayGetLift());
 	return true;
 }
 
 /** Escape, or a double tap on a screen edge: leaves the lair, temple or realm */
 function autoplayLeave() {
-	if (autoplayInput == 3) return autoplayPress(KEY_ESC);
+	if (autoplayInput == INPUT_KEYS) return autoplayPress(KEY_ESC);
 	const [px, py] = islandWorldToScreen(player.x, player.y),
 		e = (EDGE_CLICK * screenShortSide) / 2,
 		edges = [
@@ -204,14 +204,15 @@ function autoplayRoll() {
 	if (player.time < autoplayRollTime) return;
 	autoplayRollTime = player.time + AUTOPLAY_ROLL;
 	const rng = autoplayRng;
-	autoplayInputCounts[(autoplayInput = randInt(rng, 4))]++;
-	engineTouch = autoplayInput == 1;
-	engineKeyboard = autoplayInput == 3;
-	const jitter = AUTOPLAY_JITTER * autoplayRandomness();
+	autoplayInput = randInt(rng, AUTOPLAY_INPUTS.length);
+	autoplayInputCounts[autoplayInput]++;
+	engineTouch = autoplayInput == INPUT_TOUCH;
+	engineKeyboard = autoplayInput == INPUT_KEYS;
+	const jitter = AUTOPLAY_JITTER * autoplayGetRandomness();
 	autoplayJitter = [rng(-1, 1) * jitter, rng(-1, 1) * jitter];
-	autoplayEdge = rng() < autoplayRandomness() ? randInt(rng, 4) : -1;
+	autoplayEdge = rng() < autoplayGetRandomness() ? randInt(rng, 4) : -1;
 	// Not in the Temple of Victory: a tap on its altar after the first would restart the game
-	if (!autoplayDetour && !player.lair.win && rng() < AUTOPLAY_DETOUR * autoplayRandomness()) {
+	if (!autoplayDetour && !player.lair.win && rng() < AUTOPLAY_DETOUR * autoplayGetRandomness()) {
 		autoplayDetour = [rng(screenWidth), rng(screenHeight)];
 		autoplayDetourEnd = player.time + AUTOPLAY_DETOUR_TIME;
 		autoplayDetours++;
@@ -219,7 +220,7 @@ function autoplayRoll() {
 }
 
 /** The next temple or lair to go to */
-function autoplayGoal() {
+function autoplayFindGoal() {
 	const open = lairs.filter((l) => l.temple && templeIsOpen(l)),
 		here = islandZoneAt(player.x, player.y),
 		cleared = zones.filter((z) => z.cleared).length,
@@ -241,7 +242,7 @@ function autoplayGoal() {
 }
 
 /** Called at the start of the player's update */
-function autoplayTick() {
+function autoplayUpdate() {
 	if (!autoplayOn) return;
 	autoplayCheckStuck();
 	if (player.hp < player.maxHp) autoplayHurt = 1;
@@ -250,15 +251,15 @@ function autoplayTick() {
 	autoplayRoll();
 	if (camIsZooming()) {
 		// The player ignores taps while zooming
-		if (autoplayRng() < AUTOPLAY_ZOOM_TAP * autoplayRandomness()) {
+		if (autoplayRng() < AUTOPLAY_ZOOM_TAP * autoplayGetRandomness()) {
 			engineClick = [autoplayRng(screenWidth), autoplayRng(screenHeight)];
 			autoplayZoomTaps++;
 		}
 		return;
 	}
 
-	const goal = autoplayGoal(),
-		s = autoplaySize();
+	const goal = autoplayFindGoal(),
+		s = getSpriteSize();
 	if (!goal) return autoplayEnd("NO GOAL: no open temple or uncleared lair left");
 	autoplayStatus = lairGetName(goal) + " in realm " + (REVEAL_ORDER.indexOf(goal.zone) + 1);
 
@@ -299,11 +300,11 @@ function autoplayTick() {
 		} else if (sacks.length) autoplayWalk(...near(sacks));
 		// Dying monsters stay until their flash ends, then drop their gold
 		else if (!engineObjects.some((o) => o instanceof Monster)) autoplayLeave();
-	} else autoplayTemple(player.lair);
+	} else autoplayVisitTemple(player.lair);
 }
 
 /** In a temple or Home: press its button until done, then leave */
-function autoplayTemple(t) {
+function autoplayVisitTemple(t) {
 	if (!camIsAtLair()) return;
 	if (!autoplayVisited.includes(t)) autoplayVisited.push(t);
 	// The button's place: -1 left, 0 middle, 1 right. undefined leaves.
@@ -321,7 +322,7 @@ function autoplayTemple(t) {
 	}
 
 	if (place == undefined) return autoplayLeave();
-	const i = templeGetButtons(t).findIndex((b) => b[1] == place);
+	const i = templeGetButtons(t).findIndex(([_tile, buttonPlace]) => buttonPlace == place);
 	if (templeButtonLit == i + 1) {
 		if (autoplayTapPlayer() && t.home) autoplayHomePresses++;
 	} else autoplayWalk(...templeGetButtonSpot(t, place));
@@ -374,12 +375,7 @@ function autoplayEnd(result) {
 			", total " +
 			player.statLevels.reduce((sum, n) => sum + n + 1, 0),
 		"Gold collected " + playerGetTotalGold() + ", left " + player.gold,
-		"Monsters killed " +
-			autoplayKills +
-			", unique " +
-			KNOWLEDGE.filter(([level, kind, version]) => monsterWasKilled(kind, version)).length +
-			" / " +
-			KNOWLEDGE.length,
+		"Monsters killed " + autoplayKills + ", unique " + knowledgeCountKilled() + " / " + KNOWLEDGE.length,
 		"Deaths " + autoplayDeaths,
 		"Seed " +
 			autoplaySeed +
