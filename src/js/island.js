@@ -1,11 +1,7 @@
 /** @format */
 
-let widthInPixels, heightInPixels;
-let pixelSize; // screen pixels per island pixel, whole so they stay crisp
-
-// Across the screen's shorter side, at any resolution. The island is the same on every screen: its noise is sampled
-// in fractions of the world, so lairs get the same terrain on every device.
-const ISLAND_PIXELS = 90;
+// The island is the same on every screen: its noise is sampled in fractions of the world, so lairs get the same terrain
+// on every device.
 const NOISE_OCTAVES = 10;
 const WARP_FACTOR = 2;
 const ISLAND_FEATURES = 3; // noise units across the world, higher = smaller features
@@ -99,18 +95,9 @@ function getLandscapeValue(x, y) {
 	return n;
 }
 
-/**
- * @param {Number} h
- * @returns {[number[], number]} [r, g, b] and how far below the band's top h is
- */
-function convertToColour(h) {
-	for (let i = 0; i < terrainThresholds.length; i++) {
-		if (h <= terrainThresholds[i]) {
-			return [terrainColours[i], terrainThresholds[i] - h];
-		}
-	}
-
-	return [terrainColours[7], 0];
+/** Index in terrainThresholds, -1 = above them all, the top of the snow */
+function terrainGetBand(h) {
+	return terrainThresholds.findIndex((t) => h <= t);
 }
 
 // ---------- blur ----------
@@ -219,16 +206,8 @@ function drawPixels(colourAt) {
 	engineCtx.drawImage(createPicture(w, h, colourAt), 0, 0, w * pixelSize, h * pixelSize);
 }
 
-/** Also on the title screen, for its fog */
-function islandUpdateSize() {
-	pixelSize = max(1, Math.round(screenShortSide / ISLAND_PIXELS));
-	widthInPixels = screenWidth / pixelSize;
-	heightInPixels = screenHeight / pixelSize;
-}
-
 // Called from the title screen too, so the first game frame isn't slow
 function islandPrepare() {
-	islandUpdateSize();
 	let key = getLightMapKey();
 	if (key !== lightMapKey) {
 		buildLightMap();
@@ -240,57 +219,45 @@ function islandDraw() {
 	islandPrepare();
 
 	const lineLight = 1 - ZONE_LINE_DARK * clamp((GRID - cam.zoom) / (GRID - 1));
-	// Clamped into the world: the screen's last part pixel can have its centre just outside it
-	const zoneAt = (x, y) => islandZoneAt(clamp(x, 0, 0.9999), clamp(y, 0, 0.9999));
+	// Clamped into the world: the screen's last part pixel can have its centre just outside it. Each pixel's centre, so
+	// one on a realm border goes to the realm covering most of it, the same on every side.
+	const worldAt = (px, py) =>
+		islandScreenToWorld((px + 0.5) * pixelSize, (py + 0.5) * pixelSize).map((v) => clamp(v, 0, 0.9999));
 
 	// Each pixel mixed by hand as the layers would blend: terrain colour, hillshading, fog
 	drawPixels((px, py) => {
-		// Each pixel's centre, so one on a realm border goes to the realm covering most of it, the same on every side
-		const [x, y] = islandScreenToWorld((px + 0.5) * pixelSize, (py + 0.5) * pixelSize),
+		const [x, y] = worldAt(px, py),
 			ix = x * widthInPixels,
-			iy = y * heightInPixels;
+			iy = y * heightInPixels,
+			zone = islandZoneAt(x, y),
+			fade = clamp(realmsShown - zone);
 
-		let zone = zoneAt(x, y);
-		let fade = clamp(realmsShown - zone);
-		let rgb = [0, 0, 0];
+		let h = sampleMap(heightMap, x, y);
+		// A gentle slope down from the shallow water line, so the shallow band follows the coast
+		if (h < WATER_LEVEL) h = max(0, WATER_LEVEL + (h - WATER_LEVEL) / SEA_SLOPE);
 
-		if (fade > 0) {
-			let h = sampleMap(heightMap, x, y);
+		const band = terrainGetBand(h),
+			colour = terrainColours.at(band),
+			fog = fade < 1 ? getFogColour(ix, iy) : colour,
+			// One screen pixel on, so the line stays as thin while zooming
+			light = islandZoneAt(...worldAt(px + 1, py - 1)) == zone ? 1 : lineLight;
 
-			// A gentle slope down from the shallow water line, so the shallow band follows the coast
-			if (h < WATER_LEVEL) h = max(0, WATER_LEVEL + (h - WATER_LEVEL) / SEA_SLOPE);
+		// Fade terrains into each other. Mountains, snow and water fade the other way.
+		let below = terrainThresholds[band] - h || 0;
+		if (h > MOUNTAIN_LEVEL) below = 0.2 - below;
+		if (h < WATER_LEVEL) below = 0.1 - below;
+		const alpha = clamp(0.65 + 0.2 * getSmoothNoise(ix * 2000, iy * 2000) + below);
 
-			let [col, diff] = convertToColour(h);
+		// Soft limit, so strong slopes don't all look the same. Only a hint on water, which keeps rivers visible.
+		const shade =
+				SHADE_MAX *
+				Math.tanh((sampleMap(lightMap, x, y) * SHADE_STRENGTH) / SHADE_MAX) *
+				(h < WATER_LEVEL ? WATER_SHADE : 1),
+			lit = max(shade, 0) * 0.6;
 
-			let alpha = 0.65 + 0.2 * getSmoothNoise(ix * 2000, iy * 2000);
-
-			// Fade terrains into each other. Mountains, snow and water fade the other way.
-			if (h > MOUNTAIN_LEVEL) diff = 0.2 - diff;
-			if (h < WATER_LEVEL) diff = 0.1 - diff;
-			alpha = clamp(alpha + diff);
-
-			let light = sampleMap(lightMap, x, y);
-
-			// Soft limit, so strong slopes don't all look the same
-			let shade = SHADE_MAX * Math.tanh((light * SHADE_STRENGTH) / SHADE_MAX);
-
-			// Only a hint on water, which keeps rivers visible
-			if (h < WATER_LEVEL) shade *= WATER_SHADE;
-
-			const lit = max(shade, 0) * 0.6;
-			rgb = col.map((c) => c * alpha * (1 - lit) * (1 + min(shade, 0)) + 255 * lit);
-		}
-
-		if (fade < 1) {
-			const fog = getFogColour(ix, iy);
-			rgb = rgb.map((c, k) => c * fade + fog[k] * (1 - fade));
-		}
-
-		// One screen pixel on, so the line stays as thin while zooming
-		if (zoneAt(x + 1 / widthInPixels / cam.zoom, y - 1 / heightInPixels / cam.zoom) != zone)
-			rgb = rgb.map((c) => c * lineLight);
-
-		return rgb;
+		return colour.map(
+			(c, k) => ((c * alpha * (1 - lit) * (1 + min(shade, 0)) + 255 * lit) * fade + fog[k] * (1 - fade)) * light
+		);
 	});
 
 	lairsDraw(0);

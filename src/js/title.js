@@ -60,7 +60,6 @@ function titleStart() {
 }
 
 function titleDraw() {
-	islandUpdateSize();
 	const t = engineLast / 1000;
 
 	// Drawn faintly over the last frame without clearing, so it blends into soft trails

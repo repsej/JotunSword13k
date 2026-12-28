@@ -27,7 +27,7 @@ if (code == game) {
 const { used, homeless, found, never } = vm.runInNewContext(
 	code +
 		`;(() => {
-	islandPrepare = islandUpdateSize; // no light map: slow, and only for drawing
+	buildLightMap = () => {}; // slow, and only for drawing
 	// The terrain is the same for every seed, and the slow part
 	const heights = {},
 		height = getTerrainHeight;

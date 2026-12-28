@@ -17,6 +17,10 @@ const SCREEN_ASPECT = 2;
 // WASD walk too, and ZQSD for French keyboards (keyCodes follow the letter, not the key's place): W Z, A Q, S, D
 const ENGINE_KEYS = { 87: KEY_UP, 90: KEY_UP, 65: KEY_LEFT, 81: KEY_LEFT, 83: KEY_DOWN, 68: KEY_RIGHT };
 
+const ISLAND_PIXELS = 90; // across the screen's shorter side, at any resolution
+let widthInPixels, heightInPixels; // the island's, on the screen
+let pixelSize; // screen pixels per island pixel, whole so they stay crisp
+
 let screenWidth, screenHeight, screenShortSide, screenUnit; // canvas pixels. screenUnit sizes the game, the others the layout.
 
 /** @type {HTMLCanvasElement} */
@@ -87,6 +91,9 @@ function engineResize() {
 	screenHeight = engineCanvas.height = innerHeight;
 	screenShortSide = min(screenWidth, screenHeight);
 	screenUnit = screenWidth / SCREEN_ASPECT;
+	pixelSize = max(1, Math.round(screenShortSide / ISLAND_PIXELS));
+	widthInPixels = screenWidth / pixelSize;
+	heightInPixels = screenHeight / pixelSize;
 	engineCtx.imageSmoothingEnabled = false; // reset by every canvas resize
 }
 

@@ -185,8 +185,7 @@ function lairPickMonsters(l, rng, level = l.level) {
 /** Index in terrainThresholds, -1 = snow */
 function lairGetTerrain(l, dx = 0, dy = 0) {
 	// Not the height map: that one is built at the screen's resolution, and lairs must be the same on every screen
-	const h = getTerrainHeight(l.x + dx, l.y + dy, 1);
-	return terrainThresholds.findIndex((t) => h <= t);
+	return terrainGetBand(getTerrainHeight(l.x + dx, l.y + dy, 1));
 }
 
 /** Well inside one terrain: the points near the sprite's corners in the centre's band */
