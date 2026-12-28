@@ -284,7 +284,7 @@ function autoplayUpdate() {
 		else autoplayWalkWorld(...islandZoneCentre(from + Math.sign(to - from)));
 	} else if (player.place == PLACE_ZONE) {
 		if (goal.zone != player.camZone) return autoplayLeave();
-		if (lairInReach == goal) return autoplayTapPlayer();
+		if (playerSpot == goal) return autoplayTapPlayer();
 		autoplayWalkWorld(goal.x, goal.y);
 	} else if (player.place == PLACE_LAIR) {
 		const monsters = engineObjects.filter((o) => o instanceof Monster && o.hp),
@@ -325,10 +325,9 @@ function autoplayVisitTemple(t) {
 	}
 
 	if (place == undefined) return autoplayLeave();
-	const i = templeGetButtons(t).findIndex(([_tile, buttonPlace]) => buttonPlace == place);
-	if (templeButtonLit == i + 1) {
+	if (playerSpot && playerSpot[BUTTON_COL_SIDE] == place) {
 		if (autoplayTapPlayer() && t.home) autoplayHomePresses++;
-	} else autoplayWalk(...templeGetButtonSpot(t, place));
+	} else autoplayWalk(...templeGetButtonSpot(place));
 }
 
 /**

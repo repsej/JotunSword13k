@@ -39,9 +39,9 @@ function templeKnowledgeGetButtons() {
 }
 
 /** s: the HUD icon size */
-function templeKnowledgeDraw(t, s) {
+function templeKnowledgeDraw(s) {
 	hudDrawText("Monsters " + knowledgeCountKilled() + "/" + KNOWLEDGE.length, screenWidth / 2, s * 3.1, s * 0.4);
-	const [px, py] = templeGetButtonSpot(t, 0);
+	const [px, py] = templeGetButtonSpot(0);
 	hudDrawText(templePage + 1 + "/" + Math.ceil(KNOWLEDGE.length / KNOWLEDGE_PAGE), px, py + s / 4, s / 2);
 	engineCtx.fillStyle = "#333";
 	engineCtx.fillRect(

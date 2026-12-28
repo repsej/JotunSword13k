@@ -52,10 +52,8 @@ const LAIR_MONSTER_COL_LEVEL = 2;
  */
 /** @type {Lair[]} */
 let lairs = [];
-/** @type {Lair | 0 | undefined} close enough to enter */
-let lairInReach;
-/** @type {Lair | 0} */
-let lairNearby = 0;
+/** @type {Lair | undefined} */
+let lairNearby;
 /** @type {Lair | undefined} entered last */
 let lairEnteredLast;
 
@@ -217,12 +215,6 @@ function lairsGetHint(zone) {
 			: "";
 }
 
-/** In sprite sizes, from screen pixels */
-function playerGetFeetDistance(x, y) {
-	const [px, py] = playerGetFeet();
-	return Math.hypot(x - px, y - py) / getSpriteSize();
-}
-
 function lairGetScreenPosition(l) {
 	return islandWorldToScreen(l.x, l.y);
 }
@@ -233,22 +225,12 @@ function lairCanEnter(l) {
 }
 
 function lairsFind() {
-	/** @type {Lair | 0} */
-	let over = 0;
-	for (const l of lairs) {
-		const [sx, sy] = lairGetScreenPosition(l);
-		const d = playerGetFeetDistance(sx, sy);
-		if (d < LAIR_FIND) {
-			over = l;
-			if (!l.found) {
-				soundAppear();
-				sparkleLair(l);
-			}
-			l.found = 1;
-		}
-		if (d < LAIR_NEAR && lairCanEnter(l)) lairInReach = l;
+	lairNearby = lairs.find((l) => screenGetDistance(lairGetScreenPosition(l), playerGetFeet()) < LAIR_FIND);
+	if (lairNearby && !lairNearby.found) {
+		lairNearby.found = 1;
+		soundAppear();
+		sparkleLair(lairNearby);
 	}
-	lairNearby = over;
 }
 
 function lairIsPointOutside(l, x, y) {
@@ -288,7 +270,7 @@ function lairEnter(l) {
 	lairEnteredLast = player.lair = l;
 	player.place = l.home ? PLACE_HOME : l.temple ? PLACE_TEMPLE : PLACE_LAIR;
 	player.hp = player.maxHp = playerGetStat(STAT_HEALTH);
-	templeResetButtons();
+	templeRestartAsked = 0;
 	islandSetCam(l.x, l.y, LAIR_ZOOM);
 	if (!l.temple) {
 		musicFighting = 1;
@@ -334,7 +316,7 @@ function lairsDraw(front) {
 			engineCtx.globalAlpha = alpha;
 			drawTile(
 				l.home ? SPRITE_HOME : l.temple ? SPRITE_TEMPLE : SPRITE_LAIR,
-				l == lairInReach && !into
+				l == playerSpot && !into
 					? l.cleared
 						? PAL_YELLOW
 						: PAL_GOLD

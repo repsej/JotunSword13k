@@ -15,8 +15,9 @@ const WIN_SPARKLE = 3; // seconds
 const WIN_SPARKLE_DENSITY = 30;
 const WIN_NOTES = [0, 4, 7, 12, 16, 19, 24]; // semitones
 const WIN_NOTE_TIME = 0.1; // seconds
+const BUTTON_COL_SIDE = 1;
+const BUTTON_COL_ACTION = 3;
 let templeRestartAsked = 0; // the first offering at the Temple of Victory only asks
-let templeButtonLit = 0; // the button the player is at, plus 1
 const DEATHS = "\u2020"; // a dagger, after the number of deaths. In Courier New, so as wide as the other letters.
 // Columns of templeLog
 const LOG_COL_TIME = 0;
@@ -79,12 +80,8 @@ function templeGetPrice(t) {
 	return t.stat < 0 ? 0 : (player.statLevels[t.stat] + 1) * STAT_GOLD;
 }
 
-function templeResetButtons() {
-	templeRestartAsked = templeButtonLit = 0;
-}
-
 /**
- * Each: [tile, place (-1 left, 0 middle, 1 right), usable, action]
+ * Each: [tile, side (-1 left, 0 middle, 1 right), usable, action]
  * @returns {[number, number, boolean, () => any][]}
  */
 function templeGetButtons(t) {
@@ -96,23 +93,9 @@ function templeGetButtons(t) {
 }
 
 /** Screen position: low in the temple, above the screen edge */
-function templeGetButtonSpot(t, place) {
-	const [sx, sy] = lairGetScreenPosition(t);
-	return [sx + place * TEMPLE_ARROW * screenShortSide, sy + templeGetAltarOffset()];
-}
-
-function templeButtonsFind() {
-	templeButtonLit =
-		templeGetButtons(player.lair).findIndex(([_tile, place, usable]) => {
-			return usable && playerGetFeetDistance(...templeGetButtonSpot(player.lair, place)) < LAIR_NEAR;
-		}) + 1;
-}
-
-function templePress() {
-	if (templeButtonLit) {
-		const [_tile, _place, _usable, action] = templeGetButtons(player.lair)[templeButtonLit - 1];
-		action();
-	}
+function templeGetButtonSpot(side) {
+	const [sx, sy] = lairGetScreenPosition(player.lair);
+	return [sx + side * TEMPLE_ARROW * screenShortSide, sy + templeGetAltarOffset()];
 }
 
 /** The first visit to the Temple of Victory stops the clock, once the camera is there */
@@ -146,17 +129,18 @@ function templeDonate(t) {
 function templeButtonsDraw() {
 	const t = player.lair;
 	if (camIsAtLair() && player.place >= PLACE_TEMPLE)
-		templeGetButtons(t).forEach(([tile, place, usable], i) =>
+		templeGetButtons(t).forEach(([tile, side, usable]) =>
 			drawTile(
 				tile,
 				!usable
 					? PAL_GREY
-					: i + 1 == templeButtonLit || (tile == SPRITE_ALTAR && engineIsBlinkOn(ALTAR_BLINK))
+					: (playerSpot && playerSpot[BUTTON_COL_SIDE] == side) ||
+						  (tile == SPRITE_ALTAR && engineIsBlinkOn(ALTAR_BLINK))
 						? PAL_YELLOW
 						: t.pal,
-				...templeGetButtonSpot(t, place),
+				...templeGetButtonSpot(side),
 				ALTAR_SIZE * getSpriteSize(),
-				place || 1
+				side || 1
 			)
 		);
 }
@@ -175,7 +159,7 @@ function templeTextDraw(s) {
 		});
 		if (realmsOpen >= KNOWLEDGE_REALM) row(STATS.length, "Monsters", knowledgeCountKilled() + "/" + KNOWLEDGE.length);
 		if (player.winTime) row(STATS.length + 1, "Wild", player.wild);
-		const [x, y] = templeGetButtonSpot(t, 0);
+		const [x, y] = templeGetButtonSpot(0);
 		hudDrawText("Music " + (musicOn ? "ON" : "OFF"), x, y - s * 1.2, s / 2);
 	} else if (player.place == PLACE_TEMPLE && camIsAtLair()) {
 		if (t.win && !player.winTime) return; // until templeWin, after the zoom: no best time may exist yet
@@ -211,7 +195,7 @@ function templeTextDraw(s) {
 				s * 11.3,
 				s * 0.3
 			);
-		} else if (t.know) templeKnowledgeDraw(t, s);
+		} else if (t.know) templeKnowledgeDraw(s);
 		else {
 			hudDrawText("Level " + (player.statLevels[t.stat] + 1), screenWidth / 2, s * 4, s / 2);
 			hudDrawText("Donate " + templeGetPrice(t) + " gold to level up.", screenWidth / 2, s * 5, s / 2);

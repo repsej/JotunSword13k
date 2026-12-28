@@ -28,10 +28,8 @@ class Creature {
 	 * In sprite sizes. reach moves this point forward, e.g. to the sword.
 	 */
 	getDistance(o, reach = 0) {
-		const [x1, y1] = islandWorldToScreen(this.x, this.y);
-		const [x2, y2] = islandWorldToScreen(o.x, o.y);
-		const s = getSpriteSize();
-		return Math.hypot(x2 - x1 - this.dir * reach * s, y2 - y1) / s;
+		const [x, y] = islandWorldToScreen(this.x, this.y);
+		return screenGetDistance([x + this.dir * reach * getSpriteSize(), y], islandWorldToScreen(o.x, o.y));
 	}
 
 	touches(o, r = 1) {
@@ -103,6 +101,15 @@ class Creature {
 
 		engineCtx.restore();
 	}
+}
+
+/**
+ * In sprite sizes, between two screen positions
+ * @param {number[]} a
+ * @param {number[]} b
+ */
+function screenGetDistance([x1, y1], [x2, y2]) {
+	return Math.hypot(x2 - x1, y2 - y1) / getSpriteSize();
 }
 
 /** Grows from size at value first towards max, as a ball's radius grows with its volume. Below first it stays size. */

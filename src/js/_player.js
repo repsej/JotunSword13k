@@ -88,6 +88,22 @@ function playerGetFeet() {
 	return [x, y + getSpriteSize() / 2];
 }
 
+/**
+ * What the player can enter or press when its feet are at this screen position
+ * @returns {any} a lair, or a button from templeGetButtons
+ */
+function playerFindSpot(feet) {
+	return player.place == PLACE_ZONE
+		? lairs.find((l) => l.found && lairCanEnter(l) && screenGetDistance(lairGetScreenPosition(l), feet) < LAIR_NEAR)
+		: player.place >= PLACE_TEMPLE &&
+				templeGetButtons(player.lair).find(
+					([_tile, side, usable]) => usable && screenGetDistance(templeGetButtonSpot(side), feet) < LAIR_NEAR
+				);
+}
+
+/** @type {any} the one in reach now */
+let playerSpot;
+
 class Player extends Creature {
 	constructor() {
 		const [x, y] = islandZoneCentre(0);
@@ -172,13 +188,13 @@ class Player extends Creature {
 				this.camZone = islandZoneAt(this.x, this.y);
 				islandZoomToZone(this.camZone);
 				camPlaySwoosh(soundEnter);
-			} else if (this.place >= PLACE_TEMPLE) {
-				templePress();
-			} else if (lairInReach) {
-				lairEnter(lairInReach);
+			} else if (playerSpot && this.place != PLACE_ZONE) {
+				playerSpot[BUTTON_COL_ACTION]();
+			} else if (playerSpot) {
+				lairEnter(playerSpot);
 				camPlaySwoosh(soundEnter);
-				this.x = lairInReach.x - (lairInReach.temple ? 0 : PLAYER_LAIR_START / LAIR_ZOOM);
-				this.y = lairInReach.y;
+				this.x = playerSpot.x - (playerSpot.temple ? 0 : PLAYER_LAIR_START / LAIR_ZOOM);
+				this.y = playerSpot.y;
 				this.dir = 1;
 				this.target = 0;
 			}
@@ -211,11 +227,10 @@ class Player extends Creature {
 		this.updateWalk(dx, dy);
 
 		// Waits for the camera, so the player sees it. The zoom tween ends exactly on GRID.
-		lairInReach = 0;
 		if (this.lair.win && !this.winTime && !camZooming) templeWin();
 		if (!this.place && cam.zoom == 1) islandZonesShow();
-		if (this.place >= PLACE_TEMPLE && camIsAtLair()) templeButtonsFind();
 		if (this.place == PLACE_ZONE && cam.zoom == GRID) lairsFind();
+		playerSpot = (cam.zoom == GRID || camIsAtLair()) && playerFindSpot(playerGetFeet());
 
 		this.updateHint();
 	}
@@ -239,39 +254,23 @@ class Player extends Creature {
 		// A tap on a temple's altar or arrows is for them, also where it reaches into the edge
 		const button =
 			this.place >= PLACE_TEMPLE &&
-			templeGetButtons(this.lair).some(([_tile, place]) => {
-				const [bx, by] = templeGetButtonSpot(this.lair, place);
-				return Math.hypot(cx - bx, cy - by) < ALTAR_SIZE * s;
-			});
+			templeGetButtons(this.lair).some(
+				([_tile, side]) => screenGetDistance(templeGetButtonSpot(side), [cx, cy]) < ALTAR_SIZE
+			);
 		const edge = !button && (cx < m || cy < m || cx > screenWidth - m || cy > screenHeight - m);
 		// Only a double click on the edge leaves. A drag keeps it, as a tap jitters a little.
 		const leave = this.place && edge && (click ? this.time - this.edgeTime < EDGE_DOUBLE_TAP : this.leave);
 		if (click && edge) this.edgeTime = this.time;
 		// A click acts on arrival: enters, or presses at the temple. A drag past half a tile cancels it, as a tap jitters.
 		const act = click
-			? leave || this.place == PLACE_LAIR
-				? 0
-				: click
-			: this.act && Math.hypot(cx - this.act[0], cy - this.act[1]) < s / 2
-				? this.act
-				: 0;
+			? !leave && this.place != PLACE_LAIR && click
+			: this.act && screenGetDistance(this.act, [cx, cy]) < 0.5 && this.act;
 		// The feet walk to the click, but not when leaving
 		const lift = leave ? 0 : TILE_SIZE / 2 + (engineTouch ? TOUCH_LIFT : 0);
 		const ty = cy - (lift * s) / TILE_SIZE;
 		const target = islandScreenToWorld(cx, ty);
-		// Where the feet will stand, as lairsFind and templeButtonsFind measure it
-		const near = (x, y) => Math.hypot(x - cx, y - ty - s / 2) < LAIR_NEAR * s;
 		// The world map enters the realm on any click
-		const acts =
-			leave ||
-			(act &&
-				(!this.place ||
-					(this.place >= PLACE_TEMPLE &&
-						templeGetButtons(this.lair).some(
-							([_tile, place, usable]) => usable && near(...templeGetButtonSpot(this.lair, place))
-						)) ||
-					(this.place == PLACE_ZONE &&
-						lairs.some((l) => l.found && lairCanEnter(l) && near(...lairGetScreenPosition(l))))));
+		const acts = leave || (act && (!this.place || playerFindSpot([cx, ty + s / 2])));
 
 		// The spot clicked, not the lifted target: near the top that's above the realm or the world
 		if (islandZoneRevealed(islandZoneAt(...islandScreenToWorld(cx, cy)))) {
@@ -333,20 +332,20 @@ class Player extends Creature {
 			case PLACE_TEMPLE:
 				hudSay(
 					this.lair.win
-						? templeButtonLit
+						? playerSpot
 							? templeRestartAsked
 								? "Offer again to restart"
 								: "Offer to restart"
 							: "Move to altar to restart"
 						: this.lair.know || this.gold < price
 							? leave
-							: templeButtonLit
+							: playerSpot
 								? "Donate to level up"
 								: "Move to altar to donate"
 				);
 				break;
 			case PLACE_HOME:
-				hudSay(templeButtonLit ? "Turn music " + (musicOn ? "off" : "on") : leave);
+				hudSay(playerSpot ? "Turn music " + (musicOn ? "off" : "on") : leave);
 		}
 	}
 
