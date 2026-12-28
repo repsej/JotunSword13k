@@ -84,7 +84,7 @@ function musicInit(level) {
 			root = floor((i / bar - MUSIC_INTRO) / 4) == 2 ? bRoot : 0,
 			volume = musicFighting ? MUSIC_FIGHT_VOLUME : MUSIC_VOLUME;
 		// Rests are undefined or NaN
-		if (d >= -3) playLead(key + musicGetSemitone(d + 7), 0.1, volume, when);
+		if (!isNaN(d)) playLead(key + musicGetSemitone(d + 7), 0.1, volume, when);
 		if (!pos) {
 			playDrone(key + musicGetSemitone(root), -0.1, volume, when);
 			playDrone(key + musicGetSemitone(root + 4), -0.1, volume, when);
