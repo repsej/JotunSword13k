@@ -139,11 +139,10 @@ function getLightAt(field, i, stride) {
 
 /** Below 0 is open sea. area: the pixel texture evened out, for the terrain of the area around */
 function getTerrainHeight(x, y, area) {
-	const fx = x / widthInPixels,
-		fy = y / heightInPixels - ISLAND_DOWN / GRID;
-	let h = getLandscapeValue(fx * ISLAND_FEATURES, fy * ISLAND_FEATURES) * 5;
+	const fy = y - ISLAND_DOWN / GRID;
+	let h = getLandscapeValue(x * ISLAND_FEATURES, fy * ISLAND_FEATURES) * 5;
 
-	let nx = fx - 0.5;
+	let nx = x - 0.5;
 	let ny = fy - 0.5;
 
 	// Superellipse
@@ -160,7 +159,7 @@ function getTerrainHeight(x, y, area) {
 	}
 
 	// About 5 per island pixel on a 1440 x 900 screen. The area gets its average.
-	if (h > 0.07) h += (area ? 0.5 : getSmoothNoise(fx * 720, fy * 450)) * 0.2;
+	if (h > 0.07) h += (area ? 0.5 : getSmoothNoise(x * 720, fy * 450)) * 0.2;
 
 	return h;
 }
@@ -180,9 +179,11 @@ function getLightMapKey() {
 function buildLightMap() {
 	const w = Math.ceil(widthInPixels * SHADE_MAP_RES) + 2 * LIGHT_MAP_MARGIN,
 		h = Math.ceil(heightInPixels * SHADE_MAP_RES) + 2 * LIGHT_MAP_MARGIN,
-		toWorld = (sample) => (sample - LIGHT_MAP_MARGIN) / SHADE_MAP_RES;
+		toWorld = (sample, size) => (sample - LIGHT_MAP_MARGIN) / SHADE_MAP_RES / size;
 
-	heightMap = new Float32Array(w * h).map((_, i) => getTerrainHeight(toWorld(i % w), toWorld(floor(i / w))));
+	heightMap = new Float32Array(w * h).map((_, i) =>
+		getTerrainHeight(toWorld(i % w, widthInPixels), toWorld(floor(i / w), heightInPixels))
+	);
 
 	const heights = heightMap.map((height) => max(height, WATER_LEVEL)),
 		fine = blurHeights(heights, w, SHADE_BLUR_FINE * SHADE_MAP_RES),
@@ -195,8 +196,8 @@ function buildLightMap() {
 function sampleMap(map, x, y) {
 	return blend(
 		(x, y) => map[y * lightMapW + x],
-		x * SHADE_MAP_RES + LIGHT_MAP_MARGIN,
-		y * SHADE_MAP_RES + LIGHT_MAP_MARGIN,
+		x * widthInPixels * SHADE_MAP_RES + LIGHT_MAP_MARGIN,
+		y * heightInPixels * SHADE_MAP_RES + LIGHT_MAP_MARGIN,
 		easeLinear
 	);
 }
@@ -235,22 +236,7 @@ function islandUpdateSize() {
 
 // Called from the title screen too, so the first game frame isn't slow
 function islandPrepare() {
-	// World coordinates follow the screen size, so things stay put on the island
-	const oldW = widthInPixels,
-		oldH = heightInPixels;
 	islandUpdateSize();
-	const sx = widthInPixels / oldW,
-		sy = heightInPixels / oldH;
-	if (oldW && (sx != 1 || sy != 1)) {
-		cam.x *= sx;
-		cam.y *= sy;
-		for (const o of engineObjects) {
-			o.x *= sx;
-			o.y *= sy;
-			o.target = 0;
-		}
-	}
-
 	let key = getLightMapKey();
 	if (key !== lightMapKey) {
 		buildLightMap();
@@ -263,13 +249,14 @@ function islandDraw() {
 
 	const lineLight = 1 - ZONE_LINE_DARK * clamp((GRID - cam.zoom) / (GRID - 1));
 	// Clamped into the world: the screen's last part pixel can have its centre just outside it
-	const zoneAt = (x, y) => islandZoneAt(clamp(x, 0, widthInPixels - 0.01), clamp(y, 0, heightInPixels - 0.01));
+	const zoneAt = (x, y) => islandZoneAt(clamp(x, 0, 0.9999), clamp(y, 0, 0.9999));
 
 	// Each pixel mixed by hand as the layers would blend: terrain colour, hillshading, fog
 	drawPixels((px, py) => {
 		// Each pixel's centre, so one on a realm border goes to the realm covering most of it, the same on every side
-		let x = (px + 0.5 - widthInPixels / 2) / cam.zoom + cam.x + widthInPixels / 2;
-		let y = (py + 0.5 - heightInPixels / 2) / cam.zoom + cam.y + heightInPixels / 2;
+		const [x, y] = islandScreenToWorld((px + 0.5) * pixelSize, (py + 0.5) * pixelSize),
+			ix = x * widthInPixels,
+			iy = y * heightInPixels;
 
 		let zone = zoneAt(x, y);
 		let fade = zones[zone].fade;
@@ -283,7 +270,7 @@ function islandDraw() {
 
 			let [col, diff] = convertToColour(h);
 
-			let alpha = 0.65 + 0.2 * getSmoothNoise(x * 2000, y * 2000);
+			let alpha = 0.65 + 0.2 * getSmoothNoise(ix * 2000, iy * 2000);
 
 			// Fade terrains into each other. Mountains, snow and water fade the other way.
 			if (h > MOUNTAIN_LEVEL) diff = 0.2 - diff;
@@ -303,12 +290,13 @@ function islandDraw() {
 		}
 
 		if (fade < 1) {
-			const fog = getFogColour(x, y);
+			const fog = getFogColour(ix, iy);
 			rgb = rgb.map((c, k) => c * fade + fog[k] * (1 - fade));
 		}
 
 		// One screen pixel on, so the line stays as thin while zooming
-		if (zoneAt(x + 1 / cam.zoom, y - 1 / cam.zoom) != zone) rgb = rgb.map((c) => c * lineLight);
+		if (zoneAt(x + 1 / widthInPixels / cam.zoom, y - 1 / heightInPixels / cam.zoom) != zone)
+			rgb = rgb.map((c) => c * lineLight);
 
 		return rgb;
 	});

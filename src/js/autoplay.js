@@ -286,7 +286,7 @@ function autoplayUpdate() {
 	} else if (player.place == PLACE_ZONE) {
 		if (goal.zone != player.camZone) return autoplayLeave();
 		if (lairInReach == goal) return autoplayTapPlayer();
-		autoplayWalkWorld(goal.x * widthInPixels, goal.y * heightInPixels);
+		autoplayWalkWorld(goal.x, goal.y);
 	} else if (player.place == PLACE_LAIR) {
 		const monsters = engineObjects.filter((o) => o instanceof Monster && o.hp),
 			// Only those on screen, which is the lair: one dropped past its edge can't be seen or reached

@@ -60,7 +60,6 @@ let lairNearby = 0;
 let lairEnteredLast;
 
 function lairsCreate() {
-	islandPrepare(); // lairGetTerrain needs the island size
 	for (let zone = 0; zone < GRID * GRID; zone++) {
 		const rng = randomGenerator(seed + zone * 9999);
 		// One per quarter, away from the edges so the zoomed in view stays inside the realm
@@ -188,7 +187,7 @@ function lairPickMonsters(l, rng, level = l.level) {
 /** Index in terrainThresholds, -1 = snow */
 function lairGetTerrain(l, dx = 0, dy = 0) {
 	// Not the height map: that one is built at the screen's resolution, and lairs must be the same on every screen
-	const h = getTerrainHeight((l.x + dx) * widthInPixels, (l.y + dy) * heightInPixels, 1);
+	const h = getTerrainHeight(l.x + dx, l.y + dy, 1);
 	return terrainThresholds.findIndex((t) => h <= t);
 }
 
@@ -225,7 +224,7 @@ function playerGetFeetDistance(x, y) {
 }
 
 function lairGetScreenPosition(l) {
-	return islandWorldToScreen(l.x * widthInPixels, l.y * heightInPixels);
+	return islandWorldToScreen(l.x, l.y);
 }
 
 /** In this realm and open. Only in this realm: at its edge the feet reach past it, to a lair that's off the screen. */
@@ -253,14 +252,14 @@ function lairsFind() {
 }
 
 function lairIsPointOutside(l, x, y) {
-	return max(Math.abs(x / widthInPixels - l.x), Math.abs(y / heightInPixels - l.y)) > 0.5 / LAIR_ZOOM;
+	return max(Math.abs(x - l.x), Math.abs(y - l.y)) > 0.5 / LAIR_ZOOM;
 }
 
 /** left: screen widths from the centre, by default the whole room */
 function lairPickSpot(l, left = -LAIR_ROOM / 2) {
 	return [
-		(l.x + (left + random() * (LAIR_ROOM / 2 - left)) / LAIR_ZOOM) * widthInPixels,
-		(l.y + (random() - 0.5) * (LAIR_ROOM / LAIR_ZOOM)) * heightInPixels,
+		l.x + (left + random() * (LAIR_ROOM / 2 - left)) / LAIR_ZOOM,
+		l.y + (random() - 0.5) * (LAIR_ROOM / LAIR_ZOOM),
 	];
 }
 
@@ -290,7 +289,7 @@ function lairEnter(l) {
 	player.place = l.home ? PLACE_HOME : l.temple ? PLACE_TEMPLE : PLACE_LAIR;
 	player.hp = player.maxHp = playerGetStat(STAT_HEALTH);
 	templeResetButtons();
-	islandSetCam(l.x * widthInPixels, l.y * heightInPixels, LAIR_ZOOM);
+	islandSetCam(l.x, l.y, LAIR_ZOOM);
 	if (!l.temple) {
 		musicFighting = 1;
 		lairRenewMonsters(l);

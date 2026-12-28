@@ -47,18 +47,12 @@ function burst(o, pal, n = 8, reach = 1, fall = reach) {
 /** x and y are its spot on the ground, up its height in sprite sizes */
 class Particle extends Creature {
 	constructor(o, i, colour, reach, fall) {
-		const world = getSpriteSize() / pixelSize / cam.zoom, // world pixels per sprite size
-			size = o.size / TILE_SIZE,
+		const size = o.size / TILE_SIZE,
 			a = random() * 7,
-			r = reach * (0.3 + random() * 0.7) * world;
+			r = reach * (0.3 + random() * 0.7);
 		// Flipped as Creature.draw flips it. The ground isn't o.getFeetOffset(), as a missile's are far down.
-		super(
-			o.x + (7 - floor(i / TILE_SIZE)) * o.dir * size * world,
-			o.y + (o.size / 2) * world,
-			0,
-			0,
-			size * BURST_SHADOW
-		);
+		super(o.x, o.y, 0, 0, size * BURST_SHADOW);
+		this.move((7 - floor(i / TILE_SIZE)) * o.dir * size, o.size / 2);
 		this.colour = colour;
 		this.up = (TILE_SIZE - 0.5 - (i % TILE_SIZE)) * size;
 		this.vx = Math.cos(a) * r * 2;
@@ -71,8 +65,7 @@ class Particle extends Creature {
 		this.life -= dt;
 		if (this.life < 0) engineRemove(this);
 		if (this.up > 0) {
-			this.x += this.vx * dt;
-			this.y += this.vy * dt;
+			this.move(this.vx * dt, this.vy * dt);
 			this.vz -= BURST_GRAVITY * dt;
 			this.up = max(0, this.up + this.vz * dt);
 		}
@@ -103,13 +96,11 @@ function burstDeath(m) {
 }
 
 class Sparkle extends Effect {
-	/** Over a world rectangle */
+	/** Over a rectangle on the screen */
 	constructor(x, y, w, h, life, density = SPARKLE_DENSITY) {
-		super({ x, y }, life);
-		const z = (pixelSize * cam.zoom) / 100; // hundreds of screen pixels per world pixel
-		this.parts = [...Array(Math.ceil(density * w * h * z * z))].map(() => [
-			x + random() * w,
-			y + random() * h,
+		super({}, life);
+		this.parts = [...Array(Math.ceil((density * w * h) / 1e4))].map(() => [
+			...islandScreenToWorld(x + random() * w, y + random() * h),
 			random() * (life - SPARKLE_LIFE),
 		]);
 	}
@@ -129,9 +120,10 @@ class Sparkle extends Effect {
 }
 
 function sparkleLair(l) {
-	const s = (SPARKLE_LAIR * getSpriteSize()) / pixelSize / cam.zoom;
+	const s = SPARKLE_LAIR * getSpriteSize(),
+		[x, y] = lairGetScreenPosition(l);
 	// Up from the lair, around its sign
-	engineAdd(new Sparkle(l.x * widthInPixels - s / 2, l.y * heightInPixels - s, s, s, ZONE_FADE_MS / 1000));
+	engineAdd(new Sparkle(x - s / 2, y - s, s, s, ZONE_FADE_MS / 1000));
 }
 
 class FloatText extends Effect {

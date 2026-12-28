@@ -122,8 +122,7 @@ function templeWin() {
 	templeLog[GRID * GRID] = [player.winTime, playerGetTotalGold(), ...player.statLevels];
 	if (DEBUG) debugStatsLog();
 	WIN_NOTES.forEach((n, i) => soundAppear(n, 0, 1, audioContext.currentTime + i * WIN_NOTE_TIME));
-	const [x, y] = islandScreenToWorld(0, 0);
-	engineAdd(new Sparkle(x, y, widthInPixels / cam.zoom, heightInPixels / cam.zoom, WIN_SPARKLE, WIN_SPARKLE_DENSITY));
+	engineAdd(new Sparkle(0, 0, screenWidth, screenHeight, WIN_SPARKLE, WIN_SPARKLE_DENSITY));
 }
 
 function templeDonate(t) {

@@ -21,14 +21,14 @@ let zones = REVEAL_ORDER.map((_, zone) => {
 
 /** -1 outside the world */
 function islandZoneAt(x, y) {
-	let cx = floor((x / widthInPixels) * GRID);
-	let cy = floor((y / heightInPixels) * GRID);
+	let cx = floor(x * GRID);
+	let cy = floor(y * GRID);
 	if (cx < 0 || cy < 0 || cx >= GRID || cy >= GRID) return -1;
 	return cy * GRID + cx;
 }
 
 function islandZoneCentre(i) {
-	return [((i % GRID) + 0.5) * (widthInPixels / GRID), (floor(i / GRID) + 0.5) * (heightInPixels / GRID)];
+	return [((i % GRID) + 0.5) / GRID, (floor(i / GRID) + 0.5) / GRID];
 }
 
 function islandZoneRevealed(i) {
@@ -40,8 +40,8 @@ function islandZonesShow() {
 		if (z.revealed && !z.fade) {
 			tween(z, "fade", 0, 1, ZONE_FADE_MS, easeInOut);
 			soundAppear();
-			const w = widthInPixels / GRID,
-				h = heightInPixels / GRID;
+			const w = screenWidth / GRID,
+				h = screenHeight / GRID;
 			engineAdd(new Sparkle((i % GRID) * w, floor(i / GRID) * h, w, h, ZONE_FADE_MS / 1000));
 		}
 	});
@@ -61,6 +61,6 @@ function islandZoomToZone(i) {
 }
 
 function islandZoomOut() {
-	islandSetCam(widthInPixels / 2, heightInPixels / 2, 1);
+	islandSetCam(0.5, 0.5, 1);
 	musicInit(0);
 }

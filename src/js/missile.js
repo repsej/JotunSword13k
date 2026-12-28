@@ -57,8 +57,7 @@ class Missile extends Creature {
 		this.wait -= dt;
 		if (this.wait > 0) return;
 		const step = creatureGetStep(this.speed, dt);
-		this.x += this.vx * step;
-		this.y += this.vy * step;
+		this.move(this.vx * step, this.vy * step);
 		const hit = monsterTryHitPlayer(this);
 		if (hit) {
 			soundExplode();

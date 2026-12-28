@@ -91,7 +91,7 @@ function playerGetFeet() {
 class Player extends Creature {
 	constructor() {
 		const [x, y] = islandZoneCentre(START_ZONE);
-		super(x, y + ((PLAYER_START_DOWN + ISLAND_DOWN) * heightInPixels) / GRID, SPRITE_PLAYER, PAL_PLAYER, 1, 1);
+		super(x, y + (PLAYER_START_DOWN + ISLAND_DOWN) / GRID, SPRITE_PLAYER, PAL_PLAYER, 1, 1);
 		this.place = PLACE_OVERWORLD;
 		this.camZone = -1;
 		/** @type {Lair} 0 outside. Typed without the 0, so its properties can be read. */
@@ -145,8 +145,8 @@ class Player extends Creature {
 		if (DEBUG) debugCheckKeys();
 		if (engineKeyWasPressed(KEY_M)) musicToggle();
 		const keys = engineKeys;
-		let dx = step * ((keys[KEY_RIGHT] | 0) - (keys[KEY_LEFT] | 0)),
-			dy = step * ((keys[KEY_DOWN] | 0) - (keys[KEY_UP] | 0));
+		let dx = ((step * getSpriteSize()) / screenWidth / cam.zoom) * ((keys[KEY_RIGHT] | 0) - (keys[KEY_LEFT] | 0)),
+			dy = ((step * getSpriteSize()) / screenHeight / cam.zoom) * ((keys[KEY_DOWN] | 0) - (keys[KEY_UP] | 0));
 		if (dx && dy) {
 			dx *= PLAYER_DIAGONAL;
 			dy *= PLAYER_DIAGONAL;
@@ -177,8 +177,8 @@ class Player extends Creature {
 			} else if (lairInReach) {
 				lairEnter(lairInReach);
 				camPlaySwoosh(soundEnter);
-				this.x = (lairInReach.x - (lairInReach.temple ? 0 : PLAYER_LAIR_START / LAIR_ZOOM)) * widthInPixels;
-				this.y = lairInReach.y * heightInPixels;
+				this.x = lairInReach.x - (lairInReach.temple ? 0 : PLAYER_LAIR_START / LAIR_ZOOM);
+				this.y = lairInReach.y;
 				this.dir = 1;
 				this.target = 0;
 			}

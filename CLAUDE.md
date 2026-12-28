@@ -68,7 +68,7 @@ The zip build renames our properties, and a mistake breaks only the packed game,
   - The order matters for `class`, `const` and `let`, so base pieces have a `_` prefix to come first. Parts split from a file are named after it (`island_camera.js`), so they come right after it.
   - Code that runs at load time must only use things defined earlier. The game starts in `onload`, in `game.js`.
 - **Two screen sizes:** `screenUnit` for sprite sizes, hit distances and speeds, so every screen has the same room across. `screenShortSide` for the layout (HUD, temples, screen edges), so it fits vertically.
-- World coordinates are island coordinates: convert with `islandWorldToScreen`. `update(dt)` takes seconds, `tweenUpdate` ms.
+- World coordinates are fractions of the island, 0 to 1, so they fit every screen size: convert with `islandWorldToScreen`. `update(dt)` takes seconds, `tweenUpdate` ms.
 - **Tables** (`MONSTERS`, `STATS`) have named columns (`MONSTER_COL_*`, `STAT_COL_*`). A monster's `kind` is its index in `MONSTERS`: pass the kind around, and look up the row where it's needed.
 - Temples are entries in the `lairs` list, with `temple: 1`.
 - **Graphics:** 2-bit (4-colour) 15×15 tiles, recoloured at runtime with palettes. Generate graphics in code rather than adding images. Edit `src/gfx/rpg-tileset.xcf`, never the PNG, and keep it indexed (tile 0 is the swatch). A tile's number in code is its place in `USED` in [tools/tiles.cjs](tools/tiles.cjs), not in the xcf, and only the tiles in `USED` ship.

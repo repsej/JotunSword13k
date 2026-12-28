@@ -4,26 +4,19 @@ const CAM_ZOOM_TIME = 1000; // ms at Movement level 1, shorter with more: it's t
 const CAM_ZOOM_MIN = 200;
 
 let cam = {
-	x: 0,
-	y: 0,
+	x: 0.5,
+	y: 0.5,
 	zoom: 1,
 };
 
-// World coordinates are island pixels: at zoom 1 with the camera at 0,0, world (x, y) is at canvas pixel
-// (x * pixelSize, y * pixelSize).
+// World coordinates are fractions of the island, 0 to 1. The camera's are the middle of the screen.
 
 function islandWorldToScreen(x, y) {
-	return [
-		((x - cam.x - widthInPixels / 2) * cam.zoom + widthInPixels / 2) * pixelSize,
-		((y - cam.y - heightInPixels / 2) * cam.zoom + heightInPixels / 2) * pixelSize,
-	];
+	return [((x - cam.x) * cam.zoom + 0.5) * screenWidth, ((y - cam.y) * cam.zoom + 0.5) * screenHeight];
 }
 
-function islandScreenToWorld(sx, sy) {
-	return [
-		(sx / pixelSize - widthInPixels / 2) / cam.zoom + cam.x + widthInPixels / 2,
-		(sy / pixelSize - heightInPixels / 2) / cam.zoom + cam.y + heightInPixels / 2,
-	];
+function islandScreenToWorld(x, y) {
+	return [(x / screenWidth - 0.5) / cam.zoom + cam.x, (y / screenHeight - 0.5) / cam.zoom + cam.y];
 }
 
 function camIsZooming() {
@@ -49,8 +42,8 @@ function islandSetCam(x, y, zoom) {
 	const ez = r == 1 ? easeLinear : (p) => (r ** p - 1) / (r - 1);
 	const ep = r == 1 ? easeLinear : (p) => (1 - r ** -p) / (1 - 1 / r);
 	tween(cam, "zoom", cam.zoom, zoom, ms, ez);
-	tween(cam, "x", cam.x, x - widthInPixels / 2, ms, ep);
-	tween(cam, "y", cam.y, y - heightInPixels / 2, ms, ep);
+	tween(cam, "x", cam.x, x, ms, ep);
+	tween(cam, "y", cam.y, y, ms, ep);
 }
 
 /** Canvas pixels per tile. Stops growing at the realm view. */

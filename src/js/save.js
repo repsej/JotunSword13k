@@ -18,8 +18,8 @@ function saveLoad(p) {
 		z.forEach((v, i) => Object.assign(zones[i], { revealed: v & 1, cleared: v >> 1, fade: v & 1, open: v >> 1 }));
 		l.forEach((v, i) => Object.assign(lairs[i], { found: v & 1, cleared: v >> 1 }));
 		// Fractions of the world, so it survives a different screen size
-		p.x = x * widthInPixels;
-		p.y = y * heightInPixels;
+		p.x = x;
+		p.y = y;
 		// A broken save puts the player in a hidden realm. Returns before the save handler is set, so the reload doesn't
 		// save it again.
 		if (!islandZoneRevealed(islandZoneAt(p.x, p.y))) {
@@ -39,8 +39,8 @@ function saveLoad(p) {
 			zones.map((v) => v.revealed + 2 * v.cleared),
 			lairs.map((v) => v.found + 2 * v.cleared),
 			p.place,
-			p.x / widthInPixels,
-			p.y / heightInPixels,
+			p.x,
+			p.y,
 			p.camZone,
 			lairs.indexOf(p.lair),
 			p.gold,

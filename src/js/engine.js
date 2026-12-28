@@ -125,7 +125,7 @@ function engineLoop(time) {
 
 	engineBgFunction?.();
 	// All shadows first, then the creatures by their feet, the lowest in front. Effects stay on top.
-	const depth = (o) => (o.getFeetOffset ? o.y + (o.getFeetOffset() * getSpriteSize()) / pixelSize / cam.zoom : 1e9);
+	const depth = (o) => (o.getFeetOffset ? islandWorldToScreen(o.x, o.y)[1] + o.getFeetOffset() * getSpriteSize() : 1e9);
 	const shown = engineObjects.filter((o) => !o.isHidden?.());
 	for (const obj of shown) obj.castShadow?.();
 	for (const obj of shown.sort((a, b) => depth(a) - depth(b))) obj.draw?.();

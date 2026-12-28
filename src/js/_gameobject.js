@@ -39,14 +39,21 @@ class Creature {
 	}
 
 	/**
+	 * step: sprite sizes
 	 * @returns {[number, number, boolean]} dx, dy, arrived
 	 */
 	stepToTarget(step) {
-		const tx = this.target[0] - this.x;
-		const ty = this.target[1] - this.y;
-		const f = min(1, step / Math.hypot(tx, ty));
+		const [x, y] = /** @type {number[]} */ (this.target),
+			f = min(1, step / this.getDistance({ x, y }));
 		if (f == 1) this.target = 0;
-		return [tx * f, ty * f, f == 1];
+		return [(x - this.x) * f, (y - this.y) * f, f == 1];
+	}
+
+	/** Sprite sizes */
+	move(dx, dy) {
+		const s = getSpriteSize() / cam.zoom;
+		this.x += (dx * s) / screenWidth;
+		this.y += (dy * s) / screenHeight;
 	}
 
 	update(dt) {
@@ -103,9 +110,9 @@ function creatureGrow(size, max, first, value) {
 	return max - (max - size) * min(1, Math.cbrt(first / value));
 }
 
-/** World pixels this frame. speed: screenUnits per second, at every zoom. */
+/** Sprite sizes this frame. speed: screenUnits per second, at every zoom. */
 function creatureGetStep(speed, dt) {
-	return (speed * screenUnit * dt) / pixelSize / cam.zoom;
+	return (speed * screenUnit * dt) / getSpriteSize();
 }
 
 class Effect {
