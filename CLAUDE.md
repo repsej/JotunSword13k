@@ -44,6 +44,7 @@ From "This project" on, it's about this game only.
 ### Size rules
 
 - **Measure early, golf last.** Know the zip size from the start, as it decides which features fit. Make room by cutting or simplifying features and improving the build. Changes that make the code uglier wait for a golf pass at the end, when the developer asks for it.
+- **Try a redesign and clean-up before golfing.** Simpler designs can save far more than golf, and golfed code is harder to redesign.
 - **No libraries or npm runtime deps.** Write everything by hand in plain browser JS (Canvas 2D). Only borrow small pieces (e.g. from LittleJS) and trim them down.
 - **No size tricks in the source.** Uglify (`--mangle --toplevel`) and roadroller rename and pack the code, so keep **readable names** in `src/`. Clean ways to save bytes:
   - Repetitive, similar-looking code. Roadroller and zip compress repeated patterns well, so reuse the same idioms everywhere.
