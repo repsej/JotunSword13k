@@ -37,8 +37,7 @@ let engineObjects = [];
 let engineLast = 0;
 /** Set by the title and the game @type {(() => void) | undefined} */
 let engineBgFunction;
-// An object, as tween() needs one
-const engineFade = { fade: 0 };
+let engineFade = 0; // 1 is black
 
 function engineRemove(obj) {
 	engineObjects = engineObjects.filter((o) => o != obj);
@@ -131,7 +130,7 @@ function engineLoop(time) {
 	for (const obj of shown.sort((a, b) => depth(a) - depth(b))) obj.draw?.();
 	hudDraw();
 
-	const dark = max(engineFade.fade, turn ? TURN_DARK : 0);
+	const dark = max(engineFade, turn ? TURN_DARK : 0);
 	if (dark) {
 		engineCtx.globalAlpha = dark;
 		engineCtx.fillStyle = "#000";
@@ -158,8 +157,12 @@ function engineLoop(time) {
 
 // Eased, so it slows into and out of black instead of bouncing off it
 function fadeScreen(onBlack, ms = 500) {
-	tween(engineFade, "fade", 0, 1, ms, easeInOut, () => {
+	tween(ms, (t) => {
+		engineFade = easeInOut(t);
+		if (t < 1) return;
 		onBlack();
-		tween(engineFade, "fade", 1, 0, ms * 2, easeInOut);
+		tween(ms * 2, (t) => {
+			engineFade = easeInOut(1 - t);
+		});
 	});
 }

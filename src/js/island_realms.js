@@ -38,7 +38,9 @@ function islandZoneRevealed(i) {
 function islandZonesShow() {
 	zones.forEach((z, i) => {
 		if (z.revealed && !z.fade) {
-			tween(z, "fade", 0, 1, ZONE_FADE_MS, easeInOut);
+			tween(ZONE_FADE_MS, (t) => {
+				z.fade = easeInOut(t);
+			});
 			soundAppear();
 			const w = screenWidth / GRID,
 				h = screenHeight / GRID;

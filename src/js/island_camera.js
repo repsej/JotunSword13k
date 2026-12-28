@@ -19,9 +19,7 @@ function islandScreenToWorld(x, y) {
 	return [(x / screenWidth - 0.5) / cam.zoom + cam.x, (y / screenHeight - 0.5) / cam.zoom + cam.y];
 }
 
-function camIsZooming() {
-	return tweens.some((t) => t.obj == cam);
-}
+let camZooming = false;
 
 function camGetZoomTime() {
 	return max(CAM_ZOOM_MIN, (CAM_ZOOM_TIME * STATS[STAT_MOVEMENT][STAT_COL_START]) / playerGetStat(STAT_MOVEMENT));
@@ -41,9 +39,14 @@ function islandSetCam(x, y, zoom) {
 	// Constant zoom rate, and the pan keeps one screen point fixed, so it reads as a single smooth zoom
 	const ez = r == 1 ? easeLinear : (p) => (r ** p - 1) / (r - 1);
 	const ep = r == 1 ? easeLinear : (p) => (1 - r ** -p) / (1 - 1 / r);
-	tween(cam, "zoom", cam.zoom, zoom, ms, ez);
-	tween(cam, "x", cam.x, x, ms, ep);
-	tween(cam, "y", cam.y, y, ms, ep);
+	const from = { ...cam };
+	camZooming = true;
+	tween(ms, (t) => {
+		cam.zoom = from.zoom + (zoom - from.zoom) * ez(t);
+		cam.x = from.x + (x - from.x) * ep(t);
+		cam.y = from.y + (y - from.y) * ep(t);
+		camZooming = t < 1;
+	});
 }
 
 /** Canvas pixels per tile. Stops growing at the realm view. */

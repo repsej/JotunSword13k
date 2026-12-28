@@ -5,14 +5,11 @@
 // Our own properties that a DOM API has too. Uglify --mangle-props leaves every DOM name alone, so inline.cjs renames
 // these first. Never a name that we also use on a browser object, like width or pan (a StereoPannerNode option).
 const OWN =
-	"target size time update level dir wait touches speed pause grow move open name attack mark flipY version voice pitch key from done kind text ms".split(
+	"target size time update level dir wait touches speed pause grow move open name attack mark flipY version voice pitch kind text ms zoom fade".split(
 		" "
 	);
 
-// Keys in tween(), so strings too, and the one letter they become. Reserved in the Makefile's uglify call, with x and y.
-const TWEENED = new Map([["zoom", "Z"], ["fade", "F"], ["boom", "B"]]);
-
-module.exports = { OWN, TWEENED };
+module.exports = { OWN };
 if (require.main !== module) return;
 
 const fs = require("fs");
@@ -23,20 +20,6 @@ const errors = [],
 const code = fs.readFileSync(process.argv[2], "utf8");
 /** f for both f and o.f, else "" */
 const nameOf = (node) => (node instanceof U.AST_Dot ? node.property : (node instanceof U.AST_SymbolRef && node.name) || "");
-const isString = (node) => node instanceof U.AST_String;
-const reserved = `reserved=[x,y,${[...TWEENED.values()]}]`;
-if (!fs.readFileSync("Makefile", "utf8").includes(reserved))
-	errors.push(`The Makefile's uglify call must have "${reserved}", the letters in TWEENED`);
-
-U.parse(code).walk(
-	new U.TreeWalker((node) => {
-		if (!(node instanceof U.AST_Call && nameOf(node.expression) == "tween")) return;
-		const key = node.args[1].value;
-		if (!isString(node.args[1])) errors.push(`tween() key ${node.args[1].print_to_string()}: write it as a plain string`);
-		else if (key.length > 1 && !TWEENED.has(key)) errors.push(`tween() key "${key}": add it to TWEENED, and its letter to the Makefile`);
-	})
-);
-
 // The rest only for the code that ships, without debug and autoplay
 const shipped = U.minify(code, {
 	mangle: false,
@@ -92,13 +75,13 @@ const walker = new U.TreeWalker((node) => {
 ast.walk(walker);
 
 const domNames = new Set(require("uglify-js/tools/domprops.json"));
-for (const name of [...OWN, ...TWEENED.keys()]) {
-	if (browsers.has(name)) errors.push(`"${name}" is used on a browser object: take it out of OWN or TWEENED, or rename ours`);
-	else if (!ours.has(name)) warnings.push(`"${name}" isn't a property of ours any more: take it out of OWN or TWEENED`);
+for (const name of OWN) {
+	if (browsers.has(name)) errors.push(`"${name}" is used on a browser object: take it out of OWN, or rename ours`);
+	else if (!ours.has(name)) warnings.push(`"${name}" isn't a property of ours any more: take it out of OWN`);
 }
 for (const name of ours)
 	// Number keys, like tile numbers, are never renamed
-	if (name.length > 1 && !/^\d+$/.test(name) && name != "constructor" && domNames.has(name) && !OWN.includes(name) && !TWEENED.has(name))
+	if (name.length > 1 && !/^\d+$/.test(name) && name != "constructor" && domNames.has(name) && !OWN.includes(name))
 		warnings.push(
 			`"${name}" is a DOM name too, so it isn't shortened: ` +
 				(browsers.has(name) ? "call ours something else, as we use the browser's too" : "add it to OWN, or call it something else")

@@ -47,9 +47,9 @@ Use the syntax tree, not a regex. The first regex version broke when a constant'
 
 `--mangle --toplevel` renames variables and functions, but not properties: `this.attackTime`, `cam.zoom` and `player.maxHp` stay as they are. Adding `--mangle-props` to uglify renames those as well, about 70 names in this game. It keeps names in its list of DOM properties, so `fillStyle` and `onpointerdown` still work.
 
-The catch is a property reached through a string. Uglify renames `cam.zoom` but can't see the `"zoom"` in `tween(cam, "zoom", …)`, so those names must be reserved. Here [tools/inline.cjs](../tools/inline.cjs) first renames both the property and the string to one letter, and those are reserved: `--mangle-props "reserved=[x,y,Z,F,B]"`. Check for anything else that turns names into strings, like `Object.keys`, `for…in`, `JSON.stringify` of an object or `o[name]`. Here the save is a plain array, so only the `tween()` keys needed reserving. A missed name only breaks the packed build, so play the real zip once after adding it.
+The catch is a property reached through a string, as uglify can't see those: `o["name"]`, `Object.keys`, `for…in`, `JSON.stringify` of an object or `o[name]`. Here the save is a plain array and `tween()` takes a callback instead of a property name, so nothing needs reserving but `x` and `y`: `--mangle-props "reserved=[x,y]"`. A missed name only breaks the packed build, so play the real zip once after adding it.
 
-Keeping every DOM name has a cost: `size`, `target`, `level`, `update` and about 25 more of our own names are also DOM properties somewhere, so uglify left them long. [tools/names.cjs](../tools/names.cjs) has a list of them, `tools/inline.cjs` adds a `_` to each, and then uglify renames them too: about 125 more bytes, and about 17 for the `tween()` keys.
+Keeping every DOM name has a cost: `size`, `target`, `level`, `update` and about 25 more of our own names are also DOM properties somewhere, so uglify left them long. [tools/names.cjs](../tools/names.cjs) has a list of them, `tools/inline.cjs` adds a `_` to each, and then uglify renames them too: about 125 more bytes.
 
 The zip went from 13,206 to 12,923 bytes with the flag alone. Renaming by hand would cost readability for a few dozen more bytes at most: uglify already gives the most used properties the shortest names.
 
@@ -144,7 +144,7 @@ Most guesses about size were wrong, sometimes in sign. Inlining small helpers by
 
 ## Testing the packed build: a bot that plays the game
 
-Every size trick above changes the code after you've tested it: constants get inlined, names and properties renamed, and the whole thing packed. A missed `tween()` key or a leftover global only breaks the zip build, and playing the whole game by hand after every change takes too long. So the game has an autoplay mode, [autoplay.js](../src/js/autoplay.js).
+Every size trick above changes the code after you've tested it: constants get inlined, names and properties renamed, and the whole thing packed. A property reached by a string or a leftover global only breaks the zip build, and playing the whole game by hand after every change takes too long. So the game has an autoplay mode, [autoplay.js](../src/js/autoplay.js).
 
 - **It plays like a player would,** by tapping: it sets the same pointer position a real tap does. It walks, enters lairs and temples by tapping the player, fights next to monsters so the sword reaches, picks up the gold, donates to the temple of its lowest stat, pages through the Temple of Knowledge, turns the music off and on at Home, and leaves by double-tapping the screen edge. So it tests the game's own code, not shortcuts.
 - **It covers the special cases:** it walks into monsters until it's hurt, dies on the next hit (death animation, thrown out of the lair), and is then invulnerable. It kills a monster properly, then everything with one hit.

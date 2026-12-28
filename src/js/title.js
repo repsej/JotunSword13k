@@ -1,6 +1,5 @@
 /** @format */
 
-const titleAnim = { boom: 0 }; // 0 -> 1 when clicked
 let titleText = "Click to focus";
 let titleDebugClear = "c - clear savegame";
 let titleDebugOpenAll = "o - open all zones";
@@ -56,7 +55,6 @@ function titleStart() {
 			onkeydown = engineKeyDown;
 			fadeScreen(gameStart);
 			soundPing();
-			tween(titleAnim, "boom", 0, 5, 500, easeInOut);
 		};
 	};
 }
@@ -70,8 +68,9 @@ function titleDraw() {
 	drawPixels((x, y) => getFogColour(x + t, y - t / 2));
 	engineCtx.globalAlpha = 1;
 
+	const boom = 5 * engineFade; // the logo grows as the screen goes black
 	const s = floor(min(screenWidth / 40, screenHeight / 30));
-	const ls = s * (1 + titleAnim.boom / 2);
+	const ls = s * (1 + boom / 2);
 	const x = screenWidth / 2,
 		y = screenHeight * 0.4,
 		size = TILE_SIZE * ls;
@@ -79,7 +78,7 @@ function titleDraw() {
 	drawTile(SPRITE_LOGO, PAL_BLACK, x + ls / 2, y + ls / 2, size, 1, 1, 2);
 	drawTile(SPRITE_LOGO, PAL_GOLD_BRIGHT, x, y, size, 1, 1, 2);
 
-	engineCtx.globalAlpha = titleAnim.boom && 1 - titleAnim.boom;
+	engineCtx.globalAlpha = boom && 1 - boom;
 	drawTile(SPRITE_LOGO, PAL_LOGO, x, y, size, 1, 1, 2);
 	engineCtx.globalAlpha = 1;
 

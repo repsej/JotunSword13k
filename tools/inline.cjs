@@ -7,8 +7,8 @@
 //
 // And true and false become 1 and 0, as uglify would write !0 and !1. So never compare with === true.
 
-const { OWN, TWEENED } = require("./names.cjs");
-const RENAMED = new Map([...OWN.map((name) => [name, name + "_"]), ...TWEENED]);
+const { OWN } = require("./names.cjs");
+const RENAMED = new Map(OWN.map((name) => [name, name + "_"]));
 
 const fs = require("fs");
 const U = require("uglify-js");
@@ -33,7 +33,6 @@ ast.walk(
 		if (node instanceof U.AST_Dot) node.property = RENAMED.get(node.property) || node.property;
 		if (node instanceof U.AST_ObjectProperty || node instanceof U.AST_ClassProperty || node instanceof U.AST_DestructuredKeyVal)
 			node.key = RENAMED.get(node.key) || node.key;
-		if (node instanceof U.AST_String) node.value = TWEENED.get(node.value) || node.value;
 	})
 );
 

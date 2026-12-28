@@ -5,30 +5,16 @@ const easeInOut = (t) => t * t * (3 - 2 * t);
 
 let tweens = [];
 
-// key is a property name as a string: the zip build renames properties, so add each one to TWEENED in tools/names.cjs
-function tween(obj, key, from, to, ms, ease = easeLinear, done) {
-	tweens = tweens.filter((t) => t.obj != obj || t.key != key);
-
-	tweens.push({
-		obj,
-		key,
-		from,
-		d: to - from,
-		ms,
-		t: 0,
-		ease,
-		done,
-	});
+/** onStep gets 0 to 1 */
+function tween(ms, onStep) {
+	tweens.push({ ms, onStep, t: 0 });
 }
 
 function tweenUpdate(dt) {
 	for (const tw of tweens) {
 		tw.t += dt;
 		const p = min(tw.t / tw.ms, 1);
-		tw.obj[tw.key] = tw.from + tw.d * tw.ease(p);
-		if (p == 1) {
-			tweens = tweens.filter((t) => t != tw); // before done(), which may start a new tween on the same property
-			tw.done?.();
-		}
+		if (p == 1) tweens = tweens.filter((t) => t != tw); // first, so a tween it starts waits for the next update
+		tw.onStep(p);
 	}
 }

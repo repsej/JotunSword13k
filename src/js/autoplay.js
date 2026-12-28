@@ -106,7 +106,6 @@ function autoplayStart() {
 	audioContext.resume(); // only plays after a key or click: browsers block audio until then
 	musicInit(0);
 	fadeScreen(gameStart);
-	tween(titleAnim, "boom", 0, 5, 500, easeInOut);
 }
 
 /** Plays on from the current game, which it saves as it goes. It skips dying once: it can't be hurt and kills with one hit. */
@@ -253,7 +252,7 @@ function autoplayUpdate() {
 	autoplayKeysLast = engineKeys;
 	engineKeys = {}; // only what the bot presses now
 	autoplayRoll();
-	if (camIsZooming()) {
+	if (camZooming) {
 		// The player ignores taps while zooming
 		if (autoplayRng() < AUTOPLAY_ZOOM_TAP * autoplayGetRandomness()) {
 			engineClick = [autoplayRng(screenWidth), autoplayRng(screenHeight)];

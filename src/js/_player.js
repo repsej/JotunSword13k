@@ -133,7 +133,7 @@ class Player extends Creature {
 		}
 		this.hp = min(this.maxHp, this.hp + (this.maxHp * playerGetStat(STAT_HEALING) * dt) / 100);
 
-		const zooming = camIsZooming();
+		const zooming = camZooming;
 		const step = zooming ? 0 : creatureGetStep(playerGetStat(STAT_MOVEMENT), dt);
 		const autoAttack = this.place == PLACE_LAIR && camIsAtLair() && monstersAreAlive();
 
@@ -212,7 +212,7 @@ class Player extends Creature {
 
 		// Waits for the camera, so the player sees it. The zoom tween ends exactly on GRID.
 		lairInReach = 0;
-		if (this.lair.win && !this.winTime && !camIsZooming()) templeWin();
+		if (this.lair.win && !this.winTime && !camZooming) templeWin();
 		if (!this.place && cam.zoom == 1) islandZonesShow();
 		if (this.place >= PLACE_TEMPLE && camIsAtLair()) templeButtonsFind();
 		if (this.place == PLACE_ZONE && cam.zoom == GRID) lairsFind();
@@ -315,7 +315,7 @@ class Player extends Creature {
 	}
 
 	updateHint() {
-		if (camIsZooming()) return;
+		if (camZooming) return;
 		const leave = engineKeyboard
 				? "Press Esc to leave"
 				: (engineTouch ? "Double-tap" : "Double-click") + " screen edge to leave",
