@@ -11,7 +11,7 @@ const DEBUG_TERRAINS = ["Water", "Grass", "Jungle", "Mountain", "Snow"]; // the 
 const DEBUG_BANDS = ["deep water", "shallow water", "beach", "grass", "forest", "mountain", "snow"];
 
 const DEBUG_SAVES_KEY = "jotun13kDebugSaves";
-const DEBUG_PLACES = ["map", "realm", "lair", "temple", "home"]; // by PLACE_
+const DEBUG_PLACES = ["map", "realm", "lair"]; // by PLACE_, a temple shows its name
 // Minutes from each realm opening to the next opening, the last to the Temple of Victory: 30 for an expert
 const DEBUG_TARGET = [1.4, 1.7, 2.1, 2.5, 3, 3.6, 4.3, 5.2, 6.2];
 
@@ -358,8 +358,8 @@ function debugLairsToggle() {
 					const band = lairGetTerrain(l);
 					return [
 						l.level,
-						l.zone,
 						REVEAL_ORDER[l.zone],
+						l.zone,
 						{ v: (band + 7) % 7, html: DEBUG_BANDS.at(band) },
 						LAIR_BUDGET * (l.level + 1),
 						sum("level"),
@@ -498,15 +498,16 @@ function debugSavesToggle() {
 		],
 		() =>
 			debugGetSaves().map(([when, save]) => {
-				const [z, l, place, x, y, camZone, lair, gold, statLevels, time, winTime, log, killed, wild] = JSON.parse(save),
-					cleared = (list) => list.filter((v) => v >> 1).length;
+				const [_zones, l, place, _x, _y, _zone, lair, gold, statLevels, time, winTime, _log, _killed, wild] =
+						JSON.parse(save),
+					isCleared = (i) => l[i] >> 1;
 				return [
 					{ v: -when, html: new Date(when).toLocaleString(), when, save },
 					{ v: 0, html: "<button data-act=load>load</button> <button data-act=delete>delete</button>" },
-					DEBUG_PLACES[place],
+					place < PLACE_TEMPLE ? DEBUG_PLACES[place] : lairs[lair].name || "Home",
 					{ v: time, html: templeFormatTime(time) },
-					cleared(z),
-					cleared(l.filter((_, i) => !lairs[i].temple)),
+					min(...lairs.map(({ zone }, i) => (isCleared(i) ? GRID * GRID : zone))),
+					lairs.filter(({ temple }, i) => !temple && isCleared(i)).length,
 					gold,
 					statLevels.map((n) => n + 1).join(" "),
 					winTime ? wild || 0 : "",
