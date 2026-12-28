@@ -58,13 +58,13 @@ class Creature {
 		this.flash -= dt;
 	}
 
-	/** Sprite sizes down to the ground, for the shadow and who is in front */
+	/** Sprite sizes down to the bottom of its tile, for who is in front */
 	getFeetOffset() {
-		return this.size * (SHADOW_DOWN[this.tile] || 0.5);
+		return this.size / 2;
 	}
 
 	/** forward: sprite sizes, for sprites that aren't in the middle of their tile */
-	castShadow(forward = 0, down = this.getFeetOffset()) {
+	castShadow(forward = 0, down = this.size * (SHADOW_DOWN[this.tile] || 0.5)) {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y),
 			s = getSpriteSize();
 		drawShadow(sx + this.dir * forward * s, sy + down * s, s * this.size, this.shadowAlpha);
