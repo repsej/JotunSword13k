@@ -6,8 +6,9 @@ Ideas kept in reserve for when the zip runs over. Savings are measured as the gz
 
 ## Lossy, only if needed
 
-- **One blur for the island's lighting** (no fine blur, peak keeping or valley darkening): about 43 bytes. Softer shading.
-- **Simpler sounds** (measured 2026-12-21): no echo (`delay`) 34, no pitch jump 26, no stereo 25.
+- **No home screen icon:** about 66 bytes (measured 2026-12-28).
+- **One blur for the island's lighting** (no fine blur, peak keeping or valley darkening): 33-43 bytes. Softer shading.
+- **Simpler sounds** (measured 2026-12-21 and 2026-12-28): no echo (`delay`) 33, no pitch jump 19-26, no stereo 25-27.
 - **Round the monsters' speed to 0.1, 0.2 or 0.3 and their health to 0.7, 1 or 1.4:** about 25 bytes and no new code (measured 2026-12-21, with roadroller). Values end up typically 12-20% off, and fast monsters stay fast.
 - **Calculate the monsters' health from their speed** (`0.46 / speed ** 0.4`), so slow ones are tough: about 16 bytes, or 34 with the speeds rounded as above. Loses the per-monster balance.
 - **Fewer digits in tuning constants**, like `0.175` (lair placement) or `0.65`/`0.2` (the island's noisy alpha). A few bytes each, and some values were picked on purpose.
@@ -17,6 +18,12 @@ Measured and too small to bother: no domain warp (27, and it makes a new island)
 ## Works, but not in the build
 
 - **Searching for the best order of the functions** (2026-12-27): 19-33 bytes, with no change to the source. Four 70-second searches took the real zip from 13,242 to 13,209, 13,211, 13,219 and 13,223. Roadroller predicts code from what came just before it, so the order matters, and JavaScript doesn't care about the order of function declarations. After uglify, move 1-6 neighbouring functions to a random place, keep the order if roadroller's library estimates it as no bigger (`makeDecoder().estimateLength()`), and repeat: about 330 tries in 70 seconds. It was still improving when the time ran out. The best order changes with the code, so it has to run in every zip build. The packed result hasn't been played.
+- **A hard golf pass** (2026-12-28, tried in a copy): 99 bytes, real zip 12,624 to 12,525. It draws the same, makes the same lairs and plays the same bot games. Not worth the messier code while there are bytes free. The parts, estimated with roadroller's library:
+  - Start values as class fields, `Monster` and `Player` methods used only once folded into `update`, and shorter sound code: 56.
+  - The temple and HUD drawing as fewer, longer functions: 41.
+  - The columns of `MONSTERS` in another order (speed, hp, tile, size, palette, level, voice, terrains, name): 13.
+  - Another order of the tiles, found by searching: 12, or 23 if the monsters' tiles move too, which changes their voices. Not in the 99, and neither is the function order above.
+  - With the icon, the fine blur, the echo, the pitch jump, the stereo and the loading of older saves gone too: 12,332. Only the size of that was tested.
 
 ## Tried and rejected
 
@@ -26,6 +33,7 @@ Measured and too small to bother: no domain warp (27, and it makes a new island)
 - **Functions instead of classes** (2026-12-25, tried on the player): about 30 bytes bigger. The minified code got shorter but packed worse, see [TRICKS.md](TRICKS.md). De-classing everything wasn't tried, but is unlikely to win: `this.` is almost free after compression, and `update`, `draw` and the other overridden methods would need a replacement.
 - **Palettes as a hue and a saturation** instead of three colours each (2026-12-21): only about 9 bytes, not the 50-80 I had guessed.
 - **Golf tricks that made the real zip bigger** (2026-12-15), as roadroller already handles repeated code well: the monster and voice tables as strings (+37), a short alias for `localStorage` (+13), a `fillRect` helper with the colour (+11), the health bar as a loop (+12), a helper for deleting the save and reloading (+8), more `Math` aliases (+4 to +8), arrow functions for all functions (+8).
+- **More golf tricks that made it bigger** (2026-12-28, estimates): `MUSIC_RHYTHMS` as strings (+3), a helper for the 12 `random() - 0.5` (+15), the held notes in the music made with `map` (+20).
 - **`null` as 0,** like `true` and `false`: breaks the music, where `null` is no note and 0 is a note.
 
 - **`rand(to, from)` for the "a + Math.random() * b" patterns:** about 23 bytes on its own, but nothing on top of the `Math` aliases (both save the same "Math.random" text).
