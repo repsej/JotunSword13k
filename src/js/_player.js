@@ -178,7 +178,7 @@ class Player extends Creature {
 			} else if (lairInReach) {
 				lairEnter(lairInReach);
 				camPlaySwoosh(soundEnter);
-				this.x = (lairInReach.x - PLAYER_LAIR_START / LAIR_ZOOM) * widthInPixels;
+				this.x = (lairInReach.x - (lairInReach.temple ? 0 : PLAYER_LAIR_START / LAIR_ZOOM)) * widthInPixels;
 				this.y = lairInReach.y * heightInPixels;
 				this.dir = 1;
 				this.target = 0;
