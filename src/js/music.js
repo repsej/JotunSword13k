@@ -12,12 +12,6 @@ const MUSIC_LOOKAHEAD = 0.1;
 /** Plays a beat of the song at an audioContext time */
 let musicPlayBeat = (beat, when) => {};
 
-let instrumentParameters = [
-	[0.1, 0, 110, 0.2, 1, 0.5, 2, 1, , , , , , , , , , 1, , , -700], // drone, A2
-	[0.6, 0, 220, 0.002, 0, 0.3, 1, 1.5, , , , , , , , , , 0.4, 0.08, , -2500], // lead, A3
-	[0.75, 0, 120, 0.002, 0.03, 0.2, 0, 1, -0.5, , , , , 0.3], // frame drum
-];
-
 const MUSIC_INTRO = 4; // bars without the tune
 
 const MUSIC_SCALE = [0, 2, 3, 5, 7, 9, 10];
@@ -35,11 +29,10 @@ const MUSIC_RHYTHMS = [
 ];
 
 function musicGetSemitone(d) {
-	const octave = floor(d / 7);
-	return octave * 12 + MUSIC_SCALE[d - octave * 7];
+	return floor(d / 7) * 12 + MUSIC_SCALE[d % 7];
 }
 
-function createMusic(level) {
+function musicInit(level) {
 	const rng = randomGenerator(117234 + (level + 1) * 9999);
 	const pick = (a) => a[randInt(rng, a.length)];
 
@@ -52,14 +45,12 @@ function createMusic(level) {
 	const beatLength = bar == 6 ? 3 : 2; // eighth notes per drum beat
 
 	// Flute, lyre or fiddle
-	const lead = instrumentParameters[1].slice();
-	lead[6] = randInt(rng, 3);
-	lead[3] = lead[6] == 1 ? 0.002 : 0.04;
-	const drone = instrumentParameters[0].slice();
-	drone[4] = bar / musicTempo;
-	const playDrone = createSound(drone),
-		playLead = createSound(lead),
-		playDrum = createSound(instrumentParameters[2]);
+	const leadShape = randInt(rng, 3),
+		playDrone = createSound([0.1, 0, 110, 0.2, bar / musicTempo, 0.5, 2, 1, , , , , , , , , , , , , -700]), // A2
+		playLead = createSound(
+			[0.6, 0, 220, leadShape == 1 ? 0.002 : 0.04, 0, 0.3, leadShape, 1.5, , , , , , , , , , 0.4, 0.08, , -2500] // A3
+		),
+		playDrum = createSound([0.75, 0, 120, 0.002, 0.03, 0.2, , , -0.5, , , , , 0.3]);
 
 	// One bar, in scale degrees from its first note
 	let step = 0;
@@ -69,9 +60,9 @@ function createMusic(level) {
 		step = clamp(step + pick([-1, -1, 1, 1, -2, 2, 0]), -3, 3);
 		return note;
 	});
-	const inverted = motif.map((o) => o && -o);
+	const inverted = motif.map((o) => -o);
 
-	const play = (m, d) => m.map((o) => (o == undefined ? o : clamp(d + o, -3, 10)));
+	const play = (m, d) => m.map((o) => clamp(d + o, -3, 10));
 	const hold = (d) => [d, ...Array(bar - 1)];
 
 	// Intro, then A A2 B A2, four bars each, all from the one motif. A ends open, A2 lands on the tonic, B is higher
@@ -92,7 +83,8 @@ function createMusic(level) {
 			d = tune[i],
 			root = floor((i / bar - MUSIC_INTRO) / 4) == 2 ? bRoot : 0,
 			volume = musicFighting ? MUSIC_FIGHT_VOLUME : MUSIC_VOLUME;
-		if (d != undefined) playLead(key + musicGetSemitone(d + 7), 0.1, volume, when);
+		// Rests are undefined or NaN
+		if (d >= -3) playLead(key + musicGetSemitone(d + 7), 0.1, volume, when);
 		if (!pos) {
 			playDrone(key + musicGetSemitone(root), -0.1, volume, when);
 			playDrone(key + musicGetSemitone(root + 4), -0.1, volume, when);
@@ -100,6 +92,7 @@ function createMusic(level) {
 		if ((intensity && !pos) || (intensity > 1 && !(pos % beatLength)) || (intensity > 2 && rng() < 0.3))
 			playDrum(0, 0, volume, when);
 	};
+	musicRestart();
 }
 
 let musicOn = +(localStorage[MUSIC_KEY] ?? 1);
@@ -112,11 +105,6 @@ function musicToggle() {
 }
 
 let musicStartTime = 0;
-
-function musicInit(level) {
-	createMusic(level);
-	musicRestart();
-}
 
 function musicRestart() {
 	musicStartTime = audioContext.currentTime;
