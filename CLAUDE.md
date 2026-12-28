@@ -70,7 +70,7 @@ The zip build renames our properties, and a mistake breaks only the packed game,
 - **Two screen sizes:** `screenUnit` for sprite sizes, hit distances and speeds, so every screen has the same room across. `screenShortSide` for the layout (HUD, temples, screen edges), so it fits vertically.
 - World coordinates are fractions of the island, 0 to 1, so they fit every screen size: convert with `islandWorldToScreen`. `update(dt)` takes seconds, `tweenUpdate` ms.
 - **Tables** (`MONSTERS`, `STATS`) have named columns (`MONSTER_COL_*`, `STAT_COL_*`). A monster's `kind` is its index in `MONSTERS`: pass the kind around, and look up the row where it's needed.
-- Temples are entries in the `lairs` list, with `temple: 1`.
+- Temples are entries in the `lairs` list, with `temple` as the number of their realm, or `TEMPLE_HOME`.
 - **Graphics:** 2-bit (4-colour) 15×15 tiles, recoloured at runtime with palettes. Generate graphics in code rather than adding images. Edit `src/gfx/rpg-tileset.xcf`, never the PNG, and keep it indexed (tile 0 is the swatch). A tile's number in code is its place in `USED` in [tools/tiles.cjs](tools/tiles.cjs), not in the xcf, and only the tiles in `USED` ship.
 - The tiles' height (15) is also in `RRCONTEXTS` in the Makefile.
 - Debug code goes behind `if (DEBUG)` and the bot's behind `if (AUTOPLAY)`: the zip build strips both.

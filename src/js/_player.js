@@ -43,8 +43,7 @@ const PLAYER_BURST_HIGH = 3;
 const PLACE_OVERWORLD = 0;
 const PLACE_ZONE = 1;
 const PLACE_LAIR = 2;
-const PLACE_TEMPLE = 3;
-const PLACE_HOME = 4;
+const PLACE_TEMPLE = 3; // or Home
 
 // Levels (player.statLevels) start at 0 but are shown as 1. Temple realms are 1-9 in REVEAL_ORDER.
 const STAT_COL_NAME = 0;
@@ -95,7 +94,7 @@ function playerGetFeet() {
 function playerFindSpot(feet) {
 	return player.place == PLACE_ZONE
 		? lairs.find((l) => l.found && lairCanEnter(l) && screenGetDistance(lairGetScreenPosition(l), feet) < LAIR_NEAR)
-		: player.place >= PLACE_TEMPLE &&
+		: player.place == PLACE_TEMPLE &&
 				templeGetButtons(player.lair).find(
 					([_tile, side, usable]) => usable && screenGetDistance(templeGetButtonSpot(side), feet) < LAIR_NEAR
 				);
@@ -227,7 +226,7 @@ class Player extends Creature {
 		this.updateWalk(dx, dy);
 
 		// Waits for the camera, so the player sees it. The zoom tween ends exactly on GRID.
-		if (this.lair.win && !this.winTime && !camZooming) templeWin();
+		if (this.lair.temple == VICTORY_REALM && !this.winTime && !camZooming) templeWin();
 		if (!this.place && cam.zoom == 1) islandZonesShow();
 		if (this.place == PLACE_ZONE && cam.zoom == GRID) lairsFind();
 		playerSpot = (cam.zoom == GRID || camIsAtLair()) && playerFindSpot(playerGetFeet());
@@ -253,7 +252,7 @@ class Player extends Creature {
 			s = getSpriteSize();
 		// A tap on a temple's altar or arrows is for them, also where it reaches into the edge
 		const button =
-			this.place >= PLACE_TEMPLE &&
+			this.place == PLACE_TEMPLE &&
 			templeGetButtons(this.lair).some(
 				([_tile, side]) => screenGetDistance(templeGetButtonSpot(side), [cx, cy]) < ALTAR_SIZE
 			);
@@ -316,37 +315,13 @@ class Player extends Creature {
 	updateHint() {
 		if (camZooming) return;
 		const leave = engineKeyboard
-				? "Press Esc to leave"
-				: (engineTouch ? "Double-tap" : "Double-click") + " screen edge to leave",
-			price = this.place == PLACE_TEMPLE && templeGetPrice(this.lair);
-		switch (this.place) {
-			case PLACE_OVERWORLD:
-				hudSay("Realm of " + templeFindInRealm(islandZoneAt(this.x, this.y)).name);
-				break;
-			case PLACE_ZONE:
-				hudSay(lairNearby ? lairGetName(lairNearby) : lairsGetHint(this.camZone) || leave);
-				break;
-			case PLACE_LAIR:
-				if (!engineObjects.some((o) => o instanceof Monster || o instanceof Gold)) hudSay(leave);
-				break;
-			case PLACE_TEMPLE:
-				hudSay(
-					this.lair.win
-						? playerSpot
-							? templeRestartAsked
-								? "Offer again to restart"
-								: "Offer to restart"
-							: "Move to altar to restart"
-						: this.lair.know || this.gold < price
-							? leave
-							: playerSpot
-								? "Donate to level up"
-								: "Move to altar to donate"
-				);
-				break;
-			case PLACE_HOME:
-				hudSay(playerSpot ? "Turn music " + (musicOn ? "off" : "on") : leave);
-		}
+			? "Press Esc to leave"
+			: (engineTouch ? "Double-tap" : "Double-click") + " screen edge to leave";
+		if (!this.place) hudSay("Realm of " + templeFindInRealm(islandZoneAt(this.x, this.y)).name);
+		else if (this.place == PLACE_ZONE)
+			hudSay(lairNearby ? lairGetName(lairNearby) : lairsGetHint(this.camZone) || leave);
+		else if (this.place == PLACE_TEMPLE) hudSay(templeGetHint(this.lair) || leave);
+		else if (!engineObjects.some((o) => o instanceof Monster || o instanceof Gold)) hudSay(leave);
 	}
 
 	attack() {

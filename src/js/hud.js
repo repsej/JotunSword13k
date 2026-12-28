@@ -51,8 +51,7 @@ function hudDraw() {
 			"left"
 		);
 
-	templeButtonsDraw();
-	templeTextDraw(icon);
+	if (player.place == PLACE_TEMPLE && camIsAtLair()) templeDraw(player.lair, icon);
 
 	hudDrawText(hudMessage, screenWidth / 2, screenHeight - icon * 0.8, icon / 2);
 }

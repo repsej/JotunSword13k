@@ -215,7 +215,7 @@ function autoplayRoll() {
 	autoplayJitter = [rng(-1, 1) * jitter, rng(-1, 1) * jitter];
 	autoplayEdge = rng() < autoplayGetRandomness() ? randInt(rng, 4) : -1;
 	// Not in the Temple of Victory: a tap on its altar after the first would restart the game
-	if (!autoplayDetour && !player.lair.win && rng() < AUTOPLAY_DETOUR * autoplayGetRandomness()) {
+	if (!autoplayDetour && player.lair.temple != VICTORY_REALM && rng() < AUTOPLAY_DETOUR * autoplayGetRandomness()) {
 		autoplayDetour = [rng(screenWidth), rng(screenHeight)];
 		autoplayDetourEnd = player.time + AUTOPLAY_DETOUR_TIME;
 		autoplayDetours++;
@@ -224,12 +224,14 @@ function autoplayRoll() {
 
 /** The next temple or lair to go to */
 function autoplayFindGoal() {
-	const open = lairs.filter((l) => l.temple && templeIsOpen(l)),
+	const open = lairs.filter((l) => l.temple && !templeIsClosed(l)),
 		here = islandZoneAt(player.x, player.y),
 		cleared = realmsCleared,
-		stats = open.filter((l) => l.stat >= 0).sort((a, b) => player.statLevels[a.stat] - player.statLevels[b.stat]);
+		stats = open
+			.filter((l) => l.temple > 0 && l.temple < KNOWLEDGE_REALM)
+			.sort((a, b) => player.statLevels[a.temple - 1] - player.statLevels[b.temple - 1]);
 	return (
-		open.find((l) => !l.win && !autoplayVisited.includes(l)) ||
+		open.find((l) => l.temple != VICTORY_REALM && !autoplayVisited.includes(l)) ||
 		// Between realms: back to the temple of the lowest stat, if there's gold for it and it hasn't bought since the
 		// last realm was cleared
 		(autoplayShopped != cleared &&
@@ -240,7 +242,7 @@ function autoplayFindGoal() {
 			: 0) ||
 		lairs.find((l) => l.zone == realmsCleared && !l.cleared) ||
 		// Also before it opens: that waits until the player sees the cleared realm, and the bot is still in its last lair
-		lairs.find((l) => l.win && l.zone < realmsCleared)
+		lairs.find((l) => l.temple == VICTORY_REALM && l.zone < realmsCleared)
 	);
 }
 
@@ -313,13 +315,13 @@ function autoplayVisitTemple(t) {
 	if (!autoplayVisited.includes(t)) autoplayVisited.push(t);
 	// The button's place: -1 left, 0 middle, 1 right. undefined leaves.
 	let place;
-	if (t.win) {
+	if (t.temple == VICTORY_REALM) {
 		if (!player.winTime) return;
 		if (templeRestartAsked) return autoplayEnd("Done"); // the first offering only asks, the second would restart
 		place = 0;
-	} else if (t.home)
+	} else if (t.temple == TEMPLE_HOME)
 		place = autoplayHomePresses < 2 ? 0 : undefined; // music off and on again
-	else if (t.know) place = templePage < KNOWLEDGE.length / KNOWLEDGE_PAGE - 1 ? 1 : undefined;
+	else if (t.temple == KNOWLEDGE_REALM) place = templePage < KNOWLEDGE.length / KNOWLEDGE_PAGE - 1 ? 1 : undefined;
 	else if (player.gold >= templeGetPrice(t)) {
 		place = 0;
 		autoplayShopped = realmsCleared;
@@ -327,7 +329,7 @@ function autoplayVisitTemple(t) {
 
 	if (place == undefined) return autoplayLeave();
 	if (playerSpot && playerSpot[BUTTON_COL_SIDE] == place) {
-		if (autoplayTapPlayer() && t.home) autoplayHomePresses++;
+		if (autoplayTapPlayer() && t.temple == TEMPLE_HOME) autoplayHomePresses++;
 	} else autoplayWalk(...templeGetButtonSpot(place));
 }
 

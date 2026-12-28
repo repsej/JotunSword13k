@@ -272,10 +272,11 @@ function debugWin() {
 	// Now, not once the camera is in the realm: that starts the next realm's log, and on the map it would wait
 	if (player.place < PLACE_LAIR) templeOpen(zone);
 	gold = player.gold - gold;
-	const t = lairs.find((t) => t.temple && t.stat >= 0 && t.zone == zone);
+	const t = lairs.find((t) => t.temple > 0 && t.temple <= STATS.length && t.zone == zone),
+		stat = t && t.temple - 1;
 	while (!player.place && t && player.gold >= templeGetPrice(t)) {
 		player.gold -= templeGetPrice(t);
-		player.statLevels[t.stat]++;
+		player.statLevels[stat]++;
 		levels++;
 	}
 	if (!player.place) {
@@ -285,7 +286,7 @@ function debugWin() {
 		};
 		// Read top down: the gold, then what it bought
 		say("gold +" + gold, PAL_GOLD, 1.6);
-		if (t) say(STATS[t.stat][STAT_COL_NAME] + " " + (player.statLevels[t.stat] + 1) + " (+" + levels + ")", t.pal, 1);
+		if (t) say(STATS[stat][STAT_COL_NAME] + " " + (player.statLevels[stat] + 1) + " (+" + levels + ")", t.pal, 1);
 	}
 }
 

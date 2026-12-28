@@ -48,7 +48,7 @@ const LAIR_MONSTER_COL_LEVEL = 2;
 
 /**
  * x, y in fractions of the world, so they survive resizes. monsters: [MONSTERS index, version, level].
- * @typedef {{x: number, y: number, zone: number, level?: number, choices?: number[][], monsters?: number[][], found: number, cleared: number, temple?: number, home?: number, stat?: number, win?: number, know?: number, name?: string, shooters?: number, pal?: number}} Lair
+ * @typedef {{x: number, y: number, zone: number, level?: number, choices?: number[][], monsters?: number[][], found: number, cleared: number, temple?: number, name?: string, shooters?: number, pal?: number}} Lair
  */
 /** @type {Lair[]} */
 let lairs = [];
@@ -75,6 +75,7 @@ function lairsCreate() {
 					zone: step,
 					found: +(step < LAIR_FOUND_REALMS),
 					cleared: 0,
+					pal: PAL_RED,
 				};
 				const band = lairGetTerrain(c),
 					score = (lairIsInsideTerrain(c) ? 2 : 0) + (band < 0 || band > 1 ? 1 : 0);
@@ -83,8 +84,7 @@ function lairsCreate() {
 					best = score;
 				}
 			}
-			if (!q && step + 1 == HOME_REALM)
-				Object.assign(l, { temple: 1, home: 1, pal: PAL_BROWN, monsters: [], found: 1, cleared: 1 });
+			if (!q && step + 1 == HOME_REALM) Object.assign(l, { temple: TEMPLE_HOME, pal: PAL_BROWN, found: 1, cleared: 1 });
 			else {
 				// One lair per realm without shooters, in a different quarter in each realm. Home is in quarter 0 of realm 6.
 				// None in the first realm: it makes a lair harder
@@ -197,10 +197,10 @@ function lairIsInsideTerrain(l) {
 }
 
 function lairGetName(l) {
-	return l.home
+	return l.temple == TEMPLE_HOME
 		? "Home"
 		: l.temple
-			? "Temple of " + l.name + (templeIsOpen(l) ? "" : " (closed)")
+			? "Temple of " + l.name + (templeIsClosed(l) ? " (closed)" : "")
 			: LAIR_NAMES.at(lairGetTerrain(l)) + " lair" + (l.cleared ? " (cleared)" : "");
 }
 
@@ -220,7 +220,7 @@ function lairGetScreenPosition(l) {
 
 /** In this realm and open. Only in this realm: at its edge the feet reach past it, to a lair that's off the screen. */
 function lairCanEnter(l) {
-	return l.zone == player.camZone && (!l.temple || templeIsOpen(l));
+	return l.zone == player.camZone && !templeIsClosed(l);
 }
 
 function lairsFind() {
@@ -267,15 +267,15 @@ function lairRenewMonsters(l) {
 
 function lairEnter(l) {
 	lairEnteredLast = player.lair = l;
-	player.place = l.home ? PLACE_HOME : l.temple ? PLACE_TEMPLE : PLACE_LAIR;
+	player.place = l.temple ? PLACE_TEMPLE : PLACE_LAIR;
 	player.hp = player.maxHp = playerGetStat(STAT_HEALTH);
 	templeRestartAsked = 0;
 	islandSetCam(l.x, l.y, LAIR_ZOOM);
 	if (!l.temple) {
 		musicFighting = 1;
 		lairRenewMonsters(l);
+		for (const [kind, version, level] of l.monsters) engineAdd(new Monster(l, kind, version, level));
 	}
-	for (const [kind, version, level] of l.monsters) engineAdd(new Monster(l, kind, version, level));
 }
 
 function lairClear(l) {
@@ -314,18 +314,14 @@ function lairsDraw(front) {
 			if (front != +(cam.zoom <= GRID && y > islandWorldToScreen(player.x, player.y)[1])) continue;
 			engineCtx.globalAlpha = alpha;
 			drawTile(
-				l.home ? SPRITE_HOME : l.temple ? SPRITE_TEMPLE : SPRITE_LAIR,
+				l.temple == TEMPLE_HOME ? SPRITE_HOME : l.temple ? SPRITE_TEMPLE : SPRITE_LAIR,
 				l == playerSpot && !into
 					? l.cleared
 						? PAL_YELLOW
 						: PAL_GOLD
-					: l.temple
-						? templeIsOpen(l)
-							? l.pal
-							: PAL_GREY
-						: l.cleared
-							? PAL_GREY
-							: PAL_RED,
+					: templeIsClosed(l) || (l.cleared && !l.temple)
+						? PAL_GREY
+						: l.pal,
 				sx,
 				y,
 				z
