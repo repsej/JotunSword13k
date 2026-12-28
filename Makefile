@@ -2,16 +2,16 @@
 #
 #   make                 dev build in dist/ (index.html, index.js)
 #   make dev             dev build + http://localhost:3216 + rebuild and browser reload on changes (Ctrl-C stops)
-#   make zip             production dist/a.zip, checked against the 13,312 byte limit, with the next itch version
-#                        number on the title (v1, v2 ...)
+#   make zip             production dist/a.zip, checked against the 13,312 byte limit, with the next release's
+#                        version number on the title (v1, v2 ...). Every zip build is logged in builds.txt.
 #   make zip RRSECS=600  same, but lets roadroller search for 600 s (-OO) instead of -O2. For the final build.
-#   make itch            build dist/a.zip with the next version number (v1, v2 ...) and upload it to itch.io, with a
-#                        warning if it's over the limit (test builds). Logged in itch-builds.txt.
+#   make itch            build dist/a.zip like make zip and upload it to itch.io, with a
+#                        warning if it's over the limit (test builds). Marked itch in builds.txt, or release by make release.
 #   make itch-login      log butler in to itch.io, once
-#   make release         make itch, then copy the game and its app files (src/portfolio) to the portfolio project
-#                        (PORTFOLIO), in jotun-sword/, commit and push it there, which publishes the live site. Stops
-#                        before building if the portfolio has anything uncommitted or unpushed. make release RRSECS=600
-#                        for the final one.
+#   make release         make itch, which also moves on to the next version number, then copy the game and its app files
+#                        (src/portfolio) to the portfolio project (PORTFOLIO), in jotun-sword/, commit and push it
+#                        there, which publishes the live site. Stops before building if the portfolio has anything
+#                        uncommitted or unpushed. make release RRSECS=600 for the final one.
 #   make portfolio-test  what the portfolio would get, served on http://localhost:3220, to test installing and offline
 #   make zip-cheat      the zip build (rebuilt if the source changed) with an all-open save (tools/cheat.html), served on http://localhost:3217/cheat.html
 #   make zip-autoplay    the zip build's pipeline with autoplay in (starts by itself), served on http://localhost:3218/autoplay.html
@@ -39,11 +39,16 @@ LIMIT := 13312
 RRCONTEXTS := -S0,1,2,3,6,7,13,21,25,42,16384,24579
 ITCH ?= onelifeleft/jotunsword
 BUTLER ?= /Applications/butler-darwin-amd64/butler
-ITCH_LOG := itch-builds.txt
+BUILD_LOG := builds.txt
 PORTFOLIO ?= ../Portfolio
 ICONS := dist/icon-192.png dist/icon-512.png
-# The next upload's number, the next line of ITCH_LOG. On the title of every zip build, so any copy can be told apart.
-NEXT_VERSION = $(shell echo $$(($$(cat $(ITCH_LOG) 2>/dev/null | wc -l) + 1)))
+# The next release's number, on the title of every zip build. Only make release moves it on, so the builds before a release
+# share its number.
+NEXT_VERSION = $(shell awk '$$NF == "release" { v = substr($$1, 2) } END { print v + 1 }' $(BUILD_LOG))
+# "-dirty" if there are uncommitted changes, other than the log's own
+COMMIT = $$(git describe --always)$$(git diff --quiet HEAD -- . ':!$(BUILD_LOG)' || echo -dirty)
+# What make itch writes at the end of the build's line, after the upload
+UPLOAD_TYPE := itch
 
 all: dist/stamp
 
@@ -118,25 +123,28 @@ define PROD
 	{ tr -d '\n' < src/html/index_prod.html; cat $(1)/i.js; printf '</script>'; } > $(1)/index.html
 endef
 
+# Each build writes its line in BUILD_LOG: version, date, size, bytes left, commit, and after an upload its type.
 # Only rebuilt when the source changed. make zip always rebuilds it (roadroller sizes vary from run to run).
 dist/a.zip: dist/index.js src/html/index_prod.html Makefile
 	rm -f dist/a.zip
 	$(call PROD,$(P),0, v$(NEXT_VERSION),$(RRSECS),-O2)
 	cd $(P) && zip -qX9 ../a.zip index.html && ../../$(BIN)/advzip --recompress -4 -i 1000 ../a.zip
+	@z=$$(($$(wc -c < dist/a.zip))); \
+	echo "v$(NEXT_VERSION)	$$(date '+%Y-%m-%d %H:%M')	$$z bytes	$$(($(LIMIT) - z)) left	$(COMMIT)" >> $(BUILD_LOG)
 
 zip:
 	rm -f dist/a.zip && $(MAKE) --no-print-directory dist/a.zip
 	@z=$$(wc -c < dist/a.zip); echo; echo "zip: $$((z)) bytes, $$(($(LIMIT) - z)) left of $(LIMIT)"; test $$z -le $(LIMIT)
 
-# Each upload gets the next version number, shown after the title's credits (" v12") as in every zip build. The upload
-# writes its line in ITCH_LOG: version, date, size, commit ("-dirty" if there were uncommitted changes).
+# The build's version number is shown after the title's credits (" v12"). The upload adds its type to the build's line,
+# the last one in BUILD_LOG.
 itch:
 	@v=$(NEXT_VERSION); \
 	rm -f dist/a.zip && $(MAKE) --no-print-directory dist/a.zip && \
 	z=$$(($$(wc -c < dist/a.zip))) && echo "v$$v zip: $$z bytes, $$(($(LIMIT) - z)) left of $(LIMIT)" && \
 	{ test $$z -le $(LIMIT) || echo "WARNING: over the limit. Uploaded anyway, as a test build."; } && \
-	c=$$(git describe --always --dirty) && $(BUTLER) push dist/a.zip $(ITCH):html --userversion v$$v-$$c && \
-	echo "v$$v	$$(date '+%Y-%m-%d %H:%M')	$$z bytes	$$(($(LIMIT) - z)) left	$$c" >> $(ITCH_LOG) && \
+	c=$(COMMIT) && $(BUTLER) push dist/a.zip $(ITCH):html --userversion v$$v-$$c && \
+	sed '$$s/$$/	$(UPLOAD_TYPE)/' $(BUILD_LOG) > dist/builds.tmp && mv dist/builds.tmp $(BUILD_LOG) && \
 	echo "Uploaded v$$v"
 
 itch-login:
@@ -148,7 +156,7 @@ itch-login:
 release:
 	@$(MAKE) --no-print-directory portfolio-check
 	@$(MAKE) --no-print-directory $(ICONS) # before the upload, so a failure stops the whole release
-	$(MAKE) --no-print-directory itch
+	$(MAKE) --no-print-directory itch UPLOAD_TYPE=release
 	@$(MAKE) --no-print-directory portfolio-publish
 
 # Pushing publishes the live site, so nothing but the release may be waiting there
@@ -167,7 +175,7 @@ portfolio-check:
 dist/icon-%.png: dist/index.js tools/icon.cjs
 	node tools/icon.cjs "$(CHROME)" $< $* $@
 
-# From the zip as it is, never rebuilt here: a rebuild would differ from itch's and have the next version number.
+# From the zip as it is, never rebuilt here: a rebuild would differ from itch's and may have the next version number.
 # head.html goes first, as Chrome only looks for the manifest in the page's head.
 portfolio-build: $(ICONS)
 	rm -rf dist/portfolio && mkdir -p dist/portfolio
@@ -185,7 +193,7 @@ portfolio-test: dist/a.zip
 portfolio-publish: portfolio-check portfolio-build
 	@test $$(wc -c < dist/a.zip) -le $(LIMIT) || { echo "Over the limit: not copied to the portfolio"; exit 1; }
 	mkdir -p $(PORTFOLIO)/jotun-sword && cp dist/portfolio/* $(PORTFOLIO)/jotun-sword/
-	@v=$$(tail -1 $(ITCH_LOG) | cut -f1); cd $(PORTFOLIO) && \
+	@v=$$(tail -1 $(BUILD_LOG) | cut -f1); cd $(PORTFOLIO) && \
 	git add jotun-sword && git commit -q -m "Jotun Sword $$v" -- jotun-sword && \
 	{ git push -q origin main || { echo "$$v is committed in $(PORTFOLIO) but not pushed: push it there by hand"; exit 1; }; } && \
 	echo "$$v committed and pushed in $(PORTFOLIO): the live site updates in a moment"
