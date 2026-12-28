@@ -337,15 +337,8 @@ function lairsDraw(front) {
 			engineCtx.globalAlpha = alpha;
 			drawTile(
 				l.home ? SPRITE_HOME : l.temple ? SPRITE_TEMPLE : SPRITE_LAIR,
-				l == lairInReach && !into
-					? PAL_YELLOW
-					: l.temple
-						? templeIsOpen(l)
-							? l.pal
-							: PAL_GREY
-						: l.cleared
-							? PAL_GREY
-							: PAL_RED,
+				((l.temple ? !templeIsOpen(l) : l.cleared) ? PAL_GREY : l.temple ? l.pal : PAL_RED) +
+					(l == lairInReach && !into ? PAL_LIT : 0),
 				sx,
 				y,
 				z

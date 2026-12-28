@@ -11,7 +11,10 @@ const PALETTE_DARK = [
 ];
 const PAL_COUNT = 19; // in the string. pal + version * PAL_COUNT is its darkened version.
 const PAL_BRIGHT = 3 * PAL_COUNT; // pal + PAL_BRIGHT is its hit flash
+const PAL_LIT = 2 * PAL_BRIGHT; // pal + PAL_LIT is a sign the player can enter
 const HIT_BRIGHT = 0.75; // of the way to white
+const LIT_BRIGHT = 0.5; // the same, for signs
+const PALETTE_BRIGHT = [0, HIT_BRIGHT, LIT_BRIGHT]; // normal, PAL_BRIGHT, PAL_LIT
 const LIGHT_DARKEN = 0.5; // the light colour goes this much of the way, so harder monsters keep a highlight
 
 // [light, mid, dark] for tileset colours 1, 2 and 3. One string, as that's fewer bytes.
@@ -52,9 +55,10 @@ const PAL_BLACK = 13;
 const PAL_PLAYER = 17;
 const PAL_SHADOW = 18;
 
-/** Colour k of palette pal: the base palette darkened by its version, past PAL_BRIGHT also brightened by HIT_BRIGHT */
+/** Colour k of palette pal: the base palette darkened by its version, and brightened from PAL_BRIGHT up */
 function paletteGetColour(pal, k) {
 	const [a, b, o] = PALETTE_DARK[floor(pal / PAL_COUNT) % 3],
+		bright = PALETTE_BRIGHT[floor(pal / PAL_BRIGHT)],
 		v = PALETTES[pal % PAL_COUNT][k],
 		grey = (v[0] + v[1] + v[2]) / 3;
 	return (
@@ -64,7 +68,7 @@ function paletteGetColour(pal, k) {
 				const full = clamp(a * d + b * grey + o, 0, 15),
 					dark = k ? full : d + (full - d) * LIGHT_DARKEN;
 				// 0-15 out as 00-ff, so darkening keeps its in-between steps. The 256 keeps the leading zero.
-				return (((pal < PAL_BRIGHT ? dark : dark + (15 - dark) * HIT_BRIGHT) * 17 + 256) | 0).toString(16).slice(1);
+				return (((dark + (15 - dark) * bright) * 17 + 256) | 0).toString(16).slice(1);
 			})
 			.join("")
 	);
