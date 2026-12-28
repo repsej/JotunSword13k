@@ -1,9 +1,9 @@
 /** @format */
 
-// Realms are indexed row * GRID + column
 const GRID = 3;
 
-// Numbered 1-9 from the top left: along the bottom, up the right, back along the top, and end in the centre
+// Each grid cell's realm, row by row. A realm (zone in the code) is its place in this order: along the bottom, up the
+// right, back along the top, and end in the centre.
 const REVEAL_ORDER = [7, 8, 9, 6, 5, 4, 1, 2, 3].map((n) => n - 1);
 const ZONE_FADE_MS = 1500;
 const ZONE_LINE_DARK = 0.25; // on the overview map, fading out zooming in: pixels whose next one up-right is in another realm,
@@ -15,7 +15,7 @@ let realmsOpen = 0; // whose temple has been shown open
 let realmsShown = 1; // out of the fog, in between while the newest fades in
 
 function realmsUpdateCleared() {
-	if (DEBUG && titleOpenAll) return;
+	if (DEBUG && debugOpenAll) return;
 	realmsCleared = min(...lairs.map((l) => (l.cleared ? GRID * GRID : l.zone)));
 }
 
@@ -52,10 +52,9 @@ function islandZonesShow() {
 	}
 }
 
-function islandZoomToZone(i) {
-	let [x, y] = islandZoneCentre(i);
-	islandSetCam(x, y, GRID);
-	musicInit(i + 1);
+function islandZoomToZone(zone) {
+	islandSetCam(...islandZoneCentre(zone), GRID);
+	musicInit(zone + 1);
 }
 
 function islandZoomOut() {

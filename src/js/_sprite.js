@@ -23,7 +23,7 @@ const SPRITE_PLAYER_STEP = 31; // the player's second frame
 const SPRITE_OFF = 32; // a slash
 const SPRITE_SHADOW = 33;
 
-// By tile: from its centre down to its shadow, times its size. The others' 0.5 is the bottom of the tile.
+// Those whose shadow isn't at the bottom of the tile
 const SHADOW_DOWN = { [SPRITE_SPIDER]: 0.2, [SPRITE_SLIME]: 0.35, [SPRITE_CRAB]: 0.3 };
 
 const SHADOW_SIZE = 0.75; // times the size of what casts it
@@ -62,6 +62,11 @@ function drawTile(tile, pal, x, y, size, flipX = 1, flipY = 1, tilesWide = 1, dr
 	engineCtx.drawImage(getTileCanvas(tile, pal, tilesWide), (-TILE_SIZE * tilesWide) / 2, -TILE_SIZE / 2);
 	drawMore?.();
 	engineCtx.restore();
+}
+
+/** From the tile's centre down to its shadow, times its size */
+function getShadowDown(tile) {
+	return SHADOW_DOWN[tile] || 0.5;
 }
 
 /** (x, y) is where it touches the ground, size how big the thing is, in canvas pixels */

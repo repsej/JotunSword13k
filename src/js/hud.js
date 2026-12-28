@@ -12,6 +12,10 @@ function hudSay(text) {
 	hudMessage = text;
 }
 
+function hudGetIconSize() {
+	return screenShortSide / 15;
+}
+
 /** @param {CanvasTextAlign} [align] */
 function hudDrawText(text, x, y, size, align = "center", colour = "#fff", mode = HUD_TEXT_SHADOW) {
 	size *= HUD_TEXT;
@@ -29,7 +33,7 @@ function hudDrawText(text, x, y, size, align = "center", colour = "#fff", mode =
 }
 
 function hudDraw() {
-	const icon = screenShortSide / 15,
+	const icon = hudGetIconSize(),
 		corner = icon * HUD_CORNER;
 	if (!musicOn) {
 		drawTile(SPRITE_MUSIC, PAL_BROWN, corner, corner, icon);
@@ -51,7 +55,7 @@ function hudDraw() {
 			"left"
 		);
 
-	if (player.place == PLACE_TEMPLE && camIsAtLair()) templeDraw(player.lair, icon);
+	if (player.place == PLACE_TEMPLE && camIsAtLair()) templeDraw(player.lair);
 
 	hudDrawText(hudMessage, screenWidth / 2, screenHeight - icon * 0.8, icon / 2);
 }

@@ -161,8 +161,8 @@ function autoplayWalk(x, y) {
 		dy = y + autoplayJitter[1] * s - py;
 	if (Math.hypot(dx, dy) < near) return true;
 	if (autoplayInput == INPUT_KEYS) {
-		if (Math.abs(dx) > near) engineKeys[dx < 0 ? KEY_LEFT : KEY_RIGHT] = true;
-		if (Math.abs(dy) > near) engineKeys[dy < 0 ? KEY_UP : KEY_DOWN] = true;
+		if (abs(dx) > near) engineKeys[dx < 0 ? KEY_LEFT : KEY_RIGHT] = true;
+		if (abs(dy) > near) engineKeys[dy < 0 ? KEY_UP : KEY_DOWN] = true;
 	} else if (autoplayInput == INPUT_DRAG) engineDrag = autoplayKeepInside(px + dx, py + dy + autoplayGetLift());
 	else engineClick = autoplayKeepInside(px + dx, py + dy + autoplayGetLift());
 	return false;
@@ -284,7 +284,7 @@ function autoplayUpdate() {
 		const from = islandZoneAt(player.x, player.y),
 			to = goal.zone;
 		if (from == to) autoplayTapPlayer();
-		else autoplayWalkWorld(...islandZoneCentre(from + Math.sign(to - from)));
+		else autoplayWalkWorld(...islandZoneCentre(from + sign(to - from)));
 	} else if (player.place == PLACE_ZONE) {
 		if (goal.zone != player.camZone) return autoplayLeave();
 		if (playerSpot == goal) return autoplayTapPlayer();

@@ -1,9 +1,6 @@
 /** @format */
 
 let titleText = "Click to focus";
-let titleDebugClear = "c - clear savegame";
-let titleDebugOpenAll = "o - open all realms and temples";
-let titleOpenAll;
 
 function titleStart() {
 	engineBgFunction = titleDraw;
@@ -13,30 +10,7 @@ function titleStart() {
 
 	if (AUTOPLAY) autoplayListen();
 
-	// Capture, so it runs before the title's own key handler
-	if (DEBUG)
-		addEventListener(
-			"keydown",
-			(e) => {
-				if (engineBgFunction != titleDraw) return;
-				// Before focus they give focus too, like every key. After it they mustn't start the game.
-				const stop = () => titleText != "Click to focus" && e.stopPropagation();
-
-				// Only a flag: loading the save would undo it
-				if (e.key == "o") {
-					stop();
-					titleOpenAll = 1;
-					titleDebugOpenAll = "all realms and temples will open";
-				}
-
-				if (e.key == "c") {
-					stop();
-					delete localStorage[SAVE_KEY];
-					titleDebugClear = "savegame cleared";
-				}
-			},
-			true
-		);
+	if (DEBUG) debugTitleListen();
 
 	// Browsers block audio until the first click, so that one starts the music and the next the game. On the canvas,
 	// as iOS doesn't send taps on it to window. Pointerup, as the canvas cancels touches, so taps send no click.
@@ -82,16 +56,13 @@ function titleDraw() {
 	engineCtx.globalAlpha = 1;
 
 	hudDrawText("A 13k JS Game by Jesper Rasmussen", screenWidth / 2, screenHeight * 0.75, s * 0.9, "center", "#aab");
-	if (VERSION) hudDrawText(VERSION, s * 3, screenHeight * 0.9, s * 2, "center");
+	if (VERSION) hudDrawText(VERSION, s * 3, screenHeight * 0.9, s * 2);
 
 	if (localStorage[BEST_KEY])
 		hudDrawText("Best time " + templeFormatTime(localStorage[BEST_KEY]), screenWidth / 2, screenHeight * 0.8, s);
 
 	hudDrawText("m - toggle music", screenWidth / 2, screenHeight - s * 1.2, s * 0.9, "center", "#aab");
-	if (DEBUG) {
-		hudDrawText(titleDebugClear, screenWidth / 2, screenHeight - s * 4, s * 0.9, "center", "#aab");
-		hudDrawText(titleDebugOpenAll, screenWidth / 2, screenHeight - s * 2.6, s * 0.9, "center", "#aab");
-	}
+	if (DEBUG) debugDrawTitle(s);
 
 	if (t % 1 < 0.7) hudDrawText(titleText, screenWidth / 2, screenHeight * 0.88, s * 1.2);
 }

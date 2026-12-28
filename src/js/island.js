@@ -37,11 +37,11 @@ const CLIFF_STEP = 0.3;
 // ---------- terrain colours and levels ----------
 // Deep ocean, shallow water, beach, grass, forest, mountains, snow, and white above all thresholds
 const TERRAIN_HEX = "159 39b fd9 5b5 373 999 ddd fff".split(" ");
-let terrainColours = TERRAIN_HEX.map((c) => [...c].map((d) => parseInt(d, 16) * 17));
+const terrainColours = TERRAIN_HEX.map((c) => [...c].map((d) => parseInt(d, 16) * 17));
 
 const WATER_LEVEL = 0.04;
 const MOUNTAIN_LEVEL = 0.5;
-let terrainThresholds = [0.01, WATER_LEVEL, 0.1, 0.25, MOUNTAIN_LEVEL, 0.9, 1.0];
+const terrainThresholds = [0.01, WATER_LEVEL, 0.1, 0.25, MOUNTAIN_LEVEL, 0.9, 1.0];
 
 // ---------- deterministic noise ----------
 
@@ -83,8 +83,8 @@ function fbm(x, y) {
 }
 
 function getLandscapeValue(x, y) {
-	let warpX = fbm(x * 0.8 + 50, y * 0.8);
-	let warpY = fbm(x * 0.8, y * 0.8 + 50);
+	const warpX = fbm(x * 0.8 + 50, y * 0.8),
+		warpY = fbm(x * 0.8, y * 0.8 + 50);
 	x += (warpX - 0.5) * WARP_FACTOR;
 	y += (warpY - 0.5) * WARP_FACTOR;
 
@@ -119,30 +119,28 @@ function blurHeights(heights, w, r) {
 /** Lambert lighting relative to flat ground: positive = lit, negative = shadowed */
 function getLightAt(field, i, stride) {
 	const scale = HEIGHT_EXAGGERATION * SHADE_MAP_RES;
-	let dx = (field[i + 1] - field[i - 1]) * 0.5 * scale;
-	let dy = (field[i + stride] - field[i - stride]) * 0.5 * scale;
-	let lambert = (SUN_Z - (dx + dy) * SUN_XY) / Math.sqrt(dx * dx + dy * dy + 1);
-	return lambert - SUN_Z;
+	const dx = (field[i + 1] - field[i - 1]) * 0.5 * scale,
+		dy = (field[i + stride] - field[i - stride]) * 0.5 * scale;
+	return (SUN_Z - (dx + dy) * SUN_XY) / Math.sqrt(dx * dx + dy * dy + 1) - SUN_Z;
 }
 
 // ---------- terrain ----------
 
 /** Below 0 is open sea. area: the pixel texture evened out, for the terrain of the area around */
 function getTerrainHeight(x, y, area) {
-	const fy = y - ISLAND_DOWN / GRID;
+	const fy = y - ISLAND_DOWN / GRID,
+		nx = x - 0.5,
+		ny = fy - 0.5;
 	let h = getLandscapeValue(x * ISLAND_FEATURES, fy * ISLAND_FEATURES) * 5;
 
-	let nx = x - 0.5;
-	let ny = fy - 0.5;
-
 	// Superellipse
-	let dist = (Math.abs(nx) ** ISLAND_SQUARENESS + Math.abs(ny) ** ISLAND_SQUARENESS) ** (1 / ISLAND_SQUARENESS);
+	const dist = (abs(nx) ** ISLAND_SQUARENESS + abs(ny) ** ISLAND_SQUARENESS) ** (1 / ISLAND_SQUARENESS);
 
 	// Lowered rather than scaled, so the coast follows the hills: ridges become headlands, valleys bays
 	h -= dist ** 4 * ISLAND_FALLOFF;
 
 	// Wild north, gentle south. Only land above the shallow water line, so the coastline stays the same.
-	let wild = (0.5 - ny) ** 2;
+	const wild = (0.5 - ny) ** 2;
 	if (h > WATER_LEVEL) {
 		h = WATER_LEVEL + (h - WATER_LEVEL) * (TERRAIN_GENTLE + (TERRAIN_WILD - TERRAIN_GENTLE) * wild);
 		h += (Math.round(h / CLIFF_STEP) * CLIFF_STEP - h) * wild * CLIFFS;

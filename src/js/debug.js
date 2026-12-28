@@ -618,6 +618,50 @@ function debugRound(v) {
 	return Math.round(v * 100) / 100;
 }
 
+// ---------- title ----------
+
+let debugOpenAll = 0;
+let debugTitleClear = "c - clear savegame";
+let debugTitleOpenAll = "o - open all realms and temples";
+
+function debugTitleListen() {
+	// Capture, so it runs before the title's own key handler
+	addEventListener(
+		"keydown",
+		(e) => {
+			if (engineBgFunction != titleDraw || !"co".includes(e.key)) return;
+			// Before focus they give focus too, like every key. After it they mustn't start the game.
+			if (titleText != "Click to focus") e.stopPropagation();
+			if (e.key == "c") {
+				delete localStorage[SAVE_KEY];
+				debugTitleClear = "savegame cleared";
+			} else {
+				debugOpenAll = 1; // only a flag: loading the save would undo it
+				debugTitleOpenAll = "all realms and temples will open";
+			}
+		},
+		true
+	);
+}
+
+function debugDrawTitle(s) {
+	hudDrawText(debugTitleClear, screenWidth / 2, screenHeight - s * 4, s * 0.9, "center", "#aab");
+	hudDrawText(debugTitleOpenAll, screenWidth / 2, screenHeight - s * 2.6, s * 0.9, "center", "#aab");
+}
+
+// ---------- over the game ----------
+
+function debugDraw() {
+	if (debugFpsOn) debugDrawFps();
+	hudDrawText(
+		"1 tables, 2 stats, 3 win, 4 log, 5 voices, 6 saves, 7 autoplay on/off, 8 save, 9 fps, P pause",
+		screenWidth / 2,
+		screenShortSide / 30,
+		screenShortSide / 60
+	);
+	if (debugPaused) hudDrawText("PAUSE", screenWidth / 2, screenHeight / 2, screenShortSide / 10);
+}
+
 // ---------- pause ----------
 
 let debugPaused = 0;

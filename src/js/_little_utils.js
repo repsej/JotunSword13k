@@ -5,15 +5,7 @@
 const PI = Math.PI;
 
 // The most used Math functions by short names, which the minifier shortens further. Fewer bytes than Math.x.
-const { min, max, floor, random } = Math;
-
-function abs(value) {
-	return Math.abs(value);
-}
-
-function sign(value) {
-	return Math.sign(value);
-}
+const { min, max, floor, random, abs, sign } = Math;
 
 function clamp(value, min = 0, max = 1) {
 	return value < min ? min : value > max ? max : value;

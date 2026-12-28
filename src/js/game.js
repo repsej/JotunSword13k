@@ -43,14 +43,10 @@ let player;
 
 function gameStart() {
 	lairsCreate();
-	gameCreatePlayer();
-	if (DEBUG && titleOpenAll) realmsCleared = realmsOpen = realmsShown = GRID * GRID;
+	player = new Player();
+	saveLoad();
+	if (DEBUG && debugOpenAll) realmsCleared = realmsOpen = realmsShown = GRID * GRID;
 
 	engineAdd(player);
 	engineBgFunction = islandDraw;
-}
-
-function gameCreatePlayer() {
-	player = new Player();
-	saveLoad(player);
 }

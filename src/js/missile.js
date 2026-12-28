@@ -68,7 +68,7 @@ class Missile extends Creature {
 	}
 
 	touches(o) {
-		return this.getDistance(o) < (this.size + o.size) * CREATURE_RADIUS * MISSILE_HIT;
+		return super.touches(o, MISSILE_HIT);
 	}
 
 	/** Far down, so they are drawn above all creatures: seeing them matters more */

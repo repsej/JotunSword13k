@@ -17,6 +17,7 @@ class Creature {
 		this.tile = tile;
 		this.pal = palette;
 		this.flipY = this.grow = 1;
+		this.up = 0; // sprite sizes above the ground
 	}
 
 	hit(damage, time = CREATURE_FLASH) {
@@ -37,21 +38,21 @@ class Creature {
 	}
 
 	/**
-	 * step: sprite sizes
-	 * @returns {[number, number, boolean]} dx, dy, arrived
+	 * step: sprite sizes. The target is 0 on arrival.
+	 * @returns {number[]} dx, dy
 	 */
 	stepToTarget(step) {
 		const [x, y] = /** @type {number[]} */ (this.target),
 			f = min(1, step / this.getDistance({ x, y }));
 		if (f == 1) this.target = 0;
-		return [(x - this.x) * f, (y - this.y) * f, f == 1];
+		return [(x - this.x) * f, (y - this.y) * f];
 	}
 
 	/** Sprite sizes */
 	move(dx, dy) {
-		const s = getSpriteSize() / cam.zoom;
-		this.x += (dx * s) / screenWidth;
-		this.y += (dy * s) / screenHeight;
+		const [x, y] = creatureGetWorldStep(dx, dy);
+		this.x += x;
+		this.y += y;
 	}
 
 	update(dt) {
@@ -64,7 +65,7 @@ class Creature {
 	}
 
 	/** forward: sprite sizes, for sprites that aren't in the middle of their tile */
-	castShadow(forward = 0, down = this.size * (SHADOW_DOWN[this.tile] || 0.5)) {
+	castShadow(forward = 0, down = this.size * getShadowDown(this.tile)) {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y),
 			s = getSpriteSize();
 		drawShadow(sx + this.dir * forward * s, sy + down * s, s * this.size, this.shadowAlpha);
@@ -72,7 +73,8 @@ class Creature {
 
 	draw() {
 		const [x, y] = islandWorldToScreen(this.x, this.y).map(Math.round),
-			size = getSpriteSize() * this.size,
+			s = getSpriteSize(),
+			size = s * this.size,
 			// The player is bright for as long as nothing can hurt it. A killed monster gets its own colour back before it bursts.
 			bright = this.flash > (this.hp ? 0 : MONSTER_DEAD - CREATURE_FLASH);
 
@@ -80,7 +82,7 @@ class Creature {
 			this.tile,
 			bright ? this.pal + PAL_BRIGHT : this.pal,
 			x,
-			y - (this.tile == SPRITE_PLAYER_STEP && size * PLAYER_STEP_UP),
+			y - s * this.up,
 			size,
 			-this.dir * this.grow, // the sprites face left
 			this.flipY * this.grow,
@@ -114,6 +116,12 @@ function creatureGrow(size, max, first, value) {
 /** Sprite sizes this frame. speed: screenUnits per second, at every zoom. */
 function creatureGetStep(speed, dt) {
 	return (speed * screenUnit * dt) / getSpriteSize();
+}
+
+/** From sprite sizes to world coordinates */
+function creatureGetWorldStep(dx, dy) {
+	const s = getSpriteSize() / cam.zoom;
+	return [(dx * s) / screenWidth, (dy * s) / screenHeight];
 }
 
 /** draw gets the seconds since it started, until it has lived its life */

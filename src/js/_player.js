@@ -35,7 +35,7 @@ const MARK_FLASH = 0.1; // seconds it's white at the start of the pop
 const MARK_LEAVE_PITCH = -7; // semitones, the sound of a click that leaves
 const PLAYER_FRAME = 0.3; // seconds per frame, swapping between SPRITE_PLAYER and SPRITE_PLAYER_STEP (not auto attacking)
 const PLAYER_SHADOW = -0.1; // sprite sizes forward. Attacking he stands in the middle of his tile, else a bit back.
-const PLAYER_STEP_UP = 1 / 3; // sprite sizes, the player and the sword on the second frame
+const PLAYER_STEP_UP = 1 / 3; // sprite sizes, on the second frame
 const PLAYER_BURST_REACH = 1.5;
 const PLAYER_BURST_HIGH = 3;
 
@@ -92,12 +92,11 @@ function playerGetFeet() {
  * @returns {any} a lair, or a button from templeGetButtons
  */
 function playerFindSpot(feet) {
-	return player.place == PLACE_ZONE
-		? lairs.find((l) => l.found && lairCanEnter(l) && screenGetDistance(lairGetScreenPosition(l), feet) < LAIR_NEAR)
-		: player.place == PLACE_TEMPLE &&
-				templeGetButtons(player.lair).find(
-					([_tile, side, usable]) => usable && screenGetDistance(templeGetButtonSpot(side), feet) < LAIR_NEAR
-				);
+	const isNear = (spot) => screenGetDistance(spot, feet) < LAIR_NEAR;
+	if (player.place == PLACE_ZONE)
+		return lairs.find((l) => l.found && lairCanEnter(l) && isNear(lairGetScreenPosition(l)));
+	if (player.place == PLACE_TEMPLE)
+		return templeGetButtons(player.lair).find(([_tile, side, usable]) => usable && isNear(templeGetButtonSpot(side)));
 }
 
 /** @type {any} the one in reach now */
@@ -160,14 +159,16 @@ class Player extends Creature {
 		if (DEBUG) debugCheckKeys();
 		if (engineKeyWasPressed(KEY_M)) musicToggle();
 		const keys = engineKeys;
-		let dx = ((step * getSpriteSize()) / screenWidth / cam.zoom) * ((keys[KEY_RIGHT] | 0) - (keys[KEY_LEFT] | 0)),
-			dy = ((step * getSpriteSize()) / screenHeight / cam.zoom) * ((keys[KEY_DOWN] | 0) - (keys[KEY_UP] | 0));
+		let [dx, dy] = creatureGetWorldStep(
+			step * ((keys[KEY_RIGHT] | 0) - (keys[KEY_LEFT] | 0)),
+			step * ((keys[KEY_DOWN] | 0) - (keys[KEY_UP] | 0))
+		);
 		if (dx && dy) {
 			dx *= PLAYER_DIAGONAL;
 			dy *= PLAYER_DIAGONAL;
 		}
 		// While fighting the arrows keep the facing and Space turns around, so you can back away while hitting what's in front
-		if (dx && !autoAttack) this.dir = Math.sign(dx);
+		if (dx && !autoAttack) this.dir = sign(dx);
 		if (action && autoAttack) this.dir = -this.dir;
 		if (dx || dy) this.target = this.act = 0;
 
@@ -178,46 +179,13 @@ class Player extends Creature {
 			action = true;
 			this.act = 0;
 		}
-		// Space, or a tap on arrival: enters what's here, or presses the temple button
-		if (action) {
-			this.mark = 0;
-			if (this.place != PLACE_LAIR && this.attackTime <= 0) this.attack();
-			if (this.place == PLACE_OVERWORLD) {
-				this.place = PLACE_ZONE;
-				this.camZone = islandZoneAt(this.x, this.y);
-				islandZoomToZone(this.camZone);
-				camPlaySwoosh(soundEnter);
-			} else if (playerSpot && this.place != PLACE_ZONE) {
-				playerSpot[BUTTON_COL_ACTION]();
-			} else if (playerSpot) {
-				lairEnter(playerSpot);
-				camPlaySwoosh(soundEnter);
-				this.x = playerSpot.x - (playerSpot.temple ? 0 : PLAYER_LAIR_START / LAIR_ZOOM);
-				this.y = playerSpot.y;
-				this.dir = 1;
-				this.target = 0;
-			}
-		}
-
-		this.attackWait -= dt;
-		// Before the attack: with a lot of Fury a swing is shorter than a frame, and would end before it hits anything
-		this.attackTime -= dt;
-		if (autoAttack && this.attackWait <= 0) {
-			this.attack();
-			this.attackWait = 1 / playerGetStat(STAT_HASTE);
-		}
-		this.tile =
-			this.attackTime > 0
-				? SPRITE_PLAYER_ATTACK
-				: !autoAttack && floor(this.time / PLAYER_FRAME) % 2
-					? SPRITE_PLAYER_STEP
-					: SPRITE_PLAYER;
+		if (action) this.updateAct();
+		this.updateAttack(dt, autoAttack);
 
 		let leave = false;
 		if (this.target) {
-			let arrived;
-			[dx, dy, arrived] = this.stepToTarget(step);
-			leave = arrived && this.leave;
+			[dx, dy] = this.stepToTarget(step);
+			leave = !this.target && this.leave;
 		}
 		if (!zooming && engineKeyWasPressed(KEY_ESC)) leave = true;
 
@@ -243,6 +211,41 @@ class Player extends Creature {
 		burst(this, this.pal, 0, PLAYER_BURST_REACH, PLAYER_BURST_HIGH);
 		// For the realm being worked on: the last to open. The win's entry holds the levels instead.
 		if (!this.winTime) templeLog[templeLog.length - 1][LOG_COL_DEATHS]++;
+	}
+
+	/** Space, or a tap on arrival: enters what's here, or presses the temple button */
+	updateAct() {
+		this.mark = 0;
+		if (this.place != PLACE_LAIR && this.attackTime <= 0) this.attack();
+		if (this.place == PLACE_OVERWORLD) {
+			this.place = PLACE_ZONE;
+			this.camZone = islandZoneAt(this.x, this.y);
+			islandZoomToZone(this.camZone);
+			camPlaySwoosh(soundEnter);
+		} else if (playerSpot && this.place == PLACE_TEMPLE) {
+			playerSpot[BUTTON_COL_ACTION]();
+		} else if (playerSpot) {
+			lairEnter(playerSpot);
+			camPlaySwoosh(soundEnter);
+			this.x = playerSpot.x - (playerSpot.temple ? 0 : PLAYER_LAIR_START / LAIR_ZOOM);
+			this.y = playerSpot.y;
+			this.dir = 1;
+			this.target = 0;
+		}
+	}
+
+	updateAttack(dt, autoAttack) {
+		this.attackWait -= dt;
+		// Before the attack: with a lot of Fury a swing is shorter than a frame, and would end before it hits anything
+		this.attackTime -= dt;
+		if (autoAttack && this.attackWait <= 0) {
+			this.attack();
+			this.attackWait = 1 / playerGetStat(STAT_HASTE);
+		}
+		const attacking = this.attackTime > 0,
+			stepping = !attacking && !autoAttack && floor(this.time / PLAYER_FRAME) % 2;
+		this.tile = attacking ? SPRITE_PLAYER_ATTACK : stepping ? SPRITE_PLAYER_STEP : SPRITE_PLAYER;
+		this.up = stepping ? PLAYER_STEP_UP : 0;
 	}
 
 	/** Where to walk, from a click or drag, and what to do on arrival (leave, act) */
@@ -296,8 +299,8 @@ class Player extends Creature {
 	}
 
 	updateWalk(dx, dy) {
-		const oldX = this.x;
-		const oldY = this.y;
+		const oldX = this.x,
+			oldY = this.y;
 		// Walking never leaves: only Esc or a click on the screen edge does
 		const free = (x, y) =>
 			this.place >= PLACE_LAIR
@@ -342,7 +345,8 @@ class Player extends Creature {
 		camPlaySwoosh(soundLeave);
 		this.hp = this.maxHp;
 		this.place = PLACE_ZONE;
-		lairLeave();
+		this.lair = /** @type {any} */ (0);
+		engineObjects = [this];
 		musicFighting = 0;
 		islandSetCam(...islandZoneCentre(this.camZone), GRID);
 	}

@@ -1,5 +1,5 @@
 // node tools/names.cjs dist/index.js
-// The names the zip build treats specially (inline.cjs uses the lists), and a check that they fit the code, run by make
+// The names the zip build treats specially (inline.cjs uses the list), and a check that they fit the code, run by make
 // check and make zip. Errors would break only the packed game, warnings only cost bytes.
 
 // Our own properties that a DOM API has too. Uglify --mangle-props leaves every DOM name alone, so inline.cjs renames

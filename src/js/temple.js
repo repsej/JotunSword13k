@@ -1,6 +1,6 @@
 /** @format */
 
-// Temples and the home are lairs too (temple: 1), so finding, entering, leaving and saving work the same.
+// Temples and the home are lairs too (temple: its realm's number, or TEMPLE_HOME), so finding, entering, leaving and saving work the same.
 // A temple stays closed until its realm is cleared.
 const HOME_REALM = 1;
 const TEMPLE_HOME = -1;
@@ -130,76 +130,80 @@ function templeGetHint(t) {
 		return playerSpot ? "Donate to level up" : "Move to altar to donate";
 }
 
-/** Drawn with the HUD, so the buttons are in front of the player. s: the HUD's icon size */
-function templeDraw(t, s) {
+/** A centred line. y and size are in HUD icon sizes, the screen's shorter side is 15. */
+function templeDrawText(text, y, size = 0.5) {
+	const s = hudGetIconSize();
+	hudDrawText(text, screenWidth / 2, s * y, s * size);
+}
+
+/** Drawn with the HUD, so the buttons are in front of the player */
+function templeDraw(t) {
 	// Altars blink to draw the player there
-	for (const [tile, side, usable] of templeGetButtons(t))
+	for (const [tile, side, usable] of templeGetButtons(t)) {
+		const lit =
+			(playerSpot && playerSpot[BUTTON_COL_SIDE] == side) || (tile == SPRITE_ALTAR && engineIsBlinkOn(ALTAR_BLINK));
 		drawTile(
 			tile,
-			!usable
-				? PAL_GREY
-				: (playerSpot && playerSpot[BUTTON_COL_SIDE] == side) || (tile == SPRITE_ALTAR && engineIsBlinkOn(ALTAR_BLINK))
-					? PAL_YELLOW
-					: t.pal,
+			!usable ? PAL_GREY : lit ? PAL_YELLOW : t.pal,
 			...templeGetButtonSpot(side),
 			ALTAR_SIZE * getSpriteSize(),
 			side || 1
 		);
-
-	if (t.temple == TEMPLE_HOME) {
-		hudDrawText("Home", screenWidth / 2, s * 2.5, s * 0.8);
-		// The font is monospaced, so padded lines make columns
-		const row = (i, name, value) =>
-			hudDrawText(name.padEnd(9) + (value + "").padStart(7), screenWidth / 2, s * (3.8 + i * 0.7), s / 2);
-		// Temples open in order, so there are no gaps
-		STATS.forEach(([name], i) => {
-			if (i < realmsOpen) row(i, name, player.statLevels[i] + 1);
-		});
-		if (realmsOpen >= KNOWLEDGE_REALM) row(STATS.length, "Monsters", knowledgeCountKilled() + "/" + KNOWLEDGE.length);
-		if (player.winTime) row(STATS.length + 1, "Wild", player.wild);
-		const [x, y] = templeGetButtonSpot(0);
-		hudDrawText("Music " + (musicOn ? "ON" : "OFF"), x, y - s * 1.2, s / 2);
-	} else {
-		// Until templeWin, after the zoom: no best time may exist yet
-		if (t.temple == VICTORY_REALM && !player.winTime) return;
-		// Higher in the Temple of Knowledge, above its monster boxes
-		hudDrawText("Temple of " + t.name, screenWidth / 2, s * (t.temple == KNOWLEDGE_REALM ? 2.3 : 3), s * 0.8);
-		if (t.temple == VICTORY_REALM) {
-			hudDrawText("You won in " + templeFormatTime(player.winTime), screenWidth / 2, s * 4, s / 2);
-			hudDrawText("Best time " + templeFormatTime(localStorage[BEST_KEY]), screenWidth / 2, s * 5, s / 2);
-			// From a realm opening to the next opening, the last's to winning. A realm is missing if the game was closed
-			// after clearing the one before, but before its temple opened. Older saves have no deaths.
-			templeLog.slice(1).forEach((end, i) => {
-				const start = templeLog[i];
-				if (end && start) {
-					const died = start[LOG_COL_DEATHS] || 0;
-					hudDrawText(
-						"Realm " +
-							(i + 1) +
-							" " +
-							templeFormatTime(end[LOG_COL_TIME] - start[LOG_COL_TIME]) +
-							(end[LOG_COL_GOLD] - start[LOG_COL_GOLD] + "").padStart(9) +
-							" gold" +
-							(died ? died + DEATHS : "").padStart(6),
-						screenWidth / 2,
-						s * (6 + i * 0.6),
-						s * 0.4
-					);
-				}
-			});
-			// The levels on winning. Saves that won before they were logged show NaN.
-			hudDrawText(
-				STATS.map(([name], i) => name + " " + (templeLog[GRID * GRID]?.[i + LOG_COL_STATS] + 1)).join(", "),
-				screenWidth / 2,
-				s * 11.3,
-				s * 0.3
-			);
-		} else if (t.temple == KNOWLEDGE_REALM) templeKnowledgeDraw(s);
-		else {
-			hudDrawText("Level " + (player.statLevels[t.temple - 1] + 1), screenWidth / 2, s * 4, s / 2);
-			hudDrawText("Donate " + templeGetPrice(t) + " gold to level up.", screenWidth / 2, s * 5, s / 2);
-		}
 	}
+
+	if (t.temple == TEMPLE_HOME) templeDrawHome();
+	else if (t.temple == KNOWLEDGE_REALM) templeKnowledgeDraw(t);
+	else if (t.temple == VICTORY_REALM) templeDrawVictory(t);
+	else {
+		templeDrawText(lairGetName(t), 3, 0.8);
+		templeDrawText("Level " + (player.statLevels[t.temple - 1] + 1), 4);
+		templeDrawText("Donate " + templeGetPrice(t) + " gold to level up.", 5);
+	}
+}
+
+function templeDrawHome() {
+	templeDrawText("Home", 2.5, 0.8);
+	// The font is monospaced, so padded lines make columns
+	const drawRow = (i, name, value) => templeDrawText(name.padEnd(9) + (value + "").padStart(7), 3.8 + i * 0.7);
+	// Temples open in order, so there are no gaps
+	STATS.slice(0, realmsOpen).forEach(([name], i) => drawRow(i, name, player.statLevels[i] + 1));
+	if (realmsOpen >= KNOWLEDGE_REALM) drawRow(STATS.length, "Monsters", knowledgeCountKilled() + "/" + KNOWLEDGE.length);
+	if (player.winTime) drawRow(STATS.length + 1, "Wild", player.wild);
+	const [x, y] = templeGetButtonSpot(0),
+		s = hudGetIconSize();
+	hudDrawText("Music " + (musicOn ? "ON" : "OFF"), x, y - s * 1.2, s / 2);
+}
+
+function templeDrawVictory(t) {
+	// Until templeWin, after the zoom: no best time may exist yet
+	if (!player.winTime) return;
+	templeDrawText(lairGetName(t), 3, 0.8);
+	templeDrawText("You won in " + templeFormatTime(player.winTime), 4);
+	templeDrawText("Best time " + templeFormatTime(localStorage[BEST_KEY]), 5);
+	// From a realm opening to the next opening, the last's to winning. A realm is missing if the game was closed after
+	// clearing the one before, but before its temple opened. Older saves have no deaths.
+	templeLog.slice(1).forEach((end, i) => {
+		const start = templeLog[i];
+		if (!end || !start) return;
+		const died = start[LOG_COL_DEATHS] || 0;
+		templeDrawText(
+			"Realm " +
+				(i + 1) +
+				" " +
+				templeFormatTime(end[LOG_COL_TIME] - start[LOG_COL_TIME]) +
+				(end[LOG_COL_GOLD] - start[LOG_COL_GOLD] + "").padStart(9) +
+				" gold" +
+				(died ? died + DEATHS : "").padStart(6),
+			6 + i * 0.6,
+			0.4
+		);
+	});
+	// The levels on winning. Saves that won before they were logged show NaN.
+	templeDrawText(
+		STATS.map(([name], i) => name + " " + (templeLog[GRID * GRID]?.[i + LOG_COL_STATS] + 1)).join(", "),
+		11.3,
+		0.3
+	);
 }
 
 /** Seconds as h:mm:ss */

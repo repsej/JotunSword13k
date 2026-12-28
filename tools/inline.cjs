@@ -3,7 +3,7 @@
 // so uglify can fold the arithmetic. Uglify won't do it itself: a function reading one could, as far as it knows, run
 // before the declaration. Works on uglify's syntax tree, so strings and comments are left alone.
 //
-// Also renames our own properties that uglify wouldn't, and the tween() keys. The lists are in names.cjs.
+// Also renames our own properties that uglify wouldn't. The list is in names.cjs.
 //
 // And true and false become 1 and 0, as uglify would write !0 and !1. So never compare with === true.
 

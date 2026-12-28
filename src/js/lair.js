@@ -41,7 +41,7 @@ const TEMPLE_SHADOW = 1.3; // times its size, as it's as wide as its tile at the
 // By terrainThresholds band
 const LAIR_NAMES = ["Sea", "Sea", "Beach", "Plains", "Jungle", "Mountain", "Snow"];
 
-// Columns of a lair's choices and of its monsters, see lairsChoose and lairPickMonsters
+// Column of a lair's choices, see lairsChoose
 const CHOICE_COL_ORDER = 3;
 
 /**
@@ -56,48 +56,55 @@ let lairNearby;
 let lairEnteredLast;
 
 function lairsCreate() {
-	for (let zone = 0; zone < GRID * GRID; zone++) {
-		const rng = randomGenerator(seed + zone * 9999);
-		// One per quarter, away from the edges so the zoomed in view stays inside the realm
-		const step = REVEAL_ORDER[zone];
-		for (let q = 0; q < 4; q++) {
-			// Best: well inside one land terrain, else well inside the sea, else land. Not on a border, as the name and
-			// the monsters follow the terrain. Sea is bands 0 and 1, snow is -1.
-			/** @type {Lair} */
-			let l = /** @type {any} */ (0);
-			for (let t = LAIR_TRIES, best = -1; t-- && best < 3;) {
-				/** @type {Lair} */
-				const c = {
-					x: ((zone % GRID) + (q % 2) / 2 + 0.175 + rng(0.15)) / GRID,
-					y: (floor(zone / GRID) + (q >> 1) / 2 + (0.175 + ISLAND_DOWN) + rng(0.15)) / GRID,
-					zone: step,
-					found: step < LAIR_FOUND_REALMS,
-					cleared: 0,
-					pal: PAL_RED,
-				};
-				const band = lairGetTerrain(c),
-					score = (lairIsInsideTerrain(c) ? 2 : 0) + (band < 0 || band > 1 ? 1 : 0);
-				if (score > best) {
-					l = c;
-					best = score;
-				}
-			}
-			if (!q && step + 1 == HOME_REALM) Object.assign(l, { temple: TEMPLE_HOME, pal: PAL_BROWN, found: 1, cleared: 1 });
+	for (let cell = 0; cell < GRID * GRID; cell++) {
+		const rng = randomGenerator(seed + cell * 9999),
+			zone = REVEAL_ORDER[cell];
+		for (let quarter = 0; quarter < 4; quarter++) {
+			const l = lairPickPlace(cell, quarter, rng);
+			if (!quarter && zone + 1 == HOME_REALM)
+				Object.assign(l, { temple: TEMPLE_HOME, pal: PAL_BROWN, found: 1, cleared: 1 });
 			else {
-				// One lair per realm without shooters, in a different quarter in each realm. Home is in quarter 0 of realm 6.
-				// None in the first realm: it makes a lair harder
-				const noShoot = q == zone % 4 && step;
+				// One lair per realm without shooters, in a different quarter in each realm. None in the first realm: it makes
+				// a lair harder.
+				const noShoot = quarter == cell % 4 && zone;
 
-				l.level = Math.round(LAIR_LEVELS[step] * (1 + rng(LAIR_LEVEL_SPREAD)) * (noShoot ? LAIR_NO_SHOOT_LEVEL : 1));
+				l.level = Math.round(LAIR_LEVELS[zone] * (1 + rng(LAIR_LEVEL_SPREAD)) * (noShoot ? LAIR_NO_SHOOT_LEVEL : 1));
 
 				// From its place, not rng, so the lairs after it stay where they were
 				l.shooters = noShoot ? 0 : 1 + (Math.round(l.x * 1e4) % LAIR_SHOOTERS);
 			}
 			lairs.push(l);
 		}
-		templeCreate(step);
+		templeCreate(zone);
 	}
 	lairsChoose();
+}
+
+/**
+ * A lair in this quarter of the realm in this cell of the grid, away from the edges so the zoomed in view stays inside.
+ * Best: well inside one land terrain, else well inside the sea, else land. Not on a border, as the name and the monsters
+ * follow the terrain.
+ * @returns {Lair}
+ */
+function lairPickPlace(cell, quarter, rng) {
+	let place;
+	for (let t = LAIR_TRIES, best = -1; t-- && best < 3;) {
+		const l = {
+				x: ((cell % GRID) + (quarter % 2) / 2 + 0.175 + rng(0.15)) / GRID,
+				y: (floor(cell / GRID) + (quarter >> 1) / 2 + (0.175 + ISLAND_DOWN) + rng(0.15)) / GRID,
+				zone: REVEAL_ORDER[cell],
+				found: REVEAL_ORDER[cell] < LAIR_FOUND_REALMS,
+				cleared: 0,
+				pal: PAL_RED,
+			},
+			isLand = TERRAIN_BITS.at(lairGetTerrain(l)) != T_WATER,
+			score = 2 * +lairIsInsideTerrain(l) + +isLand;
+		if (score > best) {
+			place = l;
+			best = score;
+		}
+	}
+	return place;
 }
 
 /**
@@ -188,10 +195,9 @@ function lairGetTerrain(l, dx = 0, dy = 0) {
 
 /** Well inside one terrain: the points near the sprite's corners in the centre's band */
 function lairIsInsideTerrain(l) {
-	const d = PLAYER_SIZE / GRID / 4;
-	let same = 0;
-	for (const dx of [-d, d]) for (const dy of [-d, d]) if (lairGetTerrain(l, dx, dy) == lairGetTerrain(l)) same++;
-	return same > 3;
+	const d = PLAYER_SIZE / GRID / 4,
+		sides = [-d, d];
+	return sides.every((dx) => sides.every((dy) => lairGetTerrain(l, dx, dy) == lairGetTerrain(l)));
 }
 
 function lairGetName(l) {
@@ -231,7 +237,7 @@ function lairsFind() {
 }
 
 function lairIsPointOutside(l, x, y) {
-	return max(Math.abs(x - l.x), Math.abs(y - l.y)) > 0.5 / LAIR_ZOOM;
+	return max(abs(x - l.x), abs(y - l.y)) > 0.5 / LAIR_ZOOM;
 }
 
 /** left: screen widths from the centre, by default the whole room */
@@ -282,9 +288,9 @@ function lairClear(l) {
 	realmsUpdateCleared();
 }
 
-function lairLeave() {
-	engineObjects = [player];
-	player.lair = /** @type {any} */ (0);
+function lairGetPalette(l, lit) {
+	if (lit) return l.cleared ? PAL_YELLOW : PAL_GOLD;
+	return templeIsClosed(l) || (l.cleared && !l.temple) ? PAL_GREY : l.pal;
 }
 
 /**
@@ -293,40 +299,33 @@ function lairLeave() {
  */
 function lairsDraw(front) {
 	const s = getSpriteSize(),
-		fade = clamp(1 - Math.abs(cam.zoom - GRID)); // only in the realm view
-	for (const l of lairs)
-		if (l.found) {
-			const [sx, sy] = lairGetScreenPosition(l);
-			// Zooming in, it grows in one movement: grow goes 0 to 1 evenly in time. A skull grows past the screen and
-			// fades out, a temple stays as the background.
-			const into = l == lairEnteredLast && cam.zoom > GRID,
-				grow = Math.log10(cam.zoom / GRID), // as LAIR_ZOOM is 10 times GRID
-				z = into ? s * (l.temple ? (TEMPLE_SIZE * screenShortSide) / s : LAIR_GROW) ** grow : s,
-				alpha = into ? (l.temple ? 1 : clamp(2 - 2 * grow)) : fade,
-				// It stands on the lair, where the feet find it
-				y = sy - s / 2;
-			if (!front) drawShadow(sx, y + z / 2, l.temple ? z * TEMPLE_SHADOW : z, alpha);
-			// The same size as the player there, so comparing the centres compares the feet
-			if (front != +(cam.zoom <= GRID && y > islandWorldToScreen(player.x, player.y)[1])) continue;
-			engineCtx.globalAlpha = alpha;
-			drawTile(
-				l.temple == TEMPLE_HOME ? SPRITE_HOME : l.temple ? SPRITE_TEMPLE : SPRITE_LAIR,
-				l == playerSpot && !into
-					? l.cleared
-						? PAL_YELLOW
-						: PAL_GOLD
-					: templeIsClosed(l) || (l.cleared && !l.temple)
-						? PAL_GREY
-						: l.pal,
-				sx,
-				y,
-				z
-			);
-			// Wild mode has shooters everywhere
-			if (!l.temple && (l.shooters || player.winTime)) {
-				engineCtx.globalAlpha = fade * LAIR_SHOT_ALPHA;
-				drawTile(SPRITE_MISSILE, PAL_GREY, sx + s * LAIR_SHOT_X, y + s * LAIR_SHOT_Y, s * LAIR_SHOT_SIZE);
-			}
-			engineCtx.globalAlpha = 1;
+		fade = clamp(1 - abs(cam.zoom - GRID)); // only in the realm view
+	for (const l of lairs.filter((l) => l.found)) {
+		const [sx, sy] = lairGetScreenPosition(l);
+		// Zooming in, it grows in one movement: grow goes 0 to 1 evenly in time. A skull grows past the screen and
+		// fades out, a temple stays as the background.
+		const into = l == lairEnteredLast && cam.zoom > GRID,
+			grow = Math.log10(cam.zoom / GRID), // as LAIR_ZOOM is 10 times GRID
+			z = into ? s * (l.temple ? (TEMPLE_SIZE * screenShortSide) / s : LAIR_GROW) ** grow : s,
+			alpha = into ? (l.temple ? 1 : clamp(2 - 2 * grow)) : fade,
+			// It stands on the lair, where the feet find it
+			y = sy - s / 2;
+		if (!front) drawShadow(sx, y + z / 2, l.temple ? z * TEMPLE_SHADOW : z, alpha);
+		// The same size as the player there, so comparing the centres compares the feet
+		if (front != +(cam.zoom <= GRID && y > islandWorldToScreen(player.x, player.y)[1])) continue;
+		engineCtx.globalAlpha = alpha;
+		drawTile(
+			l.temple == TEMPLE_HOME ? SPRITE_HOME : l.temple ? SPRITE_TEMPLE : SPRITE_LAIR,
+			lairGetPalette(l, l == playerSpot && !into),
+			sx,
+			y,
+			z
+		);
+		// Wild mode has shooters everywhere
+		if (!l.temple && (l.shooters || player.winTime)) {
+			engineCtx.globalAlpha = fade * LAIR_SHOT_ALPHA;
+			drawTile(SPRITE_MISSILE, PAL_GREY, sx + s * LAIR_SHOT_X, y + s * LAIR_SHOT_Y, s * LAIR_SHOT_SIZE);
 		}
+		engineCtx.globalAlpha = 1;
+	}
 }

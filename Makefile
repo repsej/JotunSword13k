@@ -103,9 +103,9 @@ dev: all
 # them as false.
 # Numeric constants inlined (tools/inline.cjs) -> Closure Compiler (tools/closure.cjs) -> uglify -> roadroller -> js
 # inlined in index.html -> zip + advzip.
-# Our property names are renamed too. Uglify keeps the DOM's names, so inline.cjs first renames ours that clash, and the
-# tween() keys, as they are also strings: to Z, F and B, reserved here with x and y. names.cjs has the lists, and stops
-# the build if they don't fit the code. hoist_funs puts all functions first, which packs better.
+# Our property names are renamed too. Uglify keeps the DOM's names, so inline.cjs first renames ours that clash.
+# names.cjs has the list, and stops the build if it doesn't fit the code. hoist_funs puts all functions first, which
+# packs better.
 # index_prod.html ends with an open <script>, so the roadrolled js goes right after it.
 # The page declares no charset, so uglify writes any non-ASCII character as a \u escape.
 # $(call PROD,dir,autoplay 0/1,version,roadroller seconds or empty,roadroller -O level): the steps up to dir/index.html.

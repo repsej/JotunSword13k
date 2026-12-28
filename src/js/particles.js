@@ -44,7 +44,7 @@ function burst(o, pal, n = 8, reach = 1, fall = reach) {
 		engineAdd(new Particle(o, i, paletteGetColour(pal, +TILESET[tile + i] - 1), reach, fall));
 }
 
-/** x and y are its spot on the ground, up its height in sprite sizes */
+/** x and y are its spot on the ground */
 class Particle extends Creature {
 	constructor(o, i, colour, reach, fall) {
 		const size = o.size / TILE_SIZE,

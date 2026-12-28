@@ -1,14 +1,8 @@
 TODO:
 
-
- - Monsters needs depthsort on their feet position.
-
-
- - Dont move player when entering temples and home
  - Show name and level on monsters hitbar after their first hit ... instead of in the hudinfo
+ - Or, show name in health bar of enemies ... ?
  - Consider:  Show all stats on all but lair screens.  To make it easier to know where to go?  And show more info about each stat in home and their temples.
-
-
 
 ----------------------------------------------------------------------------------------
 
@@ -44,6 +38,9 @@ MAYBE:
 ----------------------------------------------------------------------------------------
 
 DONE:
+
+ - Dont move player when entering temples and home
+ - Monsters needs depthsort correctly
 
  - NAH: Remove all mentions of zone in code ... its a realm ! :)  (and zones as word could return for climate zones)
  - Review whole project for premature code golfing tricks having spread.

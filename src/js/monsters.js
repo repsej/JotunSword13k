@@ -12,7 +12,7 @@ const T_SNOW = 16;
 // By terrainThresholds band
 const TERRAIN_BITS = [T_WATER, T_WATER, T_GRASS, T_GRASS, T_JUNGLE, T_MOUNTAIN, T_SNOW];
 
-// Level multipliers of normal, hard and elite. An elite war pig (4 x 5) is as strong as a normal demon (20).
+// Level multipliers of normal, hard, elite and legendary. An elite war pig (4 x 5) is as strong as a normal demon (20).
 const MONSTER_VERSIONS = [1, 2, 5, 12];
 const VERSION_LEGENDARY = 3;
 const MONSTER_VERSION_NAMES = ["", "HARD ", "ELITE ", "LEGENDARY "];
@@ -152,76 +152,73 @@ class Monster extends Creature {
 		this.danceTime = random(); // so they don't all step together
 		this.voice = monsterGetVoice(kind);
 		this.pitch = -MONSTER_VOICE_DOWN * version;
-		this.legendary = version == VERSION_LEGENDARY;
 		this.kind = kind; // for the Temple of Knowledge
 		this.version = version;
-		this.shoot = monsterCanShoot(kind, version) && missileGetWait(this);
+		this.shoot = monsterCanShoot(kind, version) && missileGetWait(this); // seconds, 0 for those that never do
 	}
 
 	update(dt) {
 		super.update(dt);
-		if (this.legendary) this.pal = engineIsBlinkOn(MONSTER_BLINK) ? PAL_GOLD : PAL_GOLD_BRIGHT;
+		if (this.version == VERSION_LEGENDARY) this.pal = engineIsBlinkOn(MONSTER_BLINK) ? PAL_GOLD : PAL_GOLD_BRIGHT;
 		if (!camIsAtLair()) return;
+		if (!this.hp) return this.updateDie();
 
-		// The last one drops several sacks, so kill the strongest last
-		if (!this.hp) {
-			this.grow = 1 + MONSTER_DEAD_GROW * (1 - this.flash / MONSTER_DEAD) ** 5;
-			if (this.flash <= 0) {
-				this.size *= this.grow; // the burst starts from the inflated sprite
-				engineRemove(this);
-				burstDeath(this);
-				soundExplode();
-				player.killed[this.kind] |= 1 << this.version;
-				if (AUTOPLAY) autoplayKills++;
-				const last = !engineObjects.some((o) => o instanceof Monster);
-				for (let i = monsterGetSackCount(last); i--;) engineAdd(new Gold(this, i));
-
-				if (last) lairClear(this.lair);
-			}
-			return;
-		}
-
-		if (player.attackTime > 0 && player.swing != this.swing && player.swordTouches(this)) {
-			const damage = AUTOPLAY && autoplayOn && autoplayOneHit ? this.hp : playerGetStat(STAT_STRENGTH);
-			this.swing = player.swing;
-			this.hit(damage, this.hp > damage ? CREATURE_FLASH : MONSTER_DEAD);
-			// Each monster hit by this swing replaces the message with chance 1 / hits, so a random one is named
-			if (random() * ++player.hits < 1) hudSay(this.name + " - level " + this.level);
-			floatText(this, damage, this.pal);
-			burstHit(this, damage);
-			this.pause = MONSTER_PAUSE / playerGetStat(STAT_HASTE);
-			this.target = 0;
-			this.danceNext();
-
-			this.voice(this.pitch, 0, 1, audioContext.currentTime + OUCH_DELAY + random() * OUCH_DELAY);
-			soundMonsterHit();
-		}
-
+		if (player.attackTime > 0 && player.swing != this.swing && player.swordTouches(this)) this.updateHit();
 		monsterTryHitPlayer(this);
+		if (this.shoot) this.updateShoot(dt);
+		this.updateWalk(dt);
+	}
 
-		// 0 for those that never shoot
-		if (this.shoot) {
-			this.shoot -= dt;
-			if (this.shoot <= 0) {
-				const angle = Math.atan2((player.y - this.y) * screenHeight, (player.x - this.x) * screenWidth),
-					damage = this.damage / MISSILE_DAMAGE_PART + MISSILE_DAMAGE_ADD;
+	/** The last one drops several sacks, so kill the strongest last */
+	updateDie() {
+		this.grow = 1 + MONSTER_DEAD_GROW * (1 - this.flash / MONSTER_DEAD) ** 5;
+		if (this.flash > 0) return;
+		this.size *= this.grow; // the burst starts from the inflated sprite
+		engineRemove(this);
+		burstDeath(this);
+		soundExplode();
+		player.killed[this.kind] |= 1 << this.version;
+		if (AUTOPLAY) autoplayKills++;
+		const last = !engineObjects.some((o) => o instanceof Monster);
+		for (let i = monsterGetSackCount(last); i--;) engineAdd(new Gold(this, i));
+		if (last) lairClear(this.lair);
+	}
 
-				// legendary monster have the oposite shooting behaviour of their kind: if the kind shoots three, the legendary shoots one, and vice versa
-				if (this.legendary != THREESHOT_TILES.includes(this.tile)) {
-					// three weaker shots
-					for (let i = -1; i < 2; i++) engineAdd(new Missile(this, angle + i * MISSILE_SPREAD, damage / 2));
-				} else {
-					// single hard shot
-					engineAdd(new Missile(this, angle, damage));
-				}
+	/** By the player's sword */
+	updateHit() {
+		const damage = AUTOPLAY && autoplayOn && autoplayOneHit ? this.hp : playerGetStat(STAT_STRENGTH);
+		this.swing = player.swing;
+		this.hit(damage, this.hp > damage ? CREATURE_FLASH : MONSTER_DEAD);
+		// Each monster hit by this swing replaces the message with chance 1 / hits, so a random one is named
+		if (random() * ++player.hits < 1) hudSay(this.name + " - level " + this.level);
+		floatText(this, damage, this.pal);
+		burstHit(this, damage);
+		this.pause = MONSTER_PAUSE / playerGetStat(STAT_HASTE);
+		this.target = 0;
+		this.danceNext();
 
-				soundExplode(12, 0, 0.3);
-				this.shoot = missileGetWait(this);
-				this.pause = MISSILE_STOP;
-				this.target = 0;
-			}
-		}
+		this.voice(this.pitch, 0, 1, audioContext.currentTime + OUCH_DELAY + random() * OUCH_DELAY);
+		soundMonsterHit();
+	}
 
+	updateShoot(dt) {
+		this.shoot -= dt;
+		if (this.shoot > 0) return;
+		const angle = Math.atan2((player.y - this.y) * screenHeight, (player.x - this.x) * screenWidth),
+			damage = this.damage / MISSILE_DAMAGE_PART + MISSILE_DAMAGE_ADD;
+
+		// Three weaker shots or a hard one: legendaries do the opposite of their kind
+		if ((this.version == VERSION_LEGENDARY) != THREESHOT_TILES.includes(this.tile))
+			for (let i = -1; i < 2; i++) engineAdd(new Missile(this, angle + i * MISSILE_SPREAD, damage / 2));
+		else engineAdd(new Missile(this, angle, damage));
+
+		soundExplode(12, 0, 0.3);
+		this.shoot = missileGetWait(this);
+		this.pause = MISSILE_STOP;
+		this.target = 0;
+	}
+
+	updateWalk(dt) {
 		[this.dir, this.flipY, this.grow] = monsterGetDancePose(this.tile, this.danceStep);
 
 		this.pause -= dt;

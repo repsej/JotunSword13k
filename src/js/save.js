@@ -4,7 +4,8 @@
 // Each lair is one number: bit 0 = found, bit 1 = cleared. The realms follow from them.
 const SAVE_KEY = "jotun13k";
 
-function saveLoad(p) {
+function saveLoad() {
+	const p = player;
 	const s = localStorage[SAVE_KEY];
 	if (s) {
 		const [_zones, l, place, x, y, _zone, lair, gold, statLevels, time, winTime, log, killed, wild] = JSON.parse(s);

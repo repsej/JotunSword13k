@@ -11,6 +11,7 @@ const KEY_0 = 48; // the other digits follow
 const KEY_M = 77;
 const KEY_P = 80;
 const TURN_DARK = 0.85; // the game dimmed behind "Turn screen"
+const FADE_TIME = 500; // ms to black, and twice that back
 
 // The play room across is the same on every screen, as the sword only hits to the sides: wider screens get bigger sprites
 const SCREEN_ASPECT = 2;
@@ -113,7 +114,7 @@ function engineIsBlinkOn(ms) {
 /** @param {number} dt ms */
 function engineUpdate(dt) {
 	tweenUpdate(dt);
-	for (const obj of engineObjects) obj.update?.(dt / 1000);
+	for (const obj of engineObjects) obj.update(dt / 1000);
 	engineKeyPressed = 0;
 }
 
@@ -134,7 +135,7 @@ function engineLoop(time) {
 	const depth = (o) => (o.getFeetOffset ? islandWorldToScreen(o.x, o.y)[1] + o.getFeetOffset() * getSpriteSize() : 1e9);
 	const shown = engineObjects.filter((o) => !o.isHidden?.());
 	for (const obj of shown) obj.castShadow?.();
-	for (const obj of shown.sort((a, b) => depth(a) - depth(b))) obj.draw?.();
+	for (const obj of shown.sort((a, b) => depth(a) - depth(b))) obj.draw();
 	hudDraw();
 
 	const dark = max(engineFade, turn ? TURN_DARK : 0);
@@ -147,15 +148,7 @@ function engineLoop(time) {
 
 	if (turn) hudDrawText("Turn screen", screenWidth / 2, screenHeight / 2, screenWidth / 12);
 	if (AUTOPLAY) autoplayDraw();
-	if (DEBUG && debugFpsOn) debugDrawFps();
-	if (DEBUG)
-		hudDrawText(
-			"1 tables, 2 stats, 3 win, 4 log, 5 voices, 6 saves, 7 autoplay on/off, 8 save, 9 fps, P pause",
-			screenWidth / 2,
-			screenShortSide / 30,
-			screenShortSide / 60
-		);
-	if (DEBUG && debugPaused) hudDrawText("PAUSE", screenWidth / 2, screenHeight / 2, screenShortSide / 10);
+	if (DEBUG) debugDraw();
 
 	if (!paused) musicUpdate();
 
@@ -163,12 +156,12 @@ function engineLoop(time) {
 }
 
 // Eased, so it slows into and out of black instead of bouncing off it
-function fadeScreen(onBlack, ms = 500) {
-	tween(ms, (t) => {
+function fadeScreen(onBlack) {
+	tween(FADE_TIME, (t) => {
 		engineFade = easeInOut(t);
 		if (t < 1) return;
 		onBlack();
-		tween(ms * 2, (t) => {
+		tween(FADE_TIME * 2, (t) => {
 			engineFade = easeInOut(1 - t);
 		});
 	});
