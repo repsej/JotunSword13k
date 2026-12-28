@@ -209,7 +209,12 @@ function lairGetName(l) {
 
 function lairsGetHint(zone) {
 	const here = lairs.filter((l) => l.zone == zone && !l.temple);
-	return here.some((l) => !l.found) ? "Find the hidden lairs" : here.some((l) => !l.cleared) ? "Clear the lairs" : "";
+	const found = here.filter((l) => l.found).length;
+	return found < here.length
+		? "Lairs found " + found + "/" + here.length
+		: here.some((l) => !l.cleared)
+			? "Clear the lairs"
+			: "";
 }
 
 /** In sprite sizes, from screen pixels */
