@@ -9,15 +9,14 @@ const MUSIC_FIGHT_VOLUME = 0.15;
 // On the audio clock, not the frame rate: each frame schedules the beats starting within MUSIC_LOOKAHEAD
 const MUSIC_LOOKAHEAD = 0.1;
 
-let musicChannels = []; // [instrument, pan, semitone or undefined (rest) per step...]
+/** Plays a beat of the song at an audioContext time */
+let musicPlayBeat = (beat, when) => {};
 
 let instrumentParameters = [
 	[0.1, 0, 110, 0.2, 1, 0.5, 2, 1, , , , , , , , , , 1, , , -700], // drone, A2
 	[0.6, 0, 220, 0.002, 0, 0.3, 1, 1.5, , , , , , , , , , 0.4, 0.08, , -2500], // lead, A3
 	[0.75, 0, 120, 0.002, 0.03, 0.2, 0, 1, -0.5, , , , , 0.3], // frame drum
 ];
-
-let instrumentList = [];
 
 const MUSIC_INTRO = 4; // bars without the tune
 
@@ -50,7 +49,7 @@ function createMusic(level) {
 	const key = level ? pick([0, 5, -5]) : 0;
 	const rhythm = pick(MUSIC_RHYTHMS);
 	const bar = rhythm.length;
-	const beat = bar == 6 ? 3 : 2; // eighth notes per drum beat
+	const beatLength = bar == 6 ? 3 : 2; // eighth notes per drum beat
 
 	// Flute, lyre or fiddle
 	const lead = instrumentParameters[1].slice();
@@ -58,7 +57,9 @@ function createMusic(level) {
 	lead[3] = lead[6] == 1 ? 0.002 : 0.04;
 	const drone = instrumentParameters[0].slice();
 	drone[4] = bar / musicTempo;
-	instrumentList = [createSound(drone), createSound(lead), createSound(instrumentParameters[2])];
+	const playDrone = createSound(drone),
+		playLead = createSound(lead),
+		playDrum = createSound(instrumentParameters[2]);
 
 	// One bar, in scale degrees from its first note
 	let step = 0;
@@ -85,23 +86,20 @@ function createMusic(level) {
 
 	const bRoot = pick([0, 3, 6]); // the drone in B: I, IV or VII
 
-	const melody = [1, 0.1];
-	const droneRoot = [0, -0.1];
-	const droneFifth = [0, -0.1];
-	const drum = [2, 0];
-
-	tune.forEach((d, i) => {
-		const pos = i % bar;
-		const root = floor((i / bar - MUSIC_INTRO) / 4) == 2 ? bRoot : 0;
-		melody.push(d == undefined ? undefined : key + musicGetSemitone(d + 7));
-		droneRoot.push(pos ? undefined : key + musicGetSemitone(root));
-		droneFifth.push(pos ? undefined : key + musicGetSemitone(root + 4));
-		drum.push(
-			(intensity && !pos) || (intensity > 1 && !(pos % beat)) || (intensity > 2 && rng() < 0.3) ? 0 : undefined
-		);
-	});
-
-	musicChannels = [melody, droneRoot, droneFifth, drum];
+	musicPlayBeat = (beat, when) => {
+		const i = beat % tune.length,
+			pos = i % bar,
+			d = tune[i],
+			root = floor((i / bar - MUSIC_INTRO) / 4) == 2 ? bRoot : 0,
+			volume = musicFighting ? MUSIC_FIGHT_VOLUME : MUSIC_VOLUME;
+		if (d != undefined) playLead(key + musicGetSemitone(d + 7), 0.1, volume, when);
+		if (!pos) {
+			playDrone(key + musicGetSemitone(root), -0.1, volume, when);
+			playDrone(key + musicGetSemitone(root + 4), -0.1, volume, when);
+		}
+		if ((intensity && !pos) || (intensity > 1 && !(pos % beatLength)) || (intensity > 2 && rng() < 0.3))
+			playDrum(0, 0, volume, when);
+	};
 }
 
 let musicOn = +(localStorage[MUSIC_KEY] ?? 1);
@@ -137,17 +135,5 @@ function musicUpdate() {
 	if (beat == musicLastPlayedBeat) return;
 	musicLastPlayedBeat = beat;
 
-	let when = musicStartTime + beat / musicTempo;
-
-	if (!musicOn) return;
-
-	for (const pat of musicChannels) {
-		let instrument = instrumentList[pat[0]];
-		let pan = pat[1];
-		let semitone = pat[(beat % (pat.length - 2)) + 2];
-
-		if (semitone != undefined) {
-			instrument(semitone, pan, musicFighting ? MUSIC_FIGHT_VOLUME : MUSIC_VOLUME, when);
-		}
-	}
+	if (musicOn) musicPlayBeat(beat, musicStartTime + beat / musicTempo);
 }
