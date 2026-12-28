@@ -64,7 +64,7 @@ function lairsCreate() {
 	for (let zone = 0; zone < GRID * GRID; zone++) {
 		const rng = randomGenerator(seed + zone * 9999);
 		// One per quarter, away from the edges so the zoomed in view stays inside the realm
-		const step = REVEAL_ORDER.indexOf(zone);
+		const step = REVEAL_ORDER[zone];
 		for (let q = 0; q < 4; q++) {
 			// Best: well inside one land terrain, else well inside the sea, else land. Not on a border, as the name and
 			// the monsters follow the terrain. Sea is bands 0 and 1, snow is -1.

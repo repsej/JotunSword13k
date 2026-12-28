@@ -81,8 +81,4 @@ class Missile extends Creature {
 	castShadow() {
 		super.castShadow(0, 0.5);
 	}
-
-	hasBar() {
-		return 0;
-	}
 }

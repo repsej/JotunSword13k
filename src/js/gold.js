@@ -58,8 +58,4 @@ class Gold extends Creature {
 	isHidden() {
 		return this.wait > 0;
 	}
-
-	hasBar() {
-		return 0;
-	}
 }

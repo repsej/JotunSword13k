@@ -68,6 +68,7 @@ let autoplayDetour = 0;
 let autoplayDetourEnd = 0;
 let autoplayDetours = 0;
 let autoplayZoomTaps = 0;
+let autoplayKeysLast = {};
 
 /** AUTOPLAY 2 (make zip-autoplay) starts by itself, 1 (the dev build) on key 7 or while looping */
 function autoplayListen() {
@@ -143,7 +144,9 @@ function autoplayKeepInside(x, y) {
  * @returns {boolean} pressed
  */
 function autoplayPress(key) {
-	return !engineKeysLast[key] && (engineKeys[key] = true);
+	if (autoplayKeysLast[key]) return false;
+	engineKeyPressed = key;
+	return (engineKeys[key] = true);
 }
 
 /**
@@ -247,6 +250,7 @@ function autoplayUpdate() {
 	autoplayCheckStuck();
 	if (player.hp < player.maxHp) autoplayHurt = 1;
 	if (autoplayDeaths && player.killed.some((k) => k)) autoplayOneHit = 1;
+	autoplayKeysLast = engineKeys;
 	engineKeys = {}; // only what the bot presses now
 	autoplayRoll();
 	if (camIsZooming()) {
@@ -261,7 +265,7 @@ function autoplayUpdate() {
 	const goal = autoplayFindGoal(),
 		s = getSpriteSize();
 	if (!goal) return autoplayEnd("NO GOAL: no open temple or uncleared lair left");
-	autoplayStatus = lairGetName(goal) + " in realm " + (REVEAL_ORDER.indexOf(goal.zone) + 1);
+	autoplayStatus = lairGetName(goal) + " in realm " + (REVEAL_ORDER[goal.zone] + 1);
 
 	// A random spot, then a tap on the player wherever it got to
 	if (autoplayDetour) {
@@ -275,8 +279,8 @@ function autoplayUpdate() {
 
 	if (player.place == PLACE_OVERWORLD) {
 		// Realm by realm in reveal order, as neighbours in it share a side, so the path never crosses a hidden realm
-		const from = REVEAL_ORDER.indexOf(islandZoneAt(player.x, player.y)),
-			to = REVEAL_ORDER.indexOf(goal.zone);
+		const from = REVEAL_ORDER[islandZoneAt(player.x, player.y)],
+			to = REVEAL_ORDER[goal.zone];
 		if (from == to) autoplayTapPlayer();
 		else autoplayWalkWorld(...islandZoneCentre(REVEAL_ORDER[from + Math.sign(to - from)]));
 	} else if (player.place == PLACE_ZONE) {

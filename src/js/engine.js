@@ -24,7 +24,7 @@ let engineCanvas;
 /** @type {CanvasRenderingContext2D} */
 let engineCtx;
 let engineKeys = {};
-let engineKeysLast = {};
+let engineKeyPressed = 0; // until the next update
 // Canvas pixels. Kept until something uses it and sets it to 0.
 /** @type {number[] | 0} */
 let engineClick = 0;
@@ -49,6 +49,7 @@ function engineKeyDown(e) {
 	const key = ENGINE_KEYS[e.keyCode] || e.keyCode;
 	// Only arrows: Cmd + arrow goes back or forward in the browser. Other keys stay the browser's (F12, Cmd+R).
 	if (key >= KEY_LEFT && key <= KEY_DOWN) e.preventDefault();
+	if (!engineKeys[key]) engineKeyPressed = key;
 	engineKeys[key] = engineKeyboard = true;
 }
 
@@ -79,7 +80,7 @@ function engineInit(canvas) {
 }
 
 function engineKeyWasPressed(key) {
-	return !engineKeysLast[key] && engineKeys[key];
+	return engineKeyPressed == key;
 }
 
 function engineResize() {
@@ -107,7 +108,7 @@ function engineIsBlinkOn(ms) {
 function engineUpdate(dt) {
 	tweenUpdate(dt);
 	for (const obj of engineObjects) obj.update?.(dt / 1000);
-	engineKeysLast = { ...engineKeys };
+	engineKeyPressed = 0;
 }
 
 function engineLoop(time) {

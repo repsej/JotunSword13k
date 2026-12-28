@@ -14,10 +14,7 @@ const GAME_ICON_SCALE = 7; // icon pixels per sprite pixel
 
 // The home screen icon: the player with its sword. On the title already, as iOS reads it when the page is added.
 function gameDrawIcon() {
-	const gameCtx = engineCtx,
-		icon = document.createElement("canvas");
-	icon.width = icon.height = GAME_ICON;
-	engineCtx = /** @type {CanvasRenderingContext2D} */ (icon.getContext("2d"));
+	engineCanvas.width = engineCanvas.height = GAME_ICON;
 	engineCtx.imageSmoothingEnabled = false;
 	engineCtx.fillStyle = "#696"; // also background_color in src/portfolio/manifest.json
 	engineCtx.fillRect(0, 0, GAME_ICON, GAME_ICON);
@@ -28,8 +25,8 @@ function gameDrawIcon() {
 	player = new Player();
 	drawTile(SPRITE_PLAYER, PAL_PLAYER, 0, 0, TILE_SIZE);
 	player.drawHeld();
-	engineCtx = gameCtx;
-	window["icon"].href = icon.toDataURL();
+	window["icon"].href = engineCanvas.toDataURL();
+	engineResize();
 }
 
 // let, not var: roadroller's unpacker leaves short globals behind (o, M, x ...) and evals the game, so a mangled

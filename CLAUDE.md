@@ -17,7 +17,7 @@ From "This project" on, it's about this game only.
 - **Plain control flow.** No assignments inside conditions or calls, no `a && b()` or `map` for side effects, no comma sequences: an `if` and one statement per line.
 - **No magic numbers.** A number with a meaning gets a named constant, so it's explained and tweaked in one place. Plain arithmetic, like `/ 2` for a middle or `+ 1` for the next, is fine as it is.
   - **Tweakable constants go at the top of the file,** before the first function or class, grouped by topic. Never between or inside functions.
-  - **Data tables** (arrays of rows, like `STATS`): no bare index numbers either. Use the column constant (`STATS[i][STAT_COL_GOLD]`), or unpack the row with a name for every column, also the skipped ones (`[tile, _size, _level, …]`), never empty commas.
+  - **Data tables** (arrays of rows, like `STATS`): no bare index numbers either. Use the column constant (`STATS[i][STAT_COL_GAIN]`), or unpack the row with a name for every column, also the skipped ones (`[tile, _size, _level, …]`), never empty commas.
 - **Splitting a function:** name the parts after it, so `update` becomes `updateWalk`, `updateDie`.
 
 ### Naming (very important)

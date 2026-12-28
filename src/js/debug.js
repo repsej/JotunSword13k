@@ -357,7 +357,7 @@ function debugLairsToggle() {
 					return [
 						l.level,
 						l.zone,
-						REVEAL_ORDER.indexOf(l.zone),
+						REVEAL_ORDER[l.zone],
 						{ v: (band + 7) % 7, html: DEBUG_BANDS.at(band) },
 						LAIR_BUDGET * (l.level + 1),
 						sum("level"),
@@ -420,7 +420,7 @@ function debugStatsLog() {
 function debugStatsToggle() {
 	const wildRow = STATS.length,
 		allRow = wildRow + 1,
-		cost = (i, level = player.statLevels[i]) => (STATS[i][STAT_COL_GOLD] * level * (level + 1)) / 2,
+		cost = (i, level = player.statLevels[i]) => (STAT_GOLD * level * (level + 1)) / 2,
 		shown = (i) => (i == wildRow ? player.wild : player.statLevels[i] + 1),
 		set = (i, number) => {
 			if (i == wildRow) player.wild = max(0, number);
@@ -439,7 +439,7 @@ function debugStatsToggle() {
 				field(i),
 				buttons,
 				debugRound(playerGetStat(i)),
-				(player.statLevels[i] + 1) * STATS[i][STAT_COL_GOLD],
+				(player.statLevels[i] + 1) * STAT_GOLD,
 				cost(i),
 			]),
 			[{ v: wildRow, html: "Wild", tip: "Lairs cleared since winning" }, field(wildRow), buttons, "", "", ""],
@@ -619,7 +619,7 @@ let debugPaused = 0;
 /** "p" stops everything but drawing, also the play time and the stats */
 function debugUpdatePause() {
 	if (engineKeyWasPressed(KEY_P)) debugPaused ^= 1;
-	if (debugPaused) engineKeysLast = { ...engineKeys }; // update does this, but doesn't run
+	if (debugPaused) engineKeyPressed = 0; // update does this, but doesn't run
 	return debugPaused;
 }
 

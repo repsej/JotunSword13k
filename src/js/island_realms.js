@@ -57,7 +57,7 @@ function islandClearZone(i) {
 function islandZoomToZone(i) {
 	let [x, y] = islandZoneCentre(i);
 	islandSetCam(x, y, GRID);
-	musicInit(REVEAL_ORDER.indexOf(i) + 1);
+	musicInit(REVEAL_ORDER[i] + 1);
 }
 
 function islandZoomOut() {

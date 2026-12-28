@@ -50,18 +50,17 @@ const PLACE_HOME = 4;
 const STAT_COL_NAME = 0;
 const STAT_COL_START = 1;
 const STAT_COL_GAIN = 2; // per level
-const STAT_COL_REALM = 3; // of its temple
-const STAT_COL_GOLD = 4; // per level
-/** @type {[string, number, number, number, number][]} */
+const STAT_GOLD = 100; // per level
+/** @type {[string, number, number][]} */
 // prettier-ignore
 const STATS = [
-	["Strength", 10, 5, 1, 100],
-	["Health", 50, 50, 2, 100],
-	["Movement", 0.3, 0.025, 3, 100], // screen sides per second
-	["Length", 1, 0.5, 4, 100], // of the sword
-	["Fury", 1.5, 0.1, 5, 100], // attacks per second
-	["Luck", 1, .2, 6, 100], // see GOLD_CHANCE
-	["Heal", 0, 0.5, 7, 100], // max health per second, in percent
+	["Strength", 10, 5],
+	["Health", 50, 50],
+	["Movement", 0.3, 0.025], // screen sides per second
+	["Length", 1, 0.5], // of the sword
+	["Fury", 1.5, 0.1], // attacks per second
+	["Luck", 1, .2], // see GOLD_CHANCE
+	["Heal", 0, 0.5], // max health per second, in percent
 ];
 const STAT_STRENGTH = 0;
 const STAT_HEALTH = 1;
@@ -78,7 +77,7 @@ function playerGetStat(i) {
 /** What's left and what the temples got, worked out from the levels so it survives a reload */
 function playerGetTotalGold() {
 	return STATS.reduce(
-		(sum, stat, i) => sum + (stat[STAT_COL_GOLD] * player.statLevels[i] * (player.statLevels[i] + 1)) / 2,
+		(sum, _, i) => sum + (STAT_GOLD * player.statLevels[i] * (player.statLevels[i] + 1)) / 2,
 		player.gold
 	);
 }
@@ -92,7 +91,7 @@ function playerGetFeet() {
 class Player extends Creature {
 	constructor() {
 		const [x, y] = islandZoneCentre(START_ZONE);
-		super(x, y + ((PLAYER_START_DOWN + ISLAND_DOWN) * heightInPixels) / GRID, SPRITE_PLAYER, PAL_PLAYER);
+		super(x, y + ((PLAYER_START_DOWN + ISLAND_DOWN) * heightInPixels) / GRID, SPRITE_PLAYER, PAL_PLAYER, 1, 1);
 		this.place = PLACE_OVERWORLD;
 		this.camZone = -1;
 		/** @type {Lair} 0 outside. Typed without the 0, so its properties can be read. */
@@ -363,10 +362,6 @@ class Player extends Creature {
 			radius = o.size * CREATURE_RADIUS + (SWORD_MARGIN + reach / 2) / TILE_SIZE;
 		for (let p = SWORD_LENGTH * reach + 1; p > 0; p -= SWORD_STEP)
 			if (this.getDistance(o, (SWORD_HAND[0] + p) / TILE_SIZE) < radius) return true;
-	}
-
-	hasBar() {
-		return this.place == PLACE_LAIR;
 	}
 
 	leaveLair() {

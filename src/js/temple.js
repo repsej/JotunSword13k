@@ -37,24 +37,22 @@ function templeGetAltarOffset() {
 
 /** step: the realm's place in REVEAL_ORDER. The last realm has the Temple of Victory. */
 function templeCreate(zone, step) {
-	const stat = STATS.findIndex((s) => s[STAT_COL_REALM] == step + 1),
-		win = +(step == GRID * GRID - 1),
+	const win = +(step == GRID * GRID - 1),
 		know = +(step == KNOWLEDGE_REALM - 1);
-	if (stat >= 0 || win || know)
-		lairs.push({
-			x: ((zone % GRID) + 0.5) / GRID,
-			y: (floor(zone / GRID) + (0.5 + ISLAND_DOWN)) / GRID,
-			zone,
-			temple: 1,
-			stat,
-			win,
-			know,
-			name: win ? "Victory" : know ? "Knowledge" : STATS[stat][STAT_COL_NAME],
-			pal: TEMPLE_PALETTES[step],
-			monsters: [],
-			found: 1,
-			cleared: 1,
-		});
+	lairs.push({
+		x: ((zone % GRID) + 0.5) / GRID,
+		y: (floor(zone / GRID) + (0.5 + ISLAND_DOWN)) / GRID,
+		zone,
+		temple: 1,
+		stat: win || know ? -1 : step,
+		win,
+		know,
+		name: win ? "Victory" : know ? "Knowledge" : STATS[step][STAT_COL_NAME],
+		pal: TEMPLE_PALETTES[step],
+		monsters: [],
+		found: 1,
+		cleared: 1,
+	});
 }
 
 function templeIsOpen(t) {
@@ -71,14 +69,14 @@ function templeOpen(zone) {
 	const z = zones[zone];
 	if (z.cleared && !z.open) {
 		z.open = 1;
-		templeLog[REVEAL_ORDER.indexOf(zone) + 1] = [player.time, playerGetTotalGold(), 0];
+		templeLog[REVEAL_ORDER[zone] + 1] = [player.time, playerGetTotalGold(), 0];
 		soundAppear();
 		sparkleLair(templeFindInRealm(zone));
 	}
 }
 
 function templeGetPrice(t) {
-	return t.stat < 0 ? 0 : (player.statLevels[t.stat] + 1) * STATS[t.stat][STAT_COL_GOLD];
+	return t.stat < 0 ? 0 : (player.statLevels[t.stat] + 1) * STAT_GOLD;
 }
 
 function templeResetButtons() {
@@ -174,8 +172,8 @@ function templeTextDraw(s) {
 			hudDrawText(name.padEnd(9) + (value + "").padStart(7), screenWidth / 2, s * (3.8 + i * 0.7), s / 2);
 		const open = (realm) => zones[REVEAL_ORDER[realm - 1]].open;
 		// Temples open in order, so there are no gaps
-		STATS.forEach(([name, start, gain, realm], i) => {
-			if (open(realm)) row(i, name, player.statLevels[i] + 1);
+		STATS.forEach(([name], i) => {
+			if (open(i + 1)) row(i, name, player.statLevels[i] + 1);
 		});
 		if (open(KNOWLEDGE_REALM)) row(STATS.length, "Monsters", knowledgeCountKilled() + "/" + KNOWLEDGE.length);
 		if (player.winTime) row(STATS.length + 1, "Wild", player.wild);

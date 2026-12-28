@@ -4,7 +4,7 @@ const CREATURE_FLASH = 0.2; // seconds
 const CREATURE_RADIUS = 0.3; // sprite sizes
 
 class Creature {
-	constructor(x, y, tile, palette, size = 1, hp = 100) {
+	constructor(x, y, tile, palette, size = 1, hp = 0) {
 		this.x = x;
 		this.y = y;
 		this.size = size;
@@ -68,11 +68,6 @@ class Creature {
 	/** In flipped sprite pixels */
 	drawHeld() {}
 
-	/** @returns {number | boolean} */
-	hasBar() {
-		return this.hp > 0;
-	}
-
 	draw() {
 		const [sx, sy] = islandWorldToScreen(this.x, this.y);
 		const s = (getSpriteSize() * this.size) / TILE_SIZE;
@@ -92,7 +87,7 @@ class Creature {
 		this.drawHeld();
 		engineCtx.restore();
 
-		if (this.hasBar()) {
+		if (this.hp && player.place == PLACE_LAIR) {
 			engineCtx.fillStyle = "#000a";
 			engineCtx.fillRect(-6, -10, 12, 1.5);
 			engineCtx.fillStyle = "#4d4";
