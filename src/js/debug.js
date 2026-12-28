@@ -279,10 +279,9 @@ function debugWin() {
 		levels++;
 	}
 	if (!player.place) {
-		const say = (text, pal, up) => {
-			const f = new FloatText(player, text, pal, FLOAT_SIZE, 2);
-			f.oy = up;
-			engineAdd(f);
+		const say = (text, pal, down) => {
+			const y = player.y + (down * getSpriteSize()) / screenHeight / cam.zoom;
+			floatText({ x: player.x, y }, text, pal, FLOAT_SIZE, 2);
 		};
 		// Read top down: the gold, then what it bought
 		say("gold +" + gold, PAL_GOLD, 1.6);
@@ -473,7 +472,7 @@ function debugGetSaves() {
 function debugSave() {
 	document.onvisibilitychange(/** @type {any} */ (0)); // the game's own save
 	localStorage[DEBUG_SAVES_KEY] = JSON.stringify([...debugGetSaves(), [Date.now(), localStorage[SAVE_KEY]]]);
-	engineAdd(new FloatText(player, "game saved", PAL_GOLD, FLOAT_SIZE, 2));
+	floatText(player, "game saved", PAL_GOLD, FLOAT_SIZE, 2);
 }
 
 /** "6": the saved games, newest first */

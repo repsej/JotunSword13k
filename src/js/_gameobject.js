@@ -122,16 +122,17 @@ function creatureGetStep(speed, dt) {
 	return (speed * screenUnit * dt) / getSpriteSize();
 }
 
-class Effect {
-	constructor(o, life) {
-		this.x = o.x;
-		this.y = o.y;
-		this.life = life;
-		this.time = 0;
-	}
-
-	update(dt) {
-		this.time += dt;
-		if (this.time > this.life) engineRemove(this);
-	}
+/** draw gets the seconds since it started, until it has lived its life */
+function effectAdd(life, draw) {
+	let time = 0;
+	const effect = {
+		update(dt) {
+			time += dt;
+			if (time > life) engineRemove(effect);
+		},
+		draw() {
+			draw(time);
+		},
+	};
+	engineAdd(effect);
 }

@@ -95,61 +95,50 @@ function burstDeath(m) {
 	burst(m, m.pal, 0, BURST_DEATH_REACH * m.size, BURST_DEATH_HIGH * m.size);
 }
 
-class Sparkle extends Effect {
-	/** Over a rectangle on the screen */
-	constructor(x, y, w, h, life, density = SPARKLE_DENSITY) {
-		super({}, life);
-		this.parts = [...Array(Math.ceil((density * w * h) / 1e4))].map(() => [
-			...islandScreenToWorld(x + random() * w, y + random() * h),
-			random() * (life - SPARKLE_LIFE),
-		]);
-	}
-
-	draw() {
+/** Over a rectangle on the screen */
+function sparkle(x, y, w, h, life, density = SPARKLE_DENSITY) {
+	const parts = [...Array(Math.ceil((density * w * h) / 1e4))].map(() => [
+		...islandScreenToWorld(x + random() * w, y + random() * h),
+		random() * (life - SPARKLE_LIFE),
+	]);
+	effectAdd(life, (time) => {
 		const p = getSpriteSize() / TILE_SIZE;
 		engineCtx.fillStyle = "#fff";
-		for (const [x, y, start] of this.parts) {
-			const t = (this.time - start) / SPARKLE_LIFE;
+		for (const [x, y, start] of parts) {
+			const t = (time - start) / SPARKLE_LIFE;
 			if (t > 0 && t < 1) {
 				const [sx, sy] = islandWorldToScreen(x, y),
 					w = p * SPARKLE_PIXEL * Math.sin(t * Math.PI);
 				engineCtx.fillRect(sx - w / 2, sy - t * p * SPARKLE_RISE - w / 2, w, w);
 			}
 		}
-	}
+	});
 }
 
 function sparkleLair(l) {
 	const s = SPARKLE_LAIR * getSpriteSize(),
 		[x, y] = lairGetScreenPosition(l);
 	// Up from the lair, around its sign
-	engineAdd(new Sparkle(x - s / 2, y - s, s, s, ZONE_FADE_MS / 1000));
+	sparkle(x - s / 2, y - s, s, s, ZONE_FADE_MS / 1000);
 }
 
-class FloatText extends Effect {
-	constructor(o, text, pal, size = FLOAT_SIZE, life = FLOAT_TIME) {
-		super(o, life);
-		this.text = text;
-		this.colour = paletteGetColour(pal, 0);
-		this.size = size;
-		this.ox = (random() - 0.5) * FLOAT_SPREAD;
-		this.oy = (random() - 0.5) * FLOAT_SPREAD;
-	}
-
-	draw() {
-		const [sx, sy] = islandWorldToScreen(this.x, this.y),
+function floatText({ x, y }, text, pal, size = FLOAT_SIZE, life = FLOAT_TIME) {
+	const ox = (random() - 0.5) * FLOAT_SPREAD,
+		oy = (random() - 0.5) * FLOAT_SPREAD;
+	effectAdd(life, (time) => {
+		const [sx, sy] = islandWorldToScreen(x, y),
 			s = getSpriteSize(),
-			f = clamp((2 * this.time) / this.life - 1);
+			f = clamp((2 * time) / life - 1);
 		engineCtx.globalAlpha = 1 - f;
 		hudDrawText(
-			this.text,
-			sx + s * this.ox,
-			sy + s * this.oy,
-			s * this.size * (1 - f / 2),
+			text,
+			sx + s * ox,
+			sy + s * oy,
+			s * size * (1 - f / 2),
 			"center",
-			this.time < FLOAT_WHITE ? "#fff" : "rgb(" + this.colour + ")",
+			time < FLOAT_WHITE ? "#fff" : "rgb(" + paletteGetColour(pal, 0) + ")",
 			HUD_TEXT_OUTLINE
 		);
 		engineCtx.globalAlpha = 1;
-	}
+	});
 }

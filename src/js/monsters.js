@@ -187,7 +187,7 @@ class Monster extends Creature {
 			this.hit(damage, this.hp > damage ? CREATURE_FLASH : MONSTER_DEAD);
 			// Each monster hit by this swing replaces the message with chance 1 / hits, so a random one is named
 			if (random() * ++player.hits < 1) hudSay(this.name + " - level " + this.level);
-			engineAdd(new FloatText(this, damage, this.pal));
+			floatText(this, damage, this.pal);
 			burstHit(this, damage);
 			this.pause = MONSTER_PAUSE / playerGetStat(STAT_HASTE);
 			this.target = 0;
@@ -259,7 +259,7 @@ function monsterTryHitPlayer(c) {
 		const damage = AUTOPLAY && autoplayOn && autoplayHurt ? player.hp : c.damage;
 		player.hit(damage, PLAYER_SAFE);
 		if (AUTOPLAY && autoplayOn && !player.hp) autoplayDeaths++;
-		engineAdd(new FloatText(player, Math.round(damage), player.pal));
+		floatText(player, Math.round(damage), player.pal);
 		burstHit(player, damage);
 		soundPlayerHurt(0, 0, 1, audioContext.currentTime + OUCH_DELAY);
 		return 1;

@@ -48,7 +48,7 @@ function islandZonesShow() {
 			realmsShown = shown + easeInOut(t);
 		});
 		soundAppear();
-		engineAdd(new Sparkle(column * w, row * h, w, h, ZONE_FADE_MS / 1000));
+		sparkle(column * w, row * h, w, h, ZONE_FADE_MS / 1000);
 	}
 }
 
