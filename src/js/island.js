@@ -17,9 +17,12 @@ const SHADE_BLUR_FINE = 1; // world pixels
 const SHADE_BLUR_COARSE = 3;
 const VALLEY_DARKEN = 1.5;
 const WATER_SHADE = 0.3;
-const SHADE_MAP_RES = 2; // samples per world pixel: sharper when zoomed in, slower start
+const SHADE_MAP_RES = 2; // samples per island pixel: sharper when zoomed in, slower start
+const MAP_WIDTH = 160 * SHADE_MAP_RES; // samples across the island, on a 16:9 screen
+const MAP_HEIGHT = 90 * SHADE_MAP_RES;
 // Samples around the map, more than (SHADE_BLUR_COARSE + 1) * SHADE_MAP_RES: blurring and lighting are wrong at the edges
 const LIGHT_MAP_MARGIN = 10;
+const MAP_STRIDE = MAP_WIDTH + 2 * LIGHT_MAP_MARGIN; // from one row of samples to the next
 
 // ---------- island shape ----------
 const ISLAND_SQUARENESS = 50; // 2 = round
@@ -153,23 +156,13 @@ function getTerrainHeight(x, y, area) {
 
 // ---------- light map cache ----------
 
-// Built once per screen size: getTerrainHeight's noise is too slow to call per pixel per frame
-let lightMap = null;
-let heightMap = null;
-let lightMapKey = "";
-let lightMapW;
-
-function getLightMapKey() {
-	return [screenWidth, screenHeight, seed].join(); // after tweaking a setting from the console, call buildLightMap()
-}
+// Built once: getTerrainHeight's noise is too slow to call per pixel per frame
+let lightMap, heightMap;
 
 function buildLightMap() {
-	const w = Math.ceil(widthInPixels * SHADE_MAP_RES) + 2 * LIGHT_MAP_MARGIN,
-		h = Math.ceil(heightInPixels * SHADE_MAP_RES) + 2 * LIGHT_MAP_MARGIN,
-		toWorld = (sample, size) => (sample - LIGHT_MAP_MARGIN) / SHADE_MAP_RES / size;
-
-	heightMap = new Float32Array(w * h).map((_, i) =>
-		getTerrainHeight(toWorld(i % w, widthInPixels), toWorld(floor(i / w), heightInPixels))
+	const w = MAP_STRIDE;
+	heightMap = new Float32Array(w * (MAP_HEIGHT + 2 * LIGHT_MAP_MARGIN)).map((_, i) =>
+		getTerrainHeight(((i % w) - LIGHT_MAP_MARGIN) / MAP_WIDTH, (floor(i / w) - LIGHT_MAP_MARGIN) / MAP_HEIGHT)
 	);
 
 	const heights = heightMap.map((height) => max(height, WATER_LEVEL)),
@@ -177,14 +170,13 @@ function buildLightMap() {
 		// Keeps the peaks, so only valleys and slopes get smoothed. Those of the fine blur, as the raw heights are noisy.
 		coarse = blurHeights(heights, w, SHADE_BLUR_COARSE * SHADE_MAP_RES).map((height, i) => max(height, fine[i]));
 	lightMap = coarse.map((height, i) => getLightAt(coarse, i, w) + (fine[i] - height) * VALLEY_DARKEN);
-	lightMapW = w;
 }
 
 function sampleMap(map, x, y) {
 	return blend(
-		(x, y) => map[y * lightMapW + x],
-		x * widthInPixels * SHADE_MAP_RES + LIGHT_MAP_MARGIN,
-		y * heightInPixels * SHADE_MAP_RES + LIGHT_MAP_MARGIN,
+		(x, y) => map[y * MAP_STRIDE + x],
+		x * MAP_WIDTH + LIGHT_MAP_MARGIN,
+		y * MAP_HEIGHT + LIGHT_MAP_MARGIN,
 		easeLinear
 	);
 }
@@ -206,18 +198,7 @@ function drawPixels(colourAt) {
 	engineCtx.drawImage(createPicture(w, h, colourAt), 0, 0, w * pixelSize, h * pixelSize);
 }
 
-// Called from the title screen too, so the first game frame isn't slow
-function islandPrepare() {
-	let key = getLightMapKey();
-	if (key !== lightMapKey) {
-		buildLightMap();
-		lightMapKey = key;
-	}
-}
-
 function islandDraw() {
-	islandPrepare();
-
 	const lineLight = 1 - ZONE_LINE_DARK * clamp((GRID - cam.zoom) / (GRID - 1));
 	// Clamped into the world: the screen's last part pixel can have its centre just outside it. Each pixel's centre, so
 	// one on a realm border goes to the realm covering most of it, the same on every side.

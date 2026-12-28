@@ -42,15 +42,14 @@ Tried in debug.js: Page Up and Page Down step the seed to the next one that work
 if (engineKeyWasPressed(33)) debugSeedStep(1);
 if (engineKeyWasPressed(34)) debugSeedStep(-1);
 
-// The seeds skipped get no light map, as it's slow: the one kept builds its own when it's drawn
+// The seeds skipped get no light map, as it's slow: only the one kept does
 function debugSeedStep(step) {
 	do {
 		seed += step;
 		console.log("seed", seed);
-		lightMapKey = getLightMapKey();
 		lairs = [];
 		lairsCreate();
 	} while (MONSTERS.some((_, kind) => !lairs.some((l) => l.choices?.some((choice) => choice[0] == kind))));
-	lightMapKey = "";
+	buildLightMap();
 }
 ```

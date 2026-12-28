@@ -9,7 +9,7 @@ function titleStart() {
 	engineBgFunction = titleDraw;
 	// The light map takes about a second. Delayed so the title shows first, not a blank page (a requestAnimationFrame
 	// would still run before the first frame).
-	setTimeout(islandPrepare, 99);
+	setTimeout(buildLightMap, 99);
 
 	if (AUTOPLAY) autoplayListen();
 

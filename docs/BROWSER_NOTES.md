@@ -24,7 +24,7 @@ Seen on an iPhone 13 and on a Mac. On itch.io the game runs in a frame from anot
 - **Embedded in an iframe:** keys only work once the frame has focus. The title screen needs a click anyway, so that's covered. The arrows and WASD can't scroll the outer page (`preventDefault` in the keydown handler), but space still could.
 - **Sandboxed iframe without `allow-same-origin`:** reading `localStorage` throws and the game stops at start ([save.js](../src/js/save.js)). Only matters if the game is ever embedded that way.
 - **High-density screens:** the canvas uses CSS pixels, not `devicePixelRatio`, so it's a bit soft on phones. A choice rather than a bug: fixing it costs bytes and speed.
-- **Viewport meta added:** phones now render the canvas at full CSS resolution instead of about 980px wide. Check that `islandPrepare` (the light map) is still fast enough on a phone.
+- **Viewport meta added:** phones now render the canvas at full CSS resolution instead of about 980px wide. Check that `buildLightMap` is still fast enough on a phone.
 
 ## Already fine
 

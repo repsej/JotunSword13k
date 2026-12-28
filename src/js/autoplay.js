@@ -105,6 +105,7 @@ function autoplayStart() {
 	addEventListener("error", (e) => autoplayErrors.push(e.message));
 	audioContext.resume(); // only plays after a key or click: browsers block audio until then
 	musicInit(0);
+	buildLightMap(); // the bot is quicker than the title's timer
 	fadeScreen(gameStart);
 }
 

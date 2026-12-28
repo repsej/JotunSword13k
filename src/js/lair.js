@@ -184,7 +184,7 @@ function lairPickMonsters(l, rng, level = l.level) {
 
 /** Index in terrainThresholds, -1 = snow */
 function lairGetTerrain(l, dx = 0, dy = 0) {
-	// Not the height map: that one is built at the screen's resolution, and lairs must be the same on every screen
+	// Not the height map: that has the finest noise in it, where this takes its average over the area
 	return terrainGetBand(getTerrainHeight(l.x + dx, l.y + dy, 1));
 }
 

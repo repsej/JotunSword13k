@@ -28,24 +28,20 @@ drawPixels(ctx, islandImg);
 
 ## Build the light map over several frames
 
-`buildLightMap` (heights, blurs, lighting) takes about 1 s. Measured in Node with the settings at the time:
+`buildLightMap` (heights, blurs, lighting) takes about 1 s, for 68k samples on every screen. Measured in Node with the settings at the time:
 
-| Screen (CSS pixels) | Time | Samples |
+| Computer | Time | Samples |
 |---|---|---|
-| Desktop 1920x1080 | ~1080 ms | 95k |
-| Laptop 1440x900 | ~690 ms | 62k |
-| Phone 412x915 | ~240 ms on a desktop CPU, probably 0.7-1.2 s on a phone | 21k |
+| Laptop | ~690 ms | 62k |
 
 **Already done:** the start-up build runs 99 ms after the title screen starts (`setTimeout` in `titleStart`), so the title shows before the freeze instead of a blank page. The title still freezes for about a second right after it appears.
-
-**Still freezes:** every resize during the game rebuilds it. Dragging a window edge on desktop stutters the whole drag. On phones: rotation, and maybe the address bar showing or hiding.
 
 **Idea:** make `buildLightMap` a generator (`function*`) that yields after each row of heights. The height loop is the slow part; the blurs and lighting at the end are quick.
 
 - The title screen steps it a few ms per frame, e.g. `while (performance.now() - t < 8 && !gen.next().done);`. The title never freezes, and the build is done long before anyone clicks.
-- `islandPrepare` finishes whatever is left in one go when the island is needed (a fast click, or a resize in the game).
+- The game finishes whatever is left in one go when it starts (a fast click).
 
-**Cost:** about 100-150 bytes of source, 50-80 in the zip. Fixes the start-up freeze only. Fixing the resize freezes too needs something to show while the new map builds (the old map, or fog), which is noticeably more code.
+**Cost:** about 100-150 bytes of source, 50-80 in the zip.
 
 ## Fewer noise octaves
 
