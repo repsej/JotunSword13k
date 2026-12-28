@@ -1,13 +1,13 @@
 /** @format */
 
 // Only what the player changed. Everything from the seed is made again.
-// Each realm and lair is one number: bit 0 = revealed/found, bit 1 = cleared.
+// Each lair is one number: bit 0 = found, bit 1 = cleared. The realms follow from them.
 const SAVE_KEY = "jotun13k";
 
 function saveLoad(p) {
 	const s = localStorage[SAVE_KEY];
 	if (s) {
-		const [z, l, place, x, y, camZone, lair, gold, statLevels, time, winTime, log, killed, wild] = JSON.parse(s);
+		const [_zones, l, place, x, y, _zone, lair, gold, statLevels, time, winTime, log, killed, wild] = JSON.parse(s);
 		p.gold = gold;
 		p.time = time;
 		p.winTime = winTime;
@@ -15,8 +15,10 @@ function saveLoad(p) {
 		templeLog = log;
 		p.killed = killed;
 		Object.assign(p.statLevels, statLevels); // or fewer stats
-		z.forEach((v, i) => Object.assign(zones[i], { revealed: v & 1, cleared: v >> 1, fade: v & 1, open: v >> 1 }));
 		l.forEach((v, i) => Object.assign(lairs[i], { found: v & 1, cleared: v >> 1 }));
+		realmsUpdateCleared();
+		realmsOpen = realmsCleared;
+		realmsShown = realmsCleared + 1;
 		// Fractions of the world, so it survives a different screen size
 		p.x = x;
 		p.y = y;
@@ -28,20 +30,20 @@ function saveLoad(p) {
 			return;
 		}
 		if (place) {
-			p.camZone = camZone;
-			islandZoomToZone(camZone);
+			p.camZone = islandZoneAt(x, y);
+			islandZoomToZone(p.camZone);
 		}
 		p.place = place;
 		if (place >= PLACE_LAIR) lairEnter(lairs[lair]); // sets the place from the lair, also for older saves
 	}
 	document.onvisibilitychange = () => {
 		localStorage[SAVE_KEY] = JSON.stringify([
-			zones.map((v) => v.revealed + 2 * v.cleared),
+			0, // two places older saves used
 			lairs.map((v) => v.found + 2 * v.cleared),
 			p.place,
 			p.x,
 			p.y,
-			p.camZone,
+			0,
 			lairs.indexOf(p.lair),
 			p.gold,
 			p.statLevels,

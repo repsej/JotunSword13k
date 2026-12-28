@@ -2,7 +2,7 @@
 
 let titleText = "Click to focus";
 let titleDebugClear = "c - clear savegame";
-let titleDebugOpenAll = "o - open all zones";
+let titleDebugOpenAll = "o - open all realms and temples";
 let titleOpenAll;
 
 function titleStart() {
@@ -26,7 +26,7 @@ function titleStart() {
 				if (e.key == "o") {
 					stop();
 					titleOpenAll = 1;
-					titleDebugOpenAll = "all zones will open";
+					titleDebugOpenAll = "all realms and temples will open";
 				}
 
 				if (e.key == "c") {

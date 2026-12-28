@@ -36,7 +36,7 @@ let player;
 function gameStart() {
 	lairsCreate();
 	gameCreatePlayer();
-	if (DEBUG && titleOpenAll) for (const z of zones) z.revealed = z.fade = 1;
+	if (DEBUG && titleOpenAll) realmsCleared = realmsOpen = realmsShown = GRID * GRID;
 
 	engineAdd(player);
 	engineBgFunction = islandDraw;

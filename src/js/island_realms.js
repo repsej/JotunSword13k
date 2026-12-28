@@ -5,61 +5,57 @@ const GRID = 3;
 
 // Numbered 1-9 from the top left: along the bottom, up the right, back along the top, and end in the centre
 const REVEAL_ORDER = [7, 8, 9, 6, 5, 4, 1, 2, 3].map((n) => n - 1);
-const START_ZONE = REVEAL_ORDER[0];
 const ZONE_FADE_MS = 1500;
 const ZONE_LINE_DARK = 0.25; // on the overview map, fading out zooming in: pixels whose next one up-right is in another realm,
 // so each realm's top and right lines are on its own land
 
-/**
- * fade: 0 fog, 1 visible. open: its temple has been shown open.
- * @type {{revealed: number, cleared: number, fade: number, open: number}[]}
- */
-let zones = REVEAL_ORDER.map((_, zone) => {
-	const start = +(zone == START_ZONE);
-	return { revealed: start, cleared: 0, fade: start, open: 0 };
-});
+/** The first realm with a lair to clear: it and those before it are open. All 9 after the last. */
+let realmsCleared = 0;
+let realmsOpen = 0; // whose temple has been shown open
+let realmsShown = 1; // out of the fog, in between while the newest fades in
 
-/** -1 outside the world */
+function realmsUpdateCleared() {
+	if (DEBUG && titleOpenAll) return;
+	realmsCleared = min(...lairs.map((l) => (l.cleared ? GRID * GRID : l.zone)));
+}
+
+/** The realm's place in REVEAL_ORDER, none outside the world */
 function islandZoneAt(x, y) {
-	let cx = floor(x * GRID);
-	let cy = floor(y * GRID);
-	if (cx < 0 || cy < 0 || cx >= GRID || cy >= GRID) return -1;
-	return cy * GRID + cx;
+	return REVEAL_ORDER[x < 0 || x >= 1 ? -1 : floor(y * GRID) * GRID + floor(x * GRID)];
 }
 
-function islandZoneCentre(i) {
-	return [((i % GRID) + 0.5) / GRID, (floor(i / GRID) + 0.5) / GRID];
+/** Of the realm's top left corner, in the grid. The order is its own inverse. */
+function islandZoneGetCell(zone) {
+	return [REVEAL_ORDER[zone] % GRID, floor(REVEAL_ORDER[zone] / GRID)];
 }
 
-function islandZoneRevealed(i) {
-	return i >= 0 && zones[i].revealed;
+function islandZoneCentre(zone) {
+	return islandZoneGetCell(zone).map((cell) => (cell + 0.5) / GRID);
 }
 
+function islandZoneRevealed(zone) {
+	return zone <= realmsCleared;
+}
+
+/** Lifts the fog from the newest realm, when the player sees it on the overview map */
 function islandZonesShow() {
-	zones.forEach((z, i) => {
-		if (z.revealed && !z.fade) {
-			tween(ZONE_FADE_MS, (t) => {
-				z.fade = easeInOut(t);
-			});
-			soundAppear();
-			const w = screenWidth / GRID,
-				h = screenHeight / GRID;
-			engineAdd(new Sparkle((i % GRID) * w, floor(i / GRID) * h, w, h, ZONE_FADE_MS / 1000));
-		}
-	});
-}
-
-/** Reveals the next realm. Its fog lifts later, when the player sees it on the overview map (islandZonesShow). */
-function islandClearZone(i) {
-	zones[i].cleared = 1;
-	const next = zones[REVEAL_ORDER.find((j) => !zones[j].revealed)];
-	if (next) next.revealed = 1;
+	if (realmsShown == realmsCleared && realmsCleared < GRID * GRID) {
+		const [column, row] = islandZoneGetCell(realmsCleared),
+			w = screenWidth / GRID,
+			h = screenHeight / GRID,
+			shown = realmsShown;
+		tween(ZONE_FADE_MS, (t) => {
+			realmsShown = shown + easeInOut(t);
+		});
+		soundAppear();
+		engineAdd(new Sparkle(column * w, row * h, w, h, ZONE_FADE_MS / 1000));
+	}
 }
 
 function islandZoomToZone(i) {
 	let [x, y] = islandZoneCentre(i);
 	islandSetCam(x, y, GRID);
-	musicInit(REVEAL_ORDER[i] + 1);
+	musicInit(i + 1);
 }
 
 function islandZoomOut() {

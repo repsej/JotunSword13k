@@ -129,7 +129,7 @@ function autoplayGetLift() {
 
 /** 1 at the start, down to 1/9 in the last realm */
 function autoplayGetRandomness() {
-	return 1 - zones.filter((z) => z.cleared).length / zones.length;
+	return 1 - realmsCleared / (GRID * GRID);
 }
 
 /** Never on the screen edge, where a double click leaves: a lair or altar low on the screen would make it walk out */
@@ -225,7 +225,7 @@ function autoplayRoll() {
 function autoplayFindGoal() {
 	const open = lairs.filter((l) => l.temple && templeIsOpen(l)),
 		here = islandZoneAt(player.x, player.y),
-		cleared = zones.filter((z) => z.cleared).length,
+		cleared = realmsCleared,
 		stats = open.filter((l) => l.stat >= 0).sort((a, b) => player.statLevels[a.stat] - player.statLevels[b.stat]);
 	return (
 		open.find((l) => !l.win && !autoplayVisited.includes(l)) ||
@@ -237,9 +237,9 @@ function autoplayFindGoal() {
 		player.gold >= templeGetPrice(stats[0])
 			? stats[0]
 			: 0) ||
-		REVEAL_ORDER.flatMap((z) => (zones[z].revealed ? lairs.filter((l) => l.zone == z && !l.cleared) : []))[0] ||
+		lairs.find((l) => l.zone == realmsCleared && !l.cleared) ||
 		// Also before it opens: that waits until the player sees the cleared realm, and the bot is still in its last lair
-		lairs.find((l) => l.win && zones[l.zone].cleared)
+		lairs.find((l) => l.win && l.zone < realmsCleared)
 	);
 }
 
@@ -264,7 +264,7 @@ function autoplayUpdate() {
 	const goal = autoplayFindGoal(),
 		s = getSpriteSize();
 	if (!goal) return autoplayEnd("NO GOAL: no open temple or uncleared lair left");
-	autoplayStatus = lairGetName(goal) + " in realm " + (REVEAL_ORDER[goal.zone] + 1);
+	autoplayStatus = lairGetName(goal) + " in realm " + (goal.zone + 1);
 
 	// A random spot, then a tap on the player wherever it got to
 	if (autoplayDetour) {
@@ -278,10 +278,10 @@ function autoplayUpdate() {
 
 	if (player.place == PLACE_OVERWORLD) {
 		// Realm by realm in reveal order, as neighbours in it share a side, so the path never crosses a hidden realm
-		const from = REVEAL_ORDER[islandZoneAt(player.x, player.y)],
-			to = REVEAL_ORDER[goal.zone];
+		const from = islandZoneAt(player.x, player.y),
+			to = goal.zone;
 		if (from == to) autoplayTapPlayer();
-		else autoplayWalkWorld(...islandZoneCentre(REVEAL_ORDER[from + Math.sign(to - from)]));
+		else autoplayWalkWorld(...islandZoneCentre(from + Math.sign(to - from)));
 	} else if (player.place == PLACE_ZONE) {
 		if (goal.zone != player.camZone) return autoplayLeave();
 		if (lairInReach == goal) return autoplayTapPlayer();
@@ -321,7 +321,7 @@ function autoplayVisitTemple(t) {
 	else if (t.know) place = templePage < KNOWLEDGE.length / KNOWLEDGE_PAGE - 1 ? 1 : undefined;
 	else if (player.gold >= templeGetPrice(t)) {
 		place = 0;
-		autoplayShopped = zones.filter((z) => z.cleared).length;
+		autoplayShopped = realmsCleared;
 	}
 
 	if (place == undefined) return autoplayLeave();
@@ -338,7 +338,7 @@ function autoplayVisitTemple(t) {
 function autoplayCheckStuck() {
 	const progress = JSON.stringify([
 		lairs.map((l) => l.cleared + l.found),
-		zones.map((z) => z.open),
+		realmsOpen,
 		player.killed,
 		player.statLevels,
 		templePage,
@@ -370,7 +370,7 @@ function autoplayEnd(result) {
 			", " +
 			Math.round((performance.now() - autoplayStartMs) / 1000) +
 			" s",
-		"Realms open " + zones.filter((z) => z.open).length + " / " + zones.length,
+		"Realms open " + realmsOpen + " / " + GRID * GRID,
 		"Lairs cleared " + fights.filter((l) => l.cleared).length + " / " + fights.length,
 		"Temples entered " + autoplayVisited.length + " / " + (lairs.length - fights.length),
 		"Levels " +

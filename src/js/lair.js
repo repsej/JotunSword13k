@@ -74,7 +74,7 @@ function lairsCreate() {
 				const c = {
 					x: ((zone % GRID) + (q % 2) / 2 + 0.175 + rng(0.15)) / GRID,
 					y: (floor(zone / GRID) + (q >> 1) / 2 + (0.175 + ISLAND_DOWN) + rng(0.15)) / GRID,
-					zone,
+					zone: step,
 					found: +(step < LAIR_FOUND_REALMS),
 					cleared: 0,
 				};
@@ -90,7 +90,7 @@ function lairsCreate() {
 			else {
 				// One lair per realm without shooters, in a different quarter in each realm. Home is in quarter 0 of realm 6.
 				// None in the first realm: it makes a lair harder
-				const noShoot = q == zone % 4 && zone != START_ZONE;
+				const noShoot = q == zone % 4 && step;
 
 				l.level = Math.round(LAIR_LEVELS[step] * (1 + rng(LAIR_LEVEL_SPREAD)) * (noShoot ? LAIR_NO_SHOOT_LEVEL : 1));
 
@@ -99,7 +99,7 @@ function lairsCreate() {
 			}
 			lairs.push(l);
 		}
-		templeCreate(zone, step);
+		templeCreate(step);
 	}
 	lairsChoose();
 }
@@ -302,9 +302,7 @@ function lairClear(l) {
 	if (player.winTime) player.wild++;
 	hudSay("Lair cleared");
 	musicFighting = 0;
-	if (!zones[l.zone].cleared && lairs.every((m) => m.zone != l.zone || m.cleared)) {
-		islandClearZone(l.zone);
-	}
+	realmsUpdateCleared();
 }
 
 function lairLeave() {

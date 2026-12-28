@@ -15,9 +15,9 @@ Ideas on hold until device testing shows a real problem. Desktop runs at a solid
 **Code:** in `islandDraw` ([island.js](../src/js/island.js)). The realm lines and lairs are drawn after it, so they stay live:
 
 ```js
-let islandKey, islandImg; // camera, size and fog fades of the island drawn last, and its pixels
+let islandKey, islandImg; // camera, size and fog of the island drawn last, and its pixels
 
-const key = [cam.x, cam.y, cam.zoom, W, H, ...zones.map((z) => z.fade)].join();
+const key = [cam.x, cam.y, cam.zoom, W, H, realmsShown].join();
 if (key != islandKey) {
 	islandKey = key;
 	islandImg = islandPixels();

@@ -90,7 +90,7 @@ function playerGetFeet() {
 
 class Player extends Creature {
 	constructor() {
-		const [x, y] = islandZoneCentre(START_ZONE);
+		const [x, y] = islandZoneCentre(0);
 		super(x, y + (PLAYER_START_DOWN + ISLAND_DOWN) / GRID, SPRITE_PLAYER, PAL_PLAYER, 1, 1);
 		this.place = PLACE_OVERWORLD;
 		this.camZone = -1;

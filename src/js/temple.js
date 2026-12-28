@@ -35,20 +35,21 @@ function templeGetAltarOffset() {
 	return ((1 - 2 * EDGE_CLICK) * screenShortSide - ALTAR_SIZE * getSpriteSize()) / 2;
 }
 
-/** step: the realm's place in REVEAL_ORDER. The last realm has the Temple of Victory. */
-function templeCreate(zone, step) {
-	const win = +(step == GRID * GRID - 1),
-		know = +(step == KNOWLEDGE_REALM - 1);
+/** The last realm has the Temple of Victory */
+function templeCreate(zone) {
+	const win = +(zone == GRID * GRID - 1),
+		know = +(zone == KNOWLEDGE_REALM - 1),
+		[x, y] = islandZoneCentre(zone);
 	lairs.push({
-		x: ((zone % GRID) + 0.5) / GRID,
-		y: (floor(zone / GRID) + (0.5 + ISLAND_DOWN)) / GRID,
+		x,
+		y: y + ISLAND_DOWN / GRID,
 		zone,
 		temple: 1,
-		stat: win || know ? -1 : step,
+		stat: win || know ? -1 : zone,
 		win,
 		know,
-		name: win ? "Victory" : know ? "Knowledge" : STATS[step][STAT_COL_NAME],
-		pal: TEMPLE_PALETTES[step],
+		name: win ? "Victory" : know ? "Knowledge" : STATS[zone][STAT_COL_NAME],
+		pal: TEMPLE_PALETTES[zone],
 		monsters: [],
 		found: 1,
 		cleared: 1,
@@ -56,7 +57,7 @@ function templeCreate(zone, step) {
 }
 
 function templeIsOpen(t) {
-	return t.home || zones[t.zone].open;
+	return t.home || t.zone < realmsOpen;
 }
 
 /** Every realm has one, and it names the realm */
@@ -66,10 +67,9 @@ function templeFindInRealm(zone) {
 
 /** Opens it once the player sees the cleared realm */
 function templeOpen(zone) {
-	const z = zones[zone];
-	if (z.cleared && !z.open) {
-		z.open = 1;
-		templeLog[REVEAL_ORDER[zone] + 1] = [player.time, playerGetTotalGold(), 0];
+	if (zone == realmsOpen && zone < realmsCleared) {
+		realmsOpen++;
+		templeLog[realmsOpen] = [player.time, playerGetTotalGold(), 0];
 		soundAppear();
 		sparkleLair(templeFindInRealm(zone));
 	}
@@ -169,12 +169,11 @@ function templeTextDraw(s) {
 		// The font is monospaced, so padded lines make columns
 		const row = (i, name, value) =>
 			hudDrawText(name.padEnd(9) + (value + "").padStart(7), screenWidth / 2, s * (3.8 + i * 0.7), s / 2);
-		const open = (realm) => zones[REVEAL_ORDER[realm - 1]].open;
 		// Temples open in order, so there are no gaps
 		STATS.forEach(([name], i) => {
-			if (open(i + 1)) row(i, name, player.statLevels[i] + 1);
+			if (i < realmsOpen) row(i, name, player.statLevels[i] + 1);
 		});
-		if (open(KNOWLEDGE_REALM)) row(STATS.length, "Monsters", knowledgeCountKilled() + "/" + KNOWLEDGE.length);
+		if (realmsOpen >= KNOWLEDGE_REALM) row(STATS.length, "Monsters", knowledgeCountKilled() + "/" + KNOWLEDGE.length);
 		if (player.winTime) row(STATS.length + 1, "Wild", player.wild);
 		const [x, y] = templeGetButtonSpot(t, 0);
 		hudDrawText("Music " + (musicOn ? "ON" : "OFF"), x, y - s * 1.2, s / 2);

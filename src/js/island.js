@@ -259,7 +259,7 @@ function islandDraw() {
 			iy = y * heightInPixels;
 
 		let zone = zoneAt(x, y);
-		let fade = zones[zone].fade;
+		let fade = clamp(realmsShown - zone);
 		let rgb = [0, 0, 0];
 
 		if (fade > 0) {
