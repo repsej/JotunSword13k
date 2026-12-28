@@ -42,13 +42,11 @@ const TEMPLE_SHADOW = 1.3; // times its size, as it's as wide as its tile at the
 const LAIR_NAMES = ["Sea", "Sea", "Beach", "Plains", "Jungle", "Mountain", "Snow"];
 
 // Columns of a lair's choices and of its monsters, see lairsChoose and lairPickMonsters
-const CHOICE_COL_KIND = 0;
 const CHOICE_COL_ORDER = 3;
-const LAIR_MONSTER_COL_LEVEL = 2;
 
 /**
  * x, y in fractions of the world, so they survive resizes. monsters: [MONSTERS index, version, level].
- * @typedef {{x: number, y: number, zone: number, level?: number, choices?: number[][], monsters?: number[][], found: number, cleared: number, temple?: number, name?: string, shooters?: number, pal?: number}} Lair
+ * @typedef {{x: number, y: number, zone: number, level?: number, choices?: number[][], monsters?: number[][], found: any, cleared: any, temple?: number, name?: string, shooters?: number, pal?: number}} Lair
  */
 /** @type {Lair[]} */
 let lairs = [];
@@ -73,7 +71,7 @@ function lairsCreate() {
 					x: ((zone % GRID) + (q % 2) / 2 + 0.175 + rng(0.15)) / GRID,
 					y: (floor(zone / GRID) + (q >> 1) / 2 + (0.175 + ISLAND_DOWN) + rng(0.15)) / GRID,
 					zone: step,
-					found: +(step < LAIR_FOUND_REALMS),
+					found: step < LAIR_FOUND_REALMS,
 					cleared: 0,
 					pal: PAL_RED,
 				};
@@ -134,7 +132,7 @@ function lairsChoose() {
 			)
 		)
 			l.shooters = 0;
-		if (DEBUG) lairPickMonsters(l, randomGenerator(random() * 1e9)); // for the lairs table, the game picks on entering
+		if (DEBUG) l.monsters = lairPickMonsters(l, randomGenerator(random() * 1e9)); // for the lairs table, the game picks on entering
 	}
 	if (DEBUG)
 		placed.forEach((found, kind) => {
@@ -161,9 +159,10 @@ function lairPickMonsters(l, rng, level = l.level) {
 		legendary = 0,
 		shooters = 0;
 	while (budget >= 1 && monsters.length < LAIR_MAX) {
-		const shoot = shooting.length && (melee.length ? shooters < l.shooters && (group || monsters.length) : 1);
-		if (!shoot && group && monsterCanShoot(group[CHOICE_COL_KIND], 0)) group = 0;
-		const [kind, low, high] = group || pick(shoot ? shooting : melee),
+		const wantsShooter = shooters < l.shooters && (group || monsters.length),
+			pool = shooting.length && (wantsShooter || !melee.length) ? shooting : melee;
+		if (!pool.includes(group)) group = 0;
+		const [kind, low, high] = group || pick(pool),
 			startLevel = MONSTERS[kind][MONSTER_COL_LEVEL],
 			belowLegendary = startLevel * MONSTER_VERSIONS[VERSION_LEGENDARY] - 1,
 			lowest = min(low, belowLegendary),
@@ -171,15 +170,14 @@ function lairPickMonsters(l, rng, level = l.level) {
 		let level = lowest + randInt(rng, highest - lowest + 1);
 		if (group && !monsters.length) level = min(2 * level, highest);
 		level = min(level, budget);
-		if (level < startLevel) break;
-		let version = VERSION_LEGENDARY;
-		while (startLevel * MONSTER_VERSIONS[version] > level) version--;
+		const version = MONSTER_VERSIONS.filter((times) => startLevel * times <= level).length - 1;
+		if (version < 0) break;
 		monsters.push([kind, version, level]);
 		budget -= level;
 		if (version == VERSION_LEGENDARY) legendary = 1;
 		shooters += monsterCanShoot(kind, version);
 	}
-	l.monsters = monsters;
+	return monsters;
 }
 
 /** Index in terrainThresholds, -1 = snow */
@@ -245,7 +243,7 @@ function lairPickSpot(l, left = -LAIR_ROOM / 2) {
 }
 
 /** New monsters for a visit */
-function lairRenewMonsters(l) {
+function lairAddMonsters(l) {
 	// Wild mode, after winning: the same kinds, so the player knows where to look, but in every version
 	if (player.winTime) {
 		l.shooters = LAIR_SHOOTERS;
@@ -255,14 +253,13 @@ function lairRenewMonsters(l) {
 		});
 	}
 	// Not a randomGenerator: it favours low numbers, so the shuffle would rarely pick the first kinds, e.g. skeletons
-	lairPickMonsters(l, rand, player.winTime ? LAIR_WILD_BUDGET : l.level);
-	// Scaled after the pick, so every version can still be found
-	const picked = l.monsters.reduce((sum, monster) => sum + monster[LAIR_MONSTER_COL_LEVEL], 0),
+	const monsters = lairPickMonsters(l, rand, player.winTime ? LAIR_WILD_BUDGET : l.level),
+		// Scaled after the pick, so every version can still be found
+		picked = monsters.reduce((sum, [_kind, _version, level]) => sum + level, 0),
 		scale = player.winTime
 			? (LAIR_WILD * (1 + player.wild / LAIR_WILD_SLOW) ** 2 * l.level ** LAIR_WILD_SPREAD) / picked
 			: 1;
-	for (const monster of l.monsters)
-		monster[LAIR_MONSTER_COL_LEVEL] = Math.ceil(monster[LAIR_MONSTER_COL_LEVEL] * scale);
+	for (const [kind, version, level] of monsters) engineAdd(new Monster(l, kind, version, Math.ceil(level * scale)));
 }
 
 function lairEnter(l) {
@@ -273,8 +270,7 @@ function lairEnter(l) {
 	islandSetCam(l.x, l.y, LAIR_ZOOM);
 	if (!l.temple) {
 		musicFighting = 1;
-		lairRenewMonsters(l);
-		for (const [kind, version, level] of l.monsters) engineAdd(new Monster(l, kind, version, level));
+		lairAddMonsters(l);
 	}
 }
 
@@ -304,7 +300,7 @@ function lairsDraw(front) {
 			// Zooming in, it grows in one movement: grow goes 0 to 1 evenly in time. A skull grows past the screen and
 			// fades out, a temple stays as the background.
 			const into = l == lairEnteredLast && cam.zoom > GRID,
-				grow = Math.log(cam.zoom / GRID) / Math.log(LAIR_ZOOM / GRID),
+				grow = Math.log10(cam.zoom / GRID), // as LAIR_ZOOM is 10 times GRID
 				z = into ? s * (l.temple ? (TEMPLE_SIZE * screenShortSide) / s : LAIR_GROW) ** grow : s,
 				alpha = into ? (l.temple ? 1 : clamp(2 - 2 * grow)) : fade,
 				// It stands on the lair, where the feet find it

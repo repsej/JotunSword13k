@@ -262,10 +262,12 @@ function debugWin() {
 		for (const l of lairs)
 			if (l.zone == zone && !l.temple) {
 				l.found = 1;
-				lairRenewMonsters(l); // as on entering, so wild lairs pay their real gold
-				for (const [kind, version] of l.monsters) player.killed[kind] |= 1 << version;
-				l.monsters.forEach(([kind, version, level], i) => {
-					player.gold += monsterGetSackCount(i == l.monsters.length - 1) * goldGetAmount(level);
+				lairAddMonsters(l); // as on entering, so wild lairs pay their real gold
+				const monsters = engineObjects.filter((o) => o instanceof Monster);
+				monsters.forEach((monster, i) => {
+					player.killed[monster.kind] |= 1 << monster.version;
+					player.gold += monsterGetSackCount(i == monsters.length - 1) * goldGetAmount(monster.level);
+					engineRemove(monster);
 				});
 				lairClear(l);
 			}
@@ -382,7 +384,10 @@ function debugLairsToggle() {
 				}),
 		0,
 		(row) => (row[11].v ? "#666" : "#000"),
-		["Pick again", () => lairs.forEach((l) => !l.temple && lairPickMonsters(l, randomGenerator(random() * 1e9)))]
+		[
+			"Pick again",
+			() => lairs.forEach((l) => !l.temple && (l.monsters = lairPickMonsters(l, randomGenerator(random() * 1e9)))),
+		]
 	);
 }
 

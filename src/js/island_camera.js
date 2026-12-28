@@ -37,14 +37,14 @@ function islandSetCam(x, y, zoom) {
 	const ms = camGetZoomTime(),
 		r = zoom / cam.zoom;
 	// Constant zoom rate, and the pan keeps one screen point fixed, so it reads as a single smooth zoom
-	const ez = r == 1 ? easeLinear : (p) => (r ** p - 1) / (r - 1);
-	const ep = r == 1 ? easeLinear : (p) => (1 - r ** -p) / (1 - 1 / r);
-	const from = { ...cam };
+	const from = cam;
 	camZooming = true;
 	tween(ms, (t) => {
-		cam.zoom = from.zoom + (zoom - from.zoom) * ez(t);
-		cam.x = from.x + (x - from.x) * ep(t);
-		cam.y = from.y + (y - from.y) * ep(t);
+		const part = (1 - r ** -t) / (1 - 1 / r);
+		cam =
+			t < 1
+				? { x: from.x + (x - from.x) * part, y: from.y + (y - from.y) * part, zoom: from.zoom * r ** t }
+				: { x, y, zoom };
 		camZooming = t < 1;
 	});
 }
