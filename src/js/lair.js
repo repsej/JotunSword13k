@@ -5,6 +5,7 @@
 // Per realm, in reveal order. A lair gets up to LAIR_LEVEL_SPREAD more.
 const LAIR_LEVELS = [1, 2, 6, 14, 32, 100, 260, 700, 3000];
 
+const LAIR_FOUND_REALMS = 3; // the first realms, where the lairs are shown from the start
 const LAIR_LEVEL_SPREAD = 0.3;
 const LAIR_BUDGET = 2;
 const LAIR_RANGE = 4; // monster levels down to the lair level / this
@@ -75,7 +76,7 @@ function lairsCreate() {
 					x: ((zone % GRID) + (q % 2) / 2 + 0.175 + rng(0.15)) / GRID,
 					y: (floor(zone / GRID) + (q >> 1) / 2 + (0.175 + ISLAND_DOWN) + rng(0.15)) / GRID,
 					zone,
-					found: step ? 0 : 1,
+					found: +(step < LAIR_FOUND_REALMS),
 					cleared: 0,
 				};
 				const band = lairGetTerrain(c),
