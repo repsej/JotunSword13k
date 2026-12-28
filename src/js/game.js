@@ -18,13 +18,21 @@ function gameDrawIcon() {
 	engineCtx.imageSmoothingEnabled = false;
 	engineCtx.fillStyle = "#696"; // also background_color in src/portfolio/manifest.json
 	engineCtx.fillRect(0, 0, GAME_ICON, GAME_ICON);
-	// The sword reaches 14 sprite pixels above the centre, the sprite 7.5 below, so the centre is moved down
-	engineCtx.translate(GAME_ICON / 2, GAME_ICON / 2 + 3.25 * GAME_ICON_SCALE);
-	engineCtx.scale(-GAME_ICON_SCALE, GAME_ICON_SCALE); // facing right
 	// A new player has the shortest sword. The game makes its own on start.
 	player = new Player();
-	drawTile(SPRITE_PLAYER, PAL_PLAYER, 0, 0, TILE_SIZE);
-	player.drawHeld();
+	// Facing right. The sword reaches 14 sprite pixels above the centre, the sprite 7.5 below, so the centre is moved down
+	const middle = GAME_ICON / 2;
+	drawTile(
+		SPRITE_PLAYER,
+		PAL_PLAYER,
+		middle,
+		middle + 3.25 * GAME_ICON_SCALE,
+		TILE_SIZE * GAME_ICON_SCALE,
+		-1,
+		1,
+		1,
+		player.drawHeld
+	);
 	window["icon"].href = engineCanvas.toDataURL();
 	engineResize();
 }

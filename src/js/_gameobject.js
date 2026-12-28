@@ -70,36 +70,30 @@ class Creature {
 		drawShadow(sx + this.dir * forward * s, sy + down * s, s * this.size, this.shadowAlpha);
 	}
 
-	/** In flipped sprite pixels */
-	drawHeld() {}
-
 	draw() {
-		const [sx, sy] = islandWorldToScreen(this.x, this.y);
-		const s = (getSpriteSize() * this.size) / TILE_SIZE;
+		const [x, y] = islandWorldToScreen(this.x, this.y).map(Math.round),
+			size = getSpriteSize() * this.size,
+			// The player is bright for as long as nothing can hurt it. A killed monster gets its own colour back before it bursts.
+			bright = this.flash > (this.hp ? 0 : MONSTER_DEAD - CREATURE_FLASH);
 
-		engineCtx.save();
-		engineCtx.translate(Math.round(sx), Math.round(sy));
-		engineCtx.scale(s, s);
-
-		engineCtx.save();
-		engineCtx.scale(-this.dir * this.grow, this.flipY * this.grow); // the sprites face left
-		engineCtx.translate(0, this.tile == SPRITE_PLAYER_STEP && -PLAYER_STEP_UP);
-
-		// The player is bright for as long as nothing can hurt it. A killed monster gets its own colour back before it bursts.
-		const bright = this.flash > (this.hp ? 0 : MONSTER_DEAD - CREATURE_FLASH);
-
-		drawTile(this.tile, bright ? this.pal + PAL_BRIGHT : this.pal, 0, 0, TILE_SIZE);
-		this.drawHeld();
-		engineCtx.restore();
+		drawTile(
+			this.tile,
+			bright ? this.pal + PAL_BRIGHT : this.pal,
+			x,
+			y - (this.tile == SPRITE_PLAYER_STEP && size * PLAYER_STEP_UP),
+			size,
+			-this.dir * this.grow, // the sprites face left
+			this.flipY * this.grow,
+			1,
+			/** @type {any} */ (this).drawHeld
+		);
 
 		if (this.hp && player.place == PLACE_LAIR) {
 			engineCtx.fillStyle = "#000a";
-			engineCtx.fillRect(-6, -10, 12, 1.5);
+			engineCtx.fillRect(x - size * 0.4, y - size / 1.5, size * 0.8, size / 10);
 			engineCtx.fillStyle = "#4d4";
-			engineCtx.fillRect(-6, -10, (12 * this.hp) / this.maxHp, 1.5);
+			engineCtx.fillRect(x - size * 0.4, y - size / 1.5, (size * 0.8 * this.hp) / this.maxHp, size / 10);
 		}
-
-		engineCtx.restore();
 	}
 }
 

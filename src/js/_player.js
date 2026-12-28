@@ -35,7 +35,7 @@ const MARK_FLASH = 0.1; // seconds it's white at the start of the pop
 const MARK_LEAVE_PITCH = -7; // semitones, the sound of a click that leaves
 const PLAYER_FRAME = 0.3; // seconds per frame, swapping between SPRITE_PLAYER and SPRITE_PLAYER_STEP (not auto attacking)
 const PLAYER_SHADOW = -0.1; // sprite sizes forward. Attacking he stands in the middle of his tile, else a bit back.
-const PLAYER_STEP_UP = 5; // sprite pixels, the player and the sword on the second frame
+const PLAYER_STEP_UP = 1 / 3; // sprite sizes, the player and the sword on the second frame
 const PLAYER_BURST_REACH = 1.5;
 const PLAYER_BURST_HIGH = 3;
 
@@ -401,8 +401,9 @@ class Player extends Creature {
 		lairsDraw(1);
 	}
 
+	/** The sword, in flipped sprite pixels */
 	drawHeld() {
-		const attacking = this.attackTime > 0,
+		const attacking = player.attackTime > 0,
 			[x, y] = attacking ? SWORD_HAND : SWORD_HAND_IDLE;
 		engineCtx.translate(-x, y); // the sprite faces left
 		if (attacking) engineCtx.rotate(-Math.PI / 2);
