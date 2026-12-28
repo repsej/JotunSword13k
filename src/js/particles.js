@@ -77,7 +77,7 @@ class Particle extends Creature {
 			s = getSpriteSize(),
 			w = (s * this.size) / BURST_SHADOW; // size is the shadow's
 		engineCtx.globalAlpha = min(1, this.life / BURST_FADE);
-		engineCtx.fillStyle = this.colour;
+		engineCtx.fillStyle = "rgb(" + this.colour + ")";
 		// Landed, it stands on the middle of its shadow
 		engineCtx.fillRect(sx - w / 2, sy + (this.getFeetOffset() - this.up) * s - w, w, w);
 		engineCtx.globalAlpha = 1;
@@ -147,7 +147,7 @@ class FloatText extends Effect {
 			sy + s * this.oy,
 			s * this.size * (1 - f / 2),
 			"center",
-			this.time < FLOAT_WHITE ? "#fff" : this.colour,
+			this.time < FLOAT_WHITE ? "#fff" : "rgb(" + this.colour + ")",
 			HUD_TEXT_OUTLINE
 		);
 		engineCtx.globalAlpha = 1;

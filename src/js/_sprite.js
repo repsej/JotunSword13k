@@ -33,25 +33,25 @@ const tileCanvases = {};
 
 /** The tile in the palette, drawn once. A wide one is the tiles after it too. */
 function getTileCanvas(tile, pal, tilesWide = 1) {
-	const w = TILE_SIZE * tilesWide,
-		key = [tile, pal, tilesWide].join();
-	let c = tileCanvases[key];
-	if (!c) {
-		c = tileCanvases[key] = document.createElement("canvas");
-		c.width = w;
-		c.height = TILE_SIZE;
-		const cx = /** @type {CanvasRenderingContext2D} */ (c.getContext("2d"));
-		for (let py = 0; py < TILE_SIZE; py++)
-			for (let px = 0; px < w; px++) {
-				// Column by column, so the next tile of a wide one follows on
-				const i = +TILESET[(tile * TILE_SIZE + px) * TILE_SIZE + py];
-				if (i) {
-					cx.fillStyle = paletteGetColour(pal, i - 1);
-					cx.fillRect(px, py, 1, 1);
-				}
-			}
+	return (tileCanvases[[tile, pal, tilesWide].join()] ??= createPicture(TILE_SIZE * tilesWide, TILE_SIZE, (x, y) => {
+		// Column by column, so the next tile of a wide one follows on
+		const i = +TILESET[(tile * TILE_SIZE + x) * TILE_SIZE + y];
+		return i ? paletteGetColour(pal, i - 1) : [0, 0, 0, 0];
+	}));
+}
+
+/** colourAt(x, y) gives a pixel's [r, g, b] or [r, g, b, a] */
+function createPicture(w, h, colourAt) {
+	const canvas = document.createElement("canvas"),
+		img = new ImageData(w, h);
+	for (let i = 0; i < w * h; i++) {
+		const [r, g, b, a = 255] = colourAt(i % w, floor(i / w));
+		img.data.set([r, g, b, a], i * 4);
 	}
-	return c;
+	canvas.width = w;
+	canvas.height = h;
+	canvas.getContext("2d").putImageData(img, 0, 0);
+	return canvas;
 }
 
 /** Centred on (x, y), size canvas pixels high. A negative flipX or flipY mirrors it. */

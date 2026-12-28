@@ -204,9 +204,6 @@ function sampleMap(map, x, y) {
 
 // ---------- renderer ----------
 
-const islandCanvas = document.createElement("canvas");
-const islandCtx = /** @type {CanvasRenderingContext2D} */ (islandCanvas.getContext("2d"));
-
 function getFogColour(x, y) {
 	const v = 20 + 25 * getSmoothNoise(x * 0.3, y * 0.3) + 8 * getSmoothNoise(x * 2000, y * 2000);
 	return [v, v + 6, v + 14];
@@ -218,13 +215,8 @@ function getFogColour(x, y) {
  */
 function drawPixels(colourAt) {
 	const w = Math.ceil(widthInPixels),
-		h = Math.ceil(heightInPixels),
-		img = new ImageData(w, h);
-	for (let i = 0; i < w * h; i++) img.data.set([...colourAt(i % w, floor(i / w)), 255], i * 4);
-	islandCanvas.width = w;
-	islandCanvas.height = h;
-	islandCtx.putImageData(img, 0, 0);
-	engineCtx.drawImage(islandCanvas, 0, 0, w * pixelSize, h * pixelSize);
+		h = Math.ceil(heightInPixels);
+	engineCtx.drawImage(createPicture(w, h, colourAt), 0, 0, w * pixelSize, h * pixelSize);
 }
 
 /** Also on the title screen, for its fog */

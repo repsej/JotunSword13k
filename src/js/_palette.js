@@ -52,20 +52,17 @@ const PAL_BLACK = 13;
 const PAL_PLAYER = 17;
 const PAL_SHADOW = 18;
 
-/** Colour k of palette pal: the base palette darkened by its version, past PAL_BRIGHT also brightened by HIT_BRIGHT */
+/**
+ * Colour k of palette pal: the base palette darkened by its version, past PAL_BRIGHT also brightened by HIT_BRIGHT.
+ * Gives [r, g, b] or [r, g, b, a], 0 to 255.
+ */
 function paletteGetColour(pal, k) {
 	const [a, b, o] = PALETTE_DARK[floor(pal / PAL_COUNT) % 3],
 		v = PALETTES[pal % PAL_COUNT][k],
 		grey = (v[0] + v[1] + v[2]) / 3;
-	return (
-		"#" +
-		v
-			.map((d) => {
-				const full = clamp(a * d + b * grey + o, 0, 15),
-					dark = k ? full : d + (full - d) * LIGHT_DARKEN;
-				// 0-15 out as 00-ff, so darkening keeps its in-between steps. The 256 keeps the leading zero.
-				return (((pal < PAL_BRIGHT ? dark : dark + (15 - dark) * HIT_BRIGHT) * 17 + 256) | 0).toString(16).slice(1);
-			})
-			.join("")
-	);
+	return v.map((d) => {
+		const full = clamp(a * d + b * grey + o, 0, 15),
+			dark = k ? full : d + (full - d) * LIGHT_DARKEN;
+		return (pal < PAL_BRIGHT ? dark : dark + (15 - dark) * HIT_BRIGHT) * 17;
+	});
 }
