@@ -1,12 +1,50 @@
 TODO:
 
+ - Clamp heathbars to screen
+ 
  - Show name and level on monsters hitbar after their first hit ... instead of in the hudinfo
  - Or, show name in health bar of enemies ... ?
  - Consider:  Show all stats on all but lair screens.  To make it easier to know where to go?  And show more info about each stat in home and their temples.
 
 ----------------------------------------------------------------------------------------
 
+Better realms
+   - Lairs placed in a 3x3 pattern (see below)
+   - 4 lairs per realm
+   - Random spot within the cell, but not too close to prev placed lairs/buildings
+   - Temple/home in center / center
+   - Each realm: 1 center building, 4 lairs, one boss lair (new sign)
+   - Boss lair reveals itself once all normal lairs are cleared
+   - Only when boss lair is cleared is the zone cleared / game won
+   - All temples move one realm over
+   - Temples are open from the start of the realm
+   - First realm only have the home
+   - Maybe fog on realms (to see where you've been)
+
+ - New pattern: 
+ 	- First three lairs (l) placed in one of the four rotaions of:
+		 l |   |   
+		---+---+---
+		   |   | l  
+		---+---+---
+		   | l | 
+
+ 	- Boss and more lairs placed in empty cell.
+ 
+ 	- Eg a 4 lairs (l), temple (t) and boss (b) could be:
+		 l | l |   
+		---+---+---
+		   | t | l  
+		---+---+---
+		   | l | b
+
+
+
+
 MAYBE:
+
+ - Final boss? Leave the island.
+
  - Monster fireworks on win screen.  Shooting in monsters like rockets and make them explode :)
 
  - Show new monsters in temple of know.  Those that havnt been shown before.
@@ -15,8 +53,8 @@ MAYBE:
 
  - Monster types: normal, shooter, 3-shooter, fast, tank, seeker ?  Set type per monster.
 	 - Seeker: Always choose player when hit
-	 - Monsters that heal when hit ?
 	 - Knowledge: Show monster type
+	 - Monsters that heal when hit ?
 
  - Maybe randomize the whole game?  Random seed?  After first playthru?
 
@@ -24,16 +62,32 @@ MAYBE:
 
  - Wild mode: fight variability random +-50% 
 
- - Keyboard movement speed should max eg 50.  You can buy more levels but they dont do anything ?
+ - Movement speed should max eg 50 ... get closer and closer without ever getting there.
 
  - Switch palette halfway for the hero.  To make him more intesting.
 
  - After visiting knowledge your home could write more info: dps, etc.
 
- - Better monster variaty (climates) (see bottom)
+ - Better monster variaty (climates) (see below)
  - Both temples and home should write what the levels mean.
 
  - When distibuting monster to lairs try make themes in lairs ... eg if two water lairs have the 4 water monster split between them ... maybe.
+
+ - New stat ideas: (whole game needs be rebalanced)
+  - Armor.  Subtracted from damage taken
+  - Invulnerable time. 
+  - Collection size.
+  - Sword width.
+
+----------------------------------------------------------------------------------------
+Better monster variaty (climates idea)
+
+ - Climate/temperature: warm, temperate and cold.  Bottom to top.  For more variaty in monster placements ... and more fun hunting for monsters in WILD mode.
+ - Terrain: water (deep & shallow), flat (beach & grass), hilly (grass & forest), mountains (bare & snow)
+ - Temperature also goes down when you go up in terrain ?  Maybe? 
+ - Rework island gfx ... 
+
+
 
 ----------------------------------------------------------------------------------------
 
@@ -253,10 +307,3 @@ DONE:
  - Copy over build files
  - Copy over rpg stuff
 
-----------------------------------------------------------------------------------------
-Better monster variaty (climates idea)
-
- - Climate/temperature: warm, temperate and cold.  Bottom to top.  For more variaty in monster placements ... and more fun hunting for mosnters in WILD mode.
- - Terrain: water (deep & shallow), flat (beach & grass), hilly (grass & forest), mountains (bare & snow)
- - Temperature also goes down when you go up in terrain ?  Maybe? 
- - Rework island gfx ... 
